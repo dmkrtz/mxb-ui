@@ -11,12 +11,20 @@
     3. release v<version> with mxb-htmlui-latest.zip, mxb-ui-sdk.zip and SHA256SUMS.txt (replaced if it exists)
     4. the update channel: the pre-release "updates" with update.json / update-preview.json (+ .sig) and the update ZIPs
        they name - also in every repository of -AlsoUpdates (installations of older versions still check there)
+  Two update channels (Settings > Menus > Updates > Channel): Stable reads update.json, Preview update-preview.json - both
+  in the release "updates". New versions go to Preview first; Stable only gets a version when it is released or promoted.
 .EXAMPLE
-  .\tools\Publish-Site.ps1              # site + release + update channel of the version in src\version.h
-  .\tools\Publish-Site.ps1 -NoRelease   # only the site (documentation changes)
+  .\package\Build-Package.ps1 -Channel preview ; .\tools\Publish-Site.ps1 -Preview
+                                          # a preview: only update-preview.json + its package (Stable, website download untouched)
+  .\tools\Promote-Stable.ps1 -Version 1.1.0 ; .\tools\Publish-Site.ps1
+                                          # the tested preview becomes Stable: website, download release, both channels
+  .\package\Build-Package.ps1 -Channel stable ; .\tools\Publish-Site.ps1
+                                          # a version straight to both channels (both descriptions point at it)
+  .\tools\Publish-Site.ps1 -UpdatesOnly   # only the update channel (both descriptions as they are)
+  .\tools\Publish-Site.ps1 -NoRelease     # only the site (documentation changes)
 #>
 [CmdletBinding(SupportsShouldProcess)]
-param([string]$Repo = 'dmkrtz/mxb-ui', [string[]]$AlsoUpdates = @('dmkrtz/mxb-ui-site'), [string]$Downloads = '', [string]$Editor = '', [switch]$NoRelease)
+param([string]$Repo = 'dmkrtz/mxb-ui', [string[]]$AlsoUpdates = @(), [string]$Downloads = '', [string]$Editor = '', [switch]$NoRelease, [switch]$Preview, [switch]$UpdatesOnly)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -30,8 +38,18 @@ $ver = ([regex]::Match((Get-Content -LiteralPath (Join-Path $root 'src\version.h
 if (-not $ver) { throw 'version not found in src\version.h' }
 $owner = $Repo.Split('/')[0]; $name = $Repo.Split('/')[1]
 $base = "https://github.com/$Repo/releases/latest/download/"
+# the channel descriptions decide what may be published: a preview never becomes the website's download
+function Get-DescVersion([string]$n) { $f = Join-Path $Downloads $n; if (Test-Path -LiteralPath $f) { [string](Get-Content -LiteralPath $f -Raw | ConvertFrom-Json).version } else { '' } }
+$stableVer = Get-DescVersion 'update.json'; $previewVer = Get-DescVersion 'update-preview.json'
+if ($Preview) {
+    if ($previewVer -ne $ver) { throw "update-preview.json is $previewVer, src\version.h $ver - build the preview first (package\Build-Package.ps1 -Channel preview)" }
+    $NoRelease = $true; $UpdatesOnly = $true
+} elseif (-not $NoRelease -and -not $UpdatesOnly -and $stableVer -ne $ver) {
+    throw "Stable (update.json) is $stableVer, src\version.h $ver - publish it as a preview (-Preview) or promote it first (tools\Promote-Stable.ps1)"
+}
 
 # ---- 1 + 2: the site as one commit on gh-pages
+if (-not $UpdatesOnly) {
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('mxbui-site-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage | Out-Null
 try {
@@ -52,7 +70,10 @@ try {
     } finally { $ErrorActionPreference = $eap; Pop-Location }
     "site: https://$owner.github.io/$name/"
 } finally { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }
-if ($NoRelease) { return }
+}
+if ($NoRelease -and -not $UpdatesOnly) { return }
+
+if (-not $UpdatesOnly) {
 
 # ---- 3: the release with the downloads
 $latest = Join-Path $Downloads 'mxb-htmlui-latest.zip'; $sdk = Join-Path $Downloads 'mxb-ui-sdk.zip'
@@ -72,13 +93,14 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'release failed' }
     "release ${tag}: https://github.com/$Repo/releases/tag/$tag"
 } finally { Remove-Item -LiteralPath $rel -Recurse -Force -ErrorAction SilentlyContinue }
+}
 
 # ---- 4: the update channel (the ZIPs first, so no description points at a missing file; ZIPs no channel names are removed)
 $zips = @(); $descs = @()
 foreach ($n in 'update.json', 'update-preview.json') {
     $j = Join-Path $Downloads $n
     foreach ($f in $j, "$j.sig") { if (-not (Test-Path -LiteralPath $f)) { throw "missing $f (package\Build-Package.ps1)" } }
-    $descs += $j, "$j.sig"
+    if (-not $Preview -or $n -eq 'update-preview.json') { $descs += $j, "$j.sig" }   # (a preview leaves Stable's description as it is)
     $file = [string](Get-Content -LiteralPath $j -Raw | ConvertFrom-Json).file
     if ($file -notmatch '^[A-Za-z0-9._-]+$') { throw "unexpected file name in $n" }
     $z = Join-Path $Downloads $file
@@ -97,5 +119,5 @@ foreach ($r in @($Repo) + $AlsoUpdates) {
     foreach ($a in @(& $gh release view updates --repo $r --json assets --jq '.assets[].name')) {
         if ($a -like 'mxb-ui-update-*.zip' -and $keep -notcontains $a) { & $gh release delete-asset updates $a --repo $r --yes | Out-Null }
     }
-    "update channel: https://github.com/$r/releases/download/updates/update.json ($($keep -join ', '))"
+    "update channel ($(if ($Preview) { 'Preview only' } else { 'Stable + Preview' })): Stable $stableVer, Preview $previewVer - https://github.com/$r/releases/download/updates/ ($($keep -join ', '))"
 }

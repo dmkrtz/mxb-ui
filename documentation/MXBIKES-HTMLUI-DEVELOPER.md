@@ -1053,6 +1053,14 @@ gets it; `-Channel stable` writes both files. A preview that was tested and conf
 bytes, so the signature stays valid; checks version, ZIP hash and that Stable is not newer; `-WhatIf`).
 Build-Package passes `min_loader` = `MXBUI_LOADER_VERSION` from `src/version.h`: if the loader itself changed, raise it
 there, so older loaders are offered the full download.
+Release flow - new versions go to Preview first, Stable only by decision:
+* Preview: `package\Build-Package.ps1 -Channel preview` -> `tools\Publish-Site.ps1 -Preview` (only `update-preview.json` + its
+  package; Stable, the website's download and the download release stay as they are).
+* Stable: `tools\Promote-Stable.ps1 -Version <x.y.z>` (the tested preview) or `package\Build-Package.ps1 -Channel stable` ->
+  `tools\Publish-Site.ps1` (website, download release `v<x.y.z>`, both channels). It stops when `update.json` is not the version
+  of `src/version.h` - a preview can never become the website's download by mistake.
+* `-UpdatesOnly` uploads only the channel files; `-NoRelease` only the website.
+
 Publishing: `tools\Publish-Site.ps1` uploads `update.json`, `update-preview.json` (each with `.sig`) and the update ZIPs
 they name to the release `updates` of this repository (dmkrtz/mxb-ui) (a pre-release whose assets are replaced
 on every release); `update_url` points at its `update.json`. GitHub redirects the downloads to its file servers - the
