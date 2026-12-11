@@ -71,7 +71,12 @@
     // that was assigned - the popup's Cancel had replaced it and the focus jumped to the top)
     if (!(el.closest && el.closest(".pop-mode"))) memory[lastPage] = key(el);
   }
+  // the MXB-Mods widget of the main menu: never chosen by itself (Esc from Settings put the ring on its "Trending" tab) - only when
+  // the player navigates into it
+  function isWidget(el) { var d = el && el.closest && el.closest(".g-dlg"); return !!(d && /^idd_mxbui_mods/i.test(d.dataset.name || "")); }
   function first(list) {
+    var own = list.filter(function (el) { return !isWidget(el); });
+    if (own.length) list = own;
     // remembered control of this page, otherwise the game's hint (guide), otherwise top left
     var m = memory[lastPage], g = window.MXB_GUIDE && window.MXB_GUIDE.toLowerCase();
     // the update question: "Later" first - installing always needs a deliberate choice
@@ -293,7 +298,10 @@
 
   // ------------------------------------------------------------------ input
   // name: up down left right ok back tabprev tabnext start bigleft bigright
+  var userActAt = 0;
   function input(name, src) {
+    // every navigation step is activity: the plugin's idle showcase waits (it only knew the mouse and new pad presses)
+    if (Date.now() - userActAt > 500) { userActAt = Date.now(); ctx.send("useract"); }
     // Esc only goes back / closes: it switches the prompts neither on nor off (key prompts show once the keyboard NAVIGATES)
     var escOnly = src !== "pad" && name === "back";
     if (src !== "pad" && padActive && !escOnly) { padActive = false; prompts(); }   // keyboard: no controller prompts

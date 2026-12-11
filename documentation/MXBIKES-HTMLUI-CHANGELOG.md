@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.15 - 2026-12-11
+- Main menu: the MXB-Mods widget is never chosen by itself - back from Settings / Bike / Profiles with Esc the focus is on that menu item again (it was on Trending). Its LB / RB (PgUp / PgDn) prompts sit in its first and last tab (they were hidden behind Browse mxb-mods.com).
+- Idle camera: navigating with the controller or the keyboard counts as activity; the mouse passing over the game while another window is in front does not.
+- Much less disk access: MXB-UI read its settings file every frame (MXB-Mods look, Online Services switches - also for MXB TrackTalk ten times a second); now kept in memory.
+
 ### 1.0.14 - 2026-12-11
 - Esc only goes back / closes: it no longer switches the key prompts on the buttons on or off - they show once you navigate with the keyboard.
 
