@@ -23,9 +23,9 @@
   var VIEWS = ["Main menu", "Settings", "Bike selection"];
   // Online Services (entries top to bottom: public, anonymous, off - the plugin's values 2, 1, 0)
   var ONLINE = ["Public - name and avatar shown", "Anonymous - no Steam ID sent", "Off - nothing is sent"];
-  var ONLINE_NOTE = ["Off: no live rider list, no avatars, no TrackTalk rooms from MXB-UI.",
-                     "Live server list, avatars, TrackTalk rooms - you are only counted.",
-                     "For the live server list, riders' avatars and TrackTalk rooms."];
+  var ONLINE_NOTE = ["Off: no live rider list and no avatars in the server browser.",
+                     "Live server browser and avatars - you are only counted.",
+                     "For the live server browser, live values and riders' avatars."];
   var FEATURES = [
     // what the player gains (show the advantages, all of them) - one line each, at most ~64 characters
     ["menus", "Every menu, rebuilt", "Original look or themes, sharp text, Xbox / PS buttons"],
@@ -34,7 +34,7 @@
     ["scene", "Your menus, your scene", "Camera, sun, rider - and your music: files, YouTube, Spotify"],
     ["plugins", "All plugins in one window", "F8 - MXBMRP3 and other plugins, also while riding"],
     // Online Services: on (public) by default - what it is for, and the choice on the right (public / anonymous / off)
-    ["online", "Online Services", "Live server list, riders' Steam avatars, TrackTalk voice rooms"]
+    ["online", "Online Services", "Live server browser with riders and live values, Steam avatars"]
   ];
   var st = null, themes = null, desc = {}, view = 0;
   var current = ((/[?&]theme=([\w-]+)/.exec(typeof location !== "undefined" ? location.search : "") || [0, "original"])[1]);   // (node: editor build)
