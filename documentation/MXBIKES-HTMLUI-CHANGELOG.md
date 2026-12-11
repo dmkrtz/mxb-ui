@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.13 - 2026-12-11
+- Dark MXB-UI: key bindings and the keys of the plugin settings light up in the accent colour on mouse over - text and icons (the icons did not react at all).
+- Original MXB-UI / Dark MXB-UI, Settings > Input: the bindings start on one line with the furthest dropdown of their column (Rider Lean Tracking).
+
 ### 1.0.12 - 2026-12-11
 - Settings > Input: D-pad bindings of controllers without a profile with two directions ("C0 POV1 S-N", e.g. Push Bike) show both arrows.
 
