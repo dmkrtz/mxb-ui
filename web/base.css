@@ -622,6 +622,8 @@ body.mx-cursor-hidden #cursor { display: none; }
 #mx-players .pv-tab { margin-left: auto; }
 /* private messages in the chat (betterchat.js): own colour, the addressed rider as a tag */
 .bc-pm, .bc-hline.bc-pm { --bc-pm: var(--bc-pm-color, #c9a0ff); }
+/* MXB-UI's own notes in the chat (only on this PC): MXB TrackTalk connecting / connected */
+.bc-hline.bc-note, .line.bc-note { color: var(--bc-note-color, #5aa9ff) !important; font-style: italic; }
 .bc-pm .bc-text, .line.bc-pm, .bc-hline.bc-pm .bc-text { color: var(--bc-pm) !important; font-style: italic; }
 .bc-to { display: inline-block; margin-right: .35em; padding: 0 .4em; border-radius: .3em; background: var(--bc-pm, #c9a0ff); color: #1b1030; font-style: normal; font-size: .85em; line-height: 1.35; }
 .bc-to::before { content: "\2192\00a0"; }

@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.32 - 2026-12-11
+- Chat (module "Chat"): MXB TrackTalk's connection as your own blue line, only on your PC - "TrackTalk: connecting ...", "TrackTalk: connected" and "connection lost - reconnecting ...". Already in the pits, so you see when the voice room is ready (the TrackTalk card only shows on the track).
+
 ### 1.0.31 - 2026-12-11
 - Password fields: the eye takes the field's text colour (in every theme, also while typing).
 

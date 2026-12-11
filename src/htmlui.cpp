@@ -195,6 +195,7 @@ static bool WriteUserSetting(const wchar_t* key, const wchar_t* value) {
     return WritePrivateProfileStringW(L"htmlui", key, value, g_userIni.c_str()) != FALSE;
 }
 static std::wstring g_reportUrlCfg;   // htmlui.ini report_url ("Report a problem", report.h)
+static void TrackTalkNotes();
 static void ReportOpen(bool open); static void ReportMessage(const std::string& m); static void ReportOpenStep(); static void ReportShotStep(); static void RestartGame();
 static void PostJs(const wchar_t* json); static void PostThemes(); static void SetTheme(const std::wstring& name);   // "Menus" page (below)
 static void SyncThemes(const char* why);   // (update.h: the player's themes of the installation into an update's folder)
@@ -2353,6 +2354,7 @@ static void PerFrame() {
     PlayerViewPause();
     report::Frame();
     ReportShotStep(); ReportOpenStep();
+    TrackTalkNotes();
     online::Frame();
     serverlist::Frame();
     pluginhud::Frame(g_cfg.pluginHuds && g_pageReady && g_htmlMode && !g_wvFailed && RidePage(g_lastPage), g_pageReady && !g_wvFailed && RidePage(g_lastPage), g_pageReady, g_pvOpen || g_floatOpen);
@@ -3206,6 +3208,35 @@ static bool CheckVersion() {
 static volatile int* g_badgeFlag = nullptr;
 static std::string g_gameVersion;
 
+// ---- MXB TrackTalk in the chat (module "Chat"): while on a server, its connection as an own blue line - only on this PC.
+// TrackTalk_State (tracktalk_api.h) once a second: "off" | "connecting" | "connected".
+static void TrackTalkNotes() {
+    static ULONGLONG next = 0; static std::string was; static bool inEvent = false;
+    const ULONGLONG now = GetTickCount64();
+    if (now < next) return;
+    next = now + 1000;
+    if (!racedata::g_have || !modhost::chatOn() || !g_pageReady) { if (inEvent) { inEvent = false; was.clear(); } return; }
+    typedef int (*FnState)(char*, int);
+    static FnState fn = nullptr;
+    if (!fn) { HMODULE m = GetModuleHandleW(L"mxb_tracktalk.dlo"); if (m) fn = (FnState)(void*)GetProcAddress(m, "TrackTalk_State"); }
+    if (!fn) return;
+    std::string buf(8192, '\0');
+    const int n = fn(&buf[0], (int)buf.size());
+    if (n <= 0) return;
+    buf.resize((size_t)n);
+    std::string conn;
+    { const size_t a = buf.find("\"conn\":\""); if (a != std::string::npos) { const size_t e = buf.find('"', a + 8); if (e != std::string::npos) conn = buf.substr(a + 8, e - a - 8); } }
+    if (conn.empty() || conn == was) return;
+    const bool first = !inEvent; inEvent = true;
+    const char* text = conn == "connecting" ? "TrackTalk: connecting ..." : conn == "connected" ? "TrackTalk: connected" :
+                       (was == "connected" ? "TrackTalk: connection lost - reconnecting ..." : nullptr);
+    if (conn == "off" && was.empty()) text = nullptr;
+    was = conn;
+    if (!text) return;
+    std::wstring j = L"{\"type\":\"chatnote\"" + std::wstring(first ? L",\"reset\":true" : L"") + L",\"text\":"; JsonStr(j, text, 200); j += L"}";
+    PostJs(j.c_str());
+    Log("TrackTalk note: %s", text);
+}
 // ---- "Report a problem" (report.h / report.js): the window opens on every page; the report is built on a worker thread
 static std::string ReportWhere(std::string& dialogs) {
     dialogs.clear(); std::string top;
