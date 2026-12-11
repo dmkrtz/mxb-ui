@@ -514,6 +514,7 @@ static void RaceEntries(std::vector<std::pair<int, std::string>>& out);
 #include "betterchat.h"
 #include "racedata.h"
 #include "report.h"   // "Report a problem" (Alt+Shift+F)
+#include "gamefixes.h" // known crashes of the game, fixed in memory where the faulty code is still there exactly
 #include "crash.h"    // crash reports: where it crashed (when MXB-UI / TrackTalk took part) -> a report at the next start
 static void RaceEntries(std::vector<std::pair<int, std::string>>& out) { out.clear(); for (auto& e : racedata::g_riders) out.push_back({ e.second.num, e.second.name }); }
 static bool ItemRect(uintptr_t item, float r[4]) { return items::Rect(item, r); }
@@ -1250,6 +1251,8 @@ static void ModStart(bool reloaded) {
     g_modApi = MXBUI_Load();
     if (g_modApi && (g_modH = g_modApi->Register("mxb-ui", "MXB-UI", MXBUI_VERSION, "MXB-UI")) > 0) g_modApi->SetCallback(g_modH, ModEvent, nullptr);
     Log("modules: camera %s, lights %s, settings page %s", a.cam0 && a.cam1 ? "found" : "missing", a.lights ? "found" : "missing", g_modH > 0 ? "registered" : "not available");
+    gamefixes::Apply([](const char* id) { return modhost::gameFixOn(id); });   // (after modhost::start: the settings)
+    for (const auto& s : gamefixes::g_status) modhost::gameFixState(s.id, s.title, s.state.c_str(), s.active);
 }
 static void ModStop() {
     online::Stop();   // (signs off; its sendto watch goes before the modules end MinHook)

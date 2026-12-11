@@ -34,6 +34,8 @@ void riderBack(bool on);                      // profile editing open in the mai
 // Ctrl+Alt + arrows / + / - (sun). wheel: notches (+1 up). true = used.
 bool hotkey(int vk, bool ctrl, bool shift, bool alt, int wheel);
 bool modsOn();                                // module "MXB-Mods": the mods widget in the main menu (src/mxbmods.h)
+// game fixes (src/gamefixes.h): the setting per fix (on unless switched off), and the state the core found (for the page)
+bool gameFixOn(const char* id); void gameFixState(const char* id, const char* title, const char* state, bool active);
 int crashReports(); void setCrashReports(int v);   // crash reports (crash.h): 0 ask after a crash, 1 send automatically, 2 off
 int modsStyle();                              // its look: 0 like the main menu, 1 a window (the theme's dialogs)
 bool chatOn();                                // module "Better chat" on
