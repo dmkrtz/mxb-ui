@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.4 - 2026-12-11
+- Pause menu on the track: the panel behind "Plugin settings" is one surface again (with see-through theme panels the game's panel lay on top of ours - a visible step).
+- MXB TrackTalk 1.0.1: diagnosis in tracktalk.log - every change of what decides whether you are heard (room, connection, microphone, own position, per rider: link, heard, sending) and every 10 s how often the voice activation opened. Race numbers only, no names, no sound.
+
 ### 1.0.3 - 2026-12-11
 - The update question shows what is new as a list in its own box.
 - Menu background colour (Scene): it stays after the server browser and the settings (it turned grey again when the game loaded its background anew).

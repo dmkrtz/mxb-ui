@@ -218,11 +218,16 @@
   }
   // after rendering: tab states, the game's own settings page hidden while one of ours is shown
   // ---- pause menu (test_panel, riding): a button "Plugin settings" below it opens the floating window
-  var pauseRoot = null, pauseEls = null;
+  var pauseRoot = null, pauseEls = null, pauseHid = null;
   function updatePause(st) {
     var gen = document.getElementById("generic");
     var tp = (st.dialogs || []).filter(function (d) { return d.visible && d.name === "test_panel"; })[0];
-    if (!tp || !gen || window.MXBPlugins.isFloating()) { if (pauseRoot) { pauseRoot.remove(); pauseEls.back.remove(); } pauseRoot = null; pauseEls = null; return; }
+    if (!tp || !gen || window.MXBPlugins.isFloating()) {
+      if (pauseRoot) { pauseRoot.remove(); pauseEls.back.remove(); }
+      pauseRoot = null; pauseEls = null;
+      if (pauseHid) { pauseHid.style.visibility = ""; pauseHid = null; }   // (its own panel back)
+      return;
+    }
     var btns = tp.items.filter(function (i) { return i.type === T.BUTTON && !i.hidden && i.rect; });
     var panel = tp.items.filter(function (i) { return i.type === T.BITMAP && i.rect; })[0];
     if (!btns.length || !panel) return;
@@ -248,6 +253,10 @@
     pauseEls.back.style.zIndex = z - 1; pauseRoot.style.zIndex = z + 1;
     G.util.place(pauseEls.panel, pItem.rect); G.TYPES[T.BITMAP].update(pauseEls.panel, pItem, TABDLG, TABCTX);
     G.util.place(pauseEls.btn, bItem.rect); G.TYPES[T.BUTTON].update(pauseEls.btn, bItem, TABDLG, TABCTX);
+    // the game's own panel is hidden while ours (the same, longer) lies under it: with a see-through theme panel the two lay on top of
+    // each other - darker at the top, a visible step where ours goes on below
+    var gp = tpRoot && tpRoot.querySelector('.g-item[data-item="' + panel.name + '" i]');
+    if (gp && gp.style.visibility !== "hidden") { gp.style.visibility = "hidden"; pauseHid = gp; }
   }
 
   function update(st) {
