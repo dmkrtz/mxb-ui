@@ -80,6 +80,7 @@
   function msg(m) {
     if (m.open === true) { open = true; where = m.where || ""; chosen = {}; text = ""; busy = false; sent = false; status = ""; preview = null; canShot = !!m.shot; withShot = false; redraw(); return; }
     if (m.open === false) { open = false; preview = null; redraw(); return; }
+    if (m.shot === true && m.open === undefined) { if (open) { canShot = true; redraw(); } return; }   // (the picture was finished after the window opened)
     if (m.preview !== undefined) { busy = false; status = ""; preview = String(m.preview); redraw(); return; }
     if (m.sent !== undefined) {
       busy = false; sent = !!m.sent;

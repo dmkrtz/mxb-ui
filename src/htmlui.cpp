@@ -195,7 +195,7 @@ static bool WriteUserSetting(const wchar_t* key, const wchar_t* value) {
     return WritePrivateProfileStringW(L"htmlui", key, value, g_userIni.c_str()) != FALSE;
 }
 static std::wstring g_reportUrlCfg;   // htmlui.ini report_url ("Report a problem", report.h)
-static void ReportOpen(bool open); static void ReportMessage(const std::string& m); static void ReportOpenStep(); static void ReportShotStep();
+static void ReportOpen(bool open); static void ReportMessage(const std::string& m); static void ReportOpenStep(); static void ReportShotStep(); static void RestartGame();
 static void PostJs(const wchar_t* json); static void PostThemes(); static void SetTheme(const std::wstring& name);   // "Menus" page (below)
 static void SyncThemes(const char* why);   // (update.h: the player's themes of the installation into an update's folder)
 static void ExtPageReady(); static void ExtFromPage(const std::string& s);   // other plugins' settings (below)
@@ -1118,7 +1118,8 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("mxbmods\t", 0) == 0) mxbmods::FromPage(s.substr(8));
             else if (s.rfind("crash\t", 0) == 0) CrashAnswer(s.substr(6));
             else if (s == "useract") modhost::input(true);   // (the page: navigation with the controller / keyboard - no idle showcase meanwhile)
-            else if (s == "notice\tok\trestart") SetEnvironmentVariableW(L"MXBUI_RESTART_ACK", L"1");   // (the restart notice: OK - not again in this game session)
+            else if (s == "notice\tok\trestart") SetEnvironmentVariableW(L"MXBUI_RESTART_ACK", L"1");
+            else if (s == "notice\trestart\trestart") RestartGame();   // ("Restart now": the game closes and starts again, update.h)   // (the restart notice: OK - not again in this game session)
             else if (s.rfind("modsweb\t", 0) == 0) modsweb::FromPage(s.substr(8));   // the MXB-Mods browser (modsweb.js)
             else if (s == "esc" && modsweb::s_open) modsweb::Close();   // (B / back on the page while the browser is open: close it, not the game's menu)   // MXB-Mods widget: a feed / open a mod's page   // better chat: click on a name
             else if (s.rfind("painted\t", 0) == 0) g_paintedSeq = strtoul(s.c_str() + 8, nullptr, 10);   // page has drawn state <seq>
@@ -2424,6 +2425,7 @@ static void PerFrame() {
             if (html != g_htmlMode) SetMode(html);
             Log("mode.req -> %s", html ? "html" : "native");
         }
+        if (DeleteFileW((g_dataDir + L"restart.req").c_str())) { Log("restart.req -> restarting the game"); RestartGame(); }   // test: "Restart now"
         if (DeleteFileW((g_dataDir + L"pagereload.req").c_str()) && g_wv) {   // test: like "Reload interface" / a theme switch
             Log("pagereload.req -> reloading the page"); g_pageReady = false; g_holdUntil = GetTickCount64() + 5000; g_wv->Reload();
         }
@@ -3208,18 +3210,26 @@ static std::string ReportWhere(std::string& dialogs) {
 }
 static bool g_reportOpening = false; static ULONGLONG g_reportOpenAt = 0;
 // the report window opens once the screenshot no longer needs the screen as it is (the game image and the HTML layer taken)
+static bool g_reportShotSaid = false;   // the page knows the picture is there
 static void ReportOpenStep() {
+    // (a picture that was finished only after the window opened - the HTML layer's capture can take a while: offered then)
+    if (!g_reportOpening && report::g_open && !g_reportShotSaid && reportshot::Ready()) {
+        g_reportShotSaid = true;
+        PostJs(L"{\"type\":\"report\",\"shot\":true}");
+        Log("report: screenshot ready after the window opened");
+    }
     if (!g_reportOpening || !report::g_open) return;
     const int st = reportshot::s_stage;
-    if (st >= 1 && st <= 3 && GetTickCount64() - g_reportOpenAt < 1500) return;
+    if (st >= 1 && st <= 3 && GetTickCount64() - g_reportOpenAt < 3000) return;
     g_reportOpening = false;
+    g_reportShotSaid = st >= 4 && st <= 5;
     std::string dialogs; const std::string where = ReportWhere(dialogs);
     std::wstring j = L"{\"type\":\"report\",\"open\":true,\"where\":"; JsonStr(j, where.c_str(), 200); j += L",\"url\":";
     JsonStr(j, W2U(report::g_url).c_str(), 300);
     j += st >= 4 && st <= 5 ? L",\"shot\":true}" : L",\"shot\":false}";
     PostJs(j.c_str());
     g_stateBurst = 10;
-    Log("report window opened (%s, screenshot %s)", where.c_str(), st >= 4 && st <= 5 ? "taken" : "not available");
+    Log("report window opened (%s, screenshot %s, stage %d)", where.c_str(), st >= 4 && st <= 5 ? "taken" : "not available", st);
 }
 static void ReportOpen(bool open) {
     report::g_url = g_reportUrlCfg;

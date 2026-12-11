@@ -455,17 +455,51 @@ static void UpdateStop() {
     if (update::worker) { WaitForSingleObject(update::worker, 15000); CloseHandle(update::worker); update::worker = nullptr; }
 }
 static void UpdateFromPage(const std::string& s) { if (update::csInit) update::FromPage(s); }
-// the restart notice (see InstallOwnPlugins): in the main menu until the player presses OK
+// the restart notice (see InstallOwnPlugins): in the menus (any home page - never on the track) until the player answers
+// "Restart now" or "Later"
 static void RestartNotice(bool force) {
     static bool sent = false; if (force) sent = false;
     wchar_t note[256] = L"", ack[8] = L"";
     if (sent || !GetEnvironmentVariableW(L"MXBUI_RESTART_NOTE", note, 256) || GetEnvironmentVariableW(L"MXBUI_RESTART_ACK", ack, 8)) return;
-    if (!g_pageReady || g_lastPage != "home/main_menu") return;
+    if (!g_pageReady || g_lastPage.rfind("home/", 0) != 0) return;
     std::string n = W2U(note), j = "{\"type\":\"notice\",\"id\":\"restart\",\"title\":\"Restart MX Bikes\",\"lines\":[\"";
     for (unsigned char c : n) { if (c == '"' || c == '\\') j += '\\'; if (c >= 0x20) j += (char)c; }
-    j += "\",\"Game plugins are loaded only when MX Bikes starts - restart the game to use it.\"]}";
+    j += "\",\"Game plugins are loaded only when MX Bikes starts - restart the game to use it.\"],\"restart\":true}";
     PostJs(U2W(j).c_str()); sent = true;
     Log("update: restart notice shown (%s)", n.c_str());
+}
+// "Restart now" on the restart notice: the game closes the normal way (WM_CLOSE - it saves and ends like "Exit"), a small helper
+// waits for this process to end and starts the game again: Steam through Steam (steam://rungameid/655500 - its overlay, its login),
+// the standalone game from its own exe. The helper is Windows PowerShell, hidden, with a fixed command (no player input in it).
+static void RestartGame() {
+    wchar_t exe[MAX_PATH] = L""; GetModuleFileNameW(nullptr, exe, MAX_PATH);
+    std::wstring dir = exe; dir = dir.substr(0, dir.find_last_of(L"\\/"));
+    auto q = [](const std::wstring& s) { std::wstring o = L"'"; for (wchar_t c : s) { if (c == L'\'') o += L"''"; else o += c; } return o + L"'"; };
+    const bool steam = GetModuleHandleW(L"steam_api64.dll") != nullptr;
+    // Steam: its own exe with -applaunch (reaches the running Steam client directly; steam:// needs the shell's URL handler)
+    wchar_t steamExe[MAX_PATH] = L""; DWORD sz = sizeof steamExe;
+    if (steam) RegGetValueW(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamExe", RRF_RT_REG_SZ, nullptr, steamExe, &sz);
+    std::wstring start = !steam ? L"Start-Process -FilePath " + q(exe) + L" -WorkingDirectory " + q(dir)
+                       : steamExe[0] ? L"Start-Process -FilePath " + q(steamExe) + L" -ArgumentList '-applaunch','655500'"
+                       : std::wstring(L"Start-Process 'steam://rungameid/655500'");
+    // (what the helper did: <data>restart.log)
+    std::wstring cmd = L"& { Wait-Process -Id " + std::to_wstring(GetCurrentProcessId()) + L" -Timeout 60 -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2; " +
+                       start + L"; 'started' } *> " + q(g_dataDir + L"restart.log");
+    wchar_t sys[MAX_PATH] = L""; GetSystemDirectoryW(sys, MAX_PATH);
+    std::wstring ps = std::wstring(sys) + L"\\WindowsPowerShell\\v1.0\\powershell.exe";
+    std::wstring line = L"\"" + ps + L"\" -NoProfile -NonInteractive -WindowStyle Hidden -Command \"" + cmd + L"\"";
+    STARTUPINFOW si = {}; si.cb = sizeof si; PROCESS_INFORMATION pi = {};
+    std::vector<wchar_t> buf(line.begin(), line.end()); buf.push_back(0);
+    // (out of the game's job, if it has one - else the helper would end with the game)
+    if (!CreateProcessW(ps.c_str(), buf.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB, nullptr, dir.c_str(), &si, &pi) &&
+        !CreateProcessW(ps.c_str(), buf.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, dir.c_str(), &si, &pi)) {
+        Log("update: restart helper could not start (%lu) - the game stays open", GetLastError());
+        return;
+    }
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    Log("update: restarting the game (%s)", steam ? "through Steam" : "standalone");
+    SetEnvironmentVariableW(L"MXBUI_RESTART_ACK", L"1");
+    if (g_hwnd) PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
 }
 static void UpdatePageReady() { if (update::csInit) update::Post(); RestartNotice(true); }
 // every frame (game thread): state to the page, and once installed: reload - not while riding
