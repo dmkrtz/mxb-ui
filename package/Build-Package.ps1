@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Builds the downloadable package (playable plugin + installer) into the docs website.
   The original game graphics and fonts (converted from ui.pkz, property of PiBoSo) are included, so the standard theme
@@ -13,6 +13,8 @@ $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $root 'tools\LocalSettings.ps1')
 if (-not $Out) { $Out = Join-Path (Get-LocalSetting siteRoot) 'download' }
 if ($Out -eq 'download') { throw 'set the local setting siteRoot (local.settings.json) or pass -Out' }
+# the update prompt in the game shows these notes (a short changelog, one or two lines): an update without them is not built
+if (-not $NoUpdate -and -not $Notes.Trim()) { throw 'pass -Notes "<short changelog for the update prompt>" (shown in the game when the update is offered)' }
 $dist = Join-Path $root 'dist\plugins'
 if (-not (Test-Path -LiteralPath (Join-Path $dist 'mxb_htmlui.dlo'))) { throw 'Plugin not built: run build.ps1 first' }
 $sig = Get-AuthenticodeSignature -LiteralPath (Join-Path $dist 'mxb_htmlui_data\WebView2Loader.dll')
