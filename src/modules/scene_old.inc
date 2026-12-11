@@ -651,14 +651,18 @@ static void requestRiderWalk(bool out,bool stopShowcase) {
     publishRiderState();
     if(stopShowcase)sceneShowcase(false);
     life::spawn([] {
-        for(int i=0;i<150 && !skeleton::ready() && !life::quitting();++i){skeleton::rescan();Sleep(20);}
         // (after a change of the rider / his animation the game builds a new rig: his bones are found
-        // anew - about 1-2 s. Wait for them; never fall back to hiding by position, which took the
+        // anew - about 1-2 s, after a server up to 6 s and more. Wait for them, in up to 4 rounds (it gave up after 4 s: the
+        // skeleton came 1.4 s later and the rider stayed in the main menu); never fall back to hiding by position, which took the
         // bike's steer for a rider part.)
         bool poseReady=false;
-        for(int i=0;i<400 && !poseReady && !life::quitting();++i){
-            poseReady=walk::readPose();
-            if(!poseReady){if(i==25||i==150)skeleton::rescan();Sleep(10);}
+        for(int round=0;round<4 && !poseReady && !life::quitting();++round){
+            if(round){skeleton::rescan();logf("native rider walk: no live skeleton yet - looking again (%d)",round);}
+            for(int i=0;i<150 && !skeleton::ready() && !life::quitting();++i){skeleton::rescan();Sleep(20);}
+            for(int i=0;i<400 && !poseReady && !life::quitting();++i){
+                poseReady=walk::readPose();
+                if(!poseReady){if(i==25||i==150)skeleton::rescan();Sleep(10);}
+            }
         }
         if (!poseReady) {
             logf("native rider walk: no live skeleton - the rider stays");
