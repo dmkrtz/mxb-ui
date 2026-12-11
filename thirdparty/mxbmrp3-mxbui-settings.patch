@@ -1,0 +1,600 @@
+﻿diff --git a/mxbmrp3/core/mxbui_bridge.cpp b/mxbmrp3/core/mxbui_bridge.cpp
+new file mode 100644
+index 0000000..3b74527
+--- /dev/null
++++ b/mxbmrp3/core/mxbui_bridge.cpp
+@@ -0,0 +1,46 @@
++// mxbui fork: see mxbui_bridge.h. Events arrive on the game thread (HTML-UI's frame), also in the menus where the
++// game calls no plugin callbacks; each is applied through SettingsHud::mxbuiHandle (the same click paths as the
++// in-game menu) and the new state is published back.
++#include "mxbui_bridge.h"
++#include "hud_manager.h"
++#include "plugin_constants.h"
++#include "../hud/settings_hud.h"
++#include "../vendor/mxbui/mxbui_plugin_api.h"
++#include <string>
++
++namespace {
++const MXBUI_Api* g_ui = nullptr;
++int g_handle = 0;
++
++void onEvent(int h, const char* ev, void*) {
++    try {
++        const std::string js = HudManager::getInstance().getSettingsHud().mxbuiHandle(ev);
++        if (g_ui) g_ui->Publish(h, js.c_str());
++    } catch (...) {
++        // never let anything cross back into HTML-UI's frame
++    }
++}
++}  // namespace
++
++namespace MxbuiBridge {
++void start() {
++    try {
++        g_ui = MXBUI_Load();
++        if (!g_ui) return;
++        // name and version also appear in HTML-UI's version badge (Ctrl+V in the game: "beta21g - MXBMRP3 1.36.1.1 - MXB-UI x.y.z") -
++        // no second declaration needed (plugins without settings: MXBUI_PLUGIN_INFO, see mxbui_plugin_api.h)
++        g_handle = g_ui->Register("mxbmrp3", "MXBMRP3", PluginConstants::PLUGIN_VERSION, "thomas4f");
++        if (g_handle <= 0) { g_ui = nullptr; return; }
++        g_ui->SetCallback(g_handle, onEvent, nullptr);
++        // pages only: the items are captured when the page is opened (the game is fully up by then)
++        const std::string js = HudManager::getInstance().getSettingsHud().mxbuiDescribe(false);
++        g_ui->Publish(g_handle, js.c_str());
++    } catch (...) {
++        g_ui = nullptr;
++    }
++}
++void stop() {
++    if (g_ui && g_handle > 0) g_ui->Unregister(g_handle);
++    g_ui = nullptr; g_handle = 0;
++}
++}  // namespace MxbuiBridge
+diff --git a/mxbmrp3/core/mxbui_bridge.h b/mxbmrp3/core/mxbui_bridge.h
+new file mode 100644
+index 0000000..257e291
+--- /dev/null
++++ b/mxbmrp3/core/mxbui_bridge.h
+@@ -0,0 +1,7 @@
++﻿// mxbui fork: connection to MX Bikes HTML-UI (vendor/mxbui/mxbui_plugin_api.h) - the settings appear in the game's
++// Settings > Plugins page. Without HTML-UI nothing happens (the in-game settings menu works as before).
++#pragma once
++namespace MxbuiBridge {
++void start();   // PluginManager::handleStartup, after HudManager::initialize()
++void stop();    // PluginManager::handleShutdown
++}
+diff --git a/mxbmrp3/core/plugin_manager.cpp b/mxbmrp3/core/plugin_manager.cpp
+index 98ebbfe..92d439f 100644
+--- a/mxbmrp3/core/plugin_manager.cpp
++++ b/mxbmrp3/core/plugin_manager.cpp
+@@ -3,6 +3,7 @@
+ // Main entry point and coordinator for all plugin lifecycle events
+ // ============================================================================
+ #include "plugin_manager.h"
++#include "mxbui_bridge.h"
+ #include "plugin_constants.h"
+ #include "plugin_data.h"
+ #include "plugin_utils.h"
+@@ -178,6 +179,7 @@ void PluginManager::initialize(const char* savePath) {
+     InputManager::getInstance().initialize();
+     HotkeyManager::getInstance().initialize();
+     HudManager::getInstance().initialize();   // loads settings (sets the [Recorder] enabled flag)
++    MxbuiBridge::start();                     // mxbui fork: settings in HTML-UI's Settings > Plugins page
+     // The installed Windows voices, read here at load rather than by the settings
+     // menu on a game frame (see SpotterManager::getTtsVoices). Already read when
+     // the settings named a voice; this covers the system-default case.
+@@ -421,6 +423,7 @@ int PluginManager::handleStartup(const char* savePath) {
+ }
+ 
+ void PluginManager::handleShutdown() {
++    MxbuiBridge::stop();   // mxbui fork
+     SCOPED_TIMER_THRESHOLD("Plugin::handleShutdown", 1000);
+     DEBUG_INFO("=== Shutdown ===");
+     shutdown();
+diff --git a/mxbmrp3/hud/settings_hud.h b/mxbmrp3/hud/settings_hud.h
+index cd5ec31..3d66e07 100644
+--- a/mxbmrp3/hud/settings_hud.h
++++ b/mxbmrp3/hud/settings_hud.h
+@@ -1291,6 +1291,20 @@ private:
+     // tab moves. The tab INDEX is already public surface anyway (setActiveTabByName,
+     // ClickRegion::tabIndex); only the names were not.
+ public:
++    // ---- mxbui fork: MXBMRP3's settings in the "Plugins" page of MX Bikes HTML-UI (hud/settings_mxbui.cpp).
++    // A tab is rebuilt off-screen, its rows are read back from what it drew (texts + click regions, grouped by line)
++    // and described as JSON; the player's actions there dispatch the very same click regions as a mouse click here.
++    struct MxbuiItem {
++        std::string type, label, text, tip;     // type: heading, note, toggle, choice, stepper, button
++        std::vector<std::string> options;       // choice
++        int value = 0;                          // toggle (0/1), choice (index)
++        int r0 = -1, r1 = -1;                   // click regions: arrows (down/up) or the button
++    };
++    std::vector<MxbuiItem> mxbuiCapture(int tabId);          // tabId < 0 = the active tab
++    std::string mxbuiDescribe(bool withItems);               // JSON description (mxbui_plugin_api.h)
++    std::string mxbuiHandle(const char* eventJson);          // apply one event, return the new description
++    int m_mxbuiR0 = 0, m_mxbuiR1 = 0, m_mxbuiS0 = 0, m_mxbuiS1 = 0;   // the active tab's own regions/strings (last rebuild)
++    bool m_mxbuiPreview = false, m_mxbuiHidMenu = false;   // floating window open: this menu hidden (and whether it was open)
+     enum Tab {
+         TAB_GENERAL = 0,       // General settings (preferences, profiles)
+         TAB_STANDINGS = 1,     // F1
+diff --git a/mxbmrp3/hud/settings_hud_render.cpp b/mxbmrp3/hud/settings_hud_render.cpp
+index 1ef5663..24cc799 100644
+--- a/mxbmrp3/hud/settings_hud_render.cpp
++++ b/mxbmrp3/hud/settings_hud_render.cpp
+@@ -1304,7 +1304,9 @@ float SettingsHud::renderActiveTab(SettingsLayoutContext& layoutCtx, const Panel
+ #endif
+         // Route to the extracted per-tab renderer (settings_tab_*.cpp) via the registry.
+         layoutCtx.currentY = currentY;   // Sync context cursor
++        m_mxbuiR0 = static_cast<int>(m_clickRegions.size()); m_mxbuiS0 = static_cast<int>(m_strings.size());   // mxbui fork
+         tabDesc->render(layoutCtx);
++        m_mxbuiR1 = static_cast<int>(m_clickRegions.size()); m_mxbuiS1 = static_cast<int>(m_strings.size());
+         addBackButton(layoutCtx);
+         layoutCtx.finishSections();
+         currentY = layoutCtx.currentY;   // Sync local cursor back
+diff --git a/mxbmrp3/hud/settings_mxbui.cpp b/mxbmrp3/hud/settings_mxbui.cpp
+new file mode 100644
+index 0000000..7337a0c
+--- /dev/null
++++ b/mxbmrp3/hud/settings_mxbui.cpp
+@@ -0,0 +1,269 @@
++// ============================================================================
++// hud/settings_mxbui.cpp - mxbui fork: MXBMRP3's settings in the game's Settings > Plugins page of MX Bikes HTML-UI.
++//
++// Nothing here knows any single setting. A tab is rebuilt off-screen exactly as the menu would draw it; its own texts
++// and click regions (SettingsHud::renderActiveTab records where they start and end) are grouped into lines and read
++// back as items:
++//   "<" value ">" with two regions      -> toggle (value On/Off, both arrows the same action), choice (a cycle with
++//                                           named states: the real option names), else stepper (< >)
++//   a dropdown region                   -> choice (names from its cycle descriptor)
++//   any other region                    -> button (its own text, else the line's label)
++//   texts without a region              -> heading (strong font) or note
++// The player's actions on the Plugins page dispatch copies of those regions through dispatchRegion() - the same code
++// path as a mouse click in MXBMRP3's own menu, so every rule, side effect and save behaves identically.
++// ============================================================================
++#include <windows.h>
++#include "settings_hud.h"
++#include "../core/hud_manager.h"
++#include "../core/settings_manager.h"
++#include "../core/profile_manager.h"
++#include "../core/tooltip_manager.h"
++#include "../core/i18n.h"
++#include "../diagnostics/logger.h"
++#include "../vendor/nlohmann/json.hpp"
++#include <algorithm>
++#include <cstring>
++
++namespace {
++std::string trim(std::string s) {
++    while (!s.empty() && (s.back() == ' ' || s.back() == ':')) s.pop_back();
++    size_t i = 0; while (i < s.size() && s[i] == ' ') i++;
++    return s.substr(i);
++}
++bool isArrow(const std::string& s, char c) { const std::string t = trim(s); return t.size() == 1 && t[0] == c; }
++// the menu's texts are in the game font's code page (Windows-1252, like everything the plugin draws) - JSON is UTF-8
++std::string u8(const std::string& s) {
++    if (s.empty()) return s;
++    const int wl = MultiByteToWideChar(1252, 0, s.data(), static_cast<int>(s.size()), nullptr, 0);
++    std::wstring w(static_cast<size_t>(wl), L'\0'); MultiByteToWideChar(1252, 0, s.data(), static_cast<int>(s.size()), &w[0], wl);
++    const int ul = WideCharToMultiByte(CP_UTF8, 0, w.data(), wl, nullptr, 0, nullptr, nullptr);
++    std::string r(static_cast<size_t>(ul), '\0'); WideCharToMultiByte(CP_UTF8, 0, w.data(), wl, &r[0], ul, nullptr, nullptr);
++    return r;
++}
++}  // namespace
++
++std::vector<SettingsHud::MxbuiItem> SettingsHud::mxbuiCapture(int tabId) {
++    std::vector<MxbuiItem> items;
++    if (tabId >= 0 && isTabAvailable(tabId)) m_activeTab = tabId;
++    // rebuild off-screen: the menu itself stays hidden (only shown HUDs are drawn)
++    const bool vis = m_bVisible;
++    m_bVisible = true;
++    rebuildRenderData();
++    m_bVisible = vis;
++    DEBUG_INFO_F("mxbui: captured tab %d (menu shown before %d, after %d)", m_activeTab, vis ? 1 : 0, m_bVisible ? 1 : 0);
++
++    struct Str { float x, y; std::string t; int font; unsigned long color; bool used; };
++    struct Reg { int idx; float x, y, w, h; ClickRegion::Type type; int cycle; bool used; };
++    std::vector<Str> strs; std::vector<Reg> regs; std::vector<const ClickRegion*> tips;
++    const int s1 = std::min<int>(m_mxbuiS1, static_cast<int>(m_strings.size()));
++    const int r1 = std::min<int>(m_mxbuiR1, static_cast<int>(m_clickRegions.size()));
++    for (int i = std::max(0, m_mxbuiS0); i < s1; ++i) {
++        const SPluginString_t& s = m_strings[i];
++        std::string t(s.m_szString, strnlen(s.m_szString, sizeof s.m_szString));
++        if (trim(t).empty()) continue;
++        strs.push_back({ s.m_afPos[0], s.m_afPos[1], t, s.m_iFont, s.m_ulColor, false });
++    }
++    float lh = 0.0f;
++    for (int i = std::max(0, m_mxbuiR0); i < r1; ++i) {
++        const ClickRegion& r = m_clickRegions[i];
++        if (r.type == ClickRegion::TOOLTIP_ROW) { tips.push_back(&r); continue; }
++        if (r.type == ClickRegion::SLIDER) continue;   // the track drawn under a stepper: its arrows are the control
++        regs.push_back({ i, r.x, r.y, r.width, r.height, r.type, r.cycleIndex, false });
++        if (r.height > lh && r.height < 0.08f) lh = r.height;
++    }
++    if (lh <= 0.0f) lh = 0.02f;
++
++    // lines: every text/region by its top edge, joined within half a line
++    std::vector<float> ys;
++    for (const Str& s : strs) ys.push_back(s.y);
++    for (const Reg& r : regs) ys.push_back(r.y);
++    std::sort(ys.begin(), ys.end());
++    std::vector<float> lines;
++    for (float y : ys) if (lines.empty() || y - lines.back() > lh * 0.5f) lines.push_back(y);
++    const auto lineOf = [&](float y) { int best = 0; for (size_t k = 0; k < lines.size(); ++k) if (std::fabs(lines[k] - y) < std::fabs(lines[best] - y)) best = static_cast<int>(k); return best; };
++    const auto tipAt = [&](float y) -> std::string {
++        for (const ClickRegion* t : tips) if (y >= t->y - lh * 0.25f && y < t->y + t->height - lh * 0.25f) {
++            const char* s = TooltipManager::getInstance().getControlTooltip(t->tooltipId.c_str());
++            if (s && *s) return I18n::tr(s);
++        }
++        return std::string();
++    };
++    const int strong = PluginConstants::Fonts::getStrong();
++    for (size_t li = 0; li < lines.size(); ++li) {
++        std::vector<Str*> ls; std::vector<Reg*> lr;
++        for (Str& s : strs) if (lineOf(s.y) == static_cast<int>(li)) ls.push_back(&s);
++        for (Reg& r : regs) if (lineOf(r.y) == static_cast<int>(li)) lr.push_back(&r);
++        std::sort(ls.begin(), ls.end(), [](Str* a, Str* b) { return a->x < b->x; });
++        std::sort(lr.begin(), lr.end(), [](Reg* a, Reg* b) { return a->x < b->x; });
++        std::vector<std::pair<float, MxbuiItem>> out;   // x, item (kept in reading order)
++        const auto regionAt = [&](float x) -> Reg* { for (Reg* r : lr) if (!r->used && x >= r->x - 0.002f && x < r->x + r->w) return r; return nullptr; };
++        const auto labelLeftOf = [&](float x) -> std::string {
++            Str* best = nullptr;
++            for (Str* s : ls) if (!s->used && s->x < x && !isArrow(s->t, '<') && !isArrow(s->t, '>') && (!best || s->x > best->x)) best = s;
++            if (!best) return std::string();
++            best->used = true; return trim(best->t);
++        };
++        const std::string tip = tipAt(lines[li]);
++        // arrows: "<" value ">"
++        for (size_t k = 0; k < ls.size(); ++k) {
++            Str* lt = ls[k]; if (lt->used || !isArrow(lt->t, '<')) continue;
++            Reg* down = regionAt(lt->x);
++            size_t g = k + 1; std::string value;
++            while (g < ls.size() && !isArrow(ls[g]->t, '>')) { if (!ls[g]->used) { value += (value.empty() ? "" : " ") + trim(ls[g]->t); ls[g]->used = true; } ++g; }
++            if (g >= ls.size()) continue;
++            Str* gt = ls[g]; Reg* up = nullptr;
++            for (Reg* r : lr) if (!r->used && r != down && r->x <= gt->x + 0.002f && gt->x < r->x + r->w + 0.01f) { up = r; break; }
++            lt->used = gt->used = true;
++            MxbuiItem it; it.label = labelLeftOf(lt->x); it.text = value; it.tip = tip;
++            if (!down && !up) { it.type = "note"; it.text = it.label + (it.label.empty() ? "" : ": ") + value; it.label.clear(); out.push_back({ lt->x, it }); continue; }   // disabled
++            it.r0 = down ? down->idx : up->idx; it.r1 = up ? up->idx : down->idx;
++            if (down) down->used = true;
++            if (up) up->used = true;
++            const Reg* any = down ? down : up;
++            if (down && up && down->type == up->type && (value == I18n::tr("On") || value == I18n::tr("Off") || value == "On" || value == "Off")) {
++                it.type = "toggle"; it.value = (value == I18n::tr("On") || value == "On") ? 1 : 0;
++            } else if (any->cycle >= 0 && any->cycle < static_cast<int>(m_cycleControls.size()) && m_cycleControls[any->cycle].nameOf
++                       && m_cycleControls[any->cycle].count > 1 && m_cycleControls[any->cycle].count <= 200
++                       && (any->type == ClickRegion::CYCLE_UP || any->type == ClickRegion::CYCLE_DOWN)) {
++                const CycleControl& c = m_cycleControls[any->cycle];
++                it.type = "choice";
++                for (int o = 0; o < c.count; ++o) it.options.push_back(c.nameOf(o));
++                it.value = c.get ? c.get() : 0;
++            } else it.type = "stepper";
++            out.push_back({ lt->x, it });
++        }
++        // dropdowns without arrows
++        for (Reg* r : lr) {
++            if (r->used || r->type != ClickRegion::DROPDOWN || r->cycle < 0 || r->cycle >= static_cast<int>(m_cycleControls.size())) continue;
++            const CycleControl& c = m_cycleControls[r->cycle];
++            if (!c.nameOf || c.count < 1 || c.count > 200) continue;
++            MxbuiItem it; it.type = "choice"; it.tip = tip; it.r0 = it.r1 = r->idx; r->used = true;
++            for (Str* s : ls) if (!s->used && s->x >= r->x - 0.002f && s->x < r->x + r->w) s->used = true;   // its shown value
++            it.label = labelLeftOf(r->x);
++            for (int o = 0; o < c.count; ++o) it.options.push_back(c.nameOf(o));
++            it.value = c.get ? c.get() : 0;
++            out.push_back({ r->x, it });
++        }
++        // other regions: buttons (check boxes, links, actions ...)
++        for (Reg* r : lr) {
++            if (r->used) continue;
++            if (r->cycle >= 0) { r->used = true; continue; }   // part of a dropdown/cycle already shown (e.g. its list area)
++            r->used = true;
++            std::string text;
++            for (Str* s : ls) if (!s->used && s->x >= r->x - 0.002f && s->x < r->x + r->w && s->y >= r->y - lh * 0.5f && s->y < r->y + r->h) {
++                text += (text.empty() ? "" : " ") + trim(s->t); s->used = true;
++            }
++            MxbuiItem it; it.type = "button"; it.tip = tip; it.r0 = it.r1 = r->idx;
++            it.label = text.empty() ? labelLeftOf(r->x + r->w) : text;
++            if (it.label.empty()) it.label = "...";
++            out.push_back({ r->x, it });
++        }
++        // texts without a control: headings and notes
++        for (Str* s : ls) {
++            if (s->used) continue;
++            s->used = true;
++            MxbuiItem it; it.type = s->font == strong ? "heading" : "note";
++            if (it.type == "heading") it.label = trim(s->t); else it.text = trim(s->t);
++            out.push_back({ s->x, it });
++        }
++        std::stable_sort(out.begin(), out.end(), [](const std::pair<float, MxbuiItem>& a, const std::pair<float, MxbuiItem>& b) { return a.first < b.first; });
++        for (auto& o : out) items.push_back(std::move(o.second));
++    }
++    // A hidden menu has nothing to draw: the drawing is decided by the HUD's base visibility, so the quads and texts
++    // built for reading would show up over the game. Drop them; the click regions stay (they are dispatched).
++    if (!vis) { m_quads.clear(); clearStrings(); }
++    return items;
++}
++
++std::string SettingsHud::mxbuiDescribe(bool withItems) {
++    using nlohmann::json;
++    json d;
++    json pages = json::array();
++    std::string group;
++    for (const TabDescriptor* t = s_tabRegistry; t->tabId != TAB_COUNT && (t->name || t->tabId < 0); ++t) {
++        if (t->tabId == TAB_SECTION_GLOBAL) { group = I18n::tr("Global"); continue; }
++        if (t->tabId == TAB_SECTION_PROFILE) { group = I18n::tr("Profile"); continue; }
++        if (t->tabId == TAB_GROUP) { if (t->name) group = I18n::tr(t->name); continue; }
++        if (t->tabId < 0 || !t->name || t->hidden || !isTabAvailable(t->tabId)) continue;
++        std::string label = I18n::tr(t->name);   // converted below (u8)
++        if (t->badge) label += std::string(" ") + I18n::tr(t->badge);
++        json p = { { "id", t->name }, { "label", u8(label) } };
++        if (!group.empty()) p["group"] = u8(group);
++        if (t->tooltipId) { const char* tt = TooltipManager::getInstance().getTabTooltip(t->tooltipId); if (tt && *tt) p["tooltip"] = u8(I18n::tr(tt)); }
++        pages.push_back(p);
++    }
++    d["pages"] = pages;
++    const TabDescriptor* active = findTabDescriptor(m_activeTab);
++    if (active && active->name) d["page"] = active->name;
++    json items = json::array();
++    if (withItems) {
++        const std::vector<MxbuiItem> list = mxbuiCapture(-1);
++        for (size_t i = 0; i < list.size(); ++i) {
++            const MxbuiItem& it = list[i];
++            json j = { { "type", it.type }, { "id", "i" + std::to_string(i) } };
++            if (!it.label.empty()) j["label"] = u8(it.label);
++            if (!it.tip.empty()) j["tooltip"] = u8(it.tip);
++            if (it.type == "note") j["text"] = u8(it.text);
++            else if (it.type == "toggle") j["value"] = it.value != 0;
++            else if (it.type == "choice") { j["value"] = it.value; json o = json::array(); for (const std::string& s : it.options) o.push_back(u8(s)); j["options"] = o; }
++            else if (it.type == "stepper") j["text"] = u8(it.text);
++            items.push_back(j);
++        }
++    }
++    d["items"] = items;
++    json profiles = json::array();
++    for (int p = 0; p < static_cast<int>(ProfileType::COUNT); ++p) profiles.push_back(u8(I18n::tr(ProfileManager::getProfileName(static_cast<ProfileType>(p)))));
++    d["profiles"] = { { "label", u8(I18n::tr("Profile")) }, { "list", profiles }, { "active", static_cast<int>(ProfileManager::getInstance().getActiveProfile()) } };
++    d["actions"] = json::array({ { { "id", "reset_tab" }, { "label", u8(std::string(I18n::tr("Reset")) + " " + (active && active->name ? I18n::tr(active->name) : "")) } } });
++    d["status"] = "Saved automatically by the plugin";
++    return d.dump(-1, ' ', false, json::error_handler_t::replace);
++}
++
++std::string SettingsHud::mxbuiHandle(const char* eventJson) {
++    using nlohmann::json;
++    try {
++        const json ev = json::parse(eventJson ? eventJson : "{}");
++        const std::string type = ev.value("type", "");
++        if (type == "open" || type == "page") {
++            const std::string page = ev.value("page", "");
++            if (!page.empty()) setActiveTabByName(page.c_str());
++        } else if (type == "preview") {
++            // the floating window (riding) shows our settings over the game: our own menu steps aside meanwhile,
++            // and comes back if it was open
++            m_mxbuiPreview = ev.value("on", false);
++            if (m_mxbuiPreview && m_bVisible) { m_mxbuiHidMenu = true; hide(); }
++            else if (!m_mxbuiPreview && m_mxbuiHidMenu) { m_mxbuiHidMenu = false; show(); }
++            const std::string page = ev.value("page", "");
++            if (!page.empty()) setActiveTabByName(page.c_str());
++        } else if (type == "close") {
++            // nothing to do: MXBMRP3 saves on change (auto-save) and at shutdown
++        } else if (type == "profile") {
++            const int i = ev.value("index", -1);
++            if (i >= 0 && i < static_cast<int>(ProfileType::COUNT)) SettingsManager::getInstance().switchProfile(HudManager::getInstance(), static_cast<ProfileType>(i));
++        } else if (type == "action") {
++            if (ev.value("id", "") == "reset_tab") resetCurrentTab();
++        } else if (type == "set" || type == "step" || type == "press") {
++            const std::string id = ev.value("id", "");
++            const std::vector<MxbuiItem> list = mxbuiCapture(-1);   // the regions as they are now
++            const size_t k = id.size() > 1 && id[0] == 'i' ? static_cast<size_t>(std::atoi(id.c_str() + 1)) : list.size();
++            if (k < list.size()) {
++                const MxbuiItem& it = list[k];
++                const auto fire = [&](int idx) { if (idx >= 0 && idx < static_cast<int>(m_clickRegions.size())) { const ClickRegion copy = m_clickRegions[idx]; dispatchRegion(copy); } };
++                if (type == "step") fire(ev.value("dir", 1) > 0 ? it.r1 : it.r0);
++                else if (type == "press") fire(it.r0);
++                else if (it.type == "toggle") { const bool want = ev.value("value", false); if (want != (it.value != 0)) fire(it.r1); }
++                else if (it.type == "choice" && !it.options.empty()) {
++                    const int n = static_cast<int>(it.options.size()), want = ev.value("value", it.value);
++                    const ClickRegion base = m_clickRegions[it.r1];
++                    ClickRegion up = base;
++                    if (up.type == ClickRegion::DROPDOWN) up.type = ClickRegion::CYCLE_UP;   // a dropdown steps like its arrows
++                    for (int s = ((want - it.value) % n + n) % n; s > 0; --s) dispatchRegion(up);
++                }
++            }
++        }
++    if (m_mxbuiPreview && m_bVisible) { m_mxbuiHidMenu = true; hide(); }   // opened meanwhile (e.g. its welcome notice): aside again
++    } catch (const std::exception&) {
++        // a malformed event changes nothing; the page shows the current state again
++    }
++    return mxbuiDescribe(true);
++}
+diff --git a/mxbmrp3/vendor/mxbui/mxbui_plugin_api.h b/mxbmrp3/vendor/mxbui/mxbui_plugin_api.h
+new file mode 100644
+index 0000000..5e0c007
+--- /dev/null
++++ b/mxbmrp3/vendor/mxbui/mxbui_plugin_api.h
+@@ -0,0 +1,187 @@
++/*
++ * mxbui_plugin_api.h - settings interface of MX Bikes HTML-UI for other plugins
++ *
++ * Other MX Bikes plugins (.dlo) can put their settings into the game's Settings, page "Plugins" (a dropdown chooses
++ * the plugin, its pages are listed on the left, its settings on the right - drawn with the game's own controls in the
++ * active theme). The plugin stays the owner of its settings: it describes them (JSON), HTML-UI shows them and sends
++ * back what the player did; the plugin applies it, saves it where and how it wants, and describes the new state.
++ *
++ * Header only, plain C (C++ welcome). No link dependency: if HTML-UI is not installed, MXBUI_Load() returns NULL and
++ * your plugin simply keeps its own menu. Recommended: keep your own menu AND offer the settings here (players without
++ * HTML-UI notice nothing); you may also hide your menu when HTML-UI is there, or ship none and require HTML-UI. Full reference: MXBIKES-HTMLUI-DEVELOPER.md, "Settings of other plugins".
++ *
++ *   static const MXBUI_Api* ui; static int uiHandle;
++ *   static void OnUiEvent(int h, const char* ev, void* user) {      // called by HTML-UI on the game thread, also in the menus
++ *       HandleEvent(ev);                                            // {"type":"set","id":"scale","value":1.2} ...
++ *       ui->Publish(h, BuildJson());                                // describe the new state
++ *   }
++ *   // in Startup():
++ *   if ((ui = MXBUI_Load()) != NULL && (uiHandle = ui->Register("myplugin", "My Plugin", "1.2.0", "Me")) > 0) {
++ *       ui->SetCallback(uiHandle, OnUiEvent, NULL);
++ *       ui->Publish(uiHandle, BuildJson());
++ *   }
++ *   // whenever your settings change by other means (hotkeys, your own menu): ui->Publish(uiHandle, BuildJson());
++ *   // in Shutdown(): if (ui) ui->Unregister(uiHandle);
++ * Version badge (Ctrl+V in the game): HTML-UI shows "<game version> - <plugins> - MXB-UI x.y.z". Your plugin appears
++ * there with the name and version you pass to Register() - nothing else to do. A plugin without settings can name
++ * itself in one line instead (no Register needed):   MXBUI_PLUGIN_INFO("My Plugin", "1.2.0", "Me");
++ * Without either, HTML-UI reads the Windows version resource of your .dlo (ProductName + ProductVersion), if it has one.
++ *
++ * The game calls plugins only while riding - in the menus HTML-UI's callback is the way to get the player's actions.
++ * Without a callback, Poll() returns the events instead (e.g. from your own thread or RunTick).
++ * Decide your Startup() result before registering: a plugin that returns -1 is unloaded by the game, so register only
++ * when you return 0 or more. A module that set a callback stays loaded until the game exits. There is no "close" event
++ * when the game exits - save in Shutdown() too.
++ *
++ * ---- Description (Publish), UTF-8 JSON -----------------------------------------------------------------------------
++ * {
++ *   "pages": [                                   // the plugin's pages (left list), in order
++ *     { "id": "general", "label": "General", "group": "Basics",   // group: optional heading in the list
++ *       "items": [ ... ] },                      // items: optional - see "page" below
++ *     ...
++ *   ],
++ *   "page": "general",                           // optional: the page the "items" below belong to (lazy plugins)
++ *   "items": [ ... ],                            // optional: items of "page" (send only the page that is shown)
++ *   "profiles": { "label": "Profile", "list": ["Practice", "Race"], "active": 0 },   // optional preset/profile chooser
++ *   "actions": [ { "id": "reset_page", "label": "Reset page" }, { "id": "save", "label": "Save" } ],  // footer buttons
++ *   "status": "Saved to mxbmrp3_settings.ini"    // optional one-line status (bottom)
++ * }
++ * Items (all: "id" unique within the plugin, "label", optional "tooltip", "enabled": false = greyed out,
++ *        "modified": true = differs from the default - marked in the list):
++ *   { "type": "heading", "label": "Display" }
++ *   { "type": "note", "text": "Long text, wrapped" }
++ *   { "type": "toggle", "id": "title", "label": "Show title", "value": true }
++ *   { "type": "choice", "id": "mode", "label": "Mode", "value": 1, "options": ["Off", "Compact", "Full"] }
++ *          2 options or "style":"arrows" -> arrows (< value >), else a dropdown
++ *   { "type": "number", "id": "scale", "label": "Scale", "value": 1.0, "min": 0.5, "max": 3, "step": 0.05,
++ *     "text": "1.00x", "slider": true }      // text = how the value is shown; slider: true = slider, else arrows
++ *   { "type": "stepper", "id": "freeze", "label": "Freeze", "text": "5 s" }   // only < > - the plugin decides the steps
++ *   { "type": "text", "id": "name", "label": "Name", "value": "abc", "maxlen": 32 }
++ *   { "type": "color", "id": "accent", "label": "Accent", "value": "#ff8800", "palette": ["#ff8800", "#00ff00"] }
++ *   { "type": "key", "id": "toggle_key", "label": "Show/hide", "text": "F5" }  // click -> the player presses a keyboard key
++ *   { "type": "button", "id": "reset", "label": "Reset everything", "confirm": "Really reset?" }
++ *   { "type": "link", "id": "docs", "label": "Documentation", "text": "github.com/..." }   // press event; open it yourself
++ *
++ * ---- Events (Poll), UTF-8 JSON, one per call ------------------------------------------------------------------------
++ *   {"type":"open","page":"general"}   your plugin was chosen / the Plugins page or floating window opened (your last
++ *                                      description is sent again by itself; lazy plugins publish the items of "page")
++ *   {"type":"close"}                   the page or window was left, or another plugin was chosen (a good moment to save)
++ *   {"type":"page","page":"radar"}     the player opened another page of yours (lazy plugins: publish its items)
++ *   {"type":"set","id":"mode","value":2}         toggle (true/false), choice (index), number (value), text, color ("#rrggbb")
++ *   {"type":"step","id":"freeze","dir":1}        stepper / number without slider: one step up (1) or down (-1)
++ *   {"type":"press","id":"reset"}                button / link
++ *   {"type":"bind","id":"toggle_key","key":"F5","vk":116}   key: the key the player pressed (Esc cancels = no event)
++ *   {"type":"profile","index":1}                 profile chooser
++ *   {"type":"action","id":"reset_page","page":"general"}   footer button
++ *   {"type":"preview","on":true,"page":"radar"}   the floating window (riding, see below) shows this page: show the HUD it
++ *                                    configures even if it is switched off, so the player sees the changes; "on":false = back to normal
++ *                                    (order: open, preview on ... preview off, close - also when switching plugins in the window)
++ *
++ * Floating window: while riding the player opens the settings as a small window over the game (key, default F8, or
++ * "Plugin settings" in the pause menu). The game keeps running and drawing, your HUD changes live with every event.
++ *
++ * Rules: Publish whenever your state changed (also after your own hotkeys) - the page always shows your last
++ * description (toggles and arrows send the value next to the one you published last). Keep ids stable. Strings are
++ * shown as text (no HTML). A description must be smaller than 2 MiB (a larger one is ignored, the previous stays);
++ * at most 256 events wait per plugin (more are dropped). All functions are cheap and may be called from any thread;
++ * the callback always runs on the game thread.
++ */
++#ifndef MXBUI_PLUGIN_API_H
++#define MXBUI_PLUGIN_API_H
++
++#ifdef _WIN32
++#include <windows.h>
++#include <string.h>
++#endif
++
++#define MXBUI_API_VERSION 1
++
++/* Event callback: h = your handle, event = JSON (below "Events"), user = your pointer from SetCallback. */
++typedef void (*MXBUI_EventFn)(int h, const char* event, void* user);
++
++typedef struct MXBUI_Api {
++    int version;                                            /* MXBUI_API_VERSION of HTML-UI */
++    /* id: [a-z0-9_-]{1,32}, unique per plugin; name/version/author (UTF-8, cut to 64/32/64 bytes, empty name = id):
++       shown in the plugin dropdown and the version badge. Returns a handle > 0, or 0 on an invalid id.
++       Registering the same id again returns the same handle and updates name/version/author. */
++    int (*Register)(const char* id, const char* name, const char* version, const char* author);
++    /* The current description (JSON above). Replaces the previous one; the page updates within a frame. */
++    void (*Publish)(int handle, const char* json);
++    /* Next event (JSON above) into buf: returns its length, 0 = no event, -n = buf too small (need n bytes including the
++       terminating 0; the event stays). */
++    int (*Poll)(int handle, char* buf, int size);
++    /* 1 while the Plugins page or the floating window shows this plugin (build expensive descriptions only then). */
++    int (*IsShown)(int handle);
++    void (*Unregister)(int handle);
++    /* Events are delivered by calling fn (on the game thread, once per frame at most 64) instead of being queued for
++       Poll(). fn = NULL: back to Poll(). You may call Publish() inside fn. */
++    void (*SetCallback)(int handle, MXBUI_EventFn fn, void* user);
++} MXBUI_Api;
++
++typedef const MXBUI_Api* (*MXBUI_GetApiFn)(int version);
++
++/* Name and version of a plugin for the version badge, without Register(): MXBUI_PLUGIN_INFO("My Plugin", "1.2.0", "Me");
++   at file level in one source file. It exports MXBUI_PluginInfoData, which HTML-UI looks for in every loaded .dlo. */
++typedef struct MXBUI_PluginInfo {
++    int size;                 /* sizeof(MXBUI_PluginInfo) */
++    const char* name;
++    const char* version;
++    const char* author;
++} MXBUI_PluginInfo;
++#ifdef __cplusplus
++#define MXBUI_PLUGIN_INFO(name, version, author) \
++    extern "C" __declspec(dllexport) const MXBUI_PluginInfo MXBUI_PluginInfoData = { sizeof(MXBUI_PluginInfo), name, version, author }
++#else
++#define MXBUI_PLUGIN_INFO(name, version, author) \
++    __declspec(dllexport) const MXBUI_PluginInfo MXBUI_PluginInfoData = { sizeof(MXBUI_PluginInfo), name, version, author }
++#endif
++
++#ifdef _WIN32
++/* Finds HTML-UI in the game process; if the game has not loaded it yet (plugins load in any order), loads it from the
++   game's plugins folder (the game then uses the same module). NULL = not installed / too old. */
++static inline const MXBUI_Api* MXBUI_Load(void) {
++    HMODULE m = GetModuleHandleA("mxb_htmlui.dlo");
++    if (!m && GetFileAttributesA("plugins\\mxb_htmlui.dlo") != INVALID_FILE_ATTRIBUTES) m = LoadLibraryA("plugins\\mxb_htmlui.dlo");
++    MXBUI_GetApiFn get;
++    const MXBUI_Api* api;
++    if (!m) return NULL;
++    get = (MXBUI_GetApiFn)(void*)GetProcAddress(m, "MXBUI_GetApi");
++    if (!get) return NULL;
++    api = get(MXBUI_API_VERSION);
++    return (api && api->version >= MXBUI_API_VERSION) ? api : NULL;
++}
++
++/* Folders - the layout MXBMRP3 uses, so all plugins look alike:
++     MXBUI_DataDir: <folder of your .dlo>\<name>_data\  what your installation brings (textures, fonts, defaults ...);
++                    HTML-UI: plugins\mxb-ui_data\. Read it; the game may not be allowed to write there (C:\Program Files).
++     MXBUI_UserDir: <savePath>\<name>\                  what the player changes (settings.ini, profiles, logs ...);
++                    HTML-UI: <savePath>\mxb-ui\settings.ini. savePath = what the game passed to your Startup()
++                    (Documents\PiBoSo\MX Bikes\): per Windows user, writable, kept on reinstall and Steam's file check.
++   Both work without HTML-UI, return out (with a trailing backslash) or NULL (size below 16 or the path does not fit -
++   give them MAX_PATH characters); MXBUI_UserDir creates the folder. */
++static inline char* MXBUI_DataDir(const char* name, char* out, size_t size) {
++    HMODULE self = NULL; DWORD n; char* slash; size_t b;
++    if (!name || !*name || !out || size < 16) return NULL;
++    if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)(void*)&MXBUI_DataDir, &self)) return NULL;
++    n = GetModuleFileNameA(self, out, (DWORD)size);
++    if (n == 0 || n >= size || (slash = strrchr(out, '\\')) == NULL) return NULL;
++    b = strlen(name);
++    if ((size_t)(slash - out) + 1 + b + 7 > size) return NULL;                    /* "\" + name + "_data\" + NUL */
++    memcpy(slash + 1, name, b); memcpy(slash + 1 + b, "_data\\", 7);
++    return out;
++}
++static inline char* MXBUI_UserDir(const char* savePath, const char* name, char* out, size_t size) {
++    size_t a, b, c;
++    if (!savePath || !name || !*name || !out) return NULL;
++    a = strlen(savePath); b = strlen(name);
++    c = a + ((a && savePath[a - 1] != '\\' && savePath[a - 1] != '/') ? 1 : 0);   /* save path + separator */
++    if (c + b + 2 > size) return NULL;
++    memcpy(out, savePath, a); if (c > a) out[a] = '\\';
++    memcpy(out + c, name, b); out[c + b] = 0;
++    CreateDirectoryA(out, NULL);
++    out[c + b] = '\\'; out[c + b + 1] = 0;
++    return out;
++}
++#endif
++
++#endif /* MXBUI_PLUGIN_API_H */

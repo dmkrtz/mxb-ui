@@ -1,0 +1,9 @@
+<!-- Popup template: the one look of every small dialog (exit, errors, questions, "press a key", update ...).
+     Areas: mx-slot="box" (the dialog), "title" (top line), "text" (message lines), "buttons" (the button row).
+     Copy into your theme (themes/<name>/popup.html) to change the structure; for colours, sizes and spacing the
+     --modal-* variables in theme.css are enough (themes/README.md, "Popups"). -->
+<div class="pop-box" mx-slot="box">
+  <div class="pop-title" mx-slot="title"></div>
+  <div class="pop-text" mx-slot="text"></div>
+  <div class="pop-buttons" mx-slot="buttons"></div>
+</div>

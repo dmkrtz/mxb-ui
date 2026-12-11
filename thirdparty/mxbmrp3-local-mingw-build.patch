@@ -1,0 +1,21 @@
+﻿diff --git a/mxbmrp3/CMakeLists.txt b/mxbmrp3/CMakeLists.txt
+index 86362c4..dabeea3 100644
+--- a/mxbmrp3/CMakeLists.txt
++++ b/mxbmrp3/CMakeLists.txt
+@@ -342,8 +342,16 @@ if(MXBMRP3_TEST_BUILD)
+         # plugins folder, which no headless run has. Test-build only; nothing
+         # shipping reads it.
+         "MXB_REPO_DATA_DIR=\"Z:${CMAKE_SOURCE_DIR}/mxbmrp3_data\"")
++    # mxbui fork: the case-only shim recurses on a case-insensitive file system (native Windows build)
++    if(CMAKE_HOST_WIN32)
++        target_compile_definitions(mxbmrp3_test PRIVATE _WIN32_WINNT=0x0A00)   # httplib needs Windows 10 APIs
++        target_compile_options(mxbmrp3_test PRIVATE -Wno-error)   # newer gcc warns more; upstream CI pins its own
++        set_target_properties(mxbmrp3_test PROPERTIES OUTPUT_NAME mxbmrp3)   # demo build for MX Bikes: the plugin's own file name
++    endif()
++    if(NOT CMAKE_HOST_WIN32)
+     target_include_directories(mxbmrp3_test PRIVATE
+         ${CMAKE_SOURCE_DIR}/tests/integration/shim)
++    endif()
+     # The harness .exes are built into tests/integration/build/ and load the DLL
+     # by bare name from their own directory, so it has to land beside them. Every
+     # runner script (run_tests / run_fuzz / run_perf / ...) assumes this path.

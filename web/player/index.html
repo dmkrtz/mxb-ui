@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- MXB-UI music player (optional module "Music"): runs in an iframe on https://mxbplayer.example - an origin of its own,
+     so YouTube's scripts in here never reach the page's channel to the plugin. Talks to the page (https://mxbui.example)
+     only through postMessage, see player.js. -->
+<html><head><meta charset="utf-8"><title>MXB-UI player</title>
+<style>html, body { margin: 0; background: #000; overflow: hidden; } #yt-host { width: 320px; height: 320px; }</style>
+</head><body>
+<audio id="audio" preload="auto"></audio>
+<div id="yt-host"></div>
+<script src="player.js"></script>
+</body></html>

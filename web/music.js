@@ -1,0 +1,127 @@
+/* MXB-UI music (optional module "Music", page side): between the plugin and the player iframe (web/player/, on its own
+ * origin https://mxbplayer.example - YouTube's scripts run there, never in this page), and the "Now playing" note:
+ * the own dialog idd_mxbui_nowplaying (nowplaying-dialog.js, bottom right, styled by the theme) with Prev / Play-Pause /
+ * Next and "Settings" (opens the F8 menu on MXB-UI's page "Music").
+ *   from the plugin: {"type":"music","lib":[{name,tracks}]}  the music folder
+ *                    {"type":"music","cmd":...}              play / start / toggle / next / ... (to the player)
+ *                    {"type":"music","np":{title,artist,playing,src}}   a new song of Spotify / YouTube in Edge
+ *   to the plugin:   "music\t{json}"                          the player's state; {"cmd":"toggle"|"next"|"prev"} buttons
+ */
+(function (root) {
+  "use strict";
+  var PLAYER = "https://mxbplayer.example";
+  var frame = null, ready = false, pending = [], lib = [], popup = true, lastKey = "";
+  var np = null, npUntil = 0, npTimer = 0, rerender = function () {};
+  function send(s) { if (root.chrome && root.chrome.webview) root.chrome.webview.postMessage(s); }
+  function player() {
+    if (frame) return frame;
+    frame = document.createElement("iframe");
+    frame.id = "mx-player";
+    frame.setAttribute("allow", "autoplay; encrypted-media");
+    frame.style.cssText = "position:fixed;left:-10000px;top:0;width:340px;height:340px;border:0;opacity:0;pointer-events:none";
+    frame.src = PLAYER + "/player/index.html";
+    document.body.appendChild(frame);
+    return frame;
+  }
+  function toPlayer(c) {
+    player();
+    if (!ready) { pending.push(c); return; }
+    frame.contentWindow.postMessage(c, PLAYER);
+  }
+  // ---- "Now playing": a new song shows it for a while (longer while the mouse is on it); while shown, its time runs on
+  var SHOW_MS = /[?&]selftest/.test(location.search) ? 30000 : 7000;   // (self-test: its steps take ~9 s each)
+  function hovered() { return !!document.querySelector('.g-dlg[data-name="idd_mxbui_nowplaying" i]:hover'); }
+  function schedule() {
+    clearTimeout(npTimer);
+    npTimer = setTimeout(function tick() {
+      if (!np || !np.shown) return;
+      if (Date.now() < npUntil || hovered()) { if (np.playing) rerender(); npTimer = setTimeout(tick, 1000); return; }
+      np.shown = false; rerender();
+    }, 1000);
+  }
+  function now() {   // the song's time now (between the reports counted on)
+    if (!np) return 0;
+    return Math.min(np.d || 0, (np.t || 0) + (np.playing && np.at ? (Date.now() - np.at) / 1000 : 0));
+  }
+  var covers = {};   // own files: track -> cover (from the plugin: the file's own picture or the folder's cover.jpg)
+  function coverOf(s) {
+    if (s.cover) return s.cover;
+    if (s.src === "youtube" && s.id) return "https://i.ytimg.com/vi/" + encodeURIComponent(s.id) + "/mqdefault.jpg";
+    if (s.src === "local" && s.id) {
+      if (covers[s.id] === undefined) { covers[s.id] = ""; send("music\t" + JSON.stringify({ cmd: "cover", id: s.id })); }
+      return covers[s.id];
+    }
+    return np && np.id === s.id ? np.cover : "";
+  }
+  function onState(s) {
+    if (!s.title) return;
+    var key = (s.src || "") + "|" + s.title;
+    var isNew = popup && s.playing && key !== lastKey && !document.body.classList.contains("mx-showcase");
+    if (s.playing) lastKey = key;
+    var was = np && np.shown;
+    np = { title: s.title, artist: s.artist || "", playing: s.playing !== false, source: s.src || "", id: s.id || "", cover: coverOf(s),
+           t: s.t != null ? +s.t : now(), d: s.d != null ? +s.d : (np ? np.d : 0), at: Date.now(), shown: was || isNew };
+    if (isNew) { npUntil = Date.now() + SHOW_MS; schedule(); }
+    if (np.shown) rerender();
+  }
+  function onPos(p) {   // Spotify / Edge: the time (every few seconds)
+    if (!np) return;
+    np.t = +p.t || 0; np.d = +p.d || np.d; np.at = Date.now(); if (p.playing != null) np.playing = !!p.playing;
+  }
+  function onAct(name, action, value) {
+    if (name === "mxn_prev" || name === "mxn_next" || name === "mxn_toggle") {
+      send("music\t" + JSON.stringify({ cmd: name.slice(4) }));
+      if (name === "mxn_toggle" && np) { np.t = now(); np.at = Date.now(); np.playing = !np.playing; rerender(); }
+      npUntil = Math.max(npUntil, Date.now() + 4000); schedule();
+      return true;
+    }
+    if (name === "mxn_seek" && action === "set" && np && np.d > 0) {   // the timeline: jump
+      var sec = Math.round(+value / 1000 * np.d);
+      np.t = sec; np.at = Date.now();
+      send("music\t" + JSON.stringify({ cmd: "seek", v: sec }));
+      npUntil = Math.max(npUntil, Date.now() + 4000); schedule();
+      return true;
+    }
+    if (name === "mxn_settings") {
+      if (np) np.shown = false;
+      if (root.MXBPlugins && root.MXBPlugins.openFor) root.MXBPlugins.openFor("mxb-ui", "music");
+      rerender();
+      return true;
+    }
+    return true;
+  }
+  // the dialog for this render (app.js adds it to the own dialogs)
+  function dialogs() {
+    if (!np || !np.shown || !root.MXBNowPlayingDialog) return [];
+    if (root.MXBPlugins && root.MXBPlugins.isFloating() && !root.MXBPlugins.isSide()) return [];
+    var d = root.MXBNowPlayingDialog.build(Object.assign({}, np, { t: now() })); d.onAct = onAct;
+    return [d];
+  }
+  var lastSent = "";
+  window.addEventListener("message", function (e) {
+    if (e.origin !== PLAYER || !e.data || !e.data.mxbPlayer) return;
+    var s = e.data.mxbPlayer;
+    if (s.ready) { ready = true; pending.splice(0).forEach(toPlayer); return; }
+    var n = Object.assign({}, s); delete n.t; delete n.d;   // (the time stays here: the plugin needs no report every second)
+    var j = JSON.stringify(n); if (j !== lastSent || s.edge) { lastSent = j; send("music\t" + j); }
+    if (!s.edge) onState(s);
+  });
+  function listOf(name) { for (var i = 0; i < lib.length; i++) if (lib[i].name === name) return lib[i]; return lib[0] || null; }
+  function msg(m) {
+    if (m.lib) { lib = m.lib; return true; }
+    if (m.np) { onState(m.np); return true; }   // (Spotify / YouTube in Edge: the plugin reports a new song)
+    if (m.pos) { onPos(m.pos); return true; }     // (Spotify / YouTube in Edge: the time)
+    if (m.cover !== undefined && m.for) { covers[m.for] = m.cover; if (np && np.id === m.for) { np.cover = m.cover; if (np.shown) rerender(); } return true; }
+    if (m.ask) return true;                       // (Spotify plays elsewhere: the question is on the settings page)
+    if (!m.cmd) return true;
+    if (m.popup != null && (m.cmd === "play" || m.cmd === "start")) popup = !!m.popup;
+    if (m.cmd === "popup") { popup = !!m.on; if (!popup && np) { np.shown = false; rerender(); } return true; }
+    if (m.cmd === "stop" && np && np.source !== "spotify") { np.shown = false; rerender(); }
+    if (m.cmd === "stop" && !frame) return true;
+    var c = Object.assign({}, m); delete c.type;
+    if ((c.cmd === "play" || c.cmd === "start" || c.cmd === "toggle") && c.src !== "youtube") c.list = listOf(c.local);
+    toPlayer(c);
+    return true;
+  }
+  root.MXBMusic = { msg: msg, dialogs: dialogs, init: function (r) { rerender = r || rerender; } };
+})(typeof window !== "undefined" ? window : globalThis);
