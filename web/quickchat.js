@@ -122,7 +122,7 @@
   // keyboard while the quick chat is open (app.js onKey): arrows = the D-pad, X = auto chat, PgUp / PgDn = its pages, Esc / Backspace = back / close
   function key(vk) {
     if (!open) return false;
-    if (root.MXBPad) root.MXBPad.input("kbd");
+    if (root.MXBPad && vk !== 27) root.MXBPad.input("kbd");   // (Esc only closes: no key prompts for it)
     if (typing) return true;
     if (busy) return true;
     if (vk === 38) press(0); else if (vk === 37) press(1); else if (vk === 39) press(2); else if (vk === 40) press(3);

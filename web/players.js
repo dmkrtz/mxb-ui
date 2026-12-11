@@ -259,7 +259,7 @@
   }
   function key(vk) {   // keys from the plugin while the view is open (app.js onKey)
     if (!open) return false;
-    if (root.MXBPad) root.MXBPad.input("kbd");
+    if (root.MXBPad && vk !== 27) root.MXBPad.input("kbd");   // (Esc only closes: no key prompts for it)
     if (typing) return true;
     if (vk === 38) move(-1); else if (vk === 40) move(1);
     else if (vk === 37) voiceStep(-5); else if (vk === 39) voiceStep(5);
