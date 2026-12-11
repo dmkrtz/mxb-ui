@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.19 - 2026-12-11
+- Best Laps: one click on the Category arrow is one step again. While the game was busy reading the records (seconds per category) the arrow kept repeating - up to 30 steps from one click. Arrow buttons now send the next step only after the game has answered the last one; when the game takes longer than a moment the repeat ends, and clicks meanwhile are dropped instead of queued. Applies to every arrow field of the menus.
+- Safer update while the game runs: the old core now only switches its hooks off instead of freeing them. Before, a game thread that was inside a hook at that very moment could jump into freed memory - a rare crash right after an automatic update.
+
 ### 1.0.18 - 2026-12-11
 - Best Laps: switching the category no longer hangs the game. MXB-UI's rider hook (main menu rider walk / hide) read the bones of every model with a system call on every call of the game's rig update - the game calls it very often there. Now the hook hands calls straight on when nothing is posed, reads the game's objects directly and works out once per model what it is.
 

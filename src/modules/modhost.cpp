@@ -548,10 +548,9 @@ void stop() {
         graphics::release();
         skeleton::stopNativeAnimation();
         MH_DisableHook(MH_ALL_HOOKS);
-        Sleep(20);
-        while (life::g_inside > 0 && GetTickCount64() - t0 < 4000) Sleep(5);
-        MH_Uninitialize();
-        g_hooked = false;
+        // No MH_Uninitialize: it frees the trampolines, and a game thread that is inside a hook at that moment (or returns
+        // through a trampoline) would jump into freed memory - a rare, hard crash. The old core stays loaded anyway, so the
+        // disabled hooks and their trampolines simply stay. (g_hooked stays true: stop() only runs when the core ends.)
     }
     logf("modules stopped (%d threads still running)", (int)life::g_running);
 }

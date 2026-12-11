@@ -150,7 +150,8 @@
     click: function (dlg, item) { snd(dlg, item, "click"); if (window.MXBRetry) window.MXBRetry.click(dlg, item); if (dlg.onAct && dlg.onAct(item, "click") !== false) return; optNote(dlg, item); click(dlg, item); },
     act: function (dlg, item, action, value) {
       snd(dlg, item, action);
-      if (dlg.onAct && dlg.onAct(item, action, value) !== false) return;
+      // (handled on the page itself: counts as answered at once for the hold-to-repeat in widgets.js)
+      if (dlg.onAct && dlg.onAct(item, action, value) !== false) { window.MXB_STATE_N = (window.MXB_STATE_N || 0) + 1; return; }
       optNote(dlg, item);
       send("act\t" + dlg.h + "\t" + item + "\t" + action + "\t" + (value === undefined ? "" : value));
     },
@@ -547,6 +548,8 @@
       if (m.type === "idle") { document.body.classList.add("mx-idle"); return; }   // the plugin freezes the page: empty stage until the next state
       if (m.type === "state") {
           document.body.classList.remove("mx-idle");
+          // (widgets.js repeater: a state arrived = the game has handled the last step)
+          window.MXB_STATE_N = (window.MXB_STATE_N || 0) + 1;
           if (m.seq) paintSeq = m.seq;
           var t0 = performance.now();
           render(m);

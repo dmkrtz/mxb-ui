@@ -179,7 +179,7 @@ int hooked(void* object) {
     const int count=*(const int*)(rig+0x10); char* nodes=*(char* const*)(rig+0x18);
     if(count<1||count>512||!nodes)return original(object);
     const bool master=ownsBoneArray(nodes,count);
-    const char* anchor=nullptr; bool copy=false;
+    const char* anchor=nullptr;
     if(!master) {   // mounted model / rider copy / other: once per object and rig, not per call
         Cls c; bool have=false;
         {std::lock_guard<std::mutex> g(clsMx);auto it=classes.find(object);if(it!=classes.end()&&it->second.rig==rig&&it->second.nodes==nodes&&it->second.count==count){c=it->second;have=true;}}
@@ -192,7 +192,7 @@ int hooked(void* object) {
             }
             std::lock_guard<std::mutex> g(clsMx);if(classes.size()>4096)classes.clear();classes[object]=c;
         }
-        anchor=c.anchor;copy=c.kind==3;
+        anchor=c.anchor;
         if(!c.kind)return original(object);
     }
     if(master)masterObject=object;
