@@ -1,6 +1,6 @@
 // MXB-UI version (x.y.z). Build-Package and the update description read it from here.
 #pragma once
-#define MXBUI_VERSION "1.0.34"
+#define MXBUI_VERSION "1.0.35"
 // Loader version: raised only when mxb_htmlui.dlo itself changes (it cannot update itself in Program Files);
 // an update that needs a newer loader says so in update.json ("min_loader") and is then offered as a full download.
 #define MXBUI_LOADER_VERSION 5   // (5: the data folder mxb_htmlui_data, mxb-ui_data as fallback)
