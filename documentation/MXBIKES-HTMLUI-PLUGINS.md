@@ -1,0 +1,439 @@
+# MXB-UI – For Developers: Plugin API
+
+Put your plugin's settings into the game's own Settings: with MXB-UI installed, players find them under
+**Settings > Plugins**, and while riding they can open them as a **floating window** over the running game and tune a
+HUD live. Everything is drawn with the game's controls in the theme the player uses, and it works with mouse, keyboard
+and gamepad. You add one header file and describe your settings as JSON; MXB-UI draws them and tells you what the
+player did.
+
+Naming: the product is **MXB-UI**; in the game it calls itself **MXB-UI** (version badge, update page).
+Interface version 1 (`MXBUI_API_VERSION`), available since MXB-UI 0.9.0; `MXBUI_PLUGIN_INFO` and the version badge
+since 0.9.3.
+
+![Settings > Plugins with a plugin's settings](img/plugins-all-controls.png)
+
+*Settings > Plugins (theme original-mxbui): plugin dropdown, the plugin's pages on the left, its settings on the right,
+profiles at the top, the plugin's own buttons and status at the bottom. Every control type the interface knows is on
+this page.*
+
+## What you get
+
+* **No UI code.** You describe your settings; MXB-UI draws them in the game's look, in every theme, also themes
+  made later by players (dark theme below).
+* **The game's controls.** Check boxes, arrows, dropdowns, sliders, input fields, key bindings and buttons, with
+  tooltips. Navigation by mouse, keyboard and gamepad comes for free.
+* **Live editing while riding.** The floating window shows your pages and settings over the game (profiles, footer
+  buttons and status stay on the Plugins page); every change reaches your plugin at once, so the player sees your HUD
+  change.
+* **Optional for everyone.** Without MXB-UI your plugin behaves exactly as before - there is no link dependency.
+* **You stay the owner.** Your plugin keeps its values, its file, its defaults, presets and rules. MXB-UI never
+  stores or guesses your settings.
+
+![The same page in the dark theme](img/plugins-all-controls-dark.png)
+
+## How it works
+
+```
+your plugin (.dlo)                    mxb_htmlui.dlo                       the page (HTML)
+------------------                    --------------                       ---------------
+MXBUI_Load() ---------------------->  MXBUI_GetApi()
+Register("myplugin", ...) --------->  plugin list ------------------------> dropdown "Plugin"
+Publish(json) --------------------->  description ------------------------> pages + rows
+OnEvent(h, json)  <----------------   events  <---------------------------- the player clicks
+   apply, save, Publish(json) ----->  new description ------------------->  updated rows
+```
+
+* Your plugin and MXB-UI are both loaded into the game process. `MXBUI_Load()` finds MXB-UI (and loads it from
+  `plugins\` if the game has not yet - plugins load in any order).
+* Events come by **callback on the game thread**, once per frame, **also in the menus** - the game calls plugins only
+  while riding, so this is the way to react on the Settings page.
+* After applying an event you call `Publish()` with your new state; the page updates in the next frame.
+
+## Three ways to use it
+
+1. **Additionally (recommended).** Keep your own settings menu and also offer the settings here. Players without
+   MXB-UI notice nothing; with it they can use either - both change the same values. Publish after changes made in
+   your own menu, so the page stays current.
+2. **Preferred.** If `MXBUI_Load()` succeeds, hide or shorten your own menu (e.g. a hint "Settings > Plugins");
+   without MXB-UI your menu is there as before.
+3. **Exclusively.** Ship no menu of your own and require MXB-UI for changes. Say so in your readme; without
+   MXB-UI your plugin runs with its saved or default settings.
+
+## Quick start (C)
+
+Get the header: `mxbui_plugin_api.h` in the SDK download [mxb-ui-sdk.zip](download/mxb-ui-sdk.zip) (plain C, header
+only). The complete example `mxbui_example.c` there (and its build, `mxbui_example.dlo`) shows every control type, three pages, profiles, footer
+buttons, a status line and its own INI file.
+
+```c
+#include "mxbui_plugin_api.h"
+
+static const MXBUI_Api* ui;
+static int h;
+
+static void OnEvent(int handle, const char* ev, void* user) {
+    /* ev, e.g. {"type":"set","id":"scale","value":1.25} - apply it to your settings, save if you like */
+    ApplyEvent(ev);
+    ui->Publish(handle, DescribeSettings());       /* the new state */
+}
+
+__declspec(dllexport) int Startup(char* savePath) {
+    LoadSettings(savePath);
+    if ((ui = MXBUI_Load()) != NULL && (h = ui->Register("myplugin", "My Plugin", "1.0", "Me")) > 0) {
+        ui->SetCallback(h, OnEvent, NULL);
+        ui->Publish(h, DescribeSettings());
+    }
+    return 0;                                      /* not -1: -1 tells the game to unload your plugin */
+}
+
+__declspec(dllexport) void Shutdown(void) {
+    if (ui) ui->Unregister(h);
+}
+```
+
+`ApplyEvent`, `DescribeSettings` and `LoadSettings` stand for your own code. Your existing plugin already has the
+game's exports; a new plugin needs the complete skeleton below.
+
+### Minimal complete plugin (C++)
+
+Everything the game and MXB-UI need for a plugin that only has settings (tested: built with MSVC-style C++ from this
+page alone, it appears under Settings > Plugins and receives and saves its settings):
+
+```cpp
+#include <string>
+#include "mxbui_plugin_api.h"
+
+static const MXBUI_Api* g_ui = nullptr;
+static int g_h = 0;
+static char g_dir[MAX_PATH];                      // <save path>\myplugin\  - your settings live here
+
+static std::string Describe() { /* build your JSON (see "The description") */ return "{\"pages\":[]}"; }
+static void OnEvent(int h, const char* ev, void*) {
+    try { /* apply ev (see "Events"), save if you like */ } catch (...) {}   // never let an exception leave
+    g_ui->Publish(h, Describe().c_str());                                    // always publish the new state
+}
+
+extern "C" {
+// MX Bikes plugin interface - the game checks these three
+__declspec(dllexport) char* GetModID() { static char id[] = "mxbikes"; return id; }
+__declspec(dllexport) int GetModDataVersion() { return 8; }
+__declspec(dllexport) int GetInterfaceVersion() { return 9; }
+// savePath: the player's save folder (e.g. Documents\PiBoSo\MX Bikes\), with or without a trailing backslash
+__declspec(dllexport) int Startup(char* savePath) {
+    MXBUI_UserDir(savePath, "myplugin", g_dir, sizeof g_dir);       // creates the folder; load your settings from it
+    if ((g_ui = MXBUI_Load()) != nullptr && (g_h = g_ui->Register("myplugin", "My Plugin", "1.0.0", "Me")) > 0) {
+        g_ui->SetCallback(g_h, OnEvent, nullptr);
+        g_ui->Publish(g_h, Describe().c_str());
+    }
+    return 0;                                     // decide this before Register: -1 would make the game unload you
+}
+__declspec(dllexport) void Shutdown() {
+    if (g_ui && g_h > 0) g_ui->Unregister(g_h);  // there is no "close" event when the game exits - save here too
+}
+}
+```
+
+* All other plugin functions of the game (`RunInit`, `RunTelemetry`, `Draw` ...) are optional - export only what you use.
+* `GetModID` returns `char*` in the game's interface (hence the static array). 8 and 9 are the data and interface
+  versions of the current MX Bikes (beta21).
+* In C++ every export needs `extern "C"`, otherwise the names are mangled and the game does not find them.
+* The callback must be a plain function (a free function, a static member or a lambda without captures); no C++
+  exception may leave it - it runs inside MXB-UI's frame.
+* The name for `MXBUI_UserDir` / `MXBUI_DataDir` is your folder name - use your id (MXBMRP3 uses `mxbmrp3`). The
+  file name inside is your choice (`settings.ini`, `<name>_settings.ini` ...). The buffers must hold `MAX_PATH`
+  characters (the helpers return NULL for less than 16).
+* Build it as a 64-bit DLL and name it `<something>.dlo`; with MinGW link statically
+  (`-static -static-libgcc -static-libstdc++`) so it needs no extra DLLs.
+
+A minimal description - one page with a check box and a dropdown:
+
+```json
+{
+  "pages": [ { "id": "general", "label": "General" } ],
+  "page": "general",
+  "items": [
+    { "type": "heading", "label": "Display" },
+    { "type": "toggle", "id": "show", "label": "Show widget", "value": true },
+    { "type": "choice", "id": "mode", "label": "Mode", "value": 1, "options": ["Off", "Compact", "Full"] }
+  ]
+}
+```
+
+The example plugin's page as players see it (theme original):
+
+![The example plugin](img/plugins-example.png)
+
+## Functions
+
+| Function | Purpose |
+|---|---|
+| `MXBUI_Load()` | finds MXB-UI in the game process (loads it from `plugins\` if needed); NULL = not installed / too old |
+| `Register(id, name, version, author)` | id `[a-z0-9_-]{1,32}`, unique; returns a handle > 0, or 0 for an invalid id. Name, version and author (UTF-8, cut to 64/32/64 bytes; empty name = id) appear in the dropdown and the version badge. The same id again returns the same handle and updates name/version/author |
+| `Publish(h, json)` | your current description; replaces the previous one. Must be smaller than 2 MiB (a larger one is ignored, the previous stays). Unchanged JSON costs nothing |
+| `SetCallback(h, fn, user)` | events by callback on the game thread (max. 64 per frame); you may call `Publish` inside |
+| `Poll(h, buf, size)` | alternative to the callback (e.g. from your own thread): next event, 0 = none, -n = buffer too small (n bytes needed including the terminating 0; the event stays) |
+| `IsShown(h)` | 1 while the page or the floating window shows your plugin - build expensive descriptions only then |
+| `Unregister(h)` | in `Shutdown` |
+| `MXBUI_PLUGIN_INFO(name, version, author)` | macro: name/version for the version badge without `Register()` - see "Version badge" |
+| `MXBUI_DataDir(name, ...)` | `<folder of your .dlo>\<name>_data\` - see "Files and folders" |
+| `MXBUI_UserDir(savePath, name, ...)` | `<save path>\<name>\` (created) - see "Files and folders" |
+
+All functions may be called from any thread (they lock internally); your callback always runs on the game thread.
+MXB-UI can replace its own core while the game runs (updates); your handle, callback and last description stay
+valid - the page asks for nothing new, you do not notice it. A module that set a callback stays loaded until the
+game exits (protection against being unloaded with a callback registered).
+
+## Adding it to an existing plugin (step by step)
+
+Typical case: a C++ plugin (MSVC) with its own settings menu and settings file - like MXBMRP3. Nothing of the
+existing menu has to change.
+
+1. **Header.** Copy `mxbui_plugin_api.h` into your project (e.g. `vendor/mxbui/`). It needs only `windows.h`; no
+   library to link. It compiles as C and C++ without warnings.
+2. **A small bridge file** (`mxbui_bridge.cpp`) with three functions:
+   * `start()` - at the end of your `Startup()`, after your settings are loaded: `MXBUI_Load()`, `Register()`,
+     `SetCallback()`, `Publish()`. If `MXBUI_Load()` returns NULL, do nothing - your plugin runs as before.
+   * `stop()` - first thing in `Shutdown()`: `Unregister()`.
+   * `onEvent(h, json, user)` - the callback (game thread): parse the small JSON (a few string searches are enough,
+     see `mxbui_example.c`), apply it **through the same functions your own menu calls** (so every rule, side effect
+     and save stays the same), then `Publish()` the new state.
+3. **Describe your settings.** Build the JSON from your settings data: one `page` per tab of your menu, one item per
+   control (`toggle` for on/off, `choice` with `options` for lists, `number` with `min`/`max`/`step` for values,
+   `key` for hotkeys, `text` for names, `color` for colours, `button` for actions). Use the same `id` your settings
+   file uses, so mapping events back is a lookup. Big plugins send only the shown page (`page` + `items`, `page`
+   event) and check `IsShown()` before building.
+4. **Keep it current.** Call `Publish()` after every change from elsewhere too (your own menu, hotkeys, profile
+   switch). An unchanged JSON is ignored, so publishing generously is cheap.
+5. **Profiles / presets** (optional): `profiles` with your list and the active index; the `profile` event switches.
+   `actions` for "Reset page", "Copy to profile" and the like.
+6. **Floating window** (HUD plugins): on `preview` `on:true` show the HUD of that page even if switched off and
+   hide your own menu; on `on:false` restore both.
+7. **Version badge:** nothing to do - the name and version from `Register()` are used.
+8. **Test:** with MXB-UI (Settings > Plugins, F8 while riding) and once without `mxb_htmlui.dlo` in `plugins\`.
+
+C++ notes: the header's functions are `static inline`; the function pointers in `MXBUI_Api` are plain C calls.
+Strings are UTF-8. The JSON you publish is copied immediately - a temporary `std::string` is fine. Do not call
+`Register()` before your own settings are loaded (the first `Publish()` should already show real values).
+
+Two complete examples: `mxbui_example.c` in the SDK download (`mxb-ui-sdk.zip`) (every control type, profiles, own INI file)
+and the MXBMRP3 case study below (an existing large plugin, connected without describing settings by hand).
+
+## What players see with a controller
+
+Your settings need no extra work for gamepad players: they move with the D-pad, change values with left/right,
+A presses / opens dropdowns, **A on a `text` field opens an on-screen keyboard** (QWERTY/QWERTZ), LB/RB switch pages
+of the game's Settings, B goes back. Xbox and PlayStation pads both work. Keep labels short - they are read from a
+couch.
+
+## The description
+
+```json
+{
+  "pages":    [ { "id": "general", "label": "General", "group": "Basics", "items": [ ... ] } ],
+  "page":     "general",
+  "items":    [ ... ],
+  "profiles": { "label": "Profile", "list": ["Practice", "Race"], "active": 0 },
+  "actions":  [ { "id": "reset_page", "label": "Reset page" }, { "id": "copy", "label": "Copy to other profile" } ],
+  "status":   "Saved to settings.ini"
+}
+```
+
+* `pages` - your pages, listed on the left; `group` puts a heading above a set of pages (like "GLOBAL" / "PROFILE").
+  A page may carry its `items` directly (small plugins), or ...
+* `page` + `items` - ... you send only the items of the page that is shown (big plugins): you get a `page` event
+  when the player opens another page and publish its items then.
+* `profiles` - optional preset/profile chooser at the top (e.g. per session type); you get a `profile` event.
+* `actions` - optional buttons at the bottom (at most 5, each 200-420 units wide as its label needs; what does not fit
+  is left out); you get an `action` event.
+* `status` - optional line at the bottom right, e.g. where and when you saved.
+
+## Controls
+
+All items have `type`, most an `id` (stable, unique in your plugin) and a `label`. Optional on every item:
+`tooltip` (shown after one second), `enabled: false` (greyed out, no events), `modified: true` (marked with `*` -
+the value differs from your default). Unknown types are left out, so newer plugins work with older MXB-UI.
+
+| Type | Fields | Shown as | Event |
+|---|---|---|---|
+| `heading` | `label` | section heading | - |
+| `note` | `text` | grey text, wrapped | - |
+| `toggle` | `value` (bool) | check box | `set`, value true/false |
+| `choice` | `value` (index), `options`, `style:"arrows"` | arrows (2 options or style arrows), else a dropdown | `set`, value = index |
+| `number` | `value`, `min`, `max`, `step`, `text`, `slider` | slider + value text (`slider:true`), else arrows | slider: `set` (value = `min + n * step`, a JSON number - one event per new position while dragged); arrows: `step` ±1 |
+| `stepper` | `text` | arrows around your text - you decide the steps | `step`, dir 1 / -1 |
+| `text` | `value`, `maxlen` | input field (Enter or leaving it sends) | `set`, value = text |
+| `color` | `value` ("#rrggbb"), `palette` | swatch + hex field, or a dropdown of the palette | `set`, value = "#rrggbb" |
+| `key` | `text` | button; click, then the player presses a key (Esc cancels) | `bind`, `key` + `vk` |
+| `button` | `label`, `confirm` | button; with `confirm` (a text, e.g. "reset everything") a second click is needed; empty = none | `press` |
+| `link` | `text` | button with the address - open it yourself | `press` |
+
+## Events
+
+One JSON object per event, compact (`JSON.stringify`: no spaces, keys in the order shown below, numbers as JSON numbers,
+`true`/`false`, strings JSON-escaped - `\"`, `\\`, control characters as `\uXXXX`, other characters as UTF-8).
+Look values up by key (`"id":` can also appear inside a text value, so search for the field that follows the
+`"type"` you expect, or use a small JSON parser):
+
+```json
+{"type":"open","page":"general"}              your plugin was chosen / the page or window opened
+{"type":"close"}                              the page or window was left, or another plugin chosen - a good moment to save
+{"type":"page","page":"radar"}                another page of yours was opened
+{"type":"set","id":"mode","value":2}          toggle, choice, number (slider), text, color
+{"type":"step","id":"freeze","dir":1}         stepper, number without slider
+{"type":"press","id":"reset"}                 button, link
+{"type":"bind","id":"key","key":"F5","vk":116}  key binding
+{"type":"profile","index":1}                  profile chooser
+{"type":"action","id":"reset_page","page":"general"}  footer button
+{"type":"preview","on":true,"page":"radar"}   floating window shows this page (below)
+```
+
+On `open` MXB-UI sends your last description again by itself; you only need to publish if you send pages lazily
+(`page` + `items` for the page named in `open`/`page`). `open.page` is `""` when you have no pages yet. Order:
+opening the floating window sends `open`, then `preview on`; closing sends `preview off`, then `close`; switching to
+another plugin sends `preview off` + `close` to the old one and `open` + `preview on` to the new one.
+
+## Plugin window (live editing while riding, also in the menus)
+
+HUD plugins draw only on the track, so there the settings open as a small window over the running game: key `F8`
+(players can change it: `plugins_key` in `htmlui.ini`) or "Plugin settings" under the pause menu. It shows a plugin
+dropdown, your pages (tabs, or a dropdown for many pages) and your rows (no profile chooser, footer buttons or status). The
+window is the same in the menus and while riding: it docks to the right edge or floats (Dock / Undock; moved by its title,
+resized at its corner). While riding the rest of the interface is hidden. The game keeps running and gets all input except where the
+mouse is over the window. Every change reaches your plugin at once - your HUD updates while the player watches.
+
+![Pause menu with the button "Plugin settings"](img/pause-menu-button.png)
+
+![The floating window](img/floating-window.png)
+
+![The floating window in the game, over the cockpit view](img/floating-window-ingame.png)
+
+*In the game (test machine, small window): MXBMRP3's settings over the track.*
+
+The event `preview` (`on`, `page`) tells you which page the window shows. Use it to show the HUD that page configures
+even if the player has switched it off, and to hide your own settings menu while the window is open - then hide or
+restore again with `"on":false`.
+
+## Details and limits
+
+What the page does exactly - useful when something behaves unexpectedly:
+
+* **Always publish after an event.** Toggles send the opposite of the value you published last, arrows of a `choice`
+  the next/previous index (wrapping). Without a new `Publish()` a second click sends the same value again.
+* **Invalid JSON** is not shown; the page then shows `Invalid description: <error>` as your status line.
+* **`page` and `items`:** small plugins put `items` into each page and leave `page` out. The first time, the page
+  named in `page` is shown (else your first page); after that the player's choice stays - `page` does not switch it.
+  Top-level `items` with a `page` other than the shown one are not displayed; without `page` they belong to every page. Page `label` defaults to `id`;
+  `group` headings are shown in capitals whenever the group changes from the previous page (keep a group's pages
+  together); clicking a heading opens its first page.
+* **Events queue** per plugin, at most 256 (more are dropped) - also for a plugin that neither sets a callback nor polls.
+* **`toggle`** sends `true`/`false`. **`choice`** with more than 2 options is a dropdown (no search), 1-2 options or
+  `style:"arrows"` are arrows; an out-of-range `value` is shown clamped.
+* **`number`:** a slider needs `slider:true`, `max > min` and `step > 0`, else arrows. The slider has at most 1000
+  positions (`min + position * step`, so keep `(max - min) / step` <= 1000). With arrows only `step` +1/-1 events come -
+  clamp to your range yourself. `text` defaults to the value.
+* **`text`:** `maxlen` defaults to 99; `set` comes on Enter and when the field is left (also if unchanged).
+* **`color`:** `value` must be `#rrggbb` (else `#000000` is shown). The hex field sends lowercase; a `palette` pick
+  sends your palette string as written (palette matching is case-sensitive).
+* **`key`:** a keyboard key (no gamepad buttons, no combinations); `key` is a name like `F5`, `Num5`, `Ctrl`, `Space`,
+  `A`; `vk` the key code (the Windows virtual key for normal keys). Esc cancels without an event.
+* **`button`** with `confirm` (a text): the first click shows "Click again: <confirm>" for 4 s. **`link`**: the button
+  shows `text` (or `label`); open the address yourself.
+* All texts are shown as text, never as HTML. Tooltips appear after one second.
+
+## Version badge (Ctrl+V)
+
+The game shows its version bottom right when the player presses Ctrl+V. In the HTML menus MXB-UI extends it to
+`<game version> - <plugins> - MXB-UI x.y.z`. Your plugin appears there in one of three ways - use what you already
+have, nothing is declared twice:
+
+| You have | What appears | Code |
+|---|---|---|
+| settings via `Register()` | the name and version you pass there; MXB-UI notes your module, so you are listed once | nothing extra |
+| no settings | name and version from one line | `MXBUI_PLUGIN_INFO("My Plugin", "1.2.0", "Me");` at file level |
+| neither | the Windows version resource of your `.dlo` (ProductName + ProductVersion), if it has one | your `.rc` file |
+
+If ProductVersion is empty, FileVersion is used. Only `.dlo` files directly in `plugins\` count. Plugins without any of
+these are left out. While riding the game's own badge (game version only) stays.
+
+![Version badge with MXBMRP3, Settings > Plugins](img/version-badge-mxbmrp3.png)
+
+## Files and folders
+
+Use the layout MXBMRP3 uses, so all plugins look alike:
+
+| Where | What | Helper |
+|---|---|---|
+| `<game>\plugins\<name>_data\` | what your installation brings: textures, fonts, defaults | `MXBUI_DataDir(name, ...)` |
+| `<save path>\<name>\` (`Documents\PiBoSo\MX Bikes\<name>\`) | what the player changes: settings, profiles, logs | `MXBUI_UserDir(savePath, name, ...)` |
+
+The save path is what the game passes to your `Startup()`. It belongs to the Windows user, is writable without admin
+rights (the game folder under `C:\Program Files` is not) and survives a reinstall or Steam's file check. MXB-UI itself
+keeps `plugins\mxb_htmlui_data\` and `Documents\PiBoSo\MX Bikes\mxb-ui\settings.ini`.
+
+What MXBMRP3 (a plugin with several hundred settings) taught us about storing settings:
+
+* one INI file, one section per area; profiles as override sections that only contain what differs from the base;
+* defaults captured once at start - "reset" replays them through the same code that loads the file;
+* every value parsed defensively (players edit the file by hand), unknown keys ignored;
+* save on `close` / on change (auto-save), not every frame.
+
+## Rules for performance
+
+MXB-UI must not cost the game anything (measured: about 0.03 ms per frame while riding, the HTML layer is frozen
+there). Help keep it that way:
+
+* Publish only when something changed - an unchanged JSON is ignored, but building it costs your time.
+* Big plugins: send only the items of the shown page (`page` + `items`), and use `IsShown()` to skip building the
+  description while nobody looks.
+* Do no file I/O in the event callback per event if the player drags a slider - save on `close` or with a short delay.
+* Never block in the callback: it runs in the game's frame.
+
+## Testing your integration
+
+* **Without the game:** open the UI editor's runtime with `?plugins-demo` for a demo plugin, or
+  `?plugins-file=<url of your JSON>` to see your own description in all themes (read only).
+* **In the game:** with `devtools=1` in `htmlui.ini`, MXB-UI writes your last description to
+  `%LOCALAPPDATA%\MXBikesHtmlUI\plugin-<id>.json`, and `perf=1` logs what the interface costs per frame.
+* **Your plugin must load without MXB-UI:** test once with `mxb_htmlui.dlo` removed.
+* `MXBUI_Load()` loads MXB-UI by the relative path `plugins\mxb_htmlui.dlo` if it is not loaded yet - the game's
+  working directory is its folder, so this works in the game; in your own test host set the working directory.
+
+## Case study: MXBMRP3
+
+MXBMRP3 by thomas4f is the largest MX Bikes HUD plugin: 33 pages of settings, profiles per session type, its own
+in-game menu. As a proof of concept we connected it to this interface **without describing a single setting by hand**:
+
+![MXBMRP3 on the Plugins page](img/plugins-mxbmrp3.png)
+
+![MXBMRP3 on the Plugins page, dark-mxbui theme](img/plugins-mxbmrp3-dark.png)
+
+How (about 500 added lines, no line of MXBMRP3's logic changed):
+
+* MXBMRP3 draws its menu with one layout helper. A page is rebuilt off-screen exactly as the menu would draw it;
+  its texts and click regions are grouped into lines and read back: `<` value `>` with two regions becomes a check
+  box (On/Off), a dropdown with the real option names (cycle with names), or arrows; other regions become buttons;
+  texts become headings and notes.
+* The player's actions dispatch the very same click regions as a mouse click in MXBMRP3's own menu, so every rule,
+  side effect, profile override and auto-save behaves identically. Tested in the game: a check box clicked on the
+  Plugins page was saved by MXBMRP3 itself, as a profile override.
+* Its page list, groups, profiles and "Reset <page>" come from MXBMRP3's tab registry.
+
+A native integration would describe the settings directly where its layout helper creates a control - it already
+knows label, value, options, range and tooltip - and could use `number` with min/max/step, `color` with its palette,
+`key` for hotkeys and `text` for names.
+
+## Checklist
+
+- [ ] `Startup()` returns 0 or more (never -1 after registering).
+- [ ] Your plugin works with and without MXB-UI.
+- [ ] Ids stay stable between versions; labels may change (translations).
+- [ ] Publish after every change, also after changes from your own menu or hotkeys.
+- [ ] Settings in `<save path>\<name>\`, shipped files in `plugins\<name>_data\`.
+- [ ] Nothing slow in the callback; big plugins send only the shown page.
+- [ ] `preview` handled if your plugin draws a HUD.
+- [ ] Events applied through the same code as your own menu (identical rules and saving).
+- [ ] Name and version in `Register()` (or `MXBUI_PLUGIN_INFO` / a version resource) - for the version badge.
+
+Everything a plugin needs is on this page and in `mxbui_plugin_api.h`. Background (how the page and the game talk,
+performance measurements, updates): Technical Reference (`MXBIKES-HTMLUI-DEVELOPER.md`), sections 13-15, on
+https://dmkrtz.github.io/mxb-ui/.

@@ -1,0 +1,6 @@
+{"pages":[{"id":"general","label":"General","group":"Example"},{"id":"display","label":"Display","group":"Example"},{"id":"keys","label":"Hotkeys","group":"Input"}],"page":"general",
+ "items":[{"type":"heading","label":"General"},{"type":"toggle","id":"show","label":"Show widget","value":true,"modified":false},
+  {"type":"choice","id":"mode","label":"Mode","value":1,"options":["Off","Compact","Full"]},{"type":"stepper","id":"freeze","label":"Freeze","text":"5 s","enabled":true},
+  {"type":"text","id":"name","label":"Name","value":"Rider","maxlen":31},{"type":"button","id":"reset_all","label":"Reset all profiles","confirm":"reset both profiles"}],
+ "profiles":{"label":"Profile","list":["Practice","Race"],"active":0},
+ "actions":[{"id":"reset_page","label":"Reset page"},{"id":"copy","label":"Copy to other profile"}],"status":"Saved (profile Practice)"}
