@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.31 - 2026-12-11
+- Password fields: the eye takes the field's text colour (in every theme, also while typing).
+
 ### 1.0.30 - 2026-12-11
 - MXB TrackTalk 1.0.8: without MXB-UI it no longer waits 10 s for MXB-UI's voice room - it finds the room itself at once (TrackTalk works on its own; with MXB-UI the settings, the card in your theme and the updates are just more convenient).
 
