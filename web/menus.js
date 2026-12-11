@@ -25,7 +25,7 @@
 
   // ================================================================== page "Menus": themes
   function apply(name) {
-    if (!name || name === current) return;
+    if (!name || name === current || name === "----") return;
     if (window.chrome && window.chrome.webview) { remember(); sendFn("theme\t" + name); return; }   // plugin saves it in <save path>\\mxb-ui\\settings.ini and reloads
     var u = location.search.replace(/([?&])theme=[\w-]*&?/, "$1").replace(/[?&]$/, "");   // browser preview: new URL
     location.search = (u ? u + "&" : "?") + "theme=" + encodeURIComponent(name);
@@ -35,7 +35,11 @@
   // returns false = not handled here: the normal path sends it on, e.g. to the editor's test mode
   function menusAct(item, action, value) {
     var names = themes || [current];
-    if (item === "mx_theme_list" && action === "select") { sel = +value; if (OPEN) request(); return EDITOR ? false : true; }
+    if (item === "mx_theme_list" && action === "select") {
+      var v = +value;
+      if (names[v] === SEP) v = names[v > sel ? v + 1 : v - 1] !== undefined ? (v > sel ? v + 1 : v - 1) : sel;   // (the separator row: on to the next theme)
+      sel = v; if (OPEN) request(); return EDITOR ? false : true;
+    }
     if (EDITOR) return false;   // UI editor: show only - no theme switch, reload or classic interface
     if (item === "mx_theme_list" && action === "dbl") apply(names[+value]);
     else if (item === "mx_apply") apply(names[sel]);
@@ -92,10 +96,18 @@
     themes = [];
     fetch("themes/index.json").then(function (r) { return r.json(); }).then(function (l) { if (!window.MXB_THEMES) setThemes(l); }).catch(function () {});
   }
+  // order of the theme table: MXB-UI's own themes first, a separator row, then the game's look (original, original-html), then the rest
+  var SEP = "----", FIRST = ["original-mxbui", "dark-mxbui"], GAME = ["original", "original-html"];
+  function order(list) {
+    var has = function (t) { return list.indexOf(t) >= 0; }, a = FIRST.filter(has), b = GAME.filter(has);
+    var rest = list.filter(function (t) { return t !== SEP && FIRST.indexOf(t) < 0 && GAME.indexOf(t) < 0; }).sort(function (x, y) { return x.localeCompare(y); });
+    b = b.concat(rest);
+    return a.length && b.length ? a.concat([SEP], b) : a.concat(b);
+  }
   function setThemes(list) {
-    themes = list.slice().sort(function (a, b) { return a === "original" ? -1 : b === "original" ? 1 : a.localeCompare(b); });
+    themes = order(list);
     themes.forEach(function (t) {
-      if (desc[t] !== undefined) return; desc[t] = ""; info[t] = { preview: null };
+      if (t === SEP || desc[t] !== undefined) return; desc[t] = ""; info[t] = { preview: null };
       // theme.json: description, author, version, game (the game version it was made for); preview.png: 16:9 picture
       fetch("themes/" + t + "/theme.json").then(function (r) { return r.json(); }).then(function (j) {
         desc[t] = j.description || ""; Object.assign(info[t], { description: j.description, author: j.author, version: j.version, game: j.game });

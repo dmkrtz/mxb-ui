@@ -30,6 +30,7 @@
     var names = o.themes, w = CW, h = 230, head = 30, sbw = 20;   // 10 rows, scrolls when there are more
     var cw = function (k) { return Math.round((w - 30) * k) / 1600; };
     var row = function (t, i) {
+      if (t === "----") return { i: i, d: 0, c: [{ k: 0xFF8C8C8C, v: 0, t: "----" }, { k: 0xFF8C8C8C, v: 0, t: "" }, { k: 0xFF8C8C8C, v: 0, t: "" }] };   // separator (menus.js order)
       var k = t === o.current ? 0xFF000000 : 0xFF505050;
       return { i: i, d: 0, c: [{ k: k, v: 0, t: t }, { k: k, v: 0, t: (o.desc || {})[t] || "" }, { k: 0xFF2D8C2D, v: 0, t: t === o.current ? "active" : "" }] };
     };

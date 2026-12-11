@@ -69,6 +69,13 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.1 - 2026-12-11
+- Settings > Input: controllers the game has no profile for (Controller Profile "--------", bindings like "C0 Axis1", "C0 Slider2", "C0 Button6") show controller icons too - sticks with their direction, triggers, bumpers and buttons, drawn for the pad you use.
+- Settings > Input: D-pad bindings with two directions ("XInput D-Pad Down-Up", e.g. Push Bike) show both arrows in the binding's order instead of the text.
+- Themes Original MXB-UI and Dark MXB-UI: the binding buttons in Settings > Input are left-aligned - texts and icons start on the same line.
+- Settings > Menus: the theme list shows MXB-UI's own themes first (original-mxbui, dark-mxbui), then the game's look (original, original-html) below a separator.
+- The example themes "modern" and "example-variants" are gone; a player who used one of them gets original-mxbui.
+
 ### 1.0.0 - 2026-12-11
 - MXB-UI 1.0.0 and MXB TrackTalk 1.0.0 - the first release with the source code on GitHub: https://github.com/dmkrtz/mxb-ui (MXB TrackTalk: https://github.com/dmkrtz/mxb-tracktalk), source-available licence.
 - Website, documentation, UI editor and downloads: https://dmkrtz.github.io/mxb-ui/. Updates come from the repository's releases; installations switch over by themselves.

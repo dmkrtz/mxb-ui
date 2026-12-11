@@ -25,8 +25,7 @@ Choose one in the game: Settings > Menus. Or edit <game>\plugins\mxb-ui_data\htm
                             server list, settings with a vertical tab list, Scene button, Now playing ...)
   theme=original            original look, pixel-perfect with the game's own graphics
   theme=original-html       original look 1:1, built from HTML/CSS (no state textures)
-  theme=dark                original-mxbui in dark
-  theme=example-variants    example: other arrangements, icon button, custom action tile
+  theme=dark-mxbui          original-mxbui in dark
 Build your own: see plugins\mxb-ui_data\web\themes\README.md
 
 Themes in the game
