@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.27 - 2026-12-11
+- MXB TrackTalk connects sooner after joining a server: MXB-UI asks the service for the voice room at once when the server becomes known (within the service's 4 requests a minute) instead of waiting up to 15 s for its next turn - so the room is usually ready while you are still in the pits. Talking and hearing in the pits stay as before.
+
 ### 1.0.26 - 2026-12-11
 - Game start: menu and 3D scene appear together again (the menu alone on black looked unfinished); the black wait - the game loading the rider and bike - now shows a small spinner.
 - The log notes a loose `ui` folder next to `ui.pkz` in the game folder: the game takes its files instead of ui.pkz, and an old one can leave the classic interface empty (that was the cause in issue #9).
