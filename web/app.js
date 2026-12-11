@@ -355,7 +355,8 @@
       ae.dispatchEvent(new KeyboardEvent("keydown", { key: vk === 13 ? "Enter" : "Escape", bubbles: true })); return;
     }
     if (vk === 27 || vk === 8) { var op = window.MXBGeneric.openPull(); if (op) { op.close(); return; } }   // Esc closes an open dropdown list first
-    if ((vk === 27 || vk === 8) && window.MXBMenus && window.MXBMenus.isOpen()) { window.MXBMenus.close(); return; }   // Esc closes "Menus" first
+    // Esc closes our prompt / floating window first (our Settings pages: like a game tab, see menus.js close)
+    if ((vk === 27 || vk === 8) && window.MXBMenus && window.MXBMenus.isOpen() && window.MXBMenus.close() !== false) return;
     if (vk === 32 && state && /^(home\/viewer|(chat\/)?pit\/photo)$/.test(state.page || "")) return;   // viewer / pit photo: Space is the game's (hide / show interface)
     if (window.MXBPlayers && window.MXBPlayers.key(vk)) return;   // player view (TAB) open: its keys
     if (window.MXBQuickChat && window.MXBQuickChat.key && window.MXBQuickChat.key(vk)) return;   // quick chat open: its keys

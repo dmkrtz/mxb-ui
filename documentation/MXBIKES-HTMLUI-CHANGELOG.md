@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.20 - 2026-12-11
+- Dark theme: the rows of the game's tables (Best Laps, the pit tables, setups, replays ...) are light now - they were dark grey on dark and looked empty.
+- Settings: Esc on the Plugins / Menus page leaves the Settings like on the game's own pages (it went to the last game page, e.g. MISC). The page comes back the next time the Settings open.
+- Idle camera: the click that ends it no longer swallows the following clicks - a click on e.g. Settings right after it works again.
+
 ### 1.0.19 - 2026-12-11
 - Best Laps: one click on the Category arrow is one step again. While the game was busy reading the records (seconds per category) the arrow kept repeating - up to 30 steps from one click. Arrow buttons now send the next step only after the game has answered the last one; when the game takes longer than a moment the repeat ends, and clicks meanwhile are dropped instead of queued. Applies to every arrow field of the menus.
 - Safer update while the game runs: the old core now only switches its hooks off instead of freeing them. Before, a game thread that was inside a hook at that very moment could jump into freed memory - a rare crash right after an automatic update.

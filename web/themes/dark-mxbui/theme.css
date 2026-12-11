@@ -72,7 +72,7 @@
 .w-pull .value { background: var(--dk-field); --text: var(--dk-text); }
 .w-edit input, .w-edit textarea { background: var(--dk-field); color: var(--dk-text); }
 .w-list { --list-back: var(--dk-field); --list-head-back: var(--dk-heading); --list-text: var(--dk-text); --list-head-text: var(--dk-text);
-          --list-text-selected: var(--accent); --list-text-hover: #fff; }
+          --list-text-selected: var(--accent); --list-text-hover: #fff; --list-cell-text: theme; }
 .w-tab.active { --text: var(--accent); }
 
 /* ---- Slider value input -------------------------------------------------------------------------- */

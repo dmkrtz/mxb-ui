@@ -127,6 +127,10 @@ $pIni = Join-Path $docs 'mxbmrp3\mxbmrp3_settings.ini'
 $pOrig = if (Test-Path -LiteralPath $pIni) { [IO.File]::ReadAllBytes($pIni) } else { $null }
 if ($null -ne $pOrig) { Copy-Item -LiteralPath $pIni (Join-Path $bak 'mxbmrp3_settings.ini') }
 $uIni = Join-Path $docs 'mxb-ui\settings.ini'
+# the optional modules' settings (camera, idle showcase ...): a step mod:{...} may change them
+$mIni = Join-Path $docs 'mxb-ui\modules\config.ini'
+$mOrig = if (Test-Path -LiteralPath $mIni) { [IO.File]::ReadAllBytes($mIni) } else { $null }
+if ($null -ne $mOrig) { Copy-Item -LiteralPath $mIni (Join-Path $bak 'modules-config.ini') }
 $uOrig = if (Test-Path -LiteralPath $uIni) { [IO.File]::ReadAllBytes($uIni) } else { $null }
 if ($null -ne $uOrig) { Copy-Item -LiteralPath $uIni (Join-Path $bak 'settings.ini') }
 if ($Theme) { New-Item -ItemType Directory -Force (Split-Path $uIni) | Out-Null; Set-Content -LiteralPath $uIni "[htmlui]`r`ntheme=$Theme" -Encoding ASCII }
@@ -234,9 +238,10 @@ elseif (-not (LogHas 'HTML layer ON' 60)) { throw 'Main menu/HTML not reached' }
         if (Get-Process mxbikes -ErrorAction SilentlyContinue | Where-Object { $_.Path -notlike '*\MCSManager\*' -and $_.Path -notlike '*\GameServers\*' }) { Tool 'close mxbikes.exe'; Start-Sleep 8 }
         [IO.File]::WriteAllBytes($gIni, $gOrig); if ($FirstRun) { } elseif ($null -ne $hOrig) { [IO.File]::WriteAllBytes($hIni, $hOrig) } else { Remove-Item -LiteralPath $hIni -ErrorAction SilentlyContinue }
         if ($null -ne $pOrig) { [IO.File]::WriteAllBytes($pIni, $pOrig) }
+        if ($null -ne $mOrig) { [IO.File]::WriteAllBytes($mIni, $mOrig) }
         if ($null -ne $uOrig) { [IO.File]::WriteAllBytes($uIni, $uOrig) } elseif ($Theme) { Remove-Item -LiteralPath $uIni -ErrorAction SilentlyContinue }
         Copy-Item (Join-Path $bak 'global.ini') $docs -Force -ErrorAction SilentlyContinue
         if (Test-Path (Join-Path $bak 'profiles')) { Copy-Item (Join-Path $bak 'profiles\*') (Join-Path $docs 'profiles') -Recurse -Force }
-        'Settings restored (game INI, plugin INI, plugin settings.ini, MXBMRP3 settings, profile, global.ini)'
+        'Settings restored (game INI, plugin INI, plugin settings.ini, module settings, MXBMRP3 settings, profile, global.ini)'
     }
 }

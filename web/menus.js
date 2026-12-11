@@ -356,7 +356,15 @@
     plugin: function (h, json) { window.MXBPlugins.data(h, json); },
     update_: setUpdate,
     isOpen: function () { return !!OPEN || promptShown || window.MXBPlugins.isFloating(); },   // Esc: what is on the screen
-    close: function () { if (promptShown) promptAct("mx_upd_plater"); else if (window.MXBPlugins.isFloating()) window.MXBPlugins.closeFloat(); else if (OPEN) open(null); },
+    // Esc: a prompt / the floating window close. Our page inside the Settings ("Menus" / "Plugins") is NOT closed here: false = Esc
+    // goes on like on a game tab (content -> tabs, then the game leaves the Settings; the page comes back with the Settings)
+    close: function () {
+      if (promptShown) promptAct("mx_upd_plater");
+      else if (window.MXBPlugins.isFloating()) window.MXBPlugins.closeFloat();
+      else if (OPEN && optsH) return false;
+      else if (OPEN) open(null);
+      return true;
+    },
     float: function (on, plugin, side) { window.MXBPlugins.float(!!on, plugin, !!side); }
   };
 })();
