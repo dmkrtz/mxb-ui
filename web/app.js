@@ -193,6 +193,7 @@
     state = st;
     optConfirm(st);
     if (window.MXBMenus) window.MXBMenus.inject(st);   // our tabs "Menus" / "Plugins" as items of the settings dialog
+    if (window.MXBFavorites) window.MXBFavorites.inject(st);   // server browser: the star column and the tab "Favorites"
     document.getElementById("main-menu").hidden = true;
     var generic = [];
     visibleDialogs(st).forEach(function (d) {
@@ -257,6 +258,7 @@
     window.MXBGeneric.closeStalePulls();   // a list whose field is gone (page changed) must not stay open
     if (window.MXBNav) window.MXBNav.afterRender(st);   // keyboard/gamepad focus
     if (window.MXBChat) window.MXBChat.decorate(st);   // better chat: HUD chat lines with avatar + name
+    if (window.MXBFavorites) window.MXBFavorites.decorate();   // server browser: the note over the favourites list
     confirmPainted();
   }
   // Seamless switch: the plugin keeps the game's own menu on the screen until the page reports that it has drawn the

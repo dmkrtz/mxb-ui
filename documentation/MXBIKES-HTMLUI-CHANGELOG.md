@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.34 - 2026-12-11
+- Server browser: favourite servers (issue #12). A star in front of every server name in the World list - outlined, or gold for a favourite; a click on it switches. A new tab "Favorites" next to Local / World shows only your favourites. The last tab (World / Favorites) and your favourites are remembered. No favourites yet: a note how it works; favourites set, none online: "Your favorite servers seem to be offline". In every theme.
+
 ### 1.0.33 - 2026-12-11
 - The TrackTalk lines in the chat (1.0.32) really show now - the page did not pass them on to the chat.
 
