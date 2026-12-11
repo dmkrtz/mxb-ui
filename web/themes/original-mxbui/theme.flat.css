@@ -466,6 +466,9 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 
 /* Options > Input: the binding buttons left-aligned (the game centres them) - text and controller / key icons start on the same line */
 :root { --binding-align: left; }
+/* ... and they start where the furthest dropdown of their column starts (padicons.js sets --bind-indent per binding) */
+.g-dlg[data-name^="idd_input" i] .g-item.w-button > .lbl { translate: calc(var(--bind-indent, 0) * var(--u)) 0; }
+.g-dlg[data-name^="idd_input" i] .g-item.w-button .pk-ic { left: calc(var(--bind-indent, 0) * var(--u)); }
 
 /* ---- Mouse pointer and menu sounds: MXB-UI's own (the modern pointer and sounds of the old UI) ---- */
 :root {

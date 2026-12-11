@@ -103,3 +103,8 @@
 
 /* ---- Calibration (Settings > Input): the axis marker in the accent colour - the game's small black box vanished on the dark box -- */
 .g-dlg.mx-modal .w-slider .knob[data-sprite="c_box" i] { background: var(--accent) !important; padding: 0 !important; }
+
+/* key bindings (Settings > Input) and key items of the plugin settings: on mouse over / focus text AND icons in the accent colour - the
+   theme's normal and hover text colour are the same, so the icons (drawn in the text colour) did not react at all */
+.g-dlg[data-name^="idd_input" i] .g-item.w-button:hover:not([disabled]), .g-dlg[data-name^="idd_input" i] .g-item.w-button.focus,
+.g-item.w-button.pk-has:hover:not([disabled]), .g-item.w-button.pk-has.focus { --text: var(--accent); }

@@ -130,9 +130,18 @@
     (dialogs || []).forEach(function (dlg) {
       if (!/^idd_input\d?_options$/i.test(dlg.name || "")) return;
       var root = document.querySelector('#generic .g-dlg[data-name="' + dlg.name + '" i]'); if (!root) return;
+      // the bindings start where the furthest dropdown of their column starts ("Rider Lean Tracking" on Input) - one line for icons,
+      // texts and the dropdowns (themes with --binding-align: left use --bind-indent, theme.css)
+      var pulls = (dlg.items || []).filter(function (p) { return p.type === 9 && !p.hidden && p.rect; });
       (dlg.items || []).forEach(function (it) {
         if (it.type !== 1 || !it.text || it.hidden) return;
         var el = root.querySelector('.g-item[data-item="' + it.name + '" i]'); if (!el) return;
+        if (it.align === 2 && it.rect) {
+          var r = it.rect, w = r[1] - r[0], x = r[0];
+          pulls.forEach(function (p) { if (p.rect[0] > x && p.rect[0] < r[0] + w * 0.5) x = p.rect[0]; });
+          var ind = String(Math.round((x - r[0]) * 1600));   // (template px: the theme multiplies with --u)
+          if (el.style.getPropertyValue("--bind-indent") !== ind) el.style.setProperty("--bind-indent", ind);
+        }
         var h = binding(it.text); put(el, h, it.text); if (h) now.push(el);
       });
     });
