@@ -281,6 +281,9 @@
   }
   function start() {   // Start button: the page's main action
     var names = ["id_done", "id_start", "id_continue", "id_ok", "id_yes", "id_totrack", "id_join"];   // (pit: To Track; server browser: Join)
+    // the exit questions: only A answers Yes (Start pressed by mistake must not quit the game / the race)
+    var md = window.MXBPad && window.MXBPad.modal && window.MXBPad.modal();
+    if (md && /^(exit_confirm|idd_raceexit)$/i.test(md.dlg.dataset.name || "")) return;
     var list = candidates();
     for (var i = 0; i < names.length; i++) {
       var b = list.filter(function (el) { return (el.dataset.item || "").toLowerCase() === names[i]; })[0];
