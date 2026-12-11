@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.40 - 2026-12-11
+- MXB TrackTalk 1.0.12: the voice service shows its operator your race number, name and Steam ID again (memory only, while you are connected), so abuse can be reported - besides the settings and connection quality since 1.0.11. The About text and the docs say so.
+
 ### 1.0.39 - 2026-12-11
 - MXB TrackTalk 1.0.11: your microphone sends only while the game window is in front - in push to talk, voice activation and always on (new option "Talk while the game is in the background", off by default). The voice service gets an anonymous status only: no name, no Steam ID, no race numbers - plugin version, settings, how many links work and their round trip / loss.
 
