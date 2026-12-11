@@ -197,7 +197,8 @@ static const char* StateOf(bool inList) {
 static std::string Body(std::string& sig, std::string& guidOut) {
     betterchat::DiagOwnId(true);
     const uint64_t sid = betterchat::g_ownSid;
-    const std::string guid = sid ? GuidOf(sid) : std::string();
+    // Anonymous: no Steam ID leaves the PC - the service counts the player by the random install id only
+    const std::string guid = sid && modhost::onlineVisibility() ? GuidOf(sid) : std::string();
     guidOut = guid;
     const bool onServer = !s_srv.empty() && racedata::g_have && !racedata::g_riders.empty();
     // own entry: the profile nickname, else the profile's race number
