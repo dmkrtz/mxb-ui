@@ -106,10 +106,11 @@
     if (g) {
       var r = g[1].trim(), gm = /\s*(<>|><|<|>)$/.exec(r), mk = "";
       if (gm) { mk = gm[1]; r = r.slice(0, gm.index).trim(); }
-      r = r.toLowerCase().replace(/\s+/g, "");
       var gps = /^ps/.test(get()), pre = gps ? "DS4 " : "XInput ";
-      var gpv = /^(?:pov|hat)\d*(\w*)$/.exec(r);
-      if (gpv) return binding(pre + "D-Pad" + (gpv[1] && POV[gpv[1]] ? " " + gpv[1] : ""));
+      // the hat / POV: "C0 POV1 N", "C0 POV1 S-N" (two directions in the binding's order, like "D-Pad Down-Up")
+      var gpv = /^(?:pov|hat)\s*\d*\s*(.*)$/i.exec(r);
+      if (gpv) return binding(pre + "D-Pad" + (gpv[1].trim() ? " " + gpv[1].trim().toLowerCase() : ""));
+      r = r.toLowerCase().replace(/\s+/g, "");
       var nm = (GD[r] && (!GX[r] || gps)) ? GD[r] : GX[r];
       return nm ? binding(pre + nm + (mk ? " " + mk : "")) : "";
     }

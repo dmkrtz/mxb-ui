@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.12 - 2026-12-11
+- Settings > Input: D-pad bindings of controllers without a profile with two directions ("C0 POV1 S-N", e.g. Push Bike) show both arrows.
+
 ### 1.0.11 - 2026-12-11
 - The game's own questions (Exit?, errors) lie over MXB-UI's widgets too: the MXB-Mods widget and the Scene button were not dimmed under them.
 
