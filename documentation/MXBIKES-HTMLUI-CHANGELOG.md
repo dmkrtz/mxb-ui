@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.6 - 2026-12-11
+- MXB TrackTalk 1.0.3: the range is now the SPEAKER's - it says how far your voice goes. Set 10 m and only riders within 10 m hear you, whatever their own range; you hear another rider while you are within his range. Your voice is only sent to riders within your range.
+
 ### 1.0.5 - 2026-12-11
 - MXB TrackTalk 1.0.2: your own race number also comes from the voice service - the voice range on the TAB map (ring, Voice range -/+) was missing when your bike was not found by its position (e.g. a rider with a broken position on the server).
 - Diagnosis in the log: when the TrackTalk card takes the mouse while riding, and where a click goes.
