@@ -204,6 +204,11 @@ body.preview [mx-act] { cursor: pointer; }
 .w-slider .ticks i { position: absolute; top: 0; bottom: 0; }
 .w-slider.vertical .ticks i { left: 0; right: 0; top: auto; bottom: auto; }
 /* History (e.g. chat): list of lines instead of a text field */
+/* password fields: the eye at the right end shows / hides the password (widgets.js) */
+.w-edit .pw-eye { position: absolute; right: .25em; top: 50%; transform: translateY(-50%); height: 72%; aspect-ratio: 1; cursor: pointer;
+  color: var(--pw-eye, currentColor); opacity: .7; z-index: 2; display: flex; }
+.w-edit .pw-eye:hover { opacity: 1; }
+.w-edit.has-eye input { padding-right: 1.6em !important; }
 .w-edit.log textarea, .w-edit.log input { display: none; }
 .w-edit .log-lines { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
 .w-edit.log-fit { overflow: visible; }

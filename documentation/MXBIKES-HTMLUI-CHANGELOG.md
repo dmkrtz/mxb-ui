@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.29 - 2026-12-11
+- Password fields show * again in every theme - also the game's own ones (server browser World / LAN, the join window, Host setup), which the game does not mark as password fields - with an eye at the right end to show / hide the password.
+
 ### 1.0.28 - 2026-12-11
 - MXB TrackTalk connects in the pits now (issue #10): MXB-UI never found the server address while TrackTalk was running - TrackTalk watches the game's packets in between, and MXB-UI took them for someone else's. So the voice room came only from TrackTalk's own way, up to 40 s later. MXB-UI now counts every packet while you are on a server.
 - MXB TrackTalk 1.0.7: on a server in your own network (no public address) it no longer waits 30 s for an address that cannot come - the room is found by the server name at once.
