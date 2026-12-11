@@ -708,6 +708,13 @@
   W[T.CHECKBOX] = makeCheck("w-check", "set");
   W[T.RADIO] = makeCheck("w-check w-radio", "select");
 
+  // a password field: marked by the item (own popups), or the game's password fields by their name - the game itself does not
+  // mark them (server browser World / LAN "id_password", the join window "ID_PASSWORD", Host setup)
+  function isPassword(it) { return !!(it && (it.password || /^id_password$/i.test(it.name || ""))); }
+  var EYE = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
   W[T.EDIT] = {
     create: function (it) {
       var d = document.createElement("div"); d.className = "w-edit";
@@ -780,7 +787,22 @@
       // offer to save / update a password. A text field that shows "*" itself (see the input's value property) does without that.
       if (inp.tagName === "INPUT") {   // textarea (multi-line) has no type
         inp.type = "text";
-        if (!inp._pw !== !it.password) { inp._setPw(!!it.password); inp.setAttribute("autocomplete", it.password ? "off" : "on"); }
+        var pw = isPassword(it);
+        // the eye at the right end: shows / hides the password (only for this field, until the page is left)
+        if (pw && !el._eye) {
+          el._eye = document.createElement("span"); el._eye.className = "pw-eye"; el._eye.title = "Show password";
+          el._eye.addEventListener("mousedown", function (e) { e.preventDefault(); e.stopPropagation(); });   // (the field keeps its focus)
+          el._eye.addEventListener("click", function (e) {
+            e.preventDefault(); e.stopPropagation();
+            el._reveal = !el._reveal; el._eye.innerHTML = el._reveal ? EYE_OFF : EYE; el._eye.title = el._reveal ? "Hide password" : "Show password";
+            inp._setPw(!el._reveal);
+          });
+          el._eye.innerHTML = EYE; el.appendChild(el._eye);
+        }
+        el.classList.toggle("has-eye", pw && !it.readonly);
+        if (el._eye) el._eye.style.display = pw && !it.readonly ? "" : "none";
+        var masked = pw && !el._reveal;
+        if (!inp._pw !== !masked) { inp._setPw(masked); inp.setAttribute("autocomplete", pw ? "off" : "on"); }
       }
       inp.readOnly = !!it.readonly; inp.disabled = !!it.disabled || !!dlg.blocked;
       if (inp.maxLength !== (it.maxlen > 2 ? it.maxlen - 2 : 524288) && it.maxlen > 2) inp.maxLength = it.maxlen - 2;
@@ -1893,7 +1915,7 @@
     return null;
   }
   function itemText(it) {
-    if (it.type === T.EDIT) return it.password ? "" : (it.text || "");   // never show password fields
+    if (it.type === T.EDIT) return isPassword(it) ? "" : (it.text || "");   // never show password fields
     if (it.type === T.PULL) return it.noSel ? "" : (it.sel >= 0 && it.entries ? it.entries[it.sel] : it.text || "");
     if (it.type === T.SLIDER) return String(it.value);
     if (it.type === T.CHECKBOX || it.type === T.RADIO) return it.checked ? "1" : "0";
