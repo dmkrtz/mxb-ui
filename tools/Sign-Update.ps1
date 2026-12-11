@@ -12,8 +12,8 @@
   .\tools\Sign-Update.ps1 -Zip <siteRoot>\download\mxb-ui-update-0.9.1.zip -Version 0.9.1 -Notes 'Faster start'
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Version, [string]$Notes = '', [int]$MinLoader = 1, [ValidateSet('update', 'update-preview')][string]$Name = 'update',
-      [string]$Key = '')
+param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Version, [string]$Notes = '', [int]$MinLoader = 1, [ValidateSet('update', 'update-preview', 'tracktalk-update', 'tracktalk-update-preview')][string]$Name = 'update',
+      [string]$Key = '', [string]$CoreEntry = 'mxbui_core.dll')   # (MXB TrackTalk's own package: -CoreEntry mxb_tracktalk_data/tracktalk_core.dll)
 Set-StrictMode -Version Latest
 if (-not $Key) { . (Join-Path $PSScriptRoot 'LocalSettings.ps1'); $sec = Get-LocalSetting secrets; if (-not $sec) { throw 'set the local setting secrets or pass -Key' }; $Key = Join-Path $sec 'mxbui-update-signing.key' }
 $ErrorActionPreference = 'Stop'
@@ -25,8 +25,8 @@ $sha = (Get-FileHash -LiteralPath $zipItem.FullName -Algorithm SHA256).Hash.ToLo
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $z = [IO.Compression.ZipFile]::OpenRead($zipItem.FullName)
 try {
-    $e = $z.Entries | Where-Object { $_.FullName -eq 'mxbui_core.dll' } | Select-Object -First 1
-    if (-not $e) { throw 'mxbui_core.dll missing in the ZIP' }
+    $e = $z.Entries | Where-Object { ($_.FullName -replace '\\', '/') -eq $CoreEntry } | Select-Object -First 1
+    if (-not $e) { throw "$CoreEntry missing in the ZIP" }
     $st = $e.Open(); $hs = [Security.Cryptography.SHA256]::Create()
     try { $coreSha = (($hs.ComputeHash($st) | ForEach-Object { $_.ToString('x2') }) -join '') } finally { $st.Dispose(); $hs.Dispose() }
 } finally { $z.Dispose() }

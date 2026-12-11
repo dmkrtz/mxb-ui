@@ -88,7 +88,7 @@
       items.push(text("mx_wel_f" + i, f[1], L + 54, y + 1, CWl - 54, BLACK, 0.024));
       items.push(text("mx_wel_fs" + i, f[2], L + 54, y + 25, CWl - 54, GRAY, 0.018));
     });
-    items.push(text("mx_wel_keys", "F9: the game's own menus  -  Ctrl+Shift+F: report a problem", L, P.y + 532, CWl, GRAY, 0.018));
+    items.push(text("mx_wel_keys", "F9: the game's own menus  -  Alt+Shift+F: report a problem", L, P.y + 532, CWl, GRAY, 0.018));
     items.push(text("mx_wel_keys2", "Updates itself (Stable / Preview)  -  Online off: F8 > MXB-UI > Online", L, P.y + 554, CWl, GRAY, 0.018));
     // right: the theme in three views
     var pw = CWr, ph = Math.round(pw * 9 / 16), py = P.y + 145;

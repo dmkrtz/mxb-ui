@@ -518,24 +518,46 @@ static void CopyTree(const std::wstring& src, const std::wstring& dst, bool only
     } while (FindNextFileW(h, &fd));
     FindClose(h);
 }
+// the player's own themes live in the installation (plugins\mxb_htmlui_data\web\themes - "Open theme folder"); an update runs from its
+// own folder: they are taken over from there - new and changed files, and themes deleted there go here too (only the ones that
+// came from the installation, marked .from-installation; the update's own themes stay). At the start, when the theme list is
+// asked for (Settings > Menus) and before "Reload interface".
+static void SyncThemes(const char* why) {
+    if (g_coreDir == g_assetDir) return;   // (running from the installation: its themes folder is the one)
+    const std::wstring from = g_assetDir + L"web\\themes\\", here = g_webDir + L"themes\\";
+    int copied = 0, removed = 0;
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((from + L"*").c_str(), &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            std::wstring t = fd.cFileName;
+            if (t == L"." || t == L".." || !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
+            std::wstring dst = here + t + L"\\", mark = dst + L".from-installation";
+            const bool own = GetFileAttributesW(dst.c_str()) == INVALID_FILE_ATTRIBUTES || GetFileAttributesW(mark.c_str()) != INVALID_FILE_ATTRIBUTES;
+            if (!own) continue;
+            CopyTree(from + t + L"\\", dst, false);
+            FILE* f = _wfopen(mark.c_str(), L"wb"); if (f) fclose(f);
+            copied++;
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
+    }
+    h = FindFirstFileW((here + L"*").c_str(), &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            std::wstring t = fd.cFileName;
+            if (t == L"." || t == L".." || !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
+            if (GetFileAttributesW((here + t + L"\\.from-installation").c_str()) == INVALID_FILE_ATTRIBUTES) continue;   // (the update's own)
+            if (GetFileAttributesW((from + t).c_str()) != INVALID_FILE_ATTRIBUTES) continue;
+            // (RemoveTree: only below versions\, no reparse points)
+            if (update::RemoveTree(here + t + L"\\")) { removed++; Log("themes: %ls was deleted in the installation - gone here too", t.c_str()); }
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
+    }
+    static int lastC = -1, lastR = -1;
+    if (removed || copied != lastC || lastR != 0) Log("themes (%s): %d of the installation taken over, %d removed", why, copied, removed);
+    lastC = copied; lastR = removed;
+}
 static void SyncFromInstall() {
     std::wstring from = g_assetDir + L"web\\";
     if (GetFileAttributesW((from + L"img").c_str()) != INVALID_FILE_ATTRIBUTES) CopyTree(from + L"img\\", g_webDir + L"img\\", false);
-    // themes: the ones the update brings stay as they are; the player's own (not in the update) are copied
-    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((from + L"themes\\*").c_str(), &fd);
-    if (h == INVALID_HANDLE_VALUE) return;
-    int n = 0;
-    do {
-        std::wstring t = fd.cFileName;
-        if (t == L"." || t == L".." || !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
-        std::wstring dst = g_webDir + L"themes\\" + t + L"\\";
-        std::wstring mark = dst + L".from-installation";
-        bool own = GetFileAttributesW(dst.c_str()) == INVALID_FILE_ATTRIBUTES || GetFileAttributesW(mark.c_str()) != INVALID_FILE_ATTRIBUTES;
-        if (!own) continue;
-        CopyTree(from + L"themes\\" + t + L"\\", dst, false);
-        FILE* f = _wfopen(mark.c_str(), L"wb"); if (f) fclose(f);
-        n++;
-    } while (FindNextFileW(h, &fd));
-    FindClose(h);
-    Log("update folder: game graphics and %d theme(s) of the installation taken over", n);
+    SyncThemes("start");
 }

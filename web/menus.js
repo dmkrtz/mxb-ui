@@ -31,6 +31,12 @@
     location.search = (u ? u + "&" : "?") + "theme=" + encodeURIComponent(name);
   }
   // a theme switch / reload loads the page anew: afterwards the Menus page opens again (it came back on Input)
+  // the theme list follows the theme folder while the Menus page is open (a theme copied in / deleted shows up without a restart)
+  var pollT = 0;
+  function themesPoll() {
+    if (pollT || EDITOR || !(window.chrome && window.chrome.webview)) return;
+    pollT = setInterval(function () { if (OPEN !== "menus") { clearInterval(pollT); pollT = 0; return; } sendFn("themes"); }, 3000);
+  }
   function remember() { try { sessionStorage.setItem("mxb-reopen", "menus"); } catch (e) {} }
   // returns false = not handled here: the normal path sends it on, e.g. to the editor's test mode
   function menusAct(item, action, value) {
@@ -45,13 +51,14 @@
     else if (item === "mx_apply") apply(names[sel]);
     else if (item === "mx_reload") { remember(); if (window.chrome && window.chrome.webview) sendFn("reload"); else location.reload(); }
     else if (item === "mx_classic") sendFn("native");
+    else if (item === "mx_theme_folder") { sendFn("themesfolder"); themesPoll(); }
     else if (item === "mx_snd_route" && window.MXBSound) { window.MXBSound.setRoute(window.MXBSound.route() === "page" ? "game" : "page"); request(); }
     else if (item === "mx_osk_on" && window.MXBOsk) { window.MXBOsk.setEnabled(!window.MXBOsk.enabled()); request(); }
     else if (item === "mx_pad_icons" && window.MXBPad) { var m = window.MXBPad.mode(); window.MXBPad.set({ auto: "xbox", xbox: "ps", ps: "ps4" }[m] || "auto"); request(); }   // Auto -> Xbox -> PS5 -> PS4
     else if (item === "mx_osk_layout" && window.MXBOsk) { var L = ["auto", "en", "de"]; window.MXBOsk.setLayout(L[(L.indexOf(window.MXBOsk.layout()) + 1) % 3]); request(); }
     else if (item === "mx_report") sendFn("report\topen");   // "Report a problem" (report.js; the plugin opens the window)
     else if (item === "mx_upd_check") sendFn("update\tcheck");
-    else if (item === "mx_upd_install") sendFn("update\tinstall");
+    else if (item === "mx_upd_install") { sendFn("update\tinstall"); startInstalling(); }
     else if (item === "mx_upd_channel") sendFn("update\tchannel\t" + (upd.channel === "preview" ? "stable" : "preview"));   // Stable <-> Preview
     else if (item === "mx_upd_mode") sendFn("update\tmode\t" + (upd.mode === "off" ? "30" : upd.interval === 1 ? "off" : "1"));   // 30 min -> 1 min -> off
     return true;
@@ -60,15 +67,39 @@
   function promptAct(item) {
     // the first second after it appeared: no input (a press meant for the menu must not install or dismiss it)
     if (Date.now() - promptSince < 1000) return true;
-    if (item === "mx_upd_pinstall") sendFn("update\tinstall");
+    if (item === "mx_upd_pinstall") { sendFn("update\tinstall"); startInstalling(); }
     else if (item === "mx_upd_pskip") sendFn("update\tskip");
     else if (item === "mx_upd_plater") sendFn("update\tlater");
     else if (!/^mx_upd_p(later)$/.test(item)) return true;
     promptOpen = false; promptDone[upd.version] = true; request();
     return true;
   }
+  // "Install now": a window over everything until MXB-UI has reloaded (the question closed at once and the menus could be used -
+  // then the interface reloaded under the player's hands); a failed update says why
+  var installing = null;   // null | {at, failed: "" | error}
+  function startInstalling() { installing = { at: Date.now(), failed: "" }; request(); }
+  function installDialogs() {
+    if (!installing || EDITOR) return [];
+    if (upd.state === "ready" && Date.now() - installing.at > 20000) { installing = null; return []; }   // (installed, but no reload came: the Menus page / a notice says the rest)
+    if (installing.failed) {
+      var f = window.MXBPopup.build({ name: "idd_mxbui_updating", handle: 0x7f00a00c, title: "The update could not be installed",
+        lines: [installing.failed, "MXB-UI keeps running as it is. Settings > Menus: Check again."], buttons: [{ name: "mx_upd_failok", text: "OK" }] });
+      f.onAct = function (n) { if (n === "mx_upd_failok") { installing = null; request(); } return true; };
+      return [f];
+    }
+    var d = window.MXBPopup.build({ name: "idd_mxbui_updating", handle: 0x7f00a00c, title: "Installing the update",
+      lines: ["MXB-UI " + (upd.version || "") + " is being downloaded and installed.", "MXB-UI restarts by itself in a moment - please wait.", "\u200b"],   // (an empty last line: the turning ring sits there)
+      buttons: [{ name: "mx_upd_wait", text: upd.state === "downloading" && upd.progress > 0 ? "Downloading ... " + upd.progress + " %" : "Please wait ..." }] });
+    d.items.forEach(function (it) { if (it.name === "mx_upd_wait") it.disabled = 1; });
+    d.onAct = function () { return true; };   // (nothing to press - B / Esc do nothing either: an own dialog without Cancel)
+    return [d];
+  }
   function setUpdate(m) {
     upd = m;
+    if (installing && !installing.failed) {
+      if (m.state === "error") installing.failed = m.error || "unknown error";
+      else if (!/^(available|downloading|installing|ready|checking)$/.test(m.state) && Date.now() - installing.at > 3000) installing = null;   // (nothing to install after all)
+    }
     if (m.prompt && !promptDone[m.version]) promptOpen = true;
     if (promptOpen && !/^(available|downloading|installing)$/.test(m.state)) promptOpen = false;   // done or failed: the Menus page tells the rest
     request();
@@ -123,7 +154,7 @@
   // ================================================================== the pages
   var PAGES = [
     { key: "menus", tab: "Menus", item: "mx_menus_tab", name: window.MXBMenusDialog.NAME, dialog: menusDialog,
-      open: function () { loadThemes(); if (!EDITOR && window.chrome && window.chrome.webview) sendFn("update	open"); if (!EDITOR && window.chrome && window.chrome.webview) sendFn("themes"); },   // themes copied in while the game runs show up at once   // checks again if the last check is old
+      open: function () { loadThemes(); if (!EDITOR && window.chrome && window.chrome.webview) sendFn("update	open"); if (!EDITOR && window.chrome && window.chrome.webview) { sendFn("themes"); setTimeout(themesPoll, 0); } },   // themes copied in while the game runs show up at once   // checks again if the last check is old
       close: function () {} },
     { key: "plugins", tab: "Plugins", item: "mx_plugins_tab", name: window.MXBPlugins.NAME, dialog: function () { return window.MXBPlugins.dialog(); },
       open: function () { window.MXBPlugins.onOpen(); }, close: function () { window.MXBPlugins.onClose(); } }
@@ -214,7 +245,7 @@
       if (!wasShown) promptSince = Date.now();
       var q = window.MXBMenusDialog.prompt(upd); q.onAct = promptAct; out.push(q);
     }
-    return out;
+    return out.concat(installDialogs());   // (on every page: over everything until the reload)
   }
   // after rendering: tab states, the game's own settings page hidden while one of ours is shown
   // ---- pause menu (test_panel, riding): a button "Plugin settings" below it opens the floating window

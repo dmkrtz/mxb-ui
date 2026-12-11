@@ -1,5 +1,5 @@
 /*
- * "Report a problem": Ctrl+Shift+F everywhere, or the button on the settings page "Menus".
+ * "Report a problem": Alt+Shift+F everywhere, or the button on the settings page "Menus".
  * Built as the theme's popups (popup.js, the same modal logic and look as the game's message boxes and every own popup):
  *   "Report a problem"  where the player is (detected by the plugin), the kinds of problem as check boxes (one or more - the
  *                       game's check box, so the theme's / player's check box settings apply), What happened: input field,
@@ -21,6 +21,10 @@
   var open = false, where = "", chosen = {}, text = "", busy = false, sent = false, status = "", preview = null;
 
   function post(m) { if (root.chrome && root.chrome.webview) root.chrome.webview.postMessage(m); else console.log("-> game:", m); }
+  // Alt+Shift+F while the page has the keyboard (a text field): the plugin sees the key only while the game has it
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey && e.shiftKey && !e.ctrlKey && (e.key === "F" || e.key === "f" || e.keyCode === 70)) { e.preventDefault(); post("report\t" + (open ? "close" : "open")); }
+  }, true);
   function redraw() { if (root.MXBGeneric && root.MXBGeneric.onChange) root.MXBGeneric.onChange(); }
   function clean(t) { return String(t || "").replace(/[\t\r]+/g, " ").replace(/\n{3,}/g, "\n\n").slice(0, 4000); }   // (line breaks stay)
   function cats() { return CATS.filter(function (c) { return chosen[c[0]]; }).map(function (c) { return c[0]; }).join(","); }

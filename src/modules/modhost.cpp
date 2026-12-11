@@ -593,7 +593,8 @@ bool input(bool real) {
     return false;
 }
 bool showcaseOn() { return g_started && scenecore::showcaseOn(); }
-bool curtain() { return g_started && g_curtain && glcap::menu3dSeen(); }   // (old overlay: black once the 3D menu is drawn)
+bool curtain() { return g_started && g_curtain && glcap::menu3dSeen(); }
+bool curtainWanted() { return g_started && g_curtain; }   // (the core also draws it once the game opens its main menu - the 3D scene can be seen one frame before glcap knows it)   // (old overlay: black once the 3D menu is drawn)
 void riderBack(bool on) { if (g_started) scenecore::riderBack(on); }
 bool hotkey(int vk, bool ctrl, bool shift, bool alt, int wheel) {   // (overlay.cpp 200-236, 326-331)
     if (!g_started || !ctrl) return false;
