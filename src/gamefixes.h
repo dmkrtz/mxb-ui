@@ -185,11 +185,11 @@ static std::string TrainerCleanupReset(bool apply) {
 template <class On> static void Apply(On on) {
     struct F { const char* id; const char* title; std::string (*fn)(bool); };
     static const F kFixes[] = {
-        {"ground-nan-guard", "Physics: broken rider position (crash while riding)", GroundNanGuard},
-        {"gate-vertex-pointer", "Graphics: crash right after riding out", GateVertexPointer},
-        {"fence-contact-nan", "Physics: bike blow-up at a thin fence", FenceContactNan},
-        {"trainer-series-lookup", "Track loading: damaged trainer (ghost lap) file", TrainerSeriesLookup},
-        {"trainer-cleanup-reset", "Leaving / cancelling a server join after riding offline", TrainerCleanupReset},
+        {"ground-nan-guard", "Rider position (crash while riding)", GroundNanGuard},
+        {"gate-vertex-pointer", "Crash right after riding out", GateVertexPointer},
+        {"fence-contact-nan", "Bike blow-up at a thin fence", FenceContactNan},
+        {"trainer-series-lookup", "Damaged ghost lap file (track loading)", TrainerSeriesLookup},
+        {"trainer-cleanup-reset", "Leaving or cancelling a server join", TrainerCleanupReset},
     };
     g_status.clear();
     auto* nt = (IMAGE_NT_HEADERS*)((uint8_t*)GetModuleHandleW(nullptr) + ((IMAGE_DOS_HEADER*)GetModuleHandleW(nullptr))->e_lfanew);

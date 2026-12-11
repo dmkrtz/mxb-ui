@@ -475,16 +475,23 @@ static std::string build() {
     j += playersPage() + ",";
     // ---- page "Online" (Online Services)
     j += onlinePage() + ",";
-    {   // ---- page "Game fixes": known crashes of the game, fixed in memory (src/gamefixes.h)
+    {   // ---- page "Game fixes": known crashes of the game, fixed in memory (src/gamefixes.h) - one switch per fix, its state after the name
+        auto shortState = [](const std::string& st) -> std::string {
+            if (st == "active") return "active";
+            if (st.rfind("already", 0) == 0) return "fixed by another plugin";
+            if (st.rfind("found (switched off)", 0) == 0) return "off";
+            if (st.find("not found") != std::string::npos || st.find("differs") != std::string::npos) return "not needed in this game version";
+            return "not active";
+        };
         j += "{\"id\":\"gamefixes\",\"label\":\"Game fixes\",\"items\":[" +
-             note("Known crashes of MX Bikes, fixed in the game's code in memory - only where this game version still has exactly the faulty code; "
-                  "a fix another plugin (mxbfix) already made is left alone. Switching one off takes effect at the next game start.") + ",";
-        for (size_t i = 0; i < g_fixRows.size(); i++) {
-            const FixRow& r = g_fixRows[i];
-            j += toggle(("fix_" + r.id).c_str(), r.title.c_str(), modhost::gameFixOn(r.id.c_str()), ("State now: " + r.state).c_str()) + "," + note("    " + r.id + ": " + r.state) + (i + 1 < g_fixRows.size() ? "," : "");
-        }
-        if (g_fixRows.empty()) j += note("The game fixes have not been checked yet.");
-        j += "," + note("Fixes and analysis: mxbfix by xAmped (MIT licence), crash fingerprints: MXBMRP3 by thomas4f.") + "]},";
+             note("Known crashes of MX Bikes, fixed in the game's code in memory - only where this game version still has exactly the faulty code.") + "," +
+             "{\"type\":\"heading\",\"label\":\"Crash fixes\"},";
+        for (const FixRow& r : g_fixRows)
+            j += toggle(("fix_" + r.id).c_str(), (r.title + "  \xc2\xb7  " + shortState(r.state)).c_str(), modhost::gameFixOn(r.id.c_str()), (r.id + ": " + r.state).c_str()) + ",";
+        if (g_fixRows.empty()) j += note("Not checked yet.") + ",";
+        j += "{\"type\":\"heading\",\"label\":\"About\"}," +
+             note("Switching a fix off takes effect at the next game start. A fix another plugin (mxbfix) already made is left alone.") + "," +
+             note("Fixes and analysis: mxbfix by xAmped (MIT licence). Crash fingerprints: MXBMRP3 by thomas4f.") + "]},";
     }
     // ---- page "MXB-Mods" (its own page - on / off and the look: like the main menu or the theme's window)
     j += std::string("{\"id\":\"mods\",\"label\":\"MXB-Mods\",\"items\":[") +

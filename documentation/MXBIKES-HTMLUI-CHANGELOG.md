@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.17 - 2026-12-11
+- Game fixes page tidied up: one switch per fix with its state right after the name (active / fixed by another plugin / not needed in this game version), the details in the tooltip, notes and credits under About.
+
 ### 1.0.16 - 2026-12-11
 - New: Game fixes - known crashes of MX Bikes fixed in the game's code in memory (nothing on disk changes): broken rider position while riding (the physics contact crash), the crash right after riding out, the bike blow-up at a thin fence, the track-loading crash with a damaged trainer file, and the crash when leaving / cancelling a server join after riding offline. Each one only where this game version still has exactly the faulty code (found by its bytes, exactly once); a fix another plugin (mxbfix) already made is left alone. Settings > Plugins > MXB-UI > Game fixes: the state of each, switch one off (from the next game start). The fixes and their analysis come from mxbfix by xAmped (MIT), the crash fingerprints from MXBMRP3.
 
