@@ -84,4 +84,10 @@ if ($LASTEXITCODE -ne 0) { throw "Compiler error TrackTalk loader ($LASTEXITCODE
 Copy-Item (Join-Path $root 'voice\web\*') (Join-Path $pvData 'web') -Force
 Copy-Item (Join-Path $root 'third_party\webview2\x64\WebView2Loader.dll') $pvData -Force
 Copy-Item (Join-Path $root 'voice\data\*') $pvData -Recurse -Force   # the card without MXB-UI: textures, fonts, licenses
+# MXB Runtime Fixes (repository fixes\, a plugin of its own): plugins\mxb_fixes.dlo - faster loading, the crash fixes; its settings
+# through MXB-UI (Settings > Plugins). Not hot-swappable: a new file is used from the next game start.
+if (Test-Path -LiteralPath (Join-Path $root 'fixes\build.ps1')) {
+    & (Join-Path $root 'fixes\build.ps1') -Gxx $gxx -Out $dist | Select-Object -Last 1
+    if (-not $?) { throw 'build of MXB Runtime Fixes failed' }
+}
 Get-ChildItem $dist -Recurse -File | Select-Object FullName, Length

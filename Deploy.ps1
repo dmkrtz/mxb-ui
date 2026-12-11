@@ -90,6 +90,14 @@ foreach ($game in $games) {
         }
         Copy-Item -LiteralPath (Join-Path $src 'mxb_tracktalk_data') -Destination $plug -Recurse -Force
     }
+    # MXB Runtime Fixes (a plugin of its own, not hot-swappable): only when it changed - the game must be closed for it
+    $fxs = Join-Path $src 'mxb_fixes.dlo'
+    if (Test-Path -LiteralPath $fxs) {
+        $fxd = Join-Path $plug 'mxb_fixes.dlo'
+        if (-not (Test-Path -LiteralPath $fxd) -or (Get-FileHash -LiteralPath $fxd).Hash -ne (Get-FileHash -LiteralPath $fxs).Hash) {
+            try { Copy-Item -LiteralPath $fxs -Destination $plug -Force -ErrorAction Stop } catch { "  mxb_fixes.dlo in use (the game runs) - not replaced" }
+        }
+    }
     & (Join-Path $root 'tools\Convert-MxbUiAssets.ps1') -Game $game -Out (Join-Path $assets 'web\img') | Out-Null
     # vector versions of the game fonts (sharp at every size): traced from the atlases, cached by atlas hash
     $py = Join-Path $root 'tools\.venv-fonts\Scripts\python.exe'

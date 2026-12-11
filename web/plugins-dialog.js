@@ -121,7 +121,7 @@
       sb: { knob: 0.02222, s1: "scroll_box.tga", s2: "scroll.tga" }, rect: R(area.x + area.w - 20, area.y, 20, area.h) })];
   }
   // the plugin dropdown: our own plugins first (plugins.js sorts them), a separator line, then the others
-  var OFFICIAL = ["mxb-ui", "tracktalk"], SEP = "\u2014\u2014\u2014\u2014\u2014\u2014";
+  var OFFICIAL = ["mxb-ui", "tracktalk", "mxb-fixes"], SEP = "\u2014\u2014\u2014\u2014\u2014\u2014";
   function official(p) { return !!p && OFFICIAL.indexOf(p.id) >= 0; }
   function sepAt(plugins) { var n = plugins.filter(official).length; return n > 0 && n < plugins.length ? n : -1; }   // (index of the separator line, -1 = none)
   function pickNames(plugins) { var a = plugins.map(function (q) { return q.name; }), s = sepAt(plugins); if (s >= 0) a.splice(s, 0, SEP); return a; }

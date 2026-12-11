@@ -163,14 +163,14 @@ static bool Extract(const std::wstring& zip, const std::wstring& dir, std::strin
     if (code != 0) { err = "unpacking failed"; return false; }
     return true;
 }
-// The update may carry MXB-UI's own other plugins (MXB TrackTalk in both channels): <update>\plugins\ ->
+// The update may carry MXB-UI's own other plugins (MXB TrackTalk and MXB Runtime Fixes in both channels): <update>\plugins\ ->
 // the game's plugins\ folder. Only these names (the ZIP is covered by the signed SHA-256 anyway), never through a reparse point.
 // A file the game has loaded (the .dlo, its WebView2Loader.dll) cannot be overwritten but renamed: it goes to <name>.old and is
 // deleted at the next update; the new one is used at the next game start. Installed once by an update - a player who deletes
-// TrackTalk later does not get it back (marker <data>\tracktalk.installed).
+// TrackTalk / the runtime fixes later does not get them back (markers <data>\tracktalk.installed, <data>\fixes.installed).
 // (every plugin with its data folder named like it - mxb_htmlui.dlo + mxb_htmlui_data, mxb_tracktalk.dlo +
 // mxb_tracktalk_data; the loader mxb_htmlui.dlo comes along: version 5 knows the new folder name)
-static const wchar_t* kOwnPlugins[] = { L"mxb_htmlui.dlo", L"mxb_tracktalk.dlo", L"mxb_tracktalk_data" };
+static const wchar_t* kOwnPlugins[] = { L"mxb_htmlui.dlo", L"mxb_tracktalk.dlo", L"mxb_tracktalk_data", L"mxb_fixes.dlo" };
 static bool CopyReplace(const std::wstring& from, const std::wstring& to) {
     if (CopyFileW(from.c_str(), to.c_str(), FALSE)) return true;
     const std::wstring old = to + L".old";
@@ -238,26 +238,37 @@ static void InstallOwnPlugins(const std::wstring& verDir) {
     const bool present = GetFileAttributesW((plug + L"\\mxb_tracktalk.dlo").c_str()) != INVALID_FILE_ATTRIBUTES;
     const bool before = GetFileAttributesW(marker.c_str()) != INVALID_FILE_ATTRIBUTES;
     if (!present && before) Log("update: TrackTalk was removed by the player - not installed again");
-    bool any = false, restart = false, ttRestart = false;
+    // MXB Runtime Fixes: the same rule (removed by the player = stays removed)
+    const std::wstring fxMarker = g_dataDir + L"fixes.installed";
+    const bool fxPresent = GetFileAttributesW((plug + L"\\mxb_fixes.dlo").c_str()) != INVALID_FILE_ATTRIBUTES;
+    const bool fxBefore = GetFileAttributesW(fxMarker.c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (!fxPresent && fxBefore) Log("update: MXB Runtime Fixes was removed by the player - not installed again");
+    bool any = false, restart = false, ttRestart = false, fxChanged = false;
     for (const wchar_t* n : kOwnPlugins) {
         const std::wstring from = src + L"\\" + n, to = plug + L"\\" + n;
         if (GetFileAttributesW(from.c_str()) == INVALID_FILE_ATTRIBUTES) continue;
         if (!present && before && wcsstr(n, L"tracktalk")) continue;   // (TrackTalk removed by the player: stays removed)
+        if (!fxPresent && fxBefore && wcsstr(n, L"mxb_fixes")) continue;
         const bool dlo = wcsstr(n, L".dlo") != nullptr;
         if (dlo && SamePlugin(from, to)) { Log("update: %ls unchanged", n); continue; }
         if (GetFileAttributesW(to.c_str()) != INVALID_FILE_ATTRIBUTES) DeleteOld(to, 0);
         const bool ok = CopyTree(from, to, 0);
         any = any || ok;
-        if (ok && dlo) { restart = true; if (wcsstr(n, L"tracktalk")) ttRestart = true; }   // (a data folder - e.g. TrackTalk's core - is taken over while the game runs)
+        if (ok && dlo) { restart = true; if (wcsstr(n, L"tracktalk")) ttRestart = true; if (wcsstr(n, L"mxb_fixes")) fxChanged = true; }   // (a data folder - e.g. TrackTalk's core - is taken over while the game runs)
         Log("update: %ls %s", n, !ok ? "could NOT be installed completely" : dlo ? "installed into the game's plugins folder (used from the next game start)" : "installed (taken over while the game runs)");
     }
     if (present || GetFileAttributesW((plug + L"\\mxb_tracktalk.dlo").c_str()) != INVALID_FILE_ATTRIBUTES) WriteBytes(marker, "1", 1);
+    if (fxPresent || GetFileAttributesW((plug + L"\\mxb_fixes.dlo").c_str()) != INVALID_FILE_ATTRIBUTES) WriteBytes(fxMarker, "1", 1);
     const bool tt = GetFileAttributesW((src + L"\\mxb_tracktalk.dlo").c_str()) != INVALID_FILE_ATTRIBUTES && !(!present && before);
     if (any) WriteBytes(done, "1", 1);
     // TrackTalk's core (in its data folder) was updated: its loader takes it at once - the player installed the update himself
     // (otherwise TrackTalk swaps it only in the menus, never during a race)
     if (any) if (HMODULE ttl = GetModuleHandleW(L"mxb_tracktalk.dlo")) if (auto rl = (void (*)())(void*)GetProcAddress(ttl, "TrackTalk_Reload")) rl();
-    if (restart) { SetEnvironmentVariableW(L"MXBUI_RESTART_NOTE", !(tt && ttRestart) ? L"MXB-UI was updated." : present ? L"MXB TrackTalk was updated." : L"MXB TrackTalk was installed."); SetEnvironmentVariableW(L"MXBUI_RESTART_ACK", nullptr); }
+    if (restart) {
+        const wchar_t* note = (tt && ttRestart) ? (present ? L"MXB TrackTalk was updated." : L"MXB TrackTalk was installed.")
+                            : fxChanged ? (fxPresent ? L"MXB Runtime Fixes was updated." : L"MXB Runtime Fixes was installed.") : L"MXB-UI was updated.";
+        SetEnvironmentVariableW(L"MXBUI_RESTART_NOTE", note); SetEnvironmentVariableW(L"MXBUI_RESTART_ACK", nullptr);
+    }
 }
 static bool Install(const std::string& json, const std::string& sig, std::string& err) {
     std::string v = upd::JsonStr(json, "version"), file = upd::JsonStr(json, "file"), sha = upd::JsonStr(json, "sha256");
