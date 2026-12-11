@@ -53,11 +53,11 @@
     h.rows.slice(0, 13).forEach(function (r) {
       var info = !r.self && root.MXBChat && root.MXBChat.rider(r.num), own = r.self && root.MXBChat && root.MXBChat.rider(r.num);
       var av = (info && info.avatar) || (own && own.avatar);
-      var st = r.self ? (r.speaking ? "mic" : "micoff") : r.status === 2 ? "micoff" : r.status === 0 ? "noconn" : r.status === 3 ? "nolink" : "";
+      var st = r.self ? (r.muted ? "micoff" : r.speaking ? "mic" : "micidle") : r.status === 2 ? "micoff" : r.status === 0 ? "noconn" : r.status === 3 ? "nolink" : "";
       var name = String(r.name || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
-      html += '<div class="vl-row' + (r.self ? " vl-self" : "") + (r.speaking ? " vl-speak" : "") + (r.status === 0 && !r.self ? " vl-none" : "") + '">' +
+      html += '<div class="vl-row' + (r.self ? " vl-self" : "") + (r.muted ? " vl-muted" : "") + (r.speaking ? " vl-speak" : "") + (r.status === 0 && !r.self ? " vl-none" : "") + '">' +
         '<span class="vl-av">' + (av ? '<img alt="" src="' + av + '">' : SVG.helmet) + "</span>" +
-        '<span class="vl-pill"><span class="vl-name">' + name + "</span>" + (st ? '<span class="vl-ico vl-' + st + '">' + SVG[st === "nolink" ? "noconn" : st] + "</span>" : "") + "</span></div>";
+        '<span class="vl-pill"><span class="vl-name">' + name + "</span>" + (st ? '<span class="vl-ico vl-' + st + '">' + SVG[st === "nolink" ? "noconn" : st === "micidle" ? "mic" : st] + "</span>" : "") + "</span></div>";
     });
     if (vl._html !== html) { vl.innerHTML = html; vl._html = html; }
   }

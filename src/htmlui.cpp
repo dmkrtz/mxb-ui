@@ -3431,9 +3431,35 @@ __declspec(dllexport) void MXBUICore_Game(int id, const void* a, int an, const v
 // length (0 = none: module off / not on a server / no answer yet; -n = buf too small). Any thread.
 // 1 while the player types / uses an MXB-UI view on the track (chat input, TAB player view, F8 window, quick chat, report): plugins
 // such as MXB TrackTalk then ignore their keys - typing "p" in the chat must not talk, "i" must not open its card. Any thread.
-__declspec(dllexport) int MXBUI_KeysBusy() { return g_keysBusy ? 1 : 0; }
+// After an update in the running game the old core stays loaded (stopped - late callbacks must find code). Plugins that look for
+// these exports by name (MXB TrackTalk) may find the old core first: it answers "nothing" (the TrackTalk card was drawn by TrackTalk,
+// the TAB view had no voice range, until the game restarted). A stopped core hands their calls to the running one.
+__declspec(dllexport) int MXBUI_CoreActive() { return g_stopped ? 0 : 1; }
+static HMODULE ActiveCore() {
+    static std::atomic<HMODULE> cached{nullptr}; static std::atomic<ULONGLONG> at{0};
+    const ULONGLONG now = GetTickCount64();
+    if (cached.load() && now - at.load() < 2000) return cached.load();
+    HMODULE self = nullptr, found = nullptr;
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)&ActiveCore, &self);
+    HMODULE mods[512]; DWORD need = 0;
+    typedef BOOL (WINAPI* FnEnum)(HANDLE, HMODULE*, DWORD, LPDWORD);
+    static FnEnum en = (FnEnum)(void*)GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "K32EnumProcessModules");
+    if (en && en(GetCurrentProcess(), mods, sizeof mods, &need))
+        for (DWORD i = 0; i < need / sizeof(HMODULE) && i < 512 && !found; i++) {
+            if (mods[i] == self) continue;
+            auto f = (int (*)())(void*)GetProcAddress(mods[i], "MXBUI_CoreActive");
+            if (f && f()) found = mods[i];
+        }
+    cached = found; at = now;
+    return found;
+}
+static void* Running(const char* name) { HMODULE m = ActiveCore(); return m ? (void*)GetProcAddress(m, name) : nullptr; }   // (in extern "C": no template)
+__declspec(dllexport) int MXBUI_KeysBusy() {
+    if (g_stopped) { auto f = (int (*)())Running("MXBUI_KeysBusy"); return f ? f() : 0; }
+    return g_keysBusy ? 1 : 0;
+}
 __declspec(dllexport) int MXBUI_VoiceInfo(char* buf, int size) {
-    if (g_stopped) return 0;
+    if (g_stopped) { auto f = (int (*)(char*, int))Running("MXBUI_VoiceInfo"); return f ? f(buf, size) : 0; }
     const std::string s = online::VoiceInfo();
     if (s.empty()) return 0;
     if (!buf || size <= (int)s.size()) return -(int)s.size() - 1;
@@ -3443,7 +3469,7 @@ __declspec(dllexport) int MXBUI_VoiceInfo(char* buf, int size) {
 // now (MXB-UI shows a full view over the game: TAB player view / F8 window), 0 = draw your own.
 // Any thread; id [a-z0-9_-]{1,32}, json UTF-8 < 16 KB. Refresh at least every 2 s while it should be seen.
 __declspec(dllexport) int MXBUI_PluginHud(const char* id, const char* json) {
-    if (g_stopped) return 0;
+    if (g_stopped) { auto f = (int (*)(const char*, const char*))Running("MXBUI_PluginHud"); return f ? f(id, json) : 0; }
     return pluginhud::Set(id, json);
 }
 __declspec(dllexport) void MXBUICore_Stop() {
