@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI Editor - MXB-UI - The MX Bikes UI total overhaul mod</title>
+<link rel="stylesheet" href="editor.css?v=20261209193142">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">MXB-UI</a>
+  <span class="title">UI Editor</span>
+  <label>Theme name <input id="theme-name" value="my-theme" spellcheck="false"></label>
+  <label>Based on
+    <select id="theme-base">
+      <option value="original">original (game textures, 1:1)</option>
+      <option value="original-html">original-html (1:1 in CSS, no textures)</option>
+      <option value="original-mxbui">original-mxbui (CSS + all MXB-UI improvements and widgets)</option>
+      <option value="dark-mxbui">dark-mxbui (original-mxbui in dark)</option>
+    </select>
+  </label>
+  <span id="mode-switch" class="seg" title="Design: edit the layout. Test: use the UI like in the game (Ctrl+E)">
+    <button data-mode="design" class="on">Design</button><button data-mode="test">Test</button>
+  </span>
+  <span class="spacer"></span>
+  <button id="btn-fullscreen" title="Fullscreen editor (there Ctrl+T works too)">Fullscreen</button>
+  <button id="btn-undo" title="Undo (Ctrl+Z) - full list in the History tab">Undo</button>
+  <button id="btn-redo" title="Redo (Ctrl+Y)">Redo</button>
+  <label class="btn" title="Optional: preview with the graphics and fonts of your own game version (ui.pkz). The file stays in your browser.">
+    Use my ui.pkz <input type="file" id="file-pkz" accept=".pkz,.zip" hidden></label>
+  <label class="btn" title="Continue editing a theme you exported before">
+    Import theme <input type="file" id="file-import" accept=".zip" hidden></label>
+  <button id="btn-export" class="primary">Export theme (.zip)</button>
+  <button id="btn-projects" title="Save / open projects in this browser, download or open a project file (complete backup)">Projects</button>
+  <button id="btn-help">Help</button>
+</header>
+
+<main class="layout">
+  <aside class="left">
+    <section>
+      <div class="page-head"><h2>Pages</h2>
+      <select id="page-group" title="Area of the game (Page Up / Page Down in the page tabs: next / previous page)"></select></div>
+      <div id="page-tabs" role="tablist"></div>
+      <p class="page-legend"><b>&#9679;</b> edited &nbsp; <b>&#9675;</b> shared dialog edited &nbsp; <i>italic</i> own page of MXB-UI</p>
+    </section>
+    <section class="tree-box">
+      <h2 title="Top of the list = front layer. Drag entries to change the stacking order, right click for the menu.">Elements <small id="tree-count"></small> <small class="muted">top = front</small></h2>
+      <input id="tree-filter" placeholder="Filter elements..." spellcheck="false">
+      <ul id="tree"></ul>
+    </section>
+  </aside>
+
+  <section class="center">
+    <div class="toolbar">
+      <span class="group">Add:
+        <button data-add="action" title="Element that triggers a game action (mx-act)">Action button</button>
+        <button data-add="value" title="Shows a live value from the game (mx-text)">Live value</button>
+        <button data-add="text">Text</button>
+        <button data-add="image">Image</button>
+        <button data-add="box">Box</button>
+      </span>
+      <span class="group" id="align-bar" title="Align / distribute the selection (one element: to the screen)">
+        <button data-align="left" title="Align left: rows move as a block, elements side by side stay together (one element: to the screen)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><rect x="1" y="1" width="1.5" height="14"/><rect x="3.5" y="3" width="10" height="3.5"/><rect x="3.5" y="9.5" width="6" height="3.5"/></svg></button>
+        <button data-align="hcenter" title="Align horizontal centers (rows stay together)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><rect x="7.25" y="1" width="1.5" height="14"/><rect x="2" y="3" width="12" height="3.5"/><rect x="4.5" y="9.5" width="7" height="3.5"/></svg></button>
+        <button data-align="right" title="Align right (rows stay together)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><rect x="13.5" y="1" width="1.5" height="14"/><rect x="2.5" y="3" width="10" height="3.5"/><rect x="6.5" y="9.5" width="6" height="3.5"/></svg></button>
+        <button data-align="top" title="Align top: columns move as a block, elements above each other stay together"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><rect x="1" y="1" width="14" height="1.5"/><rect x="3" y="3.5" width="3.5" height="10"/><rect x="9.5" y="3.5" width="3.5" height="6"/></svg></button>
+        <button data-align="vmiddle" title="Align vertical middles (columns stay together)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><rect x="1" y="7.25" width="14" height="1.5"/><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="4.5" width="3.5" height="7"/></svg></button>
+        <button data-align="bottom" title="Align bottom (columns stay together)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><rect x="1" y="13.5" width="14" height="1.5"/><rect x="3" y="2.5" width="3.5" height="10"/><rect x="9.5" y="6.5" width="3.5" height="6"/></svg></button>
+        <button data-align="dist-h" title="Distribute horizontally: equal gaps between 3 or more columns. Leftmost and rightmost stay where they are"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><rect x="0.5" y="1" width="1" height="14"/><rect x="14.5" y="1" width="1" height="14"/><rect x="3" y="4" width="3" height="8"/><rect x="10" y="4" width="3" height="8"/><rect x="6.5" y="7.5" width="3" height="1" opacity=".6"/></svg></button>
+        <button data-align="dist-v" title="Distribute vertically: equal gaps between 3 or more rows. Top and bottom stay where they are"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><rect x="1" y="0.5" width="14" height="1"/><rect x="1" y="14.5" width="14" height="1"/><rect x="4" y="3" width="8" height="3"/><rect x="4" y="10" width="8" height="3"/><rect x="7.5" y="6.5" width="1" height="3" opacity=".6"/></svg></button>
+        <button data-align="same-w" title="Same width as the last selected element">W=</button>
+        <button data-align="same-h" title="Same height as the last selected">H=</button>
+      </span>
+      <span class="group">
+        <button id="btn-transform" class="on" title="Transform handles on/off (Shift+T)">Transform</button>
+        <button id="zoom-out" title="Zoom out (Ctrl+-, Ctrl+wheel)">&minus;</button>
+        <button id="zoom-val" title="100%">100%</button>
+        <button id="zoom-in" title="Zoom in (Ctrl++, Ctrl+wheel)">+</button>
+        <button id="zoom-fit" title="Fit to the panel (Ctrl+0)">Fit</button>
+      </span>
+      <span class="group">
+        <label title="Snap to edges and centers of other elements (hold Alt to ignore)"><input type="checkbox" id="opt-smart" checked> Smart snap</label>
+        <label>Grid <select id="opt-grid"><option>1</option><option selected>5</option><option>10</option><option>20</option></select></label>
+        <label><input type="checkbox" id="opt-showgrid"> Show grid</label>
+        <label><input type="checkbox" id="opt-outlines" checked> Outlines</label>
+        <label title="Show the input prompts (and the hints of the player view / quick chat) as with this device">Input <select id="opt-input"><option value="mouse">Mouse</option><option value="kbd">Keyboard</option><option value="xbox">Xbox</option><option value="ps">PlayStation 5</option><option value="ps4">PlayStation 4</option></select></label>
+      </span>
+      <span id="status" class="status"></span>
+    </div>
+    <div class="stage-wrap" id="stage-wrap">
+      <div id="zoom-box"><iframe id="preview" title="Preview"></iframe></div>
+    </div>
+    <p class="hint">Click = select &middot; Ctrl+click = add/remove &middot; drag on empty space or Ctrl+drag = selection rectangle &middot; Alt+click = element below &middot;
+      Shift = lock axis / keep ratio &middot; Alt = no snapping &middot; arrows nudge (Shift 10) &middot; Ctrl+A, Ctrl+C/V/D, Del, Esc, Ctrl+Z/Y &middot; Shift+T = transform handles &middot; Ctrl+E = Design / Test &middot; Ctrl+wheel = zoom, Space+drag or middle mouse = pan &middot;
+      right click = menu (layer order: Ctrl+[ / Ctrl+], with Shift = back / front)</p>
+    <p class="legal">All graphics, fonts and texts of the standard (original) theme come from MX Bikes (ui.pkz) and are the property of PiBoSo. They are shown here only so the editor looks exactly like the game; MXB-UI is an unofficial fan project.</p>
+  </section>
+
+  <aside class="right">
+    <nav class="tabs">
+      <button data-tab="inspector" class="on">Element</button>
+      <button data-tab="kinds" title="One look per kind of element (buttons, dropdowns, check boxes ...) for all menus or one menu">Global styles</button>
+      <button data-tab="theme">Theme CSS</button>
+      <button data-tab="res">Resources</button>
+      <button data-tab="html">HTML</button>
+      <button data-tab="history">History</button>
+    </nav>
+    <section id="tab-history" class="tab">
+      <h3>History <small id="hist-count" class="muted"></small></h3>
+      <p class="muted">Click a step to go back to it; grey steps were undone and can be redone. Ctrl+Z / Ctrl+Y. The last 100 steps are kept in this browser, also after a reload.</p>
+      <ol id="history"></ol>
+      <button id="hist-clear" title="Forget the steps (your work stays)">Clear history</button>
+    </section>
+    <section id="tab-inspector" class="tab on">
+      <div id="inspector-empty" class="muted">Select an element in the preview or in the list.</div>
+      <div id="inspector" hidden>
+        <h3 id="insp-title"></h3>
+        <div id="multi-note" class="muted" hidden>Changes apply to all selected elements. Empty fields have different values.</div>
+        <p id="insp-sub" class="muted"></p>
+        <p id="insp-kind" class="insp-kind" hidden></p>
+        <div class="grid4">
+          <label>X <input type="number" id="insp-x" step="1"></label>
+          <label>Y <input type="number" id="insp-y" step="1"></label>
+          <label>W <input type="number" id="insp-w" step="1"></label>
+          <label>H <input type="number" id="insp-h" step="1"></label>
+        </div>
+        <div class="layer-row" title="Stacking order: higher = in front. Also: right click on an element, or drag in the element list.">
+          <span>Layer <b id="insp-layer"></b></span>
+          <button data-layer="back" title="Send to back (Ctrl+Shift+[)">&#8676; Back</button>
+          <button data-layer="down" title="Send backward (Ctrl+[)">&#8595;</button>
+          <button data-layer="up" title="Bring forward (Ctrl+])">&#8593;</button>
+          <button data-layer="front" title="Bring to front (Ctrl+Shift+])">Front &#8677;</button>
+        </div>
+        <div id="insp-fields"></div>
+        <div id="insp-states" hidden></div>
+        <label class="block">Own content (replaces the label, HTML allowed)
+          <textarea id="insp-content" rows="3" spellcheck="false" placeholder="e.g. an &lt;svg&gt; icon or &lt;img src=...&gt;"></textarea></label>
+        <details>
+          <summary>Add attribute</summary>
+          <div class="row"><input id="new-attr-name" placeholder="name"><input id="new-attr-value" placeholder="value"><button id="btn-add-attr">Add</button></div>
+        </details>
+        <div class="row actions">
+          <button id="btn-reset-el">Reset to original</button>
+          <button id="btn-delete-el" class="danger">Delete element</button>
+        </div>
+      </div>
+    </section>
+    <section id="tab-kinds" class="tab">
+      <h3>Global element styles</h3>
+      <p class="muted">Set the look of a kind of element once - every element of that kind follows: globally, on chosen pages (overrides the global style there) or in one menu.
+        Single elements can still be changed in the Element tab; their own values win.</p>
+      <div class="row"><select id="kind-sel" title="Kind of element"></select>
+        <select id="kind-scope" title="Where it applies"><option value="all">Applies globally (all menus)</option><option value="modal">Only in modals (all of them)</option><option value="pages">Applies to these pages (overrides global)</option><option value="area">Only this area (all its pages)</option><option value="menu">Only this menu</option></select></div>
+      <div id="kinds"></div>
+    </section>
+    <section id="tab-theme" class="tab">
+      <h3>Theme info</h3>
+      <p class="muted">Shown in the game under Settings &gt; Menus (theme.json, preview.png).</p>
+      <div class="info-form">
+        <label>Description <input id="info-description" spellcheck="false" placeholder="One line about the theme"></label>
+        <label>Author <input id="info-author" spellcheck="false"></label>
+        <label>Version <input id="info-version" spellcheck="false" placeholder="1.0"></label>
+        <label>Made for game version <input id="info-game" spellcheck="false" placeholder="beta21"></label>
+      </div>
+      <div class="info-preview">
+        <img id="info-preview" alt="Theme preview" hidden><span id="info-preview-none" class="muted">No preview picture</span>
+        <label class="btn">Choose picture... <input type="file" id="info-preview-file" accept="image/*" hidden></label>
+        <button id="info-preview-clear">Remove</button>
+        <p class="muted">Any picture, cut to 16:9 (640 x 360). Tip: a screenshot of the main menu with your theme.</p>
+      </div>
+      <h3>Variables</h3>
+      <p class="muted">Colors and sizes of the base theme. Changes apply to every page.</p>
+      <input id="var-filter" placeholder="Filter variables..." spellcheck="false">
+      <div id="vars"></div>
+      <h3>Extra CSS</h3>
+      <textarea id="extra-css" rows="12" spellcheck="false" placeholder=".w-button:hover { filter: brightness(1.2); }"></textarea>
+    </section>
+    <section id="tab-res" class="tab">
+      <h3>Game fonts</h3>
+      <p class="muted">Replace a game font with your own font file (TTF, OTF, WOFF, WOFF2).</p>
+      <div id="res-fonts"></div>
+      <h3>Your files</h3>
+      <p class="muted">Images and fonts for your own elements and CSS. In HTML use <code>theme:img/name.png</code>, in CSS <code>url("theme:fonts/name.woff2")</code> - the export turns this into the right path.</p>
+      <label class="btn">Add files <input type="file" id="file-res" accept="image/*,.ttf,.otf,.woff,.woff2" multiple hidden></label>
+      <ul id="res-files"></ul>
+      <h3>Sprites (game graphics)</h3>
+      <div class="row"><input id="sprite-filter" placeholder="Filter sprites..." spellcheck="false"><label><input type="checkbox" id="sprite-page" checked> this page</label></div>
+      <div id="res-sprites"></div>
+      <input type="file" id="file-sprite" accept="image/*" hidden>
+      <input type="file" id="file-font" accept=".ttf,.otf,.woff,.woff2" hidden>
+    </section>
+    <section id="tab-html" class="tab">
+      <p class="muted">The dialog file of the selected element as it will be exported.</p>
+      <textarea id="html-view" rows="28" spellcheck="false"></textarea>
+      <button id="btn-apply-html">Apply HTML</button>
+    </section>
+  </aside>
+</main>
+
+<dialog id="pic-picker" class="pic-picker">
+  <h2>Choose a picture</h2>
+  <div class="row"><input id="pic-filter" placeholder="Filter (e.g. button, arrow, check)..." spellcheck="false">
+    <button id="pic-none" title="Nothing is drawn">None (transparent)</button><button id="pic-clear" title="Remove your value: the theme decides">Like the theme</button><button id="pic-close">Close</button></div>
+  <p class="muted">Your images (Resources tab) first, then the game's graphics. A picture fills the element's surface.</p>
+  <div id="pic-grid" class="pic-grid"></div>
+</dialog>
+
+<dialog id="projects">
+  <h2>Projects</h2>
+  <p class="muted">Your current work is saved automatically in this browser. Save named projects here, or download the
+    <b>project file</b>: a complete backup of the theme (pages, layout, CSS, states, locks, your images and fonts) that you can
+    open again anytime and keep editing - also on another computer.</p>
+  <div class="proj-actions">
+    <span>Current: <b id="proj-current"></b></span>
+    <button id="proj-save" class="primary" title="Ctrl+S">Save in browser</button>
+    <button id="proj-download">Download project file</button>
+    <label class="btn">Open project file <input type="file" id="file-project" accept=".json,.zip" hidden></label>
+    <button id="proj-new">New project</button>
+  </div>
+  <h3>Saved in this browser</h3>
+  <table class="proj-table"><thead><tr><th>Name</th><th>Saved</th><th>Size</th><th></th></tr></thead><tbody id="proj-list"></tbody></table>
+  <p class="muted">Projects are stored per browser and are lost if you clear the site data - download the project file to be safe.
+    "Open project file" also accepts a theme ZIP exported by this editor.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog id="help">
+  <h2>UI Editor - how it works</h2>
+  <ol>
+    <li><b>Pick a page</b> on the left (recorded from the real game). The preview shows MXB-UI exactly like in the game.</li>
+    <li><b>Select an element</b> (click; dragging on the preview always draws a selection rectangle, only already selected elements are moved) and move/resize it, change fonts, colors, sprites, arrangement (arrows, opener, box, scrollbar, align) in the inspector.</li>
+    <li><b>Own content</b>: put an icon or image into a game element - the game action stays the same.</li>
+    <li><b>Add elements</b>: action buttons trigger any game action (<code>mx-act</code>), live values show game data (<code>mx-text</code>).</li>
+    <li><b>Align / distribute</b> (toolbar): elements side by side form a row and move together when aligning left/center/right; elements above each other form a column for top/middle/bottom. Distribute = equal gaps between 3 or more columns (horizontal) or rows (vertical); the outer ones stay. One element aligns to the screen.</li>
+      <li><b>Global styles</b> tab: one look per kind of element (buttons, dropdowns, check boxes, sliders ...) - for all menus or only this menu. Single elements keep their own values (Element tab). The picture button next to a surface opens the picture picker (game graphics and your images).</li>
+      <li><b>Design / Test</b> (Ctrl+E): in Test mode the preview works like the game - buttons and tabs navigate along the recorded clicks, check boxes, sliders, dropdowns, lists and input fields change, Esc goes back. Design mode is for editing only.</li>
+      <li><b>History</b> tab: every step by name - click one to jump back; Ctrl+Z / Ctrl+Y.</li>
+      <li><b>Zoom</b>: Ctrl+wheel or the zoom buttons (100% = one template pixel per screen pixel), pan with Space+drag or the middle mouse button. <b>Shift+T</b> toggles the transform handles (Ctrl+T works in the editor's Fullscreen mode - browsers reserve Ctrl+T otherwise).</li>
+      <li><b>Context dialogs</b>: a page often shows several dialogs on top of each other (e.g. <code>idd_chatswitch</code> only adds the Chat button over the pit page). Only the dialog the page is named after can be edited; the others are shown dimmed for orientation and are locked. "edit" next to a context dialog in the element list opens it for this page only; changing the page locks it again. Shift+click in the element list selects a range (Ctrl+Shift adds it).</li>
+      <li><b>Lock</b>: the lock icon in the element list (or right click -> Lock, Ctrl+L) makes an element unselectable and unmovable in the preview. The menu frame placeholder (<code>idd_home / ID_PLACEHOLDER</code>) is locked by default.</li>
+      <li><b>Projects</b>: save named projects in the browser (Ctrl+S) and download the project file as a complete backup to open again later.</li>
+      <li><b>Layers</b>: the element list shows the front layer on top - drag entries to change the stacking order, or right click an element (preview or list): Bring to front / forward, Send backward / to back (Ctrl+] / Ctrl+[, with Shift = front / back).</li>
+      <li><b>States instead of textures</b>: for buttons, arrows and boxes set one CSS color per state (normal / mouse over / pressed, off / on) - for all elements using these sprites or only for this element. Base theme <code>original-html</code> already uses no state textures at all.</li>
+      <li><b>Copy / paste style</b> (right click, Ctrl+Alt+C / Ctrl+Alt+V): takes the look of one element - sprites, colors, font, alignment, its own states - onto every selected element of the same kind. Position, size, content and what it does stay. Set an element up once and give all others the same look.</li>
+      <li><b>Where states apply</b>: in the States box choose <b>All menus</b> (every element using these sprites), <b>Only this menu</b> (the same, but only in the dialog you are editing - e.g. other button colors in the bike selection) or <b>Only this element</b>.</li>
+      <li><b>Theme CSS</b>: change colors and sizes of the base theme or add your own CSS.</li>
+    <li><b>Export</b> the ZIP, unpack it into <code>&lt;MX Bikes&gt;\plugins\mxb-ui_data\web\themes\</code> and choose it in the game under <b>Settings &gt; Menus</b>.</li>
+  </ol>
+  <p><b>Resources</b>: replace or remove any game graphic, swap the game fonts, add your own images and fonts - all of it goes into the export.
+     Optional: "Use my ui.pkz" previews the graphics of your own game version (read in your browser only, never uploaded).
+     Your work is saved automatically in this browser (Projects: named saves and the project file as a backup).</p>
+  <p>Reference: <a href="../themes.html" target="_blank">Themes &amp; Attribute Reference</a></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<script src="zip.js?v=20261209193142"></script>
+<script src="pkz.js?v=20261209193142"></script>
+<script src="editor.js?v=20261209193142"></script>
+<div id="ctx-menu" class="ctx" hidden></div>
+</body>
+</html>

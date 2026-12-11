@@ -1,0 +1,105 @@
+/* Theme "dark": original-mxbui in dark - same layout, same shapes, same improvements and widgets, only the colors change.
+ * Builds on original-mxbui (all control states in CSS, no textures) and therefore has every improvement:
+ * typeable slider values, stepped sliders with fields, proportional scrollbars, keyboard/gamepad navigation.
+ * A small, calm palette: one panel color, one field color, one control color, one text color, one accent.
+ * Try it: in htmlui.ini  theme=dark  (or in the browser index.html?theme=dark) */
+@import url("../original-mxbui/theme.css?v=20261209193142");   /* builds on original-mxbui (theme.json "extends") */
+
+:root {
+  /* ---- Palette ---------------------------------------------------------------------------------- */
+  --dk-panel: rgba(30, 32, 38, .94);   /* dialog surfaces (original: light gray panels) */
+  --dk-field: #2a2d34;                 /* value fields, light bars of the game, inactive tabs */
+  --dk-control: #3a3e47;               /* buttons, icon boxes, slider tracks */
+  --dk-heading: #000;                  /* heading bars stay black like in the original */
+  --dk-text: #e6e7ea;                  /* all gray/black game texts */
+  --accent: #ff7a1a;                   /* mouse over / pressed - replaces the original red */
+  --accent-press: #c85a0a;
+  --dk-radius: calc(8 * var(--u));    /* window elements: dialog surfaces, boxes, bars like "Track:" */
+  --dk-radius-sm: calc(5 * var(--u)); /* buttons and icon buttons */
+
+  /* ---- The game's own colors (script switch): light surfaces and gray texts -> palette ------------ */
+  --game-colors: dark;
+  --scheme-back: var(--dk-field);
+  --scheme-text: var(--dk-text);
+
+  /* ---- Font ------------------------------------------------------------------------------------- */
+  --game-font: off;                                  /* instead of the bitmap font ... */
+  --ui-font: "Segoe UI", Arial, sans-serif;          /* ... this font */
+  --button-pad-x: 16;                                /* button texts: at least this far from the edge (template px) ... */
+  --text-valign: center;                             /* ... and every text in the middle of its element (top | center | bottom; CSS, the letters themselves)
+                                                        (buttons, tabs, check boxes, bars, dropdown and spinner values - the game's
+                                                        offsets fit its bitmap font) */
+
+  --panel-back: var(--dk-panel);
+  --panel-round: var(--dk-radius);
+  --state-round: var(--dk-radius-sm);
+  --round-button1: var(--dk-radius-sm); --round-button2: var(--dk-radius-sm); --round-w_button1: var(--dk-radius-sm); --round-w_button2: var(--dk-radius-sm);
+  --round-r_button1: var(--dk-radius-sm); --round-r_button2: var(--dk-radius-sm); --round-back1: var(--dk-radius-sm); --round-done1: var(--dk-radius-sm);
+  --nav-ring: var(--accent); --nav-ring-glow: rgba(255, 122, 26, .5);
+
+  /* ---- Sprites: same shapes as original-html, dark colors ------------------------------------------ */
+  --sprite-button1: var(--dk-control);   --sprite-button2: var(--accent);   --sprite-button3: var(--accent-press);
+  --sprite-w_button1: var(--dk-control); --sprite-w_button2: var(--accent); --sprite-w_button3: var(--accent-press);
+  --sprite-r_button1: var(--dk-control); --sprite-r_button2: var(--accent); --sprite-r_button3: var(--accent-press);
+  --sprite-b_button2: var(--dk-control); --sprite-b_button3: var(--accent-press);
+  --sprite-main2: var(--dk-control);     --sprite-main3: var(--accent-press);
+  --sprite-mainexit2: var(--dk-control); --sprite-mainexit3: var(--accent-press);
+  --sprite-back1: var(--dk-control);     --sprite-back2: var(--accent);
+  --sprite-black1: var(--dk-heading); --sprite-black2: var(--dk-heading); --sprite-black3: var(--dk-heading);
+  --frame-black2: var(--dk-text); --frame-black3: var(--accent);
+  --sprite-tabh1: var(--dk-field); --sprite-tabh2: var(--dk-panel);
+  --sprite-tabv1: var(--dk-field); --sprite-tabv2: var(--dk-panel);
+  --sprite-slider: var(--dk-control);   --sprite-slider_box: var(--dk-text);
+  --sprite-scroll: var(--dk-control);   --sprite-scroll_box: var(--dk-text);
+  --sprite-c_box: var(--dk-heading);
+
+  /* state colors of original-html (arrows, boxes, icon buttons) */
+  --state-1: var(--dk-control); --state-2: #565b66; --state-3: var(--accent); --state-icon: var(--dk-text);
+  --state-r1: var(--dk-control); --state-r2: #565b66; --state-r3: var(--accent); --state-r-icon: var(--dk-text); --state-r-icon3: #fff;
+  --sprite-arrow_lf1: var(--dk-text); --sprite-arrow_rg1: var(--dk-text); --sprite-r_arrow_lf1: var(--dk-text); --sprite-r_arrow_rg1: var(--dk-text);
+  --sprite-check1: var(--dk-text); --sprite-check2: var(--dk-text); --sprite-radio1: var(--dk-text); --sprite-radio2: var(--dk-text);
+  --sprite-switch1: var(--dk-text); --sprite-switch2: var(--accent); --sprite-r_switch1: var(--dk-text);
+  --sprite-open: var(--dk-control); --sprite-r_open: var(--dk-control);
+  --sort-color: var(--dk-text);
+}
+
+/* ---- Shapes: only the window elements of the menu are rounded (dialog surfaces, boxes, bars like "Track:").
+ *      Headings, input fields, lists and the top/bottom bars stay square like in the original. ---------------- */
+.w-text.has-back:not(.dark-back), .w-dark { border-radius: var(--dk-radius); }
+.w-dark.full, .g-dlg[data-name="idd_home" i] .w-dark, .g-dlg[data-name="idd_home" i] .w-text.has-back { border-radius: 0; }
+
+/* ---- Fields and lists: one field color ------------------------------------------------------------ */
+.w-pull .value { background: var(--dk-field); --text: var(--dk-text); }
+.w-edit input, .w-edit textarea { background: var(--dk-field); color: var(--dk-text); }
+.w-list { --list-back: var(--dk-field); --list-head-back: var(--dk-heading); --list-text: var(--dk-text); --list-head-text: var(--dk-text);
+          --list-text-selected: var(--accent); --list-text-hover: #fff; }
+.w-tab.active { --text: var(--accent); }
+
+/* ---- Slider value input -------------------------------------------------------------------------- */
+.w-text.value-input { --value-field: var(--dk-field); --value-field-hover: #353841; }   /* typeable values = fields */
+.w-text .value-edit { background: var(--dk-field); color: #fff; box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--accent); }
+
+/* ---- Images: autochat number boxes (light in the original) ---------------------------------------- */
+.w-bitmap[data-sprite^="autochat"] { filter: invert(.85) hue-rotate(180deg); }
+
+/* ---- Popups (exit, errors, questions, own popups like "Report a problem"): clear levels on the dark palette (owner 2026-12-09: too
+ *      little contrast - box, fields and button bar were almost the same gray). Box opaque with an edge and a shadow, the button bar
+ *      darker than the box, fields sunk in with an edge (accent when focused), text in levels: title / headings white, notes muted. -- */
+:root {
+  --modal-back: #262a31;
+  --modal-border: 1px solid rgba(255, 255, 255, .10);
+  --modal-shadow: 0 calc(14 * var(--u)) calc(44 * var(--u)) rgba(0, 0, 0, .65);
+  --modal-title-color: #ffffff;
+  --modal-text-color: #a4a9b3;
+  --modal-bar-back: #17191d;
+}
+.pop-mode .pop-title .w-text { --text: #ffffff; }
+.pop-mode .w-text.pop-section { --text: #ffffff; }                       /* section headings (popup.js "heading") */
+.pop-mode .w-check { --text: var(--dk-text); }                          /* check box labels: normal text */
+.pop-mode .w-edit input, .pop-mode .w-edit textarea {
+  background: #16181c; color: var(--dk-text); box-shadow: inset 0 0 0 1px #4a505c; }
+.pop-mode .w-edit input:focus, .pop-mode .w-edit textarea:focus { box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--accent); outline: none; }
+.pop-mode .w-pull .value { background: #16181c; box-shadow: inset 0 0 0 1px #4a505c; }
+
+/* ---- Calibration (Settings > Input): the axis marker in the accent colour - the game's small black box vanished on the dark box -- */
+.g-dlg.mx-modal .w-slider .knob[data-sprite="c_box" i] { background: var(--accent) !important; padding: 0 !important; }

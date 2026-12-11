@@ -1,0 +1,1018 @@
+{
+ "edges": [
+  {
+   "from": "01-home-main-menu-main-menu.json",
+   "dlg": "main_menu",
+   "item": "id_profiles",
+   "to": "02-home-profiles-idd-profiles.json"
+  },
+  {
+   "from": "02-home-profiles-idd-profiles.json",
+   "dlg": "idd_profiles",
+   "item": "id_done",
+   "to": "01-home-main-menu-main-menu.json"
+  },
+  {
+   "from": "01-home-main-menu-main-menu.json",
+   "dlg": "main_menu",
+   "item": "id_bike",
+   "to": "03-home-bike-choose-idd-bikechoose2.json"
+  },
+  {
+   "from": "03-home-bike-choose-idd-bikechoose2.json",
+   "dlg": "idd_bikechoose2",
+   "item": "id_info",
+   "to": "04-home-bike-info-idd-bikeinfo.json"
+  },
+  {
+   "from": "04-home-bike-info-idd-bikeinfo.json",
+   "dlg": "idd_bikeinfo",
+   "item": "id_back",
+   "to": "03-home-bike-choose-idd-bikechoose2.json"
+  },
+  {
+   "from": "03-home-bike-choose-idd-bikechoose2.json",
+   "dlg": "idd_bikechoose2",
+   "item": "id_done",
+   "to": "01-home-main-menu-main-menu.json"
+  },
+  {
+   "from": "01-home-main-menu-main-menu.json",
+   "dlg": "main_menu",
+   "item": "id_bestlaps",
+   "to": "05-home-best-laps-idd-bestoverall.json"
+  },
+  {
+   "from": "05-home-best-laps-idd-bestoverall.json",
+   "dlg": "idd_bestlaps",
+   "item": "id_back",
+   "to": "01-home-main-menu-main-menu.json"
+  },
+  {
+   "from": "01-home-main-menu-main-menu.json",
+   "dlg": "main_menu",
+   "item": "id_viewreplays",
+   "to": "06-home-view-replay-idd-viewreplays.json"
+  },
+  {
+   "from": "06-home-view-replay-idd-viewreplays.json",
+   "dlg": "idd_viewreplays",
+   "item": "id_back",
+   "to": "01-home-main-menu-main-menu.json"
+  },
+  {
+   "from": "01-home-main-menu-main-menu.json",
+   "dlg": "main_menu",
+   "item": "id_exit",
+   "to": "07-home-main-menu-exit-confirm.json"
+  },
+  {
+   "from": "07-home-main-menu-exit-confirm.json",
+   "dlg": "exit_confirm",
+   "item": "id_no",
+   "to": "01-home-main-menu-main-menu.json"
+  },
+  {
+   "from": "01-home-main-menu-main-menu.json",
+   "dlg": "main_menu",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "08-home-settings-idd-graphic-options.json",
+   "dlg": "idd_options",
+   "item": "id_input_tab",
+   "to": "09-home-settings-idd-input-options.json"
+  },
+  {
+   "from": "09-home-settings-idd-input-options.json",
+   "dlg": "idd_options",
+   "item": "id_input2_tab",
+   "to": "10-home-settings-idd-input2-options.json"
+  },
+  {
+   "from": "10-home-settings-idd-input2-options.json",
+   "dlg": "idd_options",
+   "item": "id_input3_tab",
+   "to": "11-home-settings-idd-input3-options.json"
+  },
+  {
+   "from": "11-home-settings-idd-input3-options.json",
+   "dlg": "idd_options",
+   "item": "id_gfx_tab",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "08-home-settings-idd-graphic-options.json",
+   "dlg": "idd_options",
+   "item": "id_misc_tab",
+   "to": "12-home-settings-idd-misc-options.json"
+  },
+  {
+   "from": "12-home-settings-idd-misc-options.json",
+   "dlg": "idd_options",
+   "item": "id_others_tab",
+   "to": "13-home-settings-idd-others-options.json"
+  },
+  {
+   "from": "13-home-settings-idd-others-options.json",
+   "dlg": "idd_options",
+   "item": "id_done",
+   "to": "14-home-settings-idd-switch.json"
+  },
+  {
+   "from": "01-home-main-menu-main-menu.json",
+   "dlg": "main_menu",
+   "item": "id_testing",
+   "to": "15-home-testing-setup-idd-testing-set.json"
+  },
+  {
+   "from": "15-home-testing-setup-idd-testing-set.json",
+   "dlg": "idd_testing_setup",
+   "item": "id_bikechoose",
+   "to": "16-home-bike-choose-idd-bikechoose.json"
+  },
+  {
+   "from": "16-home-bike-choose-idd-bikechoose.json",
+   "dlg": "idd_bikechoose",
+   "item": "id_back",
+   "to": "15-home-testing-setup-idd-testing-set.json"
+  },
+  {
+   "from": "15-home-testing-setup-idd-testing-set.json",
+   "dlg": "idd_testing_setup",
+   "item": "id_start",
+   "to": "18-pit-time-trial-idd-eventinfo.json"
+  },
+  {
+   "from": "18-pit-time-trial-idd-eventinfo.json",
+   "dlg": "testing_pit",
+   "item": "id_laps",
+   "to": "19-pit-time-trial-idd-laps.json"
+  },
+  {
+   "from": "19-pit-time-trial-idd-laps.json",
+   "dlg": "testing_pit",
+   "item": "id_trackinfo",
+   "to": "20-pit-time-trial-idd-track-info-pit.json"
+  },
+  {
+   "from": "20-pit-time-trial-idd-track-info-pit.json",
+   "dlg": "testing_pit",
+   "item": "id_trainer",
+   "to": "21-pit-time-trial-idd-trainer.json"
+  },
+  {
+   "from": "21-pit-time-trial-idd-trainer.json",
+   "dlg": "testing_pit",
+   "item": "id_eventinfo",
+   "to": "18-pit-time-trial-idd-eventinfo.json"
+  },
+  {
+   "from": "18-pit-time-trial-idd-eventinfo.json",
+   "dlg": "testing_pit",
+   "item": "id_garage",
+   "to": "22-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "22-pit-setup-idd-garage-general.json",
+   "dlg": "idd_garage",
+   "item": "id_suspensions_tab",
+   "to": "23-pit-setup-idd-garage-suspensions2.json"
+  },
+  {
+   "from": "23-pit-setup-idd-garage-suspensions2.json",
+   "dlg": "idd_garage",
+   "item": "id_drivetrain_tab",
+   "to": "24-pit-setup-idd-garage-drivetrain.json"
+  },
+  {
+   "from": "24-pit-setup-idd-garage-drivetrain.json",
+   "dlg": "idd_garage",
+   "item": "id_others_tab",
+   "to": "25-pit-setup-idd-garage-others.json"
+  },
+  {
+   "from": "25-pit-setup-idd-garage-others.json",
+   "dlg": "idd_garage",
+   "item": "id_notes",
+   "to": "26-pit-setup-idd-setup-notes.json"
+  },
+  {
+   "from": "26-pit-setup-idd-setup-notes.json",
+   "dlg": "idd_setup_notes",
+   "item": "id_cancel",
+   "to": "25-pit-setup-idd-garage-others.json"
+  },
+  {
+   "from": "25-pit-setup-idd-garage-others.json",
+   "dlg": "idd_garage",
+   "item": "id_done",
+   "to": "18-pit-time-trial-idd-eventinfo.json"
+  },
+  {
+   "from": "18-pit-time-trial-idd-eventinfo.json",
+   "dlg": "testing_pit",
+   "item": "id_replay",
+   "to": "27-replay-idd-replay-telemetry.json"
+  },
+  {
+   "from": "27-replay-idd-replay-telemetry.json",
+   "dlg": "idd_replay",
+   "item": "id_info",
+   "to": "28-replay-idd-replay-info.json"
+  },
+  {
+   "from": "28-replay-idd-replay-info.json",
+   "dlg": "idd_replay",
+   "item": "id_done",
+   "to": "18-pit-time-trial-idd-eventinfo.json"
+  },
+  {
+   "from": "18-pit-time-trial-idd-eventinfo.json",
+   "dlg": "testing_pit",
+   "item": "id_start",
+   "to": "29-mtrack-testing-hud.json"
+  },
+  {
+   "from": "01-home-main-menu-main-menu.json",
+   "dlg": "main_menu",
+   "item": "id_multiplayer",
+   "to": "30-home-multisetup-idd-multi-world.json"
+  },
+  {
+   "from": "30-home-multisetup-idd-multi-world.json",
+   "dlg": "idd_server_browser",
+   "item": "id_local",
+   "to": "31-home-multisetup-idd-multi-lan.json"
+  },
+  {
+   "from": "31-home-multisetup-idd-multi-lan.json",
+   "dlg": "idd_multi_lan",
+   "item": "id_host",
+   "to": "32-home-hostsetup-idd-host-setup.json"
+  },
+  {
+   "from": "32-home-hostsetup-idd-host-setup.json",
+   "dlg": "idd_host_setup",
+   "item": "id_continue",
+   "to": "33-home-multi-racesetup-idd-host-racesetup.json"
+  },
+  {
+   "from": "33-home-multi-racesetup-idd-host-racesetup.json",
+   "dlg": "idd_race_setup",
+   "item": "id_start",
+   "to": "34-chat-pit-multi-pit-idd-race-info.json"
+  },
+  {
+   "from": "34-chat-pit-multi-pit-idd-race-info.json",
+   "dlg": "idd_race_info",
+   "item": "id_chat",
+   "to": "35-chat-pit-multi-pit-idd-clients.json"
+  },
+  {
+   "from": "35-chat-pit-multi-pit-idd-clients.json",
+   "dlg": "idd_chat",
+   "item": "id_clients",
+   "to": "36-chat-pit-multi-pit-idd-chat.json"
+  },
+  {
+   "from": "36-chat-pit-multi-pit-idd-chat.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_totrack",
+   "to": "37-mtrackm-idd-multi-hud.json"
+  },
+  {
+   "from": "09-home-settings-idd-input-options.json",
+   "dlg": "idd_input_options",
+   "item": "id_lean",
+   "to": "39-home-settings-idd-wait-control.json"
+  },
+  {
+   "from": "02-home-profiles-idd-profiles.json",
+   "dlg": "idd_profiles",
+   "item": "id_modify",
+   "to": "40-home-profiles-idd-profilemodify.json"
+  },
+  {
+   "from": "30-home-multisetup-idd-multi-world.json",
+   "dlg": "idd_multi_world",
+   "item": "id_serverinfo",
+   "to": "98-home-multisetup-idd-serverinfo4.json"
+  },
+  {
+   "from": "01-home-main-menu-main-menu.json",
+   "dlg": "main_menu",
+   "item": "id_home",
+   "to": "99-home-viewer-idd-viewer.json"
+  },
+  {
+   "from": "99-home-viewer-idd-viewer.json",
+   "dlg": "idd_viewer",
+   "item": "id_back",
+   "to": "01-home-main-menu-main-menu.json"
+  },
+  {
+   "from": "34-chat-pit-multi-pit-idd-race-info.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_results",
+   "to": "100-chat-pit-multi-pit-idd-race-practice.json"
+  },
+  {
+   "from": "100-chat-pit-multi-pit-idd-race-practice.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_eventinfo",
+   "to": "34-chat-pit-multi-pit-idd-race-info.json"
+  },
+  {
+   "from": "34-chat-pit-multi-pit-idd-race-info.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_trackinfo",
+   "to": "101-chat-pit-multi-pit-idd-track-info-pit.json"
+  },
+  {
+   "from": "101-chat-pit-multi-pit-idd-track-info-pit.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_eventinfo",
+   "to": "34-chat-pit-multi-pit-idd-race-info.json"
+  },
+  {
+   "from": "34-chat-pit-multi-pit-idd-race-info.json",
+   "dlg": "idd_race_info",
+   "item": "id_admin",
+   "to": "102-chat-pit-multi-racesetup-idd-host-racesetup.json"
+  },
+  {
+   "from": "34-chat-pit-multi-pit-idd-race-info.json",
+   "dlg": "idd_race_info",
+   "item": "id_gatechoose",
+   "to": "103-chat-gate-choose-idd-gatechoose.json"
+  },
+  {
+   "from": "104-chat-pit-setup-idd-garage-general.json",
+   "dlg": "idd_garage",
+   "item": "id_saveas",
+   "to": "105-chat-pit-setup-idd-setup-save.json"
+  },
+  {
+   "from": "104-chat-pit-setup-idd-garage-general.json",
+   "dlg": "idd_garage",
+   "item": "id_copyfrom",
+   "to": "106-chat-pit-setup-idd-setup-copyfrom.json"
+  },
+  {
+   "from": "104-chat-pit-setup-idd-garage-general.json",
+   "dlg": "idd_garage",
+   "item": "id_shared",
+   "to": "107-chat-pit-setup-idd-setup-shared.json"
+  },
+  {
+   "from": "104-chat-pit-setup-idd-garage-general.json",
+   "dlg": "idd_garage",
+   "item": "id_export",
+   "to": "108-chat-pit-setup-idd-setup-export.json"
+  },
+  {
+   "from": "104-chat-pit-setup-idd-garage-general.json",
+   "dlg": "idd_garage",
+   "item": "id_info",
+   "to": "109-chat-pit-bike-info-idd-bikeinfo.json"
+  },
+  {
+   "from": "19-pit-time-trial-idd-laps.json",
+   "dlg": "testing_pit",
+   "item": "id_photo",
+   "to": "110-pit-photo-idd-photo.json"
+  },
+  {
+   "from": "34-chat-pit-multi-pit-idd-race-info.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_garage",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "104-chat-pit-setup-idd-garage-general.json",
+   "dlg": "idd_garage",
+   "item": "id_done",
+   "to": "34-chat-pit-multi-pit-idd-race-info.json"
+  },
+  {
+   "from": "109-chat-pit-bike-info-idd-bikeinfo.json",
+   "dlg": "idd_bikeinfo",
+   "item": "id_back",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "102-chat-pit-multi-racesetup-idd-host-racesetup.json",
+   "dlg": "idd_race_setup",
+   "item": "id_back",
+   "to": "34-chat-pit-multi-pit-idd-race-info.json"
+  },
+  {
+   "from": "103-chat-gate-choose-idd-gatechoose.json",
+   "dlg": "idd_gatechoose",
+   "item": "id_done",
+   "to": "34-chat-pit-multi-pit-idd-race-info.json"
+  },
+  {
+   "from": "110-pit-photo-idd-photo.json",
+   "dlg": "idd_photo",
+   "item": "id_back",
+   "to": "19-pit-time-trial-idd-laps.json"
+  },
+  {
+   "from": "42-home-multisetup-idd-bikeserror.json",
+   "dlg": "idd_bikeserror",
+   "item": "id_close",
+   "to": "30-home-multisetup-idd-multi-world.json"
+  },
+  {
+   "from": "45-home-view-replay-idd-confirm-replay-delete.json",
+   "dlg": "idd_confirm_replay_delete",
+   "item": "id_yes",
+   "to": "06-home-view-replay-idd-viewreplays.json"
+  },
+  {
+   "from": "45-home-view-replay-idd-confirm-replay-delete.json",
+   "dlg": "idd_confirm_replay_delete",
+   "item": "id_no",
+   "to": "06-home-view-replay-idd-viewreplays.json"
+  },
+  {
+   "from": "46-home-main-menu-idd-corruptedpaints.json",
+   "dlg": "idd_corruptedpaints",
+   "item": "id_close",
+   "to": "01-home-main-menu-main-menu.json"
+  },
+  {
+   "from": "47-home-multisetup-idd-datamismatch.json",
+   "dlg": "idd_datamismatch",
+   "item": "id_close",
+   "to": "30-home-multisetup-idd-multi-world.json"
+  },
+  {
+   "from": "48-home-main-menu-idd-error.json",
+   "dlg": "idd_error",
+   "item": "id_close",
+   "to": "01-home-main-menu-main-menu.json"
+  },
+  {
+   "from": "49-chat-pit-setup-idd-export-overwrite.json",
+   "dlg": "idd_export_overwrite",
+   "item": "id_yes",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "49-chat-pit-setup-idd-export-overwrite.json",
+   "dlg": "idd_export_overwrite",
+   "item": "id_no",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "104-chat-pit-setup-idd-garage-general.json",
+   "dlg": "idd_garage",
+   "item": "id_suspensions_tab",
+   "to": "53-chat-pit-setup-idd-garage-suspensions.json"
+  },
+  {
+   "from": "56-home-multisetup-idd-password.json",
+   "dlg": "idd_password",
+   "item": "id_cancel",
+   "to": "30-home-multisetup-idd-multi-world.json"
+  },
+  {
+   "from": "56-home-multisetup-idd-password.json",
+   "dlg": "idd_password",
+   "item": "id_ok",
+   "to": "30-home-multisetup-idd-multi-world.json"
+  },
+  {
+   "from": "57-chat-pit-multi-pit-idd-poll.json",
+   "dlg": "idd_poll",
+   "item": "id_yes",
+   "to": "34-chat-pit-multi-pit-idd-race-info.json"
+  },
+  {
+   "from": "57-chat-pit-multi-pit-idd-poll.json",
+   "dlg": "idd_poll",
+   "item": "id_no",
+   "to": "34-chat-pit-multi-pit-idd-race-info.json"
+  },
+  {
+   "from": "27-replay-idd-replay-telemetry.json",
+   "dlg": "idd_replay",
+   "item": "id_save",
+   "to": "69-replay-idd-replay-name.json"
+  },
+  {
+   "from": "70-replay-idd-replay-overwrite.json",
+   "dlg": "idd_replay_overwrite",
+   "item": "id_yes",
+   "to": "27-replay-idd-replay-telemetry.json"
+  },
+  {
+   "from": "70-replay-idd-replay-overwrite.json",
+   "dlg": "idd_replay_overwrite",
+   "item": "id_no",
+   "to": "27-replay-idd-replay-telemetry.json"
+  },
+  {
+   "from": "30-home-multisetup-idd-multi-world.json",
+   "dlg": "idd_multi_world",
+   "item": "id_serverinfo",
+   "to": "72-home-multisetup-idd-serverinfo.json"
+  },
+  {
+   "from": "72-home-multisetup-idd-serverinfo.json",
+   "dlg": "idd_serverinfo",
+   "item": "id_close",
+   "to": "30-home-multisetup-idd-multi-world.json"
+  },
+  {
+   "from": "74-home-multisetup-idd-serverinfo3.json",
+   "dlg": "idd_serverinfo3",
+   "item": "id_close",
+   "to": "30-home-multisetup-idd-multi-world.json"
+  },
+  {
+   "from": "75-chat-pit-setup-idd-setup-defaultsaveconfirm.json",
+   "dlg": "idd_setup_defaultsaveconfirm",
+   "item": "id_yes",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "75-chat-pit-setup-idd-setup-defaultsaveconfirm.json",
+   "dlg": "idd_setup_defaultsaveconfirm",
+   "item": "id_no",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "75-chat-pit-setup-idd-setup-defaultsaveconfirm.json",
+   "dlg": "idd_setup_defaultsaveconfirm",
+   "item": "id_cancel",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "104-chat-pit-setup-idd-garage-general.json",
+   "dlg": "idd_garage",
+   "item": "id_delete",
+   "to": "76-chat-pit-setup-idd-setup-delete.json"
+  },
+  {
+   "from": "76-chat-pit-setup-idd-setup-delete.json",
+   "dlg": "idd_setup_delete",
+   "item": "id_yes",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "76-chat-pit-setup-idd-setup-delete.json",
+   "dlg": "idd_setup_delete",
+   "item": "id_no",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "77-chat-pit-setup-idd-setup-export-overwrite.json",
+   "dlg": "idd_setup_export_overwrite",
+   "item": "id_yes",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "77-chat-pit-setup-idd-setup-export-overwrite.json",
+   "dlg": "idd_setup_export_overwrite",
+   "item": "id_no",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "78-chat-pit-setup-idd-setup-overwrite.json",
+   "dlg": "idd_setup_overwrite",
+   "item": "id_yes",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "78-chat-pit-setup-idd-setup-overwrite.json",
+   "dlg": "idd_setup_overwrite",
+   "item": "id_no",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "79-chat-pit-setup-idd-setup-saveconfirm.json",
+   "dlg": "idd_setup_saveconfirm",
+   "item": "id_yes",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "79-chat-pit-setup-idd-setup-saveconfirm.json",
+   "dlg": "idd_setup_saveconfirm",
+   "item": "id_no",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "79-chat-pit-setup-idd-setup-saveconfirm.json",
+   "dlg": "idd_setup_saveconfirm",
+   "item": "id_cancel",
+   "to": "104-chat-pit-setup-idd-garage-general.json"
+  },
+  {
+   "from": "94-home-multisetup-idd-trackerror.json",
+   "dlg": "idd_trackerror",
+   "item": "id_close",
+   "to": "30-home-multisetup-idd-multi-world.json"
+  },
+  {
+   "from": "95-pit-time-trial-idd-trainer-overwrite.json",
+   "dlg": "idd_trainer_overwrite",
+   "item": "id_yes",
+   "to": "19-pit-time-trial-idd-laps.json"
+  },
+  {
+   "from": "95-pit-time-trial-idd-trainer-overwrite.json",
+   "dlg": "idd_trainer_overwrite",
+   "item": "id_no",
+   "to": "19-pit-time-trial-idd-laps.json"
+  },
+  {
+   "from": "96-pit-time-trial-idd-trainer-save.json",
+   "dlg": "idd_trainer_save",
+   "item": "id_ok",
+   "to": "19-pit-time-trial-idd-laps.json"
+  },
+  {
+   "from": "96-pit-time-trial-idd-trainer-save.json",
+   "dlg": "idd_trainer_save",
+   "item": "id_cancel",
+   "to": "19-pit-time-trial-idd-laps.json"
+  },
+  {
+   "from": "18-pit-time-trial-idd-eventinfo.json",
+   "dlg": "testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "19-pit-time-trial-idd-laps.json",
+   "dlg": "testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "20-pit-time-trial-idd-track-info-pit.json",
+   "dlg": "testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "21-pit-time-trial-idd-trainer.json",
+   "dlg": "testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "68-replay-idd-replay-holeshot.json",
+   "dlg": "idd_replay",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "28-replay-idd-replay-info.json",
+   "dlg": "idd_replay",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "69-replay-idd-replay-name.json",
+   "dlg": "idd_replay",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "27-replay-idd-replay-telemetry.json",
+   "dlg": "idd_replay",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "71-replay-idd-replay-telemetry.json",
+   "dlg": "idd_replay_straightrhythm",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "36-chat-pit-multi-pit-idd-chat.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "35-chat-pit-multi-pit-idd-clients.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "57-chat-pit-multi-pit-idd-poll.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "60-chat-pit-multi-pit-idd-race-analysis.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "61-chat-pit-multi-pit-idd-race-classification.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "62-chat-pit-multi-pit-idd-race-entries.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "63-chat-pit-multi-pit-idd-race-ideallaptime.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "34-chat-pit-multi-pit-idd-race-info.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "64-chat-pit-multi-pit-idd-race-info2.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "65-chat-pit-multi-pit-idd-race-penalties.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "100-chat-pit-multi-pit-idd-race-practice.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "67-chat-pit-multi-pit-idd-race-startinggrid.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "101-chat-pit-multi-pit-idd-track-info-pit.json",
+   "dlg": "idd_multi_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "38-mtrackm-test-panel.json",
+   "dlg": "test_panel",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "80-pit-straightrhythm-pit-idd-straightrhythm-eventinfo.json",
+   "dlg": "idd_straightrhythm_testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "81-pit-straightrhythm-pit-idd-straightrhythm-info.json",
+   "dlg": "idd_straightrhythm_testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "82-pit-straightrhythm-pit-idd-straightrhythm-laps.json",
+   "dlg": "idd_straightrhythm_testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "83-pit-straightrhythm-pit-idd-straightrhythm-pit.json",
+   "dlg": "idd_straightrhythm_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "84-pit-straightrhythm-pit-idd-straightrhythm-practiceclassification.json",
+   "dlg": "idd_straightrhythm_testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "85-pit-straightrhythm-pit-idd-straightrhythm-practiceruns.json",
+   "dlg": "idd_straightrhythm_testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "86-pit-straightrhythm-pit-idd-straightrhythm-raceruns.json",
+   "dlg": "idd_straightrhythm_testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "87-pit-straightrhythm-pit-idd-straightrhythm-races.json",
+   "dlg": "idd_straightrhythm_testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "88-pit-straightrhythm-pit-idd-straightrhythm-results.json",
+   "dlg": "idd_straightrhythm_testing_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "89-pit-testingday-pit-idd-testingday-info.json",
+   "dlg": "idd_testingday_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "90-pit-testingday-pit-idd-testingday-pit.json",
+   "dlg": "idd_testingday_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "91-pit-testingday-pit-idd-testingday-results.json",
+   "dlg": "idd_testingday_pit",
+   "item": "id_settings",
+   "to": "08-home-settings-idd-graphic-options.json"
+  },
+  {
+   "from": "01-home-main-menu-main-menu.json",
+   "dlg": "idd_mxbui_scene",
+   "item": "mxs_menu",
+   "to": "141-home-main-menu-idd-mxbui-window.json"
+  },
+  {
+   "from": "140-home-main-menu-idd-mxbui-scene.json",
+   "dlg": "idd_mxbui_scene",
+   "item": "mxs_menu",
+   "to": "141-home-main-menu-idd-mxbui-window.json"
+  },
+  {
+   "from": "142-home-main-menu-idd-mxbui-nowplaying.json",
+   "dlg": "idd_mxbui_scene",
+   "item": "mxs_menu",
+   "to": "141-home-main-menu-idd-mxbui-window.json"
+  },
+  {
+   "from": "141-home-main-menu-idd-mxbui-window.json",
+   "dlg": "idd_mxbui_scene",
+   "item": "mxs_menu",
+   "to": "01-home-main-menu-main-menu.json"
+  },
+  {
+   "from": "141-home-main-menu-idd-mxbui-window.json",
+   "dlg": "idd_mxbui_window",
+   "item": "mxf_close",
+   "to": "01-home-main-menu-main-menu.json"
+  },
+  {
+   "from": "142-home-main-menu-idd-mxbui-nowplaying.json",
+   "dlg": "idd_mxbui_nowplaying",
+   "item": "mxn_settings",
+   "to": "141-home-main-menu-idd-mxbui-window.json"
+  },
+  {
+   "from": "99-home-viewer-idd-viewer.json",
+   "dlg": "idd_mxbui_scene",
+   "item": "mxs_viewer",
+   "to": "141-home-main-menu-idd-mxbui-window.json"
+  },
+  {
+   "from": "55-home-settings-idd-options-confirm.json",
+   "dlg": "idd_options",
+   "item": "mx_menus_tab",
+   "to": "138-home-settings-idd-mxbui-options.json"
+  },
+  {
+   "from": "43-home-settings-idd-calibration.json",
+   "dlg": "idd_options",
+   "item": "mx_menus_tab",
+   "to": "138-home-settings-idd-mxbui-options.json"
+  },
+  {
+   "from": "08-home-settings-idd-graphic-options.json",
+   "dlg": "idd_options",
+   "item": "mx_menus_tab",
+   "to": "138-home-settings-idd-mxbui-options.json"
+  },
+  {
+   "from": "08-home-settings-idd-graphic-options.json",
+   "dlg": "idd_options",
+   "item": "mx_menus_tab",
+   "to": "138-home-settings-idd-mxbui-options.json"
+  },
+  {
+   "from": "10-home-settings-idd-input2-options.json",
+   "dlg": "idd_options",
+   "item": "mx_menus_tab",
+   "to": "138-home-settings-idd-mxbui-options.json"
+  },
+  {
+   "from": "11-home-settings-idd-input3-options.json",
+   "dlg": "idd_options",
+   "item": "mx_menus_tab",
+   "to": "138-home-settings-idd-mxbui-options.json"
+  },
+  {
+   "from": "09-home-settings-idd-input-options.json",
+   "dlg": "idd_options",
+   "item": "mx_menus_tab",
+   "to": "138-home-settings-idd-mxbui-options.json"
+  },
+  {
+   "from": "12-home-settings-idd-misc-options.json",
+   "dlg": "idd_options",
+   "item": "mx_menus_tab",
+   "to": "138-home-settings-idd-mxbui-options.json"
+  },
+  {
+   "from": "13-home-settings-idd-others-options.json",
+   "dlg": "idd_options",
+   "item": "mx_menus_tab",
+   "to": "138-home-settings-idd-mxbui-options.json"
+  },
+  {
+   "from": "139-home-settings-idd-mxbui-plugins.json",
+   "dlg": "idd_options",
+   "item": "mx_menus_tab",
+   "to": "138-home-settings-idd-mxbui-options.json"
+  },
+  {
+   "from": "55-home-settings-idd-options-confirm.json",
+   "dlg": "idd_options",
+   "item": "mx_plugins_tab",
+   "to": "139-home-settings-idd-mxbui-plugins.json"
+  },
+  {
+   "from": "43-home-settings-idd-calibration.json",
+   "dlg": "idd_options",
+   "item": "mx_plugins_tab",
+   "to": "139-home-settings-idd-mxbui-plugins.json"
+  },
+  {
+   "from": "08-home-settings-idd-graphic-options.json",
+   "dlg": "idd_options",
+   "item": "mx_plugins_tab",
+   "to": "139-home-settings-idd-mxbui-plugins.json"
+  },
+  {
+   "from": "08-home-settings-idd-graphic-options.json",
+   "dlg": "idd_options",
+   "item": "mx_plugins_tab",
+   "to": "139-home-settings-idd-mxbui-plugins.json"
+  },
+  {
+   "from": "10-home-settings-idd-input2-options.json",
+   "dlg": "idd_options",
+   "item": "mx_plugins_tab",
+   "to": "139-home-settings-idd-mxbui-plugins.json"
+  },
+  {
+   "from": "11-home-settings-idd-input3-options.json",
+   "dlg": "idd_options",
+   "item": "mx_plugins_tab",
+   "to": "139-home-settings-idd-mxbui-plugins.json"
+  },
+  {
+   "from": "09-home-settings-idd-input-options.json",
+   "dlg": "idd_options",
+   "item": "mx_plugins_tab",
+   "to": "139-home-settings-idd-mxbui-plugins.json"
+  },
+  {
+   "from": "12-home-settings-idd-misc-options.json",
+   "dlg": "idd_options",
+   "item": "mx_plugins_tab",
+   "to": "139-home-settings-idd-mxbui-plugins.json"
+  },
+  {
+   "from": "13-home-settings-idd-others-options.json",
+   "dlg": "idd_options",
+   "item": "mx_plugins_tab",
+   "to": "139-home-settings-idd-mxbui-plugins.json"
+  },
+  {
+   "from": "138-home-settings-idd-mxbui-options.json",
+   "dlg": "idd_options",
+   "item": "mx_plugins_tab",
+   "to": "139-home-settings-idd-mxbui-plugins.json"
+  }
+ ]
+}

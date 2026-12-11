@@ -1,0 +1,2192 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Technical Reference - MXB-UI</title><meta name="description" content="How MXB-UI works inside: plugin interface, game &lt;-&gt; HTML protocol, actions, engine API, updates, performance, test tools"><link rel="stylesheet" href="style.css?v=afe8c034"></head><body><header class="site-head"><div class="in"><a class="brand" href="index.html"><span class="mark">MX</span>MXB-UI <span class="ver">v1.0.0</span></a><nav class="mainnav"><a href="user.html">Guide</a><a href="plugins.html">Plugin API</a><a href="tracktalk.html">TrackTalk</a><a href="themes.html">Themes</a><a href="changelog.html">Changelog</a></nav><div class="actions"><a class="btn ghost txt" href="editor/">UI Editor</a><a class="icon" href="https://github.com/dmkrtz/mxb-ui" title="Source on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><a class="btn primary" href="https://github.com/dmkrtz/mxb-ui/releases/latest/download/mxb-htmlui-latest.zip">Download</a></div><details class="menu"><summary aria-label="Menu">&#9776;</summary><div class="panel"><h4>Get started</h4><a href="user.html">User Guide</a><h4>Build</h4><a href="plugins.html">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html">UI Editor</a><a href="themes.html">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html">Game Analysis</a><a href="developer.html" class="on">Technical Reference</a><a href="changelog.html">Changelog</a><div class="row"><a class="btn" href="editor/">UI Editor</a><a class="btn" href="https://github.com/dmkrtz/mxb-ui"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a></div></div></details></div></header><main><div class="docs"><aside class="sidebar"><h4>Get started</h4><a href="user.html">User Guide</a><h4>Build</h4><a href="plugins.html">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html">UI Editor</a><a href="themes.html">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html">Game Analysis</a><a href="developer.html" class="on">Technical Reference</a><a href="changelog.html">Changelog</a></aside><article><div class="crumb">Docs / Background</div><div class="doc-actions"><a class="btn" href="https://github.com/dmkrtz/mxb-ui/blob/main/documentation/MXBIKES-HTMLUI-DEVELOPER.md"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> View on GitHub</a><a class="btn" href="mxb-htmlui-developer.md" download>Markdown</a></div><details class="toc-m"><summary>On this page</summary><div class="toc">
+<ul>
+<li><a href="#1-overview">1. Overview</a></li>
+<li><a href="#2-how-the-plugin-gets-into-the-game">2. How the plugin gets into the game</a><ul>
+<li><a href="#21-mx-bikes-plugin-interface">2.1 MX Bikes plugin interface</a></li>
+<li><a href="#22-hooking-in">2.2 Hooking in</a></li>
+<li><a href="#23-webview2">2.3 WebView2</a></li>
+<li><a href="#24-mouse-and-keyboard">2.4 Mouse and keyboard</a></li>
+</ul>
+</li>
+<li><a href="#3-the-games-data-model">3. The game's data model</a></li>
+<li><a href="#4-game-html-messages">4. Game -&gt; HTML: messages</a><ul>
+<li><a href="#41-state-complete-ui-state">4.1 state – complete UI state</a></li>
+<li><a href="#42-strings-the-games-language-table">4.2 strings – the game's language table</a></li>
+<li><a href="#43-inputs-input-values-only-while-the-input-display-is-visible">4.3 inputs – input values (only while the input display is visible)</a></li>
+<li><a href="#44-key">4.4 key</a></li>
+<li><a href="#45-further-messages">4.5 Further messages</a></li>
+<li><a href="#46-own-dialogs-extensions-of-the-games-menus">4.6 Own dialogs (extensions of the game's menus)</a></li>
+</ul>
+</li>
+<li><a href="#5-html-game-commands">5. HTML -&gt; game: commands</a><ul>
+<li><a href="#51-actions-per-type">5.1 Actions per type</a></li>
+<li><a href="#52-recipes-javascript">5.2 Recipes (JavaScript)</a></li>
+</ul>
+</li>
+<li><a href="#6-the-default-interface-web">6. The default interface (web)</a></li>
+<li><a href="#7-what-the-game-draws-itself">7. What the game draws itself</a></li>
+<li><a href="#8-engine-api-reference">8. Engine API (reference)</a><ul>
+<li><a href="#81-fixed-structure-offsets">8.1 Fixed structure offsets</a></li>
+<li><a href="#82-limits-of-the-current-protocol-and-how-to-extend-it">8.2 Limits of the current protocol (and how to extend it)</a></li>
+</ul>
+</li>
+<li><a href="#9-themes-and-the-mnu2html-converter">9. Themes and the mnu2html converter</a></li>
+<li><a href="#10-tools-for-development-and-testing">10. Tools for development and testing</a></li>
+<li><a href="#11-hardening-your-own-interface-checklist">11. Hardening your own interface – checklist</a></li>
+<li><a href="#12-for-a-theme-maker">12. For a theme maker</a></li>
+<li><a href="#13-settings-of-other-plugins-page-plugins">13. Settings of other plugins (page "Plugins")</a></li>
+<li><a href="#14-performance">14. Performance</a></li>
+<li><a href="#15-updates-and-hot-reload">15. Updates and hot reload</a><ul>
+<li><a href="#controller-button-icons-third-party-shipped">Controller button icons (third-party, shipped)</a></li>
+<li><a href="#test-tools-for-gamepad-and-screen-third-party-credited">Test tools for gamepad and screen (third-party, credited)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details><h1 id="mxb-ui-technical-reference">MXB-UI – Technical Reference<a class="headerlink" href="#mxb-ui-technical-reference" title="Permanent link">#</a></h1>
+<p>How to bring an HTML/CSS/JS interface into the game, talk to the game, and build your own themes or tools
+(theme maker, custom panels). As of: 05.12.2026, MXB-UI 0.9.7 (loader <code>mxb_htmlui.dlo</code> + core <code>mxbui_core.dll</code>), tested with
+MX Bikes Standalone beta21g and Steam.</p>
+<p>Related documents:</p>
+<ul>
+<li><a href="user.html"><code>MXBIKES-HTMLUI.md</code></a> – User Guide: usage, installation, test status</li>
+<li><a href="plugins.html"><code>MXBIKES-HTMLUI-PLUGINS.md</code></a> – For Developers: Plugin API - the settings API for other plugins, step by step</li>
+<li><a href="editor.html"><code>MXBIKES-HTMLUI-EDITOR.md</code></a> – UI Editor: building themes visually</li>
+<li><code>Tools\mxb-ui\web\themes\README.md</code> – Themes &amp; Attribute Reference (for designers)</li>
+<li><a href="analysis.html"><code>MXBIKES-HTMLUI-ANALYSIS.md</code></a> – Game Analysis: how the game was analysed, what does what, problems and solutions</li>
+<li>Source code: <code>Tools\mxb-ui\</code> (<code>src\</code> plugin C++, <code>web\</code> interface, <code>tools\</code> converter, <code>test\</code> test tools)</li>
+</ul>
+<p>Labels: <strong>[live]</strong> = verified in the real game, <strong>[analysis]</strong> = derived from the game code, not used live.</p>
+<hr />
+<h2 id="1-overview">1. Overview<a class="headerlink" href="#1-overview" title="Permanent link">#</a></h2>
+<pre><code> MX Bikes (mxbikes.exe, OpenGL)
+   │  loads plugins\*.dlo (PiBoSo plugin interface)
+   ▼
+ mxb_htmlui.dlo  (loader, src\loader.cpp: picks and starts the core, swaps it for updates,
+   │                holds other plugins' registrations - section 15)
+   ▼
+ mxb_htmlui_data\mxbui_core.dll  (core, src\htmlui.cpp)
+   ├─ redirects 2 calls in the frame loop: UI input, UI drawing
+   ├─ reads dialogs/items directly from game memory  ──►  JSON &quot;state&quot;  ──┐
+   ├─ executes commands from the HTML (like a real click)  ◄── &quot;act\t...&quot;  ──┤
+   └─ WebView2 (Edge) as a transparent topmost layer over the game window   │
+                                                                                ▼
+                                   https://mxbui.example/  =  web\ of the running core
+                                   (plugins\mxb_htmlui_data\web\ or versions\&lt;x.y.z&gt;\web\)
+                                   index.html, app.js, widgets.js, uiglobal.js, fonts.js, i18n.js,
+                                   nav.js, osk.js, badge.js, menus*.js, plugins*.js, ...
+                                   themes\&lt;name&gt;\theme.css, ui.html, dialogs\*.html
+</code></pre>
+<p>Principles the whole system depends on:</p>
+<ol>
+<li>
+<p><strong>The game stays in charge of logic and data.</strong> The HTML only displays what the game currently has and reports
+   user interactions back. Every interaction triggers the same path in the game as the original mouse (same engine commands, same events).</p>
+</li>
+<li>
+<p><strong>No state in the HTML that contradicts the game.</strong> After every action the new state comes from the game; the HTML
+   adopts it (exception: briefly, the slider value being dragged and the open dropdown).</p>
+</li>
+<li>
+<p><strong>Better native than wrong.</strong> If something does not fit (signature, structure, page), the game shows its own UI.</p>
+</li>
+</ol>
+<hr />
+<h2 id="2-how-the-plugin-gets-into-the-game">2. How the plugin gets into the game<a class="headerlink" href="#2-how-the-plugin-gets-into-the-game" title="Permanent link">#</a></h2>
+<h3 id="21-mx-bikes-plugin-interface">2.1 MX Bikes plugin interface<a class="headerlink" href="#21-mx-bikes-plugin-interface" title="Permanent link">#</a></h3>
+<p>At startup the game loads every <code>*.dlo</code> in the <code>plugins</code> folder (it is a normal Windows DLL, x64). Expected exports
+(PiBoSo telemetry interface, in the loader <code>src\loader.cpp</code>, end of the file):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Value / purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GetModID()</code></td>
+<td><code>"mxbikes"</code></td>
+</tr>
+<tr>
+<td><code>GetModDataVersion()</code></td>
+<td><code>8</code></td>
+</tr>
+<tr>
+<td><code>GetInterfaceVersion()</code></td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td><code>int Startup(char* savePath)</code></td>
+<td>once on load; return <code>-1</code> = do not load, <code>0</code> = load without telemetry (the loader always returns <code>0</code>)</td>
+</tr>
+<tr>
+<td><code>void Shutdown()</code></td>
+<td>on exit: stops the core</td>
+</tr>
+<tr>
+<td><code>MXBUI_GetApi(int version)</code></td>
+<td>not part of the game interface: other plugins get the settings API here (<code>MXBUI_Load()</code>, section 13)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The telemetry functions of the interface (RunInit, RunTelemetry …) are not needed – the plugin only uses
+<code>Startup</code>/<code>Shutdown</code> as its entry point. With <code>-dedicated</code> on the command line the core stays passive.</p>
+<h3 id="22-hooking-in">2.2 Hooking in<a class="headerlink" href="#22-hooking-in" title="Permanent link">#</a></h3>
+<p>Loader <code>Startup</code> -&gt; <code>ChooseCore</code>/<code>LoadCore</code> (section 15) -&gt; core <code>MXBUICore_Start</code> -&gt; <code>Install()</code>:</p>
+<ol>
+<li>
+<p><strong>Signature scan</strong> (<code>src\sigs.h</code>, <code>sig::Resolve</code>): finds all required locations in the running game via byte signatures with
+   placeholders – no fixed addresses. If a mandatory signature is missing, the plugin stays passive (reason in the log).</p>
+</li>
+<li>
+<p><strong>Two 5-byte CALLs</strong> in the frame function are redirected to a trampoline within range:
+   <code>HookUiInput</code> (instead of UI input) and <code>HookUiDraw</code> (instead of UI drawing). Beforehand it checks that the
+   original bytes are there; <code>MXBUICore_Stop</code> (on <code>Shutdown</code> or before a reload) writes them back.</p>
+</li>
+<li>
+<p><strong>Window subclass</strong> on the game window: mouse and some key messages go to the WebView.</p>
+</li>
+</ol>
+<p>Frame sequence of the game <strong>[analysis]</strong>: input (DirectInput) -&gt; <strong>UI input</strong> -&gt; game update -&gt; 3D scene -&gt; <strong>UI drawing</strong>
+(msg 5 to all dialogs, dialogs, mouse cursor, tooltip/guide) -&gt; SwapBuffers.</p>
+<p>In HTML mode:</p>
+<ul>
+<li>
+<p>UI input: the native UI receives no mouse/keys; instead the plugin processes the commands from the HTML
+  (<code>RunCommands</code>).</p>
+</li>
+<li>
+<p>UI drawing: msg 5 still goes to all dialogs (so their logic keeps running); only items the game has to draw
+  itself are drawn (3D views, runtime textures). After that the state is sent to the HTML (<code>PushState</code>).</p>
+</li>
+</ul>
+<h3 id="23-webview2">2.3 WebView2<a class="headerlink" href="#23-webview2" title="Permanent link">#</a></h3>
+<ul>
+<li>Microsoft Edge WebView2 (the runtime is included in Windows 11), <code>WebView2Loader.dll</code> is located in <code>plugins\mxb_htmlui_data\</code>.</li>
+<li>
+<p>"Visual Hosting" with DirectComposition: the WebView is a transparent layer over the OpenGL image
+  (<code>DefaultBackgroundColor</code> = transparent). Whatever is transparent in the HTML shows the game image.</p>
+</li>
+<li>
+<p>Files: the <code>web\</code> folder of the running core is mapped as <strong><code>https://mxbui.example/</code></strong> (<code>SetVirtualHostNameToFolderMapping</code>,
+  CORS blocked) - <code>plugins\mxb_htmlui_data\web\</code> for the installed core, <code>%LOCALAPPDATA%\MXBikesHtmlUI\versions\&lt;x.y.z&gt;\web\</code>
+  for an installed update (section 15). Start page from <code>htmlui.ini</code> <code>url=</code> (default <code>https://mxbui.example/index.html</code>),
+  theme appended as <code>?theme=</code>: the player's choice (<code>theme=</code> in <code>&lt;save path&gt;\mxb-ui\settings.ini</code>, set on the Menus page)
+  wins over <code>theme=</code> in <code>htmlui.ini</code> (shipped: <code>original-mxbui</code> - a new installation starts with it; an existing
+  <code>htmlui.ini</code> keeps its value on updates); neither (an installation from before 0.9.51) = once <code>original-mxbui</code>,
+  written to the player's <code>settings.ini</code> (not in the self-test); a theme picked later in the game stays.
+  Do not use a <code>.local</code> host name: WebView2 then waits about 2 s for a name lookup before the first file (measured: page
+  ready after 2036 ms with <code>mxbui.local</code>, 64 ms with <code>mxbui.example</code>). An older INI with <code>mxbui.local</code> is corrected in
+  memory on load (the file itself is not changed).</p>
+</li>
+<li>
+<p>INI keys (<code>plugins\mxb_htmlui_data\htmlui.ini</code>, section <code>[htmlui]</code>, read in <code>LoadConfig</code>; since 0.10.28 in the save folder <code>Documents\PiBoSo\MX Bikes\mxb-ui\htmlui.ini</code>, next to the player's <code>settings.ini</code>; written by the plugin with the built-in defaults when missing, an older one from the plugin folder / <code>%LOCALAPPDATA%</code> taken over; the keys / pages of a newer version added once - <code>written_by=&lt;version&gt;</code> -, <code>EnsureIni</code>):</p>
+</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default (missing key)</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toggle_key</code></td>
+<td><code>F9</code></td>
+<td>classic UI &lt;-&gt; HTML: <code>F1</code>..<code>F24</code> or one letter, optionally <code>Ctrl+</code> in front</td>
+</tr>
+<tr>
+<td><code>plugins_key</code></td>
+<td><code>F8</code></td>
+<td>floating plugin window while riding (section 13); <code>F1</code>..<code>F24</code>, a letter/digit, anything else (<code>off</code>) = none</td>
+</tr>
+<tr>
+<td><code>start_html</code></td>
+<td><code>1</code></td>
+<td>1 = MXB-UI at game start, 0 = classic UI</td>
+</tr>
+<tr>
+<td><code>pages</code></td>
+<td><code>home/main_menu</code></td>
+<td>pages handled by the HTML (<code>,</code> or <code>;</code> separated; the shipped INI lists menus, pit, riding, replay ...)</td>
+</tr>
+<tr>
+<td><code>devtools</code></td>
+<td><code>0</code></td>
+<td>DevTools/context menu, test mode (see below and section 10)</td>
+</tr>
+<tr>
+<td><code>perf</code></td>
+<td><code>0</code></td>
+<td>performance log line every 10 s (section 14)</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td><code>https://mxbui.example/index.html</code></td>
+<td>start page; <code>?selftest</code> in it switches on test mode and <code>perf</code></td>
+</tr>
+<tr>
+<td><code>theme</code></td>
+<td>empty (= <code>original</code>)</td>
+<td>installation default; the player's <code>settings.ini</code> wins</td>
+</tr>
+<tr>
+<td><code>update_url</code></td>
+<td><code>https://github.com/dmkrtz/mxb-ui/releases/download/updates/update.json</code></td>
+<td>signed update description; <code>off</code> = no checks (section 15)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>
+<p>The player's own choices are in <code>&lt;save path&gt;\mxb-ui\settings.ini</code> (section <code>[htmlui]</code>): <code>theme</code>, <code>update_check</code>
+  (<code>start</code>/<code>off</code>), <code>update_channel</code> (<code>stable</code>/<code>preview</code>), <code>update_skip</code> (skipped version).</p>
+</li>
+<li>
+<p>Seamless switch (game start, every page that changes from the game's UI to the HTML): the layer replaces the
+  game's menu only once the page has drawn the new state. Every <code>state</code> carries a number (<code>seq</code>); the page answers
+  <code>painted\t&lt;seq&gt;</code> when the state is drawn completely (no dialog template still loading, all game fonts loaded) and
+  two animation frames have passed. Until then the WebView renders off screen (DirectComposition visual moved to
+  x = -32000, controller visible) and the game keeps drawing its own menu; limit 400 ms, then the layer is shown
+  anyway (logged: <code>HTML layer ready after N ms</code>). Measured on the test machine: 47-78 ms at game start.</p>
+</li>
+<li>
+<p>Hold (game start for 20 s, after a theme switch / page reload / WebView restart for 5-8 s): while the page is not
+  ready or has not drawn yet, the classic menu is not drawn at all - only what stays native (3D bike, background) -
+  and the menu ignores input. During the game's splash the loaded page already renders off screen, so its first
+  picture comes quickly. If the hold lasts longer than 300 ms, a line <code>MXB-UI loading...</code> is drawn in the game's own
+  font (engine command <code>0xb8</code> loads <code>ui/main.fnt</code> - result 0 = loaded, 1 = not found; <code>0xb9</code> draws the text, screen
+  coordinates 0..1, size relative to the height). After the hold time the classic menu comes back (WebView2 very slow
+  or missing).</p>
+</li>
+<li>
+<p>WebView2 crashes: <code>ProcessFailed</code> - page process ended or hanging -&gt; the page is reloaded; browser process ended -&gt;
+  the whole layer is rebuilt on the next frame; after 3 failures the classic menus stay for this game session.
+  <code>NavigationStarting</code> resets "page ready", so a page that reloads itself is also waited for.</p>
+</li>
+<li>
+<p>Steam overlay (Shift+Tab): Steam draws it into the game's own frame, under our layer, so the layer is hidden while
+  it is open. Detected through Steam's overlay renderer injected into the game (<code>gameoverlayrenderer64.dll</code> exports
+  <code>SteamOverlayIsUsingMouse</code> / <code>SteamOverlayIsUsingKeyboard</code>, polled every frame) - tested with a real Shift+Tab; the
+  steam_api callback <code>GameOverlayActivated_t</code> (id 331) is registered as well but did not arrive in that test.
+  Steam's corner notifications stay under a shown HTML page.</p>
+</li>
+<li>
+<p>Version badge (Ctrl+V): the engine draws the game version from a texture made once at start - its text cannot be
+  extended. The plugin finds the game's switch (code pattern <code>mov edx,0x2F</code> ... <code>mov edx,[flag]; xor edx,1;
+  mov [flag],edx</code>) and the version (the string after <code>mxbikes.ico</code>). The game passes the switch to the engine every
+  frame; on HTML pages the plugin holds it at 0 (the engine draws nothing) and keeps the player's Ctrl+V state itself
+  (the switch moving to 1 = a press); on leaving the HTML (riding, classic UI, core stop) the player's state goes back.
+  The page (<code>web/badge.js</code>, <code>{"type":"badge","on","text"}</code>) draws <code>&lt;game&gt; - &lt;plugins&gt; - MXB-UI x.y.z</code> in a closed
+  shadow DOM (no theme/editor access), first child of the stage with z-index 0 - under every dialog, like the
+  original - bottom right, max. half the width, wrapping upwards; values of the original bottom bar (<code>ID_DARKBOX1</code>
+  0x7F000000, 30/900 per line; text main.fnt 20/900, #F0F0F0, 10 units padding), bar colour only where the page has
+  no bar. The plugin list comes from the loader (<code>HostExtVersions</code>): per loaded <code>plugins\*.dlo</code>, once, from (1) its <code>Register()</code> (the
+  calling module is noted), (2) the export <code>MXBUI_PluginInfoData</code> (macro <code>MXBUI_PLUGIN_INFO</code>), (3) its Windows version
+  resource (ProductName + ProductVersion); plugins without any of these are left out.</p>
+</li>
+<li>
+<p>WebView user data (<code>WebView2\</code>), log (<code>htmlui.log</code>, or <code>htmlui-&lt;pid&gt;.log</code> if another game instance holds it), test
+  files, installed updates (<code>versions\</code>) and the private core copies (<code>run\</code>): <code>%LOCALAPPDATA%\MXBikesHtmlUI\</code>.</p>
+</li>
+<li>
+<p><code>devtools=1</code> in the INI: right-click "Inspect" / F12. Test mode (<code>devtools=1</code> or <code>?selftest</code> in the url) in addition
+  writes <code>state.json</code> (contains field contents – only for development) and <code>plugin-&lt;id&gt;.json</code> (each changed plugin
+  description, section 13).</p>
+</li>
+<li>
+<p><code>report_url=</code> in the INI: where "Report a problem" (Ctrl+Shift+F, <code>src/report.h</code>, <code>web/report.js</code>) sends its JSON
+  (https only; default <code>https://reports.mxb-mods.com/</code>). Anonymized in the plugin before the preview and the
+  sending: Windows user / computer / profile name, own Steam name, riders' names, Steam IDs, MX Bikes GUIDs, IP addresses
+  (four numbers starting with 10+ or with a port - versions like <code>1.36.1.1</code> stay). Each report becomes an issue of the MXB-UI repository (label <code>report</code>).</p>
+</li>
+<li>
+<p><strong>Problem reports</strong>: the report service (<code>services/report-worker/</code>, a Cloudflare Worker) takes the reports (JSON POST up
+  to 512 KB; 6 per hour and sender, 300 a day; no IP addresses stored) and opens an issue in the MXB-UI repository: label
+  <code>report</code> + one label per category, the text and the environment in the issue, the game state and the log as collapsed
+  comments. Its GitHub token can only write issues. <code>ENABLED=0</code> switches it off.</p>
+</li>
+<li>
+<p><code>slowcpu=N</code> in the INI (test only, 2..20): the HTML runs N times slower (DevTools CPU throttling) - a slow PC on a fast
+  test machine. <code>test\Live-Explore.ps1 -SlowCpu 6</code> sets it for one run. Renders over 30 ms are logged (<code>js: render ...</code>).
+  Rule for page code: never read sizes or computed styles (<code>getBoundingClientRect</code>, <code>clientWidth</code>, <code>getComputedStyle</code>)
+  between DOM changes of a render - collect the reads and do them once the page is complete (each read in between makes
+  the browser lay out the whole page again).</p>
+</li>
+</ul>
+<h3 id="24-mouse-and-keyboard">2.4 Mouse and keyboard<a class="headerlink" href="#24-mouse-and-keyboard" title="Permanent link">#</a></h3>
+<ul>
+<li>
+<p>Mouse: the subclass forwards mouse messages to the WebView (<code>SendMouseInput</code>). The HTML reports with
+  <code>hover\t1</code> / <code>hover\t0</code> whether the mouse is over an HTML element. If it is not (empty area, e.g. the bike in the
+  main menu), <strong>the game also</strong> receives the mouse (dragging the camera). A drag that starts on an empty area stays
+  with the game until the button is released.</p>
+</li>
+<li>
+<p>Keys: Esc, Enter, Space, arrows, Tab, Backspace, PageUp/PageDown arrive in the HTML as <code>{"type":"key","vk":&lt;code&gt;}</code>.
+  The HTML decides (<code>web/nav.js</code>: spatial focus navigation; Esc in a focused input field = cancel, otherwise <code>esc</code> to the game).</p>
+</li>
+<li>
+<p>Gamepad: the plugin polls XInput (loaded at runtime: xinput1_4 / 1_3 / 9_1_0) while the HTML is in control and the game
+  is in the foreground, and sends <code>{"type":"pad","b":&lt;bits&gt;}</code> on every change - XInput button bits (0x1 up, 0x2 down,
+  0x4 left, 0x8 right, 0x10 Start, 0x20 View, 0x100 LB, 0x200 RB, 0x1000 A, 0x2000 B, 0x4000 X, 0x8000 Y) plus
+  0x10000/0x20000/0x40000/0x80000 left stick up/down/left/right (not sent by the plugin since 0.9.39 - no menu navigation), 0x100000/0x200000 LT/RT and 0x400000/0x800000/
+  0x1000000/0x2000000 right stick up/down/left/right (XInput rx/ry; DirectInput: PlayStation Z/Rz, others Rx/Ry). The
+  right stick only scrolls (<code>nav.js</code> rsScroll: open dropdown list, the scrolling area, a focused table via a wheel
+  event; held: every 90 ms), never navigates. In the browser/editor
+  <code>nav.js</code> reads the standard Gamepad API instead. Controllers without XInput (PlayStation, generic) are read by the
+  plugin through DirectInput (<code>src/dipad.h</code>: background, non-exclusive - the game's own use is not disturbed; XInput
+  devices are skipped by their raw-input name <code>IG_</code>; enumerated at start and on <code>WM_DEVICECHANGE</code>) and translated into
+  the same bits (Sony VID 054C: cross/circle/square/triangle = A/B/X/Y, L1/R1, L2/R2, Share = View, Options = Start;
+  generic: buttons 0-7 = A B X Y LB RB View Start; hat = D-pad).
+  On-screen keyboard <code>web/osk.js</code> (<code>MXBOsk.open({input})</code>): edits the field live (its own <code>input</code> events), Done/Cancel =
+  Enter/Esc on the field; while open, <code>nav.js</code> routes every input there. Settings in localStorage (<code>mxbui.osk.on</code>,
+  <code>mxbui.osk.layout</code> = auto/en/de; auto = the game language). On the Settings &gt; Input pages (<code>idd_input*_options</code>) <code>nav.js</code> ignores the
+  left stick and LT/RT, and LB/RB switch the tab only on a short tap (released within 350 ms; holding tests the
+  control), so trying a control only moves the game's input display (replaces the controller test
+  mode that had to be switched on with View/Select); View/Select switches the keyboard layout while it is open. While a
+  live input display is drawn, the plugin sends the state 60 times a second instead of 20. B goes from a page's content to its active tab (<code>.w-tab</code>), from there Esc.</p>
+</li>
+<li>
+<p>While <code>idd_wait_control</code> (key binding) or <code>idd_calibration</code> is visible, neither keys nor gamepad are taken - the game
+  gets every input. A page action caused by Enter, Space or pad A reaches the game only once that key is released
+  (plugin, <code>HookUiInputImpl</code>, at most 2 s): otherwise the binding dialog opened while the key was still held and the
+  game took exactly that key as the new binding (reported: "Lean Left" got "XInput A" with the gamepad).</p>
+</li>
+<li>
+<p>One column: a value control without another control left/right in its row (<code>rowNeighbour()</code>, e.g. Bike Selection)
+  needs no edit mode - left/right change the value at once, a dropdown opens with the first A; the edit-mode step
+  only protects column changes.</p>
+</li>
+<li>
+<p>Characters the game fonts lack (all three have only a box for Windows-1252 0x80-0xA0: typographic quotes, dashes,
+  ellipsis, euro, non-breaking space ...) are drawn as their plain forms (<code>MXBFont.plain()</code>, used by mask / measure /
+  draw / width and the vector labels); values sent back to the game are not changed.</p>
+</li>
+<li>
+<p>Slider edit mode (<code>nav.js</code>, <code>.nav-edit</code>, theme variables <code>--nav-edit-ring</code> / <code>--nav-edit-glow</code>): left/right on a
+  focused slider move the focus; A / Enter toggles edit mode, in which left/right (LT/RT: 10) change the value; B, A,
+  up/down end it. Scrolling areas (the rows of the Plugins page / floating window): <code>MXBNav.setScroller({contains(el),
+  scroll(dy), rect()})</code> - up/down stay inside and scroll it, only at its top/bottom the focus leaves it; from outside,
+  up/down go into the area first when it lies between the control and the target, left/right never slip diagonally
+  into it. The rows have a scrollbar: own item type 13 (<code>mx_sb</code>: <code>count</code>, <code>vis</code>, <code>top</code>, <code>sb</code> like a list's) with
+  exactly the DOM and classes of a list's scrollbar (<code>.w-list .scrollbar .track .knob</code>), so every theme styles it like
+  its tables; action <code>scroll</code> with the new top row. Elements of own dialogs are keyed by name (not by position), so
+  scrolling does not recreate them (no flicker). Tab switching with LB/RB moves the focus along.
+  The game only remembers its own settings tabs: <code>menus.js</code> remembers "Menus"/"Plugins" for the game session (Settings
+  left on one of them -&gt; entering Settings opens it again in the same picture), and from one of our pages to a game tab
+  our page stays until the game reports that tab active (max. 1.5 s) - no flash of the game's previous page.
+  Own pages are laid out from their template before their first picture (<code>MXBGeneric.prefetch</code>, <code>templateRect</code>), so
+  nothing jumps after the first frame. Lists (tables) the same: A enters (green), up/down page the rows, A then opens/applies the row
+  (<code>dbl</code>), B or left/right leave. When a list's selection changes (keyboard/gamepad or the game), the list scrolls so
+  that the selected row is visible. Moving: a control counts as "in that direction" only if its near edge lies beyond the
+  middle of the current one (a tall table that starts above is not "below"). After mouse use, the first direction
+  press continues from the control clicked last. The browser's own Gamepad API is only polled without the game
+  (preview/editor) - in the game the plugin is the only pad source.</p>
+</li>
+<li>
+<p>"Assign a control" (<code>idd_wait_control</code>): the plugin reads the Guide (Xbox) button with <code>XInputGetStateEx</code> (ordinal 100
+  of xinput1_4/1_3, button bit 0x0400) - the game reads pads through DirectInput and the normal XInput state, where the
+  Guide button does not exist - and clicks <code>ID_CANCEL</code> through the game's own event. The page shows a banner
+  (<code>#pad-hint</code>, text <code>htmlui.pad_cancel_binding</code>, theme variables <code>--pad-banner-back/-text</code>) when a controller was used
+  in this session. If Steam uses the Guide button (Big Picture / overlay), it must be turned off in Steam for MX Bikes. Test input (developer mode): a file <code>pad.req</code> with a bit mask in the data folder presses once
+  (<code>test\Live-Explore.ps1</code> step <code>pad:&lt;bits&gt;</code>). A real (virtual) Xbox 360 pad: ViGEmBus driver + <code>test\padtool.exe</code>
+  (built from the official ViGEmClient source), step <code>xpad:RIGHT DOWN:120 LB+RB:200 BACK</code>. In test mode (selftest url /
+  devtools) the plugin also reads the pad when the game window is not in the foreground.</p>
+</li>
+<li>
+<p>Text input: when the HTML focuses an input field, it sends <code>kbd\t1</code> -&gt; the plugin gives the keyboard to the WebView;
+  <code>kbd\t0</code> gives it back to the game.</p>
+</li>
+<li>
+<p>Toggle key (F9, <code>toggle_key</code>, optionally <code>Ctrl+</code>): the plugin polls it itself (only when the game window is in the foreground).</p>
+</li>
+</ul>
+<hr />
+<h2 id="3-the-games-data-model">3. The game's data model<a class="headerlink" href="#3-the-games-data-model" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p><strong>Menu files</strong> (<code>*.mnu</code> in <code>ui.pkz</code>) define <strong>dialogs</strong>; dialogs contain up to 100 <strong>items</strong>.
+  <code>ui.ui</code> defines global things (aspect ratio, mouse cursor, tooltip, guide box). 15 menu files, 132 dialogs.</p>
+</li>
+<li>
+<p><strong>Handles</strong> <strong>[analysis]</strong>: dialog = <code>(file+1)&lt;&lt;20 | (dialog+1)&lt;&lt;12</code>, item = dialog handle <code>| (index+1)</code>.
+  The HTML only uses the dialog handle <code>h</code> plus the item name.</p>
+</li>
+<li>
+<p><strong>Dialog stack</strong>: the currently created dialogs, each <code>{handle, visible, modal, blocked}</code>. <code>blocked</code> = an exclusive dialog
+  lies on top of it, input is blocked.</p>
+</li>
+<li>
+<p><strong>Pages</strong>: the game navigates via paths such as <code>home/settings</code>, <code>pit/setup</code>. The plugin reads the current path
+  (<code>page</code> in the state) and compares it with <code>pages=</code> from the INI (<code>home/*</code> = everything under home, <code>*</code> = everything).
+  Known pages: splash, login, home, viewer, pit, background, chat, main_menu, settings, multisetup, world_connection,
+  multi_world, hostsetup, time_trial, profiles, view_replay, best_laps, multi_pit, testing_setup, setup, setup_test, replay,
+  connection, data_mismatch, mtrack, mtrackm, multi_racesetup, bike_choose, bike_info, gate_choose, password, photo,
+  testingday_pit, straightrhythm_pit, errorpage.</p>
+</li>
+<li>
+<p><strong>Item types</strong> (number in the state field <code>type</code>):</p>
+</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Type</th>
+<th>HTML placeholder</th>
+<th>No.</th>
+<th>Type</th>
+<th>HTML placeholder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Button</td>
+<td><code>mx-button</code></td>
+<td>7</td>
+<td>Editbox (input field)</td>
+<td><code>mx-edit</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tab</td>
+<td><code>mx-tab</code></td>
+<td>8</td>
+<td>List (table)</td>
+<td><code>mx-list</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Spin (value with arrows)</td>
+<td><code>mx-spin</code></td>
+<td>9</td>
+<td>Pull (dropdown)</td>
+<td><code>mx-pull</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Slider</td>
+<td><code>mx-slider</code></td>
+<td>10</td>
+<td>Text</td>
+<td><code>mx-text</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Checkbox</td>
+<td><code>mx-checkbox</code></td>
+<td>11</td>
+<td>Bitmap (image/area)</td>
+<td><code>mx-bitmap</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Radio</td>
+<td><code>mx-radio</code></td>
+<td>12</td>
+<td>Darkbox (dimming)</td>
+<td><code>mx-darkbox</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Events</strong> to the dialog callback <code>cb(dialog, msg, value, itemName)</code>: 1 created, 2 destroyed, 3 shown, 4 hidden,
+  5 every frame, 6 Esc, 7 Enter, 9 button click, 10 tab, 0xB spin, 0xC slider, 0xD checkbox, 0xE radio, 0xF list,
+  0x10 sort header, 0x11 input field, 0x12 dropdown, 0x13 item draws itself, 0x14 guide. The game logic (e.g. "on
+  click on ID_TESTING open page home/testing_setup") lives in these callbacks – that is why the plugin triggers exactly
+  these events.</li>
+</ul>
+<hr />
+<h2 id="4-game-html-messages">4. Game -&gt; HTML: messages<a class="headerlink" href="#4-game-html-messages" title="Permanent link">#</a></h2>
+<p>All messages arrive as JSON via <code>window.chrome.webview.addEventListener("message", e =&gt; e.data)</code>.</p>
+<h3 id="41-state-complete-ui-state">4.1 <code>state</code> – complete UI state<a class="headerlink" href="#41-state-complete-ui-state" title="Permanent link">#</a></h3>
+<p>Rebuilt every frame for 10 frames after input, a page change or showing the layer, otherwise at most 20 times a second
+while shown (or while the switch to the layer is prepared) and 5 times a second while hidden (none while the WebView is
+frozen, section 14); sent <strong>only when it changes</strong>, with a running number in front: <code>{"seq":17,"type":"state",...}</code>
+(answered with <code>painted</code>, section 2.3).</p>
+<pre><code class="language-json">{ &quot;type&quot;: &quot;state&quot;, &quot;active&quot;: true, &quot;toggleKey&quot;: &quot;F9&quot;, &quot;page&quot;: &quot;home/settings&quot;, &quot;guide&quot;: &quot;ID_BIKECHOOSE&quot;,
+  &quot;dialogs&quot;: [
+    { &quot;h&quot;: 1056768, &quot;name&quot;: &quot;idd_options&quot;, &quot;visible&quot;: 1, &quot;modal&quot;: 0, &quot;blocked&quot;: 0,
+      &quot;items&quot;: [ { &quot;type&quot;: 2, &quot;name&quot;: &quot;id_gfx_tab&quot;, &quot;hidden&quot;: 0, &quot;disabled&quot;: 0, &quot;rect&quot;: [0.38125, 0.50625, 0.91111, 0.94444],
+                   &quot;active&quot;: 1, &quot;text&quot;: &quot;Graphics&quot;, ... } ] } ] }
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>active</code></td>
+<td><code>true</code> = HTML mode active and page supported (otherwise the game shows its UI)</td>
+</tr>
+<tr>
+<td><code>toggleKey</code></td>
+<td>the configured toggle key as text, e.g. <code>"F9"</code>, <code>"Ctrl+F9"</code></td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td>the game's page path</td>
+</tr>
+<tr>
+<td><code>guide</code></td>
+<td>name of the item a guide box is currently attached to, otherwise <code>null</code></td>
+</tr>
+<tr>
+<td><code>dialogs[]</code></td>
+<td>dialog stack from bottom to top; <code>h</code> handle, <code>name</code> (from the .mnu), <code>visible</code>, <code>modal</code>, <code>blocked</code></td>
+</tr>
+<tr>
+<td><code>items[]</code></td>
+<td>all items of the dialog in original order (= drawing order)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Fields of every item:</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code>, <code>name</code></td>
+<td>type (table above), name from the .mnu (unique within the dialog, case-insensitive)</td>
+</tr>
+<tr>
+<td><code>hidden</code>, <code>disabled</code></td>
+<td>hidden / disabled by the game</td>
+</tr>
+<tr>
+<td><code>rect</code></td>
+<td><strong><code>[x1, x2, y1, y2]</code></strong> normalized 0..1 to the 16:9 stage (watch the order!)</td>
+</tr>
+<tr>
+<td><code>tooltip</code>, <code>guide</code></td>
+<td>text ID for tooltip / guide box (text via the language table)</td>
+</tr>
+<tr>
+<td><code>native</code></td>
+<td><code>true</code> = the game draws this area itself (3D, runtime texture) -&gt; leave it empty in the HTML</td>
+</tr>
+<tr>
+<td><code>draw</code></td>
+<td>2D content drawn by the game itself, captured (section 7)</td>
+</tr>
+<tr>
+<td><code>monitor</code></td>
+<td><code>"input"</code> only with <code>kHtmlMonitor</code> on (section 4.3)</td>
+</tr>
+<tr>
+<td><code>font</code>, <code>fs</code>, <code>align</code>, <code>px</code>, <code>py</code></td>
+<td>text style: font file, size (fraction of the stage height), 0 left/1 right/2 center, text offset (fraction of width/height)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Type-specific fields</strong> (colors always as <strong>0xAABBGGRR</strong>, i.e. byte order as in OpenGL – not ARGB!):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Button</td>
+<td><code>text</code>, <code>textid</code>, <code>on</code>, <code>s1</code>/<code>s2</code>/<code>s3</code> (sprites normal/hover/pressed), <code>c1</code>/<code>c2</code>/<code>c3</code> (text colors)</td>
+</tr>
+<tr>
+<td>Tab</td>
+<td><code>group</code>, <code>active</code>, <code>text</code>, <code>s1</code>/<code>s2</code>, <code>c1</code>/<code>c2</code></td>
+</tr>
+<tr>
+<td>Spin</td>
+<td><code>text</code> (displayed value), <code>b1</code>/<code>b2</code> (arrow buttons), <code>layout</code> (0 = both arrows on the left, otherwise on the outside), <code>btnSize</code>, <code>color</code></td>
+</tr>
+<tr>
+<td>Slider</td>
+<td><code>value</code>, <code>count</code> (steps; value 0..count), <code>min</code>/<code>max</code>, <code>readonly</code>, <code>inactive</code>, <code>vertical</code>, <code>arrows</code>, <code>knob</code> (knob size), <code>pos</code> (knob position), <code>s1</code> (knob), <code>s2</code> (track), <code>track</code> (track rectangle), <code>b1</code>/<code>b2</code></td>
+</tr>
+<tr>
+<td>Checkbox</td>
+<td><code>checked</code>, <code>text</code>, <code>s1</code>/<code>s2</code>, <code>spx</code>/<code>spy</code>/<code>ssx</code>/<code>ssy</code> (checkbox box position/size), <code>color</code></td>
+</tr>
+<tr>
+<td>Radio</td>
+<td>like Checkbox + <code>group</code></td>
+</tr>
+<tr>
+<td>Editbox</td>
+<td><code>text</code>, <code>password</code>, <code>focused</code>, <code>readonly</code>, <code>multiline</code>, <code>maxlen</code>, <code>c1</code>/<code>c2</code>/<code>back</code>; multi-line additionally <code>lineText: [[color, text], ...]</code> and <code>firstLine</code> (e.g. chat history)</td>
+</tr>
+<tr>
+<td>List</td>
+<td><code>selectable</code>, <code>count</code>, <code>scroll</code>, <code>visRows</code>, <code>rowH</code>, <code>sortbar</code>, <code>sortbarH</code>, <code>sortCol</code>, <code>sortDesc</code>, <code>sel</code> (selected row), <code>cols: [{w, type, head}]</code>, <code>rows: [{i, d, c: [{k: color, v, t: text}]}]</code> (in display order, <code>i</code> = row index for actions), colors <code>c1</code>..<code>c3</code>, <code>back</code>, header row <code>hs</code> (text style), <code>hc1</code>..<code>hc3</code>, <code>hback</code>, <code>sortFlag</code>, <code>fit</code>, <code>fitRows</code>, scrollbar width <code>sbw</code> and scrollbar <code>sb</code></td>
+</tr>
+<tr>
+<td>Pull</td>
+<td><code>entries: ["...", ...]</code>, <code>sel</code> (-1 = none), <code>text</code> (display), <code>open</code>, <code>noSel</code>, <code>search</code> (searchable; then also <code>ec1</code>/<code>ec2</code>/<code>eback</code> = colors of the search field), <code>visRows</code>, <code>color</code>, <code>back</code>, <code>pullBack</code>, <code>pullC1</code>, <code>pullC2</code>, <code>box</code>, <code>arrowRect</code>, with paging arrows <code>b1</code>/<code>b2</code>/<code>layout</code></td>
+</tr>
+<tr>
+<td>Text</td>
+<td><code>text</code>, <code>textid</code>, <code>color</code>, <code>back</code></td>
+</tr>
+<tr>
+<td>Bitmap</td>
+<td><code>sprite</code></td>
+</tr>
+<tr>
+<td>Darkbox</td>
+<td><code>color</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Sub-button (<code>b1</code>/<code>b2</code>): <code>{rect, hover, down, s1, s2, s3}</code>. Scrollbar <code>sb</code>: <code>{rect, inactive, knob, pos, s1, s2, b1, b2}</code>
+(<code>b1</code>/<code>b2</code> only with arrows). Lists are limited to 3000 rows, as are pull entries.</p>
+<h3 id="42-strings-the-games-language-table">4.2 <code>strings</code> – the game's language table<a class="headerlink" href="#42-strings-the-games-language-table" title="Permanent link">#</a></h3>
+<pre><code class="language-json">{ &quot;type&quot;: &quot;strings&quot;, &quot;lang&quot;: &quot;english&quot;, &quot;langs&quot;: [&quot;english&quot;, &quot;deutsch&quot;, ...], &quot;map&quot;: { &quot;settings&quot;: &quot;Settings&quot;, ... } }
+</code></pre>
+<p>Arrives at startup and whenever the game switches language. Key = text ID in lowercase. In <code>web\i18n.js</code>:
+<code>MXB.t("textid")</code> returns the text (custom texts from <code>web\lang\&lt;language&gt;.json</code> take precedence). Multi-line game texts
+separate lines with <code>/r</code>.</p>
+<h3 id="43-inputs-input-values-only-while-the-input-display-is-visible">4.3 <code>inputs</code> – input values (only while the input display is visible)<a class="headerlink" href="#43-inputs-input-values-only-while-the-input-display-is-visible" title="Permanent link">#</a></h3>
+<p><code>{"type":"inputs","v":[steer, throttle, brake, rearBrake, clutch, riderX, riderY]}</code>, about 30 times per second.
+<strong>Currently disabled:</strong> since 03.12. the HTML draws the input display from <code>draw</code> (exactly like the original), and
+<code>inputs</code> is tied to the old re-implementation. To re-enable: <code>kHtmlMonitor = true</code> in <code>src\items.h</code> (the display then arrives
+as <code>monitor:"input"</code> instead of <code>draw</code>). For a custom interface, <code>PushInputs</code> could also be enabled independently of that.</p>
+<h3 id="44-key">4.4 <code>key</code><a class="headerlink" href="#44-key" title="Permanent link">#</a></h3>
+<p><code>{"type":"key","vk":27}</code> – Esc (27), Enter (13), Space (32), arrows (37–40), Tab (9), Backspace (8), PageUp/PageDown (33/34).
+<code>{"type":"pad","b":4096}</code> – gamepad buttons as a bit mask (see "Gamepad" above), sent on every change; while a button
+is held also <code>{"type":"pad","b":&lt;bits&gt;,"h":1}</code> about every 80 ms. <code>nav.js</code> repeats a held direction only while these
+heartbeats arrive: when the game stalls (e.g. loading another bike model after a step) they stop, so the stall is not
+taken for a long press (before: one press = a burst of steps that still ran after A). Left/right on a value control
+show its arrow button pressed for a moment (<code>.sub-btn.pressed</code>, themes style it like <code>:active</code>).
+<code>{"type":"themes","list":["dark-mxbui","original",...],"current":"dark-mxbui"}</code> – installed themes (folders with a theme.css), sent after "ready".</p>
+<h3 id="45-further-messages">4.5 Further messages<a class="headerlink" href="#45-further-messages" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>When / meaning</th>
+<th>Handled in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{"type":"idle"}</code></td>
+<td>right before the WebView is frozen (section 14): empty the stage until the next <code>state</code></td>
+<td><code>app.js</code></td>
+</tr>
+<tr>
+<td><code>{"type":"plugins","list":[{h,id,name,version,author}]}</code></td>
+<td>registered plugins with settings (after "ready" and on every change)</td>
+<td><code>plugins.js</code></td>
+</tr>
+<tr>
+<td><code>{"type":"plugin","h":&lt;handle&gt;,"json":"&lt;description&gt;"}</code></td>
+<td>a plugin's settings description (as text), when it changes or its page opens</td>
+<td><code>plugins.js</code></td>
+</tr>
+<tr>
+<td><code>{"type":"float","open":true\|false}</code></td>
+<td>floating plugin window opened/closed (key, pause menu, page, <code>float.req</code>)</td>
+<td><code>plugins.js</code></td>
+</tr>
+<tr>
+<td><code>{"type":"update",...}</code></td>
+<td>self-update state / question (section 15)</td>
+<td><code>menus.js</code></td>
+</tr>
+<tr>
+<td><code>{"type":"badge","on":0\|1,"text":"..."}</code></td>
+<td>version badge, Ctrl+V (section 2.3)</td>
+<td><code>badge.js</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>HTML -&gt; plugin for the "Menus" page: <code>theme\t&lt;name&gt;</code> (writes <code>theme=</code> to the player's <code>mxb-ui\settings.ini</code> and
+reloads the page with the new theme; unknown names are ignored), <code>reload</code> (reloads the page).</p>
+<h3 id="46-own-dialogs-extensions-of-the-games-menus">4.6 Own dialogs (extensions of the game's menus)<a class="headerlink" href="#46-own-dialogs-extensions-of-the-games-menus" title="Permanent link">#</a></h3>
+<p>The plugin can add its own dialogs that behave like game dialogs: <code>web/menus-dialog.js</code> describes <code>idd_mxbui_options</code>, <code>web/plugins-dialog.js</code> describes <code>idd_mxbui_plugins</code> (section 13)
+(the "Menus" settings page) with the same item data the game sends (type, rect, colors, sprites, list rows ...);
+<code>web/menus.js</code> adds the tab and the behaviour and hands the dialog to the generic renderer (<code>app.js</code>: own dialogs are
+rendered together with the game's, <code>dlg.onAct</code> handles their actions). Because it is a normal dialog it has a template
+(<code>themes/original/dialogs/idd_mxbui_options.html</code>, generated by <code>tools/own_dialogs.js</code> from the same data) that every
+theme can override, and the UI editor shows it as the page "Settings - idd_mxbui_options". Since 0.10.16 the Menus page is generated:
+its template has only the panel (<code>ID_BITMAP</code>) and the area <code>mx_menus_area</code>; <code>menus-dialog.js</code> lays the page out inside that
+rectangle in two columns (left: Theme, Interface; right: Updates, Controller, Credits - the credits box takes the rest of
+the column and scrolls). Item names stay the same, so theme CSS can still style single elements. In the editor its actions are
+never applied (only reported in the test mode).
+Own dialogs and their handles (far away from the game's handles): <code>idd_mxbui_options</code> 0x7F00A001, <code>idd_mxbui_plugins</code>
+0x7F00A002, <code>idd_mxbui_window</code> 0x7F00A004 (the plugin window, <code>plugins-dialog.js</code>; the update question uses the popup module) (update
+question, <code>menus-dialog.js</code>).</p>
+<p><strong>Popups: one look for all (<code>widgets.js</code> renderPopup, <code>web/popup.js</code>).</strong> Every small dialog is laid out by the
+theme's one popup look instead of the game positions, like a SweetAlert call: <code>popupParts()</code> turns a dialog into a
+configuration <code>{ title, rows: [{ texts } | { label, fields }], buttons, bar, extra, outside, opts }</code> - exactly one
+dialog box (400..640 x 140..320) with a button and a text/field inside, inside only texts / buttons / edits / pulls /
+darkboxes / bitmaps (25 game dialogs: <code>exit_confirm</code>, <code>idd_error</code>, <code>idd_switch</code>, <code>idd_wait_control</code>, <code>idd_login</code>,
+<code>idd_password</code>, <code>idd_profilemodify</code>, <code>connection_dialog</code>, the delete/overwrite/save questions ...). Items on the same
+height form a row: one text = message line (the top one = title), text + field(s) = form row. Items outside the box
+stay at game positions (<code>.pop-outside</code>). <code>renderPopup()</code> fills the areas of <code>themes/&lt;theme&gt;/popup.html</code> (theme chain,
+built-in default; <code>mx-slot="box|title|text|buttons"</code>); width from the widest line / form row / button row between
+the minimum and <code>--modal-max-w</code>, longer text word-wrapped with the game font (<code>.pop-line</code>), height grows. Sizes: theme
+standard <code>--modal-min-w/-min-h/-max-w</code>; the game box is passed relative to 600 x 200 (<code>opts.minWidthF/minHeightF</code>);
+own calls pass <code>width/minWidth/maxWidth/minHeight</code> (<code>dlg.popOpts</code>). Elements are only moved when their place changes
+(an input field keeps its focus). Look only through CSS (<code>--modal-*</code>, themes/README.md
+"Popups"); clicks, keys and gamepad still go to the game's elements (same widgets). A theme's own
+<code>dialogs/&lt;dialog&gt;.html</code> for a popup wins (not the generated ones of <code>original</code>). Own popups: <code>MXBPopup.build({ name,
+handle, title, text: "..." | [...], inputs: [{ name, label, value, password, maxlen }], buttons: [{ name, text }],
+width, minWidth, maxWidth, minHeight })</code> only delivers content as game-like items (dim, box, title, up to 8 lines,
+up to 4 input rows, buttons) - the renderer does the rest. The root gets <code>.mx-popup</code> (modal for the navigation).
+New popups use this module - never hand-placed items. Not covered: the "MXB-UI Loading" line (drawn by the plugin
+before the page exists).</p>
+<p><strong>Optional modules (<code>src/modules/</code>, from the old UI).</strong> The old UI's scene code (handoff 0.6.294) is taken over as it was, only adapted where the new plugin differs:</p>
+<ul>
+<li>
+<p><code>scene_old.inc</code> = the old <code>plugin.cpp</code> scene part (scene groups, sun, rider walk, camera model, part shots, swing,
+  part orbit, focus queue, idle showcase, start intro, rider back cam) - unchanged logic; <code>scenecore.cpp</code> wraps it and
+  offers what the old Startup / HTTP routes did (<code>scenecore::start</code>, <code>setModule</code>, <code>onScreen</code>, <code>focusField</code>, ...).</p>
+</li>
+<li>
+<p>Library files as in the old UI: <code>glcap</code> (OpenGL capture: camera measurement, objects, sun, backdrop), <code>skeleton</code>
+  (rider bones / bike nodes), <code>native_rig</code> (rider walk via the game's rig; MXB-UI adds the chest protector <code>armour</code> /
+  <code>neckbrace</code> to the parts that follow <code>riderRIG_Spine4</code>), <code>dimouse</code> (DirectInput mouse), <code>graphics</code>, <code>idle_animation</code>,
+  <code>camhack</code> (the 5 orbit floats per camera set + the sun - MXB-UI gives it the addresses from the signature scan,
+  no value search / address cache). MSVC-only bits replaced: <code>__try</code> -&gt; <code>safemem.h</code> (Read/WriteProcessMemory),
+  <code>_ReturnAddress</code> -&gt; <code>__builtin_return_address</code>.</p>
+</li>
+<li>
+<p><code>modglue.h</code> / <code>modhost.cpp</code>: what the old core got from its HTTP server and overlay - <code>server::broadcast</code> -&gt; page
+  messages (<code>modules.js</code>: curtain, vignette, showcase fades the menu out), <code>overlay::lastUserInput/lastGameDrag/
+  setCurtain/setVignette</code>, hooks (MinHook 1.3.3, <code>third_party/minhook</code>, BSD-2: SwapBuffers -&gt; <code>graphics::endFrame</code>,
+  <code>glcap::onSwap</code>, <code>camhack::tick</code> like the old overlay; OpenGL capture, DirectInput mouse, rider rig) - installed only
+  once a module is switched on, removed on stop / hot reload (all threads ended first).</p>
+</li>
+<li>
+<p>Core wiring (<code>htmlui.cpp</code> ModStart/ModFrame/ModStop): the top visible dialog is the old "screen" (<code>main_menu</code>,
+  <code>idd_bikechoose2</code>, <code>idd_viewer</code> ...), ride pages = a track (sceneEvent), clicks on <code>ID_BIKE</code> / <code>ID_HOME</code> / <code>id_back</code> /
+  <code>id_done</code> and Esc hand the camera set over before the game switches (old <code>scene/prepare</code>), a bike selection field
+  opened or changed (<code>field\t&lt;item&gt;</code>, pick / step) focuses its part (old <code>bikes.js</code> field -&gt; part table), profile
+  editing open = rider back cam, any real key / click / move / pad press ends the showcase (swallowed), the old
+  Ctrl+Shift / Ctrl+Alt hotkeys. The start curtain is also drawn into the game picture (engine fill) so the menu
+  cannot flash in the frame before the HTML layer is uncovered.</p>
+</li>
+<li>
+<p>Settings: MXB-UI registers itself as plugin "MXB-UI" (pages Modules / Camera / Sun and background / Rider, the old
+  scene panel's controls and step sizes); F8 opens it over the 3D menus. Saved where the old UI did, now in
+  <code>&lt;save path&gt;\mxb-ui\modules\</code> (<code>config.ini</code> [modules] camera/scene/rider default 0, [scene], [smartcam];
+  <code>ui\scene.json</code> own views + sun).</p>
+</li>
+<li>
+<p>Camera model: learnt from still views (now also saved from the third one on); without a stored model the measured
+  rig of the game is used (ANALYSIS section 24).</p>
+</li>
+<li>
+<p>Profile safety (MXB-UI): the game writes the current menu camera into profile.ini when it exits, so before that
+  (Exit "Yes", WM_CLOSE / Alt+F4, module off, core stop) the profile's own values are written back
+  (<code>scenecore::restoreGame</code>). A menu without an own view glides to the game's view of its set (after the handoff from
+  the other set the camera stayed far away). Standard views = a fresh profile (main menu 2.75 m / -30 / 10 / -0.2,
+  bike selection 3.3 m / -40 / 5): button "Standard views (all menus)" and once automatically after the update
+  (<code>config.ini [smartcam] standard_v1</code>), because 0.9.32 could leave far views in the profile.</p>
+</li>
+<li>
+<p>Hot loading: modules are switched on / off in the running game (hooks installed on demand), the core (with the
+  modules) is replaced by updates without a restart, themes copied into <code>web\themes</code> while the game runs are listed
+  as soon as the Menus page is opened (message <code>themes</code>).</p>
+</li>
+<li>
+<p>Test hook: <code>%LOCALAPPDATA%\MXBikesHtmlUI\modules.req</code> (test mode) = one settings event, Live-Explore step <code>mod:&lt;json&gt;</code>.</p>
+</li>
+</ul>
+<p><strong>Menu sounds (<code>web/sound.js</code>).</strong> Like the game: button over / click (<code>ui_button_over</code> / <code>ui_button_click</code>), tab,
+checkbox, radio, dropdown (open, pick, arrow step: <code>ui_pullswitch</code>), slider (<code>ui_slider</code>). <code>app.js</code> plays the sound of
+every action on an element (mouse, keyboard and gamepad alike), buttons also on mouse over and when the gamepad focus
+moves onto them. The page sends <code>sound  &lt;name&gt;</code>; the plugin lets the game play its own sample with its UI volume
+(ANALYSIS section 22) - nothing is extracted. Theme switch <code>--ui-sounds: off</code> mutes the menus; <code>--ui-sounds: modern</code>
+(original-mxbui, dark) plays MXB-UI's own sounds instead (hover, click, tab, open, a tick for sliders - after the old UI):
+WAV files <code>web/sounds/mxbui_&lt;kind&gt;.wav</code> (<code>tools/make_sounds.js</code>, run by <code>build.ps1</code>). <strong>Every sound comes from mxbikes.exe</strong>
+(players route apps to audio channels, e.g. SteelSeries Sonar "Game") and <strong>nothing is written into the game's folder</strong>:
+<code>OwnUiSample</code> (htmlui.cpp) builds a sample entry like <code>ui_snd_load</code> does, through the game's own sound system - the helpers
+(malloc, new sample, sample data (sample, channels, bits, data, size, rate, 3), new voice, voice uses sample) are found by
+byte patterns in <code>ui_snd_load</code> / its file loader - and puts it into a free slot of the sample table from the top; then
+<code>ui_snd_play</code> plays it with the UI volume. The page never plays audio itself in the game (only the UI editor plays the
+files). The music module (Edge / WebView / Spotify) is separate and may run on another channel.</p>
+<p><strong>Mouse pointer.</strong> The game's pointer from <code>ui.ui</code> is the default (<code>--pointer</code> / <code>--pointer-shadow</code>, set by <code>uiglobal.js</code>). A
+theme draws its own with <code>--pointer-image</code>, <code>--pointer-image-shadow</code> (picture or <code>none</code>) and <code>--pointer-image-w</code> / <code>-h</code>; the
+tip is the top left corner. <code>var(--mx-pointer-modern)</code> (web/base.css) is MXB-UI's arrow. In the game the picture becomes the
+real Windows pointer (hardware pointer: <code>app.js</code> draws #cursor's look into BGRA pixels -&gt; <code>hwcur img</code>, <code>HwCursorFromPage</code>
+-&gt; CreateIconIndirect, WM_SETCURSOR) - moved by Windows at the display's rate; <code>#cursor</code> is only the fallback. The UI
+editor's test mode sets the same picture as a CSS cursor. Note: on a PC without a mouse (headless) Windows draws no pointer
+at all (CURSOR_SUPPRESSED).</p>
+<p><strong>Tables: one standard (<code>web/table.js</code>).</strong> Own tables take their colours from <code>MXBTable.style(own)</code> - the standard of
+the game's tables (c1 0xFF505050 text, c2 0xFF283CF0 selected = red, c3 black under the mouse, back 0xFFDCDCDC,
+header 0xFFB4B4B4 / black) plus this table's own values. The theme then decides for all tables (<code>--list-*</code> on
+<code>.w-list</code>) or for single ones (<code>.w-list[data-item=...]</code>, <code>.g-dlg[data-name=...] .w-list</code>); <code>--list-sel-bold: 1</code>
+draws the selected row bold (off by default). <code>tools/own_dialogs.js</code> loads <code>table.js</code> / <code>popup.js</code> first.</p>
+<p><strong>Rows that cannot be chosen.</strong> A list row with <code>skip: true</code> (group headings on the Plugins page) is stepped over by
+the keyboard/gamepad (<code>nav.js</code> listStep); at the list's end the focus leaves the list as usual.</p>
+<hr />
+<h2 id="5-html-game-commands">5. HTML -&gt; game: commands<a class="headerlink" href="#5-html-game-commands" title="Permanent link">#</a></h2>
+<p>Sending: <code>window.chrome.webview.postMessage("&lt;command&gt;\t&lt;arg&gt;\t...")</code> – plain text, fields separated by <strong>tab</strong>.
+Only messages from the own origin <code>https://mxbui.example/</code> are accepted (section 11). Game commands (<code>click</code>, <code>act</code>,
+<code>esc</code>, <code>enter</code>, <code>native</code>) are queued (at most 32) and processed on the next frame during UI input; all other messages
+are handled immediately when they arrive. Unknown commands are ignored.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ready</code></td>
+<td>page loaded (after that the plugin sends state, texts, themes, plugins, update state)</td>
+<td>immediate</td>
+</tr>
+<tr>
+<td><code>click\t&lt;h&gt;\t&lt;item&gt;</code></td>
+<td>click a button (same as <code>act ... click</code>)</td>
+<td>queued</td>
+</tr>
+<tr>
+<td><code>act\t&lt;h&gt;\t&lt;item&gt;\t&lt;action&gt;\t&lt;value&gt;</code></td>
+<td>action on an item (table below)</td>
+<td>queued</td>
+</tr>
+<tr>
+<td><code>esc</code> / <code>enter</code></td>
+<td>Esc or Enter to the topmost dialog that accepts it (like the original, from top to bottom)</td>
+<td>queued</td>
+</tr>
+<tr>
+<td><code>native</code></td>
+<td>switch to the classic UI</td>
+<td>queued</td>
+</tr>
+<tr>
+<td><code>hover\t1</code> / <code>hover\t0</code></td>
+<td>mouse over an HTML element yes/no (mouse forwarding to the game) - sent only when it changes</td>
+<td>immediate</td>
+</tr>
+<tr>
+<td><code>painted\t&lt;seq&gt;</code></td>
+<td>the state with number <code>seq</code> is completely on the screen (section 2.3, seamless switch)</td>
+<td>immediate</td>
+</tr>
+<tr>
+<td><code>kbd\t1</code> / <code>kbd\t0</code></td>
+<td>keyboard to the HTML input field / back to the game</td>
+<td>immediate</td>
+</tr>
+<tr>
+<td><code>log\t&lt;text&gt;</code></td>
+<td>line into the log (<code>js: ...</code>)</td>
+<td>immediate</td>
+</tr>
+<tr>
+<td><code>theme\t&lt;name&gt;</code> / <code>reload</code></td>
+<td>switch theme (saved in the player's settings.ini) / reload the page (section 4.4)</td>
+<td>immediate</td>
+</tr>
+<tr>
+<td><code>plugin\t&lt;h&gt;\t&lt;event json&gt;</code></td>
+<td>event for another plugin (section 13); JSON must start with <code>{</code>, max. 64 KB, at most 256 queued per plugin</td>
+<td>immediate</td>
+</tr>
+<tr>
+<td><code>float\t1</code> / <code>float\t0</code></td>
+<td>open / close the floating plugin window (section 13)</td>
+<td>immediate</td>
+</tr>
+<tr>
+<td><code>frect\t&lt;x&gt;\t&lt;y&gt;\t&lt;w&gt;\t&lt;h&gt;</code></td>
+<td>rectangle of the floating window in client pixels: while it is an overlay, only there the mouse goes to the HTML</td>
+<td>immediate</td>
+</tr>
+<tr>
+<td><code>update\t&lt;check\|install\|later\|skip\|state\|mode&gt;\t[start\|off]</code></td>
+<td>self-update (section 15)</td>
+<td>immediate</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Before every action the plugin checks, like the original:</strong> dialog visible and not blocked, item present, visible and
+not disabled, type structure verified. Otherwise nothing happens (reason in the log: <code>... rejected: ...</code>).</p>
+<h3 id="51-actions-per-type">5.1 Actions per type<a class="headerlink" href="#51-actions-per-type" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Action</th>
+<th>Value</th>
+<th>What happens in the game</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Button</td>
+<td><code>click</code></td>
+<td>–</td>
+<td>event 9 (like releasing the mouse on the button)</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>Tab</td>
+<td><code>select</code></td>
+<td>–</td>
+<td>API 0x10D -&gt; event 10 to the old (1) and new (0) tab</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>Spin</td>
+<td><code>dec</code> / <code>inc</code></td>
+<td>–</td>
+<td>event 0xB with 0 / 1 (left / right arrow); the game changes the value</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>Slider</td>
+<td><code>set</code></td>
+<td>step 0..count</td>
+<td>API 0x12D (sets and sends 0xC/0); not when readonly</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>Checkbox</td>
+<td><code>set</code></td>
+<td>0 / 1</td>
+<td>API 0x10D + event 0xD with the new state</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>Radio</td>
+<td><code>select</code></td>
+<td>–</td>
+<td>API 0x10D (group) + event 0xE/0</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>Editbox</td>
+<td><code>input</code></td>
+<td>text</td>
+<td>set text (API 0x110) + 0x11/3 – while typing</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td></td>
+<td><code>commit</code></td>
+<td>text</td>
+<td>the same + 0x11/1 – Enter (also for multi-line fields, e.g. sending chat)</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td></td>
+<td><code>cancel</code></td>
+<td>text</td>
+<td>0x11/2 – Esc</td>
+<td>implemented, not verified live</td>
+</tr>
+<tr>
+<td></td>
+<td><code>blur</code></td>
+<td>text</td>
+<td>0x11/4 – focus lost, text stays, <strong>is not submitted</strong></td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>List</td>
+<td><code>select</code></td>
+<td>row index <code>i</code></td>
+<td>API 0x122 + event 0xF/0</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td></td>
+<td><code>dbl</code></td>
+<td>row index <code>i</code></td>
+<td>like select + 0xF/1 (double-click, e.g. join server)</td>
+<td>implemented, not verified live (test joining only on LAN)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sort</code></td>
+<td>column</td>
+<td>event 0x10 – the game sorts by itself</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td></td>
+<td><code>scroll</code></td>
+<td>first visible row</td>
+<td>set the scroll position directly (no event)</td>
+<td></td>
+</tr>
+<tr>
+<td>Pull</td>
+<td><code>pick</code></td>
+<td>entry index (in <code>entries</code>)</td>
+<td>set selection (API 0x129) + event 0x12</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td></td>
+<td><code>step</code></td>
+<td>-1 / 1</td>
+<td>paging arrows: next entry in display order</td>
+<td>[live]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Texts are sent to the plugin as UTF-8 and converted to the game's Windows-1252 (cut to <code>maxlen</code> - 2 characters); field
+contents are <strong>never</strong> logged (only the length).</p>
+<h3 id="52-recipes-javascript">5.2 Recipes (JavaScript)<a class="headerlink" href="#52-recipes-javascript" title="Permanent link">#</a></h3>
+<pre><code class="language-js">const send = (...f) =&gt; window.chrome.webview.postMessage(f.join(&quot;\t&quot;));
+let state = null;
+window.chrome.webview.addEventListener(&quot;message&quot;, e =&gt; {
+  const m = e.data;
+  if (m.type === &quot;state&quot;) { state = m; render(m); }
+  if (m.type === &quot;strings&quot;) MXB.setGameStrings(m);
+});
+send(&quot;ready&quot;);
+
+// Find an item (topmost visible dialog first)
+function find(name) {
+  for (const d of [...state.dialogs].reverse()) {
+    if (!d.visible) continue;
+    const it = d.items.find(i =&gt; i.name.toLowerCase() === name.toLowerCase());
+    if (it) return { d, it };
+  }
+}
+
+// Read a dropdown and choose (the game does the &quot;filling&quot; – the HTML displays entries and reports the choice)
+const { d, it } = find(&quot;ID_SCREENRATIO&quot;);
+console.log(it.entries, it.entries[it.sel]);          // [&quot;Resolution&quot;, &quot;4:3&quot;, &quot;16:9&quot;, ...], current entry
+send(&quot;act&quot;, d.h, it.name, &quot;pick&quot;, it.entries.indexOf(&quot;16:9&quot;));
+
+// More interactions
+send(&quot;act&quot;, d.h, &quot;id_gfx_tab&quot;, &quot;select&quot;);             // tab
+send(&quot;act&quot;, d.h, &quot;id_bikesshadow&quot;, &quot;set&quot;, 0);         // checkbox off
+send(&quot;act&quot;, d.h, &quot;ID_ANTIALIAS&quot;, &quot;set&quot;, 2);           // slider to step 2
+send(&quot;act&quot;, d.h, &quot;id_resolution&quot;, &quot;inc&quot;);             // spin forward
+send(&quot;act&quot;, d.h, &quot;id_sessionlist&quot;, &quot;select&quot;, row.i);  // list row (row from it.rows)
+send(&quot;act&quot;, d.h, &quot;ID_CHATTEXT&quot;, &quot;commit&quot;, &quot;hello&quot;);   // send chat
+send(&quot;click&quot;, d.h, &quot;ID_DONE&quot;);                       // button
+send(&quot;esc&quot;);                                          // back
+</code></pre>
+<p>Important when building your own:</p>
+<ul>
+<li>After an action, do <strong>not</strong> change the state yourself – wait for the next <code>state</code> (arrives on the next frame).</li>
+<li>Lists: actions take the row index <code>i</code>, not the position in <code>rows</code> (which is already sorted).</li>
+<li>Dropdown entries, list rows, texts, disabled states and visibility are <strong>always determined by the game</strong>. Inserting your own entries into a
+  game dropdown is not possible via the protocol (see 8.2).</li>
+</ul>
+<hr />
+<h2 id="6-the-default-interface-web">6. The default interface (web)<a class="headerlink" href="#6-the-default-interface-web" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index.html</code></td>
+<td>skeleton: stage <code>#stage</code> (16:9) with <code>#main-menu</code> (custom main menu of the <code>modern</code> theme, button <code>#btn-native</code> sends <code>native</code>) and <code>#generic</code> (dialogs), <code>#cursor</code>, <code>#devbar</code> (preview info); loads the theme CSS and the scripts</td>
+</tr>
+<tr>
+<td><code>app.js</code></td>
+<td>connection to the plugin (messages, commands, keys, mouse hover), preview mode without the game</td>
+</tr>
+<tr>
+<td><code>nav.js</code></td>
+<td>keyboard/gamepad focus navigation, edit modes of sliders and tables (section 2.4)</td>
+</tr>
+<tr>
+<td><code>osk.js</code></td>
+<td>on-screen keyboard for the gamepad</td>
+</tr>
+<tr>
+<td><code>badge.js</code></td>
+<td>version badge (Ctrl+V), closed shadow DOM</td>
+</tr>
+<tr>
+<td><code>menus.js</code>, <code>menus-dialog.js</code></td>
+<td>own tabs "Menus"/"Plugins" in the game's Settings (added before rendering as items <code>mx_menus_tab</code> / <code>mx_plugins_tab</code> of the game's dialog <code>idd_options</code> - drawn, dimmed and focused exactly like the game's tabs; templates place them after the last game tab, <code>tools\own_dialogs.js</code>), update question, "Plugin settings" button under the pause menu; dialog data <code>idd_mxbui_options</code>, <code>idd_mxbui_update</code></td>
+</tr>
+<tr>
+<td><code>plugins.js</code>, <code>plugins-dialog.js</code></td>
+<td>page "Plugins" and the plugin window (section 13); dialog data <code>idd_mxbui_plugins</code>, <code>idd_mxbui_window</code></td>
+</tr>
+<tr>
+<td><code>sliders.js</code></td>
+<td>slider value texts (generated by <code>tools\slider_map.py</code>)</td>
+</tr>
+<tr>
+<td><code>editor-bridge.js</code></td>
+<td>hooks for the browser UI editor, active only with <code>?editor</code></td>
+</tr>
+<tr>
+<td><code>widgets.js</code></td>
+<td>builds each dialog from the theme template, one widget per type (create/update), actions -&gt; <code>ctx.act</code></td>
+</tr>
+<tr>
+<td><code>uiglobal.js</code></td>
+<td>mouse cursor, tooltip, guide box (from <code>ui.html</code>, position/timing as in the game code)</td>
+</tr>
+<tr>
+<td><code>fonts.js</code></td>
+<td>game fonts (<code>main</code>, <code>chat</code>, <code>data</code>): vector font <code>img\fonts\&lt;name&gt;.otf</code> (traced from the atlas by <code>tools\fnt2otf.py</code>, same advance widths, line box = the game's cell), until it has loaded or without it the bitmap atlas <code>&lt;name&gt;.png/.json</code></td>
+</tr>
+<tr>
+<td><code>i18n.js</code></td>
+<td>language texts (<code>MXB.t</code>)</td>
+</tr>
+<tr>
+<td><code>base.css</code></td>
+<td>mechanics (position, mouse behavior) – no colors</td>
+</tr>
+<tr>
+<td><code>themes\&lt;name&gt;\</code></td>
+<td>look and structure (see section 9)</td>
+</tr>
+<tr>
+<td><code>img\ui\</code>, <code>img\fonts\</code></td>
+<td>game graphics/fonts, converted from <code>ui.pkz</code> (property of PiBoSo); not in the repository build (<code>build.ps1</code> removes <code>web\img</code>): <code>Deploy.ps1</code> converts them per game folder (<code>tools\Convert-MxbUiAssets.ps1</code>, vector fonts via <code>tools\fnt2otf.py</code>), the download package ships them, <code>Install-HtmlUi.ps1 -FromGame</code> converts them again from the player's game</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sequence in <code>widgets.js</code> (<code>renderDialog</code>): load template <code>themes/&lt;theme&gt;/dialogs/&lt;dialog&gt;.html</code> (if missing: <code>original</code>) -&gt;
+for each item look for the placeholder <code>&lt;mx-TYPE item="NAME"&gt;</code> -&gt; insert the widget -&gt; <code>applyTemplate()</code> lays the
+template attributes over the game values (the template wins, unless the game changes the value at runtime) -&gt; <code>update()</code>.
+Items without a placeholder appear at the game position (<code>rect</code>), so nothing gets lost.</p>
+<p>Scale: <code>--u</code> = 1 pixel of the 1600 x 900 template. All edges are rounded to whole pixels, as in the engine.</p>
+<hr />
+<h2 id="7-what-the-game-draws-itself">7. What the game draws itself<a class="headerlink" href="#7-what-the-game-draws-itself" title="Permanent link">#</a></h2>
+<p>Some items are drawn by the game itself via callback event 0x13 (item <code>+0x90</code> set, API 0x106) – e.g.
+key displays, input display, gearbox diagram, tire display, replay telemetry, 3D bike, track map.</p>
+<p>The plugin lets them draw the first time and <strong>captures along the way</strong> (the game's API pointer points to a pass-through
+function only for this one call, <code>ApiSpy</code>):</p>
+<ul>
+<li>only 2D commands (fill, frame, quad, text) or reading input -&gt; <strong>2D</strong>: the HTML redraws it, field <code>draw</code>;</li>
+<li>other commands (3D) -&gt; stays <strong>native</strong>: field <code>native</code>, the HTML leaves the area empty.</li>
+</ul>
+<p><code>draw</code> format (coordinates relative to the item rectangle, 0..1, may extend far beyond it):
+<code>["f", x1, y1, x2, y2, color]</code> fill, <code>["r", x1, y1, x2, y2, color]</code> 1 px frame (inclusive of x2/y2),
+<code>["p", x0, y0, x1, y1, x2, y2, x3, y3, color]</code> quad/line, <code>["t", x, y, size, color, align, text]</code> text</p>
+<p>The HTML converts them into stage coordinates (otherwise the item's pixel rounding would be multiplied).</p>
+<hr />
+<h2 id="8-engine-api-reference">8. Engine API (reference)<a class="headerlink" href="#8-engine-api-reference" title="Permanent link">#</a></h2>
+<p>The game calls its engine through a dispatcher <code>api(command, ...)</code> (variadic). UI commands are at 0x100–0x150.
+<strong>The numbers shift per build</strong> (Steam = Standalone <strong>+2</strong>). The plugin determines the shift at startup from
+the code (two anchors) and computes with <code>items::C(standaloneNumber)</code>. Numbers below = Standalone beta21g.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Meaning</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x102 / 0x103</td>
+<td>create dialog (name -&gt; handle) / destroy</td>
+<td>[analysis]</td>
+</tr>
+<tr>
+<td>0x104 / 0x105</td>
+<td>show dialog (flags 1 exclusive, 2 covering) / hide</td>
+<td>[analysis]</td>
+</tr>
+<tr>
+<td>0x106</td>
+<td>mark item as self-drawn (<code>+0x90</code>)</td>
+<td>[analysis]</td>
+</tr>
+<tr>
+<td>0x107</td>
+<td>query item rectangle (window scale)</td>
+<td>[analysis]</td>
+</tr>
+<tr>
+<td>0x108</td>
+<td>find item by name -&gt; item handle</td>
+<td>[live] (self-test at startup)</td>
+</tr>
+<tr>
+<td>0x109 / 0x10A</td>
+<td>show / hide item</td>
+<td>[analysis]</td>
+</tr>
+<tr>
+<td>0x10B</td>
+<td>enable / disable item</td>
+<td>[analysis]</td>
+</tr>
+<tr>
+<td>0x10D</td>
+<td>set state (tab active, checkbox, radio)</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>0x110 / 0x112</td>
+<td>set text (Button, Spin, Editbox, Text)</td>
+<td>0x110 [live] for Editbox</td>
+</tr>
+<tr>
+<td>0x116</td>
+<td>append colored line to multi-line field (chat history)</td>
+<td>[analysis]</td>
+</tr>
+<tr>
+<td>0x122</td>
+<td>select list row</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>0x129</td>
+<td>set dropdown selection by text</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>0x12D</td>
+<td>set slider value</td>
+<td>[live]</td>
+</tr>
+<tr>
+<td>0x131 / 0x132</td>
+<td>set / remove guide box (guide) on item</td>
+<td>[analysis]</td>
+</tr>
+<tr>
+<td>0xEF / 0xF0 / 0xED / 0xB9</td>
+<td>draw fill / frame / quad / text (2D)</td>
+<td>[live] captured</td>
+</tr>
+<tr>
+<td>0x2E5</td>
+<td>read key/input state</td>
+<td>[live]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Outside the UI: 0x25/0x28 read/write INI, 0x3AD load plugins <strong>[analysis]</strong>.</p>
+<h3 id="81-fixed-structure-offsets">8.1 Fixed structure offsets<a class="headerlink" href="#81-fixed-structure-offsets" title="Permanent link">#</a></h3>
+<p>The only fixed values in the plugin are the fields in the item structures (<code>src\items.h</code>, type data from item <code>+0x88</code>).
+Each type is verified against real data the first time it appears (<code>CheckType</code>: rectangle within 0..1, counters plausible,
+pointers readable). If a type does not fit, dialogs containing that type stay in the original UI. Every pointer is checked via
+<code>VirtualQuery</code> before reading. The complete field list is in <code>src\items.h</code> (functions <code>Json</code>, <code>ListJson</code>, <code>PullJson</code>, <code>Act</code>)
+and in the analysis, section 9.</p>
+<h3 id="82-limits-of-the-current-protocol-and-how-to-extend-it">8.2 Limits of the current protocol (and how to extend it)<a class="headerlink" href="#82-limits-of-the-current-protocol-and-how-to-extend-it" title="Permanent link">#</a></h3>
+<p>Currently <strong>not</strong> possible via the protocol: creating your own dialogs/items in the game, inserting entries into game dropdowns or
+lists, setting texts of game items (except input fields), reading telemetry/riding data.</p>
+<p>Extending always works the same way:</p>
+<ol>
+<li>In <code>RunCommands</code> (<code>src\htmlui.cpp</code>) accept a new command, or in <code>items::Act</code> a new action.</li>
+<li>
+<p>Work only through the engine API (<code>Api()(C(0x1xx), handle, ...)</code>) and post the same event that the native interaction
+   produces (<code>Post(item, msg, value)</code>) – then the game logic reacts as usual.</p>
+</li>
+<li>
+<p>Check beforehand like <code>FindActiveItem</code> does (dialog active, item enabled), clamp values, log nothing secret.</p>
+</li>
+<li>Always use numbers via <code>C()</code>, never hard-coded; new engine locations via signature in <code>sigs.h</code>, never as an address.</li>
+<li>Verify against both versions with <code>test\offline_check.exe</code> (standalone file) and <code>test\memscan.exe</code> (Steam memory dump).</li>
+</ol>
+<hr />
+<h2 id="9-themes-and-the-mnu2html-converter">9. Themes and the mnu2html converter<a class="headerlink" href="#9-themes-and-the-mnu2html-converter" title="Permanent link">#</a></h2>
+<p>Two separate building blocks:</p>
+<ol>
+<li>
+<p><strong><code>tools\mnu2html.py</code></strong> converts the menu files 1:1 into HTML templates: every .mnu setting (rect, colors, font,
+   sprites, sizes, arrangement, tooltip/guide text ID) becomes an attribute. Also <code>ui.ui</code> -&gt; <code>ui.html</code>.
+   Values that differ between Standalone and Steam are omitted (the runtime value then applies).</p>
+</li>
+<li>
+<p><strong>Theme <code>original</code></strong> = 132 dialogs + <code>theme.css</code> + <code>ui.html</code>, verified pixel-exact against the original. The basis for everything.</p>
+</li>
+</ol>
+<p><strong>Own elements without code:</strong> a theme can put its own content into a game element (icon instead of text), add
+elements that trigger any game action (<code>mx-item</code> + <code>mx-act</code> + optional <code>mx-value</code>, same actions as section 5.1) and
+show live values (<code>mx-text</code>). The script resolves the target item in the topmost visible dialog, applies the same
+checks as the plugin (hidden/disabled/blocked = nothing happens) and exposes <code>data-mx-state</code> for styling. Details and
+examples: Themes guide, "Custom elements and actions".
+Custom themes contain only what they change. Missing files (dialogs, <code>ui.html</code>) are looked up along the <strong>theme chain</strong>:
+<code>themes\&lt;name&gt;\theme.json</code> with <code>{"extends": "&lt;basis&gt;"}</code> (without the file: directly <code>original</code>). CSS inherits via <code>@import</code>.
+Behavior switches for themes: <code>--slider-steps: fields</code>, <code>--scroll-knob: proportional</code> (see the theme README).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>Content</th>
+<th>generated from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>original-html</code></td>
+<td>the original 1:1 without state textures: arrows, boxes, icons, replay buttons as CSS masks + <code>--state-*</code> colors, states via <code>:hover</code>/<code>:active</code>/<code>.checked</code>; base <code>original</code></td>
+<td><code>tools\make_original_html.py</code></td>
+</tr>
+<tr>
+<td><code>original-mxbui</code></td>
+<td>MXB-UI's theme: <code>original-html</code> + all improvements and widgets (step sliders with fields, typeable values, proportional scrollbars, 16:9 server list, vertical settings tabs); formerly <code>original-improved</code> (alias kept)</td>
+<td><code>theme.css</code> + <code>toolsixes-original-mxbui.json</code> + <code>toolsertical_settings.js</code></td>
+</tr>
+<tr>
+<td><code>dark-mxbui</code></td>
+<td>dark design (until 0.9.78 called <code>dark</code>; the old name still works), builds on <code>original-mxbui</code> (<code>theme.json</code>), Refresh moved</td>
+<td><code>tools\fixes-dark.json</code></td>
+</tr>
+<tr>
+<td><code>example-variants</code></td>
+<td>different arrangement of the arrows/checkbox boxes/scrollbar</td>
+<td><code>tools\fixes-example-variants.json</code></td>
+</tr>
+<tr>
+<td><code>modern</code></td>
+<td>custom main menu (<code>app.js renderMainMenu</code>)</td>
+<td>by hand</td>
+</tr>
+</tbody>
+</table></div>
+<p>Regenerate: <code>tools\Build-Themes.ps1</code> (<code>original</code> + every <code>fixes-&lt;theme&gt;.json</code>); <code>original-html\theme.css</code> separately
+with <code>python tools\make_original_html.py</code>; then <code>build.ps1</code> and <code>Deploy.ps1</code>.</p>
+<p>Format of a change list (<code>tools\fixes-&lt;theme&gt;.json</code>):</p>
+<pre><code class="language-json">{ &quot;_theme&quot;: &quot;Header comment for the generated files&quot;,
+  &quot;idd_multi_world&quot;: {
+    &quot;id_sessionlist&quot;: { &quot;attrs&quot;: &quot;scrollbar=\&quot;left\&quot; grow=\&quot;1\&quot;&quot;, &quot;why&quot;: &quot;reason&quot; },
+    &quot;id_refreshlist&quot;: { &quot;rect&quot;: [240, 130, 200, 30], &quot;why&quot;: &quot;moved next to Host&quot; } } }
+</code></pre>
+<p><code>attrs</code> replaces attributes of the same name, <code>rect</code> sets position/size (template pixels) and marks the item as <code>moved</code>.</p>
+<p>Attribute reference and all CSS hooks: <code>web\themes\README.md</code>.</p>
+<hr />
+<h2 id="10-tools-for-development-and-testing">10. Tools for development and testing<a class="headerlink" href="#10-tools-for-development-and-testing" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build.ps1</code></td>
+<td>build loader + core (MinGW-w64 g++ from <code>MXBUI_GXX</code>, <code>..\mingw-winlibs</code>, or PATH; node from PATH; static) -&gt; <code>dist\plugins\mxb_htmlui.dlo</code> + <code>dist\plugins\mxb_htmlui_data\</code> (<code>mxbui_core.dll</code>, <code>version.txt</code> from <code>src\version.h</code>, <code>WebView2Loader.dll</code>, <code>web\</code> without <code>img\</code>, no <code>htmlui.ini</code>: the core writes it - the repository's <code>htmlui.ini</code> is built in as <code>dist\obj\htmlui_ini.h</code>, <code>EnsureIni</code> in <code>src\htmlui.cpp</code>); runs <code>tools\theme_index.py</code> (<code>themes\index.json</code>) and <code>tools\own_dialogs.js</code> (own dialog templates) first</td>
+</tr>
+<tr>
+<td><code>Deploy.ps1</code></td>
+<td>install the build into the local game folders (an existing <code>htmlui.ini</code> is kept) and convert the game graphics/fonts there; <code>-Check</code> compares loader and core with the build, <code>-Uninstall</code> (changed files backed up first); <code>deploy.json</code> <code>{"gameDirs":[...]}</code> for other game folders; the game must be closed</td>
+</tr>
+<tr>
+<td><code>package\Build-Package.ps1</code></td>
+<td>download package (only the <code>plugins</code> folder, with the game graphics) + SDK ZIP (<code>mxb-ui-sdk.zip</code>) + signed update (section 15); <code>-Notes</code>, <code>-Out</code>, <code>-Assets</code>, <code>-NoUpdate</code>, <code>-Channel preview</code> (default) / <code>stable</code></td>
+</tr>
+<tr>
+<td><code>package\Install-HtmlUi.ps1</code></td>
+<td>old players' installer (<code>-GameDir</code>, <code>-Uninstall</code>, <code>-FromGame</code>) - no longer in the download (the package is only the <code>plugins</code> folder)</td>
+</tr>
+<tr>
+<td><code>tools\Sign-Update.ps1</code></td>
+<td>signs <code>update.json</code> / <code>update-preview.json</code> (<code>-Name</code>) (section 15)</td>
+</tr>
+<tr>
+<td><code>tools\Make-ThemePreviews.ps1</code></td>
+<td>theme previews: main menu, settings, bike selection of every theme rendered by the real runtime at 1600 x 900 (published editor runtime + headless Edge, <code>tools\make_previews.js</code>) -&gt; <code>web\themes\&lt;theme&gt;\preview-1..3.jpg</code> + <code>preview.png</code>; run after <code>Build-Editor.ps1</code>, before a release</td>
+</tr>
+<tr>
+<td><code>tools\Promote-Stable.ps1</code></td>
+<td>moves the current Preview release to Stable (section 15)</td>
+</tr>
+<tr>
+<td><code>tools\Convert-MxbUiAssets.ps1</code>, <code>tga2png.exe</code>, <code>fnt2otf.py</code></td>
+<td>convert <code>ui.pkz</code> graphics/fonts into <code>web\img\</code> (used by Deploy and the installer)</td>
+</tr>
+<tr>
+<td><code>web\index.html</code> in the browser</td>
+<td>preview without the game using sample data (parameters below)</td>
+</tr>
+<tr>
+<td><code>test\Render-Preview.ps1</code></td>
+<td>render a recorded state as PNG (Edge headless), e.g. for theme images</td>
+</tr>
+<tr>
+<td><code>test\Live-Test.ps1</code></td>
+<td>main menu test in the real game (9 checks)</td>
+</tr>
+<tr>
+<td><code>test\Live-Explore.ps1</code></td>
+<td>start the game, open pages, click through steps, record images + state (<code>live\*-state.json</code>); parameters and steps below</td>
+</tr>
+<tr>
+<td><code>test\Run-InSession.ps1</code>, <code>Console-Session.ps1</code>, <code>wintool.exe</code>, <code>padtool.exe</code>, <code>memfind.exe</code>, <code>vdd.exe</code></td>
+<td>helpers for the live tests (section 15, "Test tools")</td>
+</tr>
+<tr>
+<td><code>test\Compare-Shots.ps1</code>, <code>Zoom-Compare.ps1</code></td>
+<td>comparison images with 1 px tolerance, magnified crops</td>
+</tr>
+<tr>
+<td><code>test\dupcap.exe</code> (<code>dupcap.cpp</code>)</td>
+<td>records what the screen really shows (DXGI Desktop Duplication: the composed picture incl. the HTML layer), every changed frame as a 1/4 BMP + <code>frames.csv</code> (time of every presented frame); starts commands at given delays; reconnects after mode changes</td>
+</tr>
+<tr>
+<td><code>test\Rec-Sheet.ps1</code></td>
+<td>contact sheet of a recording with times, and gaps between presented frames (stutter)</td>
+</tr>
+<tr>
+<td><code>test\frame-check.py</code></td>
+<td>flags frames of a recording without the game picture (<code>BLACK scene</code>) or without menu (<code>NO MENU</code>, calibrated on the main menu)</td>
+</tr>
+<tr>
+<td><code>test\Coverage.ps1</code></td>
+<td>which dialogs have already been seen live</td>
+</tr>
+<tr>
+<td><code>test\Run-FullPass.ps1</code></td>
+<td>complete pass through all areas (menus, settings, testing/pit box/garage/replay/riding, LAN race) per theme, with pixel comparison for <code>original</code>; result <code>live\pass-summary.txt</code></td>
+</tr>
+<tr>
+<td><code>tools\docs2html.py</code></td>
+<td>builds this documentation as a website (HTML + Markdown + ZIP; sources: <code>documentation\</code> + the TrackTalk page from <code>voice\docs\</code>): <code>python tools\docs2html.py --out &lt;folder&gt; [--download-base &lt;url&gt;]</code>; <code>tools\Publish-Site.ps1</code> publishes it on GitHub Pages (https://dmkrtz.github.io/mxb-ui/) with the downloads as release assets</td>
+</tr>
+<tr>
+<td><code>tools\Build-Editor.ps1</code></td>
+<td>publishes the browser UI editor (<code>editor\</code> + the runtime <code>web\</code> without game assets + scrubbed recorded states from <code>tools\editor_states.py</code>) (published with the website: https://dmkrtz.github.io/mxb-ui/editor/) and adds <code>?v=</code> cache-busting stamps. Runtime side: <code>web\editor-bridge.js</code> (active only with <code>?editor</code>) plus the hooks <code>MXB_TEMPLATE_OVERRIDE</code>, <code>MXB_ASSETS</code>, <code>MXBGeneric.reloadTemplates</code>, <code>MXBFont.reset</code>, <code>[mx-free]</code></td>
+</tr>
+<tr>
+<td><code>tools\slider_map.py</code></td>
+<td>builds <code>web\sliders.js</code> (slider -&gt; value text, observed step/number pairs) from the recorded states in <code>test\live</code> - start data for the slider value input; the runtime keeps learning in <code>localStorage</code> (<code>mxbui-slider-values</code>)</td>
+</tr>
+<tr>
+<td><code>tools\Build-Themes.ps1</code></td>
+<td>regenerate the bundled themes from <code>mnu2html</code> + <code>fixes-&lt;theme&gt;.json</code> (<code>original-html\theme.css</code>: <code>tools\make_original_html.py</code>)</td>
+</tr>
+<tr>
+<td><code>test\offline_check.exe</code>, <code>memscan.exe</code></td>
+<td>signature scan against the standalone file / Steam memory dump</td>
+</tr>
+<tr>
+<td><code>tools\mnu_keys.py</code></td>
+<td>all .mnu keys per type with example values</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Browser preview parameters</strong> (<code>web\index.html?...</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state=&lt;file&gt;</code></td>
+<td>replay a recorded state (e.g. from <code>test\live\</code>)</td>
+</tr>
+<tr>
+<td><code>theme=&lt;name&gt;</code></td>
+<td>theme</td>
+</tr>
+<tr>
+<td><code>clean</code></td>
+<td>hide the preview info bar (<code>#devbar</code>)</td>
+</tr>
+<tr>
+<td><code>lang=&lt;language&gt;</code></td>
+<td>game texts from <code>img\strings-&lt;language&gt;.json</code> (default <code>english</code>)</td>
+</tr>
+<tr>
+<td><code>bg=&lt;image&gt;</code></td>
+<td>game image as background (<code>Render-Preview.ps1 -Background</code>)</td>
+</tr>
+<tr>
+<td><code>exit</code></td>
+<td>built-in sample: main menu with the exit question</td>
+</tr>
+<tr>
+<td><code>plugins-demo</code></td>
+<td>demo plugin on the "Plugins" page</td>
+</tr>
+<tr>
+<td><code>selftest</code></td>
+<td>test mode: reports element positions (<code>RECT ...</code>) and render times to the log</td>
+</tr>
+<tr>
+<td><code>editor</code> / <code>noassets</code></td>
+<td>UI editor mode (<code>editor-bridge.js</code>) / without the original graphics</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Test files</strong> in the data folder <code>%LOCALAPPDATA%\MXBikesHtmlUI\</code> (the plugin looks every 30 frames and deletes the file):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File (content)</th>
+<th>Effect</th>
+<th>Needs test mode (<code>?selftest</code> or <code>devtools=1</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shot.req</code></td>
+<td>game image without the HTML layer -&gt; <code>gl-shot.bmp</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>html.req</code></td>
+<td>HTML layer -&gt; <code>html-shot.png</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>reload.req</code></td>
+<td>load the core again (section 15)</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>mode.req</code> (<code>html</code>/<code>native</code>)</td>
+<td>switch modes like the toggle key</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>float.req</code> (<code>1</code>/<code>0</code>)</td>
+<td>open/close the floating plugin window</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>size.req</code> (<code>1920x1080</code>)</td>
+<td>resize the game window's client area, also beyond the screen</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>pad.req</code> (bit mask)</td>
+<td>press gamepad buttons once (section 2.4)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>api.req</code> (<code>cmd a b c</code>, standalone numbering)</td>
+<td>call the game API once</td>
+<td>yes, and only while the HTML layer is off</td>
+</tr>
+<tr>
+<td><code>spy.req</code></td>
+<td>write one complete native frame (engine commands) into the log</td>
+<td>yes, and only while the HTML layer is off</td>
+</tr>
+<tr>
+<td><code>slowstart.req</code></td>
+<td>the next "ready" of the page is delivered 4 s late - a very slow PC (hold, loading line)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>pagereload.req</code></td>
+<td>reload the page like "Reload interface" / a theme switch</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>test\Live-Explore.ps1</code></strong> - parameters: <code>-Edition steam|standalone</code> (default steam), <code>-Pages</code> (written to <code>pages=</code>,
+default <code>home/*</code>), <code>-Open</code> (first click in the main menu, default <code>ID_SETTINGS</code>), <code>-Steps</code> (list below), <code>-Prefix</code>
+(file name prefix), <code>-Theme</code>, <code>-Res &lt;W&gt;x&lt;H&gt;</code> (window size), <code>-Compare</code> (pixel comparison of HTML against the original
+in the same state), <code>-KeepRunning</code>. It switches the INI to <code>?selftest</code> and windowed mode and restores <code>mxbikes.ini</code>,
+<code>htmlui.ini</code>, the player's <code>mxb-ui\settings.ini</code> and the game settings at the end (not with <code>-KeepRunning</code>).
+<code>-FullscreenValue 0|2|1</code> (windowed, borderless, fullscreen), <code>-RecordStart &lt;ms&gt;</code> records the screen frame by frame from
+before the game starts (<code>dupcap.exe</code>, folder <code>live\rec-&lt;prefix&gt;-start</code>). After every step a shot (+ state) is taken
+(the shot moves the mouse - that ends keyboard/gamepad navigation, so the next A press only shows the focus). Steps:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ITEM</code></td>
+<td>click the HTML element of that game item (position from the selftest report)</td>
+</tr>
+<tr>
+<td><code>at:x,y</code></td>
+<td>click at a window position (e.g. in the classic UI)</td>
+</tr>
+<tr>
+<td><code>hover:ITEM</code></td>
+<td>move the mouse onto an item</td>
+</tr>
+<tr>
+<td><code>key:&lt;key&gt;</code> / <code>skey:&lt;vk&gt;[:ms]</code></td>
+<td>key via window message / real key press (SendInput)</td>
+</tr>
+<tr>
+<td><code>type:&lt;text&gt;</code></td>
+<td>type text into the focused game window (+ Enter)</td>
+</tr>
+<tr>
+<td><code>mode:html</code> / <code>mode:native</code></td>
+<td>switch UI (<code>mode.req</code>)</td>
+</tr>
+<tr>
+<td><code>float:1</code> / <code>float:0</code></td>
+<td>floating plugin window (<code>float.req</code>)</td>
+</tr>
+<tr>
+<td><code>sdrag:x1,y1,x2,y2</code></td>
+<td>drag with the real mouse (SendInput, <code>wintool sdrag</code>), client pixels - e.g. the replay timeline; the end point of <code>wintool</code>'s drag is not exact (steps)</td>
+</tr>
+<tr>
+<td><code>size:WxH</code> / <code>place:x,y</code></td>
+<td>resize the game window (<code>size.req</code>) / move it on the screen</td>
+</tr>
+<tr>
+<td><code>pad:&lt;bits&gt;</code></td>
+<td>gamepad bits through the plugin (<code>pad.req</code>)</td>
+</tr>
+<tr>
+<td><code>xpad:&lt;buttons&gt;</code></td>
+<td>real virtual Xbox 360 pad (<code>padtool.exe</code>, ViGEmBus)</td>
+</tr>
+<tr>
+<td><code>tipat:x,y</code> / <code>spyat:x,y</code></td>
+<td>mouse to x,y and shoot with tooltip / record one native frame (<code>spy.req</code>)</td>
+</tr>
+<tr>
+<td><code>screen:&lt;name&gt;</code></td>
+<td>real screen capture (<code>wintool.exe screen</code>)</td>
+</tr>
+<tr>
+<td><code>api:&lt;cmd a b c&gt;</code></td>
+<td>call the game API (<code>api.req</code>)</td>
+</tr>
+<tr>
+<td><code>reload</code></td>
+<td>reload the core (<code>reload.req</code>)</td>
+</tr>
+<tr>
+<td><code>away:&lt;ms&gt;</code></td>
+<td>another window in front for ms, then back to the game (Alt+Tab)</td>
+</tr>
+<tr>
+<td><code>rec:&lt;name&gt;:&lt;ms&gt;[:&lt;delay&gt;=&lt;wintool args&gt;;...]</code></td>
+<td>record the screen for ms (<code>dupcap.exe</code>, <code>live\rec-&lt;prefix&gt;-&lt;name&gt;</code>), with wintool commands (or <code>!&lt;command line&gt;</code>) at their delays, e.g. <code>rec:nav:6000:500=click mxbikes.exe 204 804;3000=sendkey mxbikes.exe 27 120</code></td>
+</tr>
+<tr>
+<td><code>wait:&lt;s&gt;</code></td>
+<td>wait</td>
+</tr>
+</tbody>
+</table></div>
+<p>Recorded states for previews and a theme maker: <code>Tools\mxb-ui\test\live\*-state.json</code> (all pages
+visited so far, test profile – no personal data except the profile name).</p>
+<hr />
+<h2 id="11-hardening-your-own-interface-checklist">11. Hardening your own interface – checklist<a class="headerlink" href="#11-hardening-your-own-interface-checklist" title="Permanent link">#</a></h2>
+<p>Lessons from this plugin that apply to any MXB-UI in the game:</p>
+<ol>
+<li><strong>No fixed addresses, no fixed command numbers.</strong> Signatures + self-test; stay passive on any mismatch.</li>
+<li><strong>Check every pointer</strong> (<code>VirtualQuery</code>), clamp counters, sanity-check structures per type against real data.</li>
+<li><strong>Check the original bytes and write them back</strong>; only two small redirects, no large patches.</li>
+<li>
+<p><strong>Accept commands from the HTML only from a fixed list</strong> and check them like the original before executing
+   (dialog active, item enabled). Never execute arbitrary addresses/command numbers from the HTML.</p>
+</li>
+<li>
+<p><strong>No secrets in the log</strong> (passwords, chat): only lengths. <code>state.json</code> only in developer mode.</p>
+</li>
+<li>
+<p><strong>Third-party content</strong> (e.g. Spotify, mod previews from the web) must not be loaded into the main page, but into an
+   <code>&lt;iframe sandbox&gt;</code> without <code>allow-same-origin</code>; only your own page may use <code>chrome.webview.postMessage</code>.
+   The plugin accepts messages only from its own origin <code>https://mxbui.example/</code> (<code>WebMessageReceived</code> checks <code>Source</code>,
+   since 2026-12-04); messages from other origins are dropped and logged.</p>
+</li>
+<li>
+<p><strong>Better native than wrong:</strong> every page/type that does not fit automatically falls back to the original UI.</p>
+</li>
+<li><strong>After every game update:</strong> <code>offline_check</code>/<code>memscan</code>, <code>Live-Test.ps1</code>, a comparison run (<code>-Compare</code>).</li>
+</ol>
+<hr />
+<h2 id="12-for-a-theme-maker">12. For a theme maker<a class="headerlink" href="#12-for-a-theme-maker" title="Permanent link">#</a></h2>
+<p>A theme maker (in the browser or as a plugin view) needs exactly these building blocks:</p>
+<ul>
+<li>
+<p><strong>Data for display without the game:</strong> <code>web\index.html?state=&lt;recorded-state&gt;&amp;theme=&lt;name&gt;</code> renders every page
+  the way it looks in the game. States are in <code>test\live\</code>.</p>
+</li>
+<li>
+<p><strong>What can be changed:</strong> placeholder attributes (position <code>--x/--y/--w/--h</code>, all .mnu attributes, variants) in
+  <code>dialogs\*.html</code>, the look via CSS variables in <code>theme.css</code> (sprite table <code>--sprite-*</code>, <code>--round-*</code>, colors),
+  global parts in <code>ui.html</code>. Reference: <code>web\themes\README.md</code>.</p>
+</li>
+<li>
+<p><strong>Saving:</strong> a theme is just a folder – changed dialog files + <code>theme.css</code> (+ optionally <code>ui.html</code>).
+  Reproducible as a change list for <code>mnu2html --fixes</code> (section 9).</p>
+</li>
+<li>
+<p><strong>Trying it in the game:</strong> copy the folder to <code>plugins\mxb_htmlui_data\web\themes\</code> and choose it in Settings &gt; Menus (saved
+  in the player's <code>mxb-ui\settings.ini</code>, which wins over <code>htmlui.ini</code> <code>theme=</code>); with <code>devtools=1</code> live in the game via F12.</p>
+</li>
+<li>
+<p><strong>Don't forget:</strong> item names (<code>item="..."</code>) must not be changed, otherwise the game can no longer find its item
+  (it then appears at the game position).</p>
+</li>
+</ul>
+<h2 id="13-settings-of-other-plugins-page-plugins">13. Settings of other plugins (page "Plugins")<a class="headerlink" href="#13-settings-of-other-plugins-page-plugins" title="Permanent link">#</a></h2>
+<p>Tutorial with examples and pictures: <a href="plugins.html"><code>MXBIKES-HTMLUI-PLUGINS.md</code></a> (For Developers: Plugin API). This section is the reference.</p>
+<p>Other MX Bikes plugins can put their settings into the game's Settings: tab <strong>Plugins</strong>, a dropdown at the top chooses
+the plugin, its pages are listed on the left, its settings on the right - drawn with the game's own controls in the
+active theme, usable with mouse, keyboard and gamepad. Plugin authors only add a small header to their plugin; MXB-UI
+never guesses another plugin's settings.</p>
+<p><strong>Principle.</strong> The plugin stays the owner of its settings: it <em>describes</em> them (JSON), MXB-UI shows them and reports
+what the player did (events); the plugin applies the change, saves it where it wants and describes the new state.
+Header: <code>src/mxbui_plugin_api.h</code> (plain C, header only, no link dependency - without MXB-UI <code>MXBUI_Load()</code> returns
+NULL and the plugin keeps its own menu). Complete example plugin: <code>examples/settings-plugin/</code> (every item type,
+two pages, profiles, footer actions, status line, own INI).</p>
+<pre><code class="language-c">static const MXBUI_Api* ui; static int h;
+static void OnEvent(int handle, const char* ev, void* user) { Apply(ev); ui-&gt;Publish(handle, Describe()); }
+int Startup(char* savePath) {                 // return 0 - -1 makes the game unload the plugin
+    if ((ui = MXBUI_Load()) &amp;&amp; (h = ui-&gt;Register(&quot;myplugin&quot;, &quot;My Plugin&quot;, &quot;1.0&quot;, &quot;Me&quot;)) &gt; 0) {
+        ui-&gt;SetCallback(h, OnEvent, NULL);    // events arrive on the game thread, also in the menus
+        ui-&gt;Publish(h, Describe());
+    }
+    return 0;
+}
+void Shutdown(void) { if (ui) ui-&gt;Unregister(h); }
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MXBUI_Load()</code></td>
+<td>finds MXB-UI in the game process (loads it from <code>plugins\</code> if the game has not yet - plugins load in any order) and calls the loader export <code>MXBUI_GetApi(1)</code></td>
+</tr>
+<tr>
+<td><code>Register(id, name, version, author)</code></td>
+<td>id <code>[a-z0-9_-]{1,32}</code>; name/version/author appear in the dropdown. Same id again = same handle</td>
+</tr>
+<tr>
+<td><code>Publish(h, json)</code></td>
+<td>the current description; replaces the previous one, the page updates within a frame (max. 2 MB)</td>
+</tr>
+<tr>
+<td><code>SetCallback(h, fn, user)</code></td>
+<td>events by callback (game thread, at most 64 per frame); you may publish inside it</td>
+</tr>
+<tr>
+<td><code>Poll(h, buf, size)</code></td>
+<td>alternative to the callback: next event, 0 = none, -n = buffer too small</td>
+</tr>
+<tr>
+<td><code>IsShown(h)</code></td>
+<td>1 while the page shows your plugin (publish only then if describing is expensive)</td>
+</tr>
+<tr>
+<td><code>Unregister(h)</code></td>
+<td>in Shutdown</td>
+</tr>
+<tr>
+<td><code>MXBUI_DataDir(name, out, size)</code></td>
+<td><code>&lt;folder of your .dlo&gt;\&lt;name&gt;_data\</code> - see "Where settings are stored"</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Optional by design - three ways to use it.</strong> MXB-UI is never a requirement of the interface itself: without it
+<code>MXBUI_Load()</code> returns NULL and nothing else is called.</p>
+<ol>
+<li>
+<p><em>Additionally</em> (recommended): keep your own settings menu and also offer the settings on the Plugins page. Players
+   without MXB-UI notice nothing; with it they can use either - both change the same values (publish after changes
+   made in your own menu, so the page stays current). The MXBMRP3 demo works this way.</p>
+</li>
+<li>
+<p><em>Preferred</em>: if <code>MXBUI_Load()</code> succeeds, hide or shorten your own menu (e.g. a hint "Settings &gt; Plugins") - fall
+   back to it when MXB-UI is missing.</p>
+</li>
+<li>
+<p><em>Exclusively</em>: ship no own menu and require MXB-UI for changes (say so in your readme; without it the plugin runs
+   with its saved or default settings).
+The game calls plugins only while riding; in the menus MXB-UI's callback is the only way to get the player's actions.
+A module that set a callback stays loaded until the game exits (protection against calls into an unloaded plugin).</p>
+</li>
+</ol>
+<p><strong>Description.</strong> <code>pages</code> (<code>id</code>, <code>label</code>, optional <code>group</code> = heading in the list, <code>items</code>), optional <code>page</code> + <code>items</code>
+(lazy plugins send only the items of the page shown), <code>profiles</code> (<code>label</code>, <code>list</code>, <code>active</code> - presets, e.g. per
+session type), <code>actions</code> (footer buttons, e.g. Reset page / Copy profile), <code>status</code> (one line, e.g. "Saved").
+Item types and fields: see the header. Common fields: <code>id</code>, <code>label</code>, <code>tooltip</code>, <code>enabled:false</code> (greyed),
+<code>modified:true</code> (marked with a dot - differs from the default).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Shown as</th>
+<th>Event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>heading</code></td>
+<td>section heading</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>grey text, wrapped</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>toggle</code></td>
+<td>check box</td>
+<td><code>set</code> true/false</td>
+</tr>
+<tr>
+<td><code>choice</code></td>
+<td>arrows (2 options or <code>style:"arrows"</code>) or dropdown</td>
+<td><code>set</code> index</td>
+</tr>
+<tr>
+<td><code>number</code></td>
+<td>slider (<code>slider:true</code>, <code>min/max/step</code>) + value text, else arrows</td>
+<td><code>set</code> value / <code>step</code> ±1</td>
+</tr>
+<tr>
+<td><code>stepper</code></td>
+<td>arrows with a text the plugin decides</td>
+<td><code>step</code> ±1</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>input field (<code>maxlen</code>)</td>
+<td><code>set</code> text (Enter or leaving the field)</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>swatch + hex field, or dropdown of a <code>palette</code></td>
+<td><code>set</code> "#rrggbb"</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>button; click, then press a key (Esc cancels)</td>
+<td><code>bind</code> key name + <code>vk</code></td>
+</tr>
+<tr>
+<td><code>button</code></td>
+<td>button (<code>confirm</code>: second click needed)</td>
+<td><code>press</code></td>
+</tr>
+<tr>
+<td><code>link</code></td>
+<td>button with a text (open it yourself)</td>
+<td><code>press</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Further events: <code>open</code> (page shown / plugin chosen - publish now), <code>close</code> (page left - a good moment to save),
+<code>page</code> (another page of yours), <code>profile</code>, <code>action</code>, <code>preview</code> (floating window, below). Unknown item types are left
+out, so newer plugins still work with older MXB-UI versions.</p>
+<p><strong>Wire format</strong> (page &lt;-&gt; plugin, through the core to the loader's registry): the page receives
+<code>{"type":"plugins","list":[...]}</code> and <code>{"type":"plugin","h","json"}</code> (section 4.5) and sends every event as
+<code>plugin\t&lt;handle&gt;\t&lt;event json&gt;</code> (section 5), e.g. <code>{"type":"set","id":"scale","value":1.2}</code>. The loader queues at most
+256 events per plugin and hands at most 64 per frame to a callback; <code>open</code> also marks the plugin as shown (<code>IsShown</code>)
+and sends its description again.</p>
+<p><strong>Where files are stored</strong> - the layout MXBMRP3 uses, so all plugins look alike: what the installation brings in
+<code>plugins\&lt;name&gt;_data\</code> next to the .dlo (<code>MXBUI_DataDir</code>; MXB-UI: <code>plugins\mxb_htmlui_data\</code> - web pages, WebView2Loader.dll,
+<code>htmlui.ini</code> with the installation's defaults), what the player changes in <code>&lt;save path&gt;\&lt;name&gt;\</code> (<code>MXBUI_UserDir</code>;
+<code>Documents\PiBoSo\MX Bikes\&lt;name&gt;\</code> - per Windows user, writable without admin rights, kept on reinstall and Steam's
+file check; MXB-UI: <code>mxb-ui\settings.ini</code>, e.g. the theme). Recommendations learnt
+from MXBMRP3 (a plugin with several hundred settings): one INI with a section per area, profiles as override sections
+that only contain what differs, defaults captured once at start (reset = replay them), every value parsed
+defensively (hand editing), save on <code>close</code> or on change.</p>
+<p><strong>Plugin window (menus and riding, one window since 0.9.56).</strong> HUD plugins draw only on the track, so there - and in the
+menus - the settings open in a window: key <code>plugins_key</code> in <code>htmlui.ini</code> (default <code>F8</code>, <code>off</code> = none), the button
+"Plugin settings" under the pause menu, or the "Scene" button of MXB-UI. It docks to the right edge (full height, slides
+in) or floats (<strong>Undock</strong> / <strong>Dock</strong>; the title moves it, the corner resizes it); the menus and riding each remember their
+own state (menus start docked, riding floating). Plugin and page are chosen by dropdown / page tabs. In the menus the
+menu stays visible next to it; while riding everything else of the HTML layer is hidden and - if the game draws its
+own UI at that moment - the HTML layer is only an overlay: the game keeps all input except where the mouse is over the
+window. Every change goes to the plugin at once, so the HUD updates live; the event <code>preview</code> (<code>on</code>, <code>page</code>) lets the
+plugin show the HUD being edited. The window is <strong>not editable</strong>: dialog <code>idd_mxbui_window</code> (<code>plugins-dialog.js</code>
+<code>WINDOW</code>) is built from code and filled through the API / module logic, has no theme template and follows the standard
+dialog / popup look (<code>--modal-*</code>, the standard elements); only its measures are theme variables <code>--mxw-*</code>. The page reports
+the window's rectangle with <code>frect  ...</code> (mouse routing while it is an overlay) and opens/closes it with
+<code>float  1</code>/<code>float   0</code>. Test hook: <code>float.req</code> ("1"/"0") in the data folder, test step <code>float:1</code>.
+<strong>Theming.</strong> The page is the own dialog <code>idd_mxbui_plugins</code> (<code>web/plugins-dialog.js</code>, behaviour <code>web/plugins.js</code>).
+Its template <code>themes/original/dialogs/idd_mxbui_plugins.html</code> holds the fixed parts (plugin dropdown, profile
+dropdown, page list, footer) and the element <code>mx_items_area</code>: the plugin's rows are laid out inside its rectangle, so
+a theme decides where they go. In the browser preview <code>?plugins-demo</code> adds a demo plugin; the UI editor has the page
+"Settings - idd_mxbui_plugins" with sample data.</p>
+<h2 id="14-performance">14. Performance<a class="headerlink" href="#14-performance" title="Permanent link">#</a></h2>
+<p>The plugin must cost the game as little as possible. Measured on the GMKtec test machine (Steam, 170 fps), plugin time
+per frame WITHOUT the game's own functions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Before</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main menu (HTML)</td>
+<td>128 µs</td>
+<td>54 µs</td>
+</tr>
+<tr>
+<td>Testing menu (HTML)</td>
+<td>330 µs</td>
+<td>80 µs</td>
+</tr>
+<tr>
+<td>Pit box (HTML)</td>
+<td>-</td>
+<td>38 µs</td>
+</tr>
+<tr>
+<td>Riding (HTML off, frozen)</td>
+<td>25 µs</td>
+<td>29 µs, no state builds</td>
+</tr>
+</tbody>
+</table></div>
+<p>How: the UI state is built right after input / a page change (10 frames), otherwise at most 20 times a second while
+shown and 5 times a second in advance while hidden. While riding (pages <code>mtrack*</code>) the HTML layer is only on for the
+pause menu (<code>test_panel</code>), an open chat (input field) and chat/message lines with text - a dialog with only pictures
+(the reset hint) stays with the game. After 3 s off, the WebView is frozen (<code>TrySuspend</code>, memory target low) and wakes
+up the moment something is to be shown (the page empties its stage before freezing, so nothing old flashes up).</p>
+<p>Measure it yourself: <code>perf=1</code> in <code>htmlui.ini</code> (always on with the test url <code>?selftest</code>) writes one line every 10 s to
+the log: own time per frame (average, maximum), state builds, messages. With <code>perf</code> a frame of more than 15 ms own
+time is logged as <code>spike:</code> with the step that took the time (<code>webview start</code>, <code>plugins</code>, <code>update</code>, <code>badge</code>,
+<code>per-frame</code>, <code>evaluate</code>, <code>commands</code>, <code>kept items</code>, <code>build state</code> ...); the game's reaction to a click (it builds the
+next page, e.g. 116 ms for Settings, about 30 s for "Race" on the test machine - the same with the classic UI) is
+counted as game time and logged as <code>game reaction to the input took N ms</code> from 50 ms on.
+Findings that were fixed: the first DirectInput device search (~20 ms) ran in the frame in which the first HTML menu
+appeared - now during the splash; the state summary line and the removal of <code>state.json</code> ran on every state change;
+the test file checks (<code>shot.req</code>, <code>html.req</code>) ran in normal play; <code>reload.req</code> 5x a second instead of once.
+Known: plugging a controller in or out while a menu is shown costs one frame of 25-45 ms (DirectInput search).</p>
+<h2 id="15-updates-and-hot-reload">15. Updates and hot reload<a class="headerlink" href="#15-updates-and-hot-reload" title="Permanent link">#</a></h2>
+<p>The plugin has two parts:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plugins\mxb_htmlui.dlo</code></td>
+<td><strong>loader</strong> (<code>src/loader.cpp</code>): what the game loads. Small and stable: chooses and starts the core, replaces it while the game runs, holds the registry of other plugins' settings (section 13), so their handles and callbacks survive a reload</td>
+</tr>
+<tr>
+<td><code>plugins\mxb_htmlui_data\mxbui_core.dll</code></td>
+<td><strong>core</strong> (<code>src/htmlui.cpp</code> + <code>update.h</code>): everything else. Exports <code>MXBUICore_Start(host)</code>, <code>MXBUICore_Stop()</code>, <code>MXBUICore_Version()</code>; interface in <code>src/host.h</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Choosing the core.</strong> The loader takes the installed core (<code>mxb_htmlui_data\version.txt</code>), or a newer update from
+<code>%LOCALAPPDATA%\MXBikesHtmlUI\versions\&lt;x.y.z&gt;\</code> named in <code>versions\active.txt</code> - but only if its <code>update.json</code> is
+signed and the core file matches the signed hash (<code>src/updsig.h</code> <code>CheckVersionFolder</code>, checked before every load - at
+start, on <code>reload.req</code> and on the reload right after an install). It loads a private copy
+(<code>...\run\mxbui_core-&lt;pid&gt;-&lt;n&gt;.dll</code>): the files stay free for Deploy/updates, and every load has fresh state.</p>
+<p><strong>Replacing the core (hot reload).</strong> <code>RequestReload(dir)</code> marks it; the core calls <code>SafePoint()</code> first thing in every UI
+frame, and there the loader stops the old core (hooks back to the original bytes, window subclass, WebView, Steam
+callback, update thread), starts the new one (which patches the call sites again) and the old core only passes that
+frame on. The old module is <strong>not unloaded</strong>: late WebView2 callbacks or a window procedure someone chained after ours
+could otherwise jump into freed code (about 1 MB per reload; once stopped its window procedure only passes messages on).
+If the new core does not load, the loader starts the previous one again. Measured: stop -&gt; new core running 0.06-0.25 s,
+page ready about 0.6 s later.</p>
+<p><strong>Update flow</strong> (<code>src/update.h</code>, background thread, WinHTTP):</p>
+<p><strong>Channels:</strong> <em>Stable</em> (default) gets only releases that were tested and confirmed, <em>Preview</em> gets every release.
+The player chooses in Settings &gt; Menus &gt; Updates ("Channel: Stable / Preview", page <code>update\tchannel\t&lt;stable|preview&gt;</code>,
+player's settings.ini <code>update_channel</code>); switching checks again at once. Stable reads <code>update_url</code> as it is
+(<code>update.json</code>), Preview the file next to it with <code>-preview</code> before <code>.json</code> (<code>update-preview.json</code>). Both are signed
+with the same key; a stable release is always written to both, so Preview is never older than Stable. A player who
+goes back from Preview to Stable keeps the newer preview until Stable passes it (no downgrade).</p>
+<ol>
+<li>
+<p><code>update_url</code> (htmlui.ini; default the GitHub release <code>updates</code>) -&gt; <code>update.json</code> + <code>update.json.sig</code>. Signature: ECDSA P-256 /
+   SHA-256 over the exact bytes, base64 of r|s. The public key is built in (<code>src/update_pubkey.h</code>); the private key lies
+   DPAPI-protected on the build machine. No valid signature -&gt; nothing happens.</p>
+</li>
+<li>
+<p>Newer than the running core (<code>x.y.z</code>)? <code>min_loader</code> above the loader's version -&gt; "needs the full download" (the
+   loader lies in Program Files and cannot replace itself).</p>
+</li>
+<li>
+<p>Page: <code>{"type":"update","state":"idle|checking|none|available|downloading|installing|ready|error|installer",
+   "current","version","notes","progress","error","mode","checked","silent","prompt"}</code> (<code>silent</code> = result of an
+   automatic check; <code>checked</code> = local time "HH:MM" of the last check; <code>mode</code> = <code>start</code>/<code>off</code>). Automatic checks: at
+   start, every 30 or 1 minutes (player's settings.ini <code>update_interval</code>, page <code>update\tmode\t&lt;off|30|1&gt;</code>) on <code>home/*</code>
+   pages (only when idle/up to date/failed), on the way back to <code>home/main_menu</code> from a non-menu page (last check older
+   than 10 minutes, 1 with the 1-minute setting) and on <code>update\topen</code> (Menus page opened, older than 5
+   minutes). Every request carries a changing query (<code>?t=&lt;tick&gt;</code>) so no cache (the IIS kernel cache served an old
+   update.json for minutes after a release) can answer with an old file. The question (own dialog <code>idd_mxbui_update</code>,
+   handle 0x7F00A004, modal for the navigation, focus on "Later", no input in its first second) for every offered
+   version, only in <code>home/main_menu</code>; "Later" holds until the game ends (process
+   environment <code>MXBUI_UPDATE_LATER</code>, survives a reload), "Skip this version" is saved (<code>update_skip</code> in the player's
+   settings.ini). Whether to check at start: <code>update_check=start|off</code> in the player's settings.ini (Settings &gt; Menus).
+   Page -&gt; plugin: <code>update\tcheck</code>, <code>install</code>, <code>later</code>, <code>skip</code>, <code>state</code> (send the state again), <code>open</code> (Menus page
+   opened: check if due), <code>mode\t&lt;start|off&gt;</code>. All items of the Updates block always exist (hidden when not needed),
+   so theme templates place every one of them; colours on own dialogs are ABGR like the game's.</p>
+</li>
+<li>
+<p>Install: ZIP (SHA-256 and size from update.json; update.json max. 1 MB, ZIP max. 64 MB) -&gt; Windows' own <code>tar.exe</code> (no absolute paths, no <code>..</code>) into
+   <code>versions\.tmp-&lt;v&gt;\</code> -&gt; core hash checked -&gt; folder renamed -&gt; <code>active.txt</code> -&gt; reload, but never while riding. Older
+   update folders are removed (the new one and the running one stay).</p>
+</li>
+<li>
+<p>The new core copies the game graphics (<code>web\img\</code>, converted per installation) and the player's own themes from the
+   installation into its <code>web\</code>.</p>
+</li>
+</ol>
+<p><strong>Publishing an update:</strong> raise <code>MXBUI_VERSION</code> in <code>src/version.h</code>, <code>build.ps1</code>, <code>package\Build-Package.ps1 -Notes "..."</code>:
+next to the full ZIP it writes <code>mxb-ui-update-&lt;v&gt;.zip</code> (core + <code>web\</code> without <code>img\</code>) and signs it
+(<code>tools\Sign-Update.ps1 -Name update-preview|update</code> -&gt; <code>&lt;name&gt;.json</code> with <code>version</code>, <code>file</code>, <code>sha256</code>, <code>core_sha256</code>,
+<code>size</code>, <code>min_loader</code>, <code>date</code>, <code>notes</code>, plus <code>&lt;name&gt;.json.sig</code>). By default (<code>-Channel preview</code>) only the Preview channel
+gets it; <code>-Channel stable</code> writes both files. A preview that was tested and confirmed later goes to Stable with
+<code>tools\Promote-Stable.ps1 -Version &lt;x.y.z&gt;</code> (copies <code>update-preview.json</code> + <code>.sig</code> to <code>update.json</code> + <code>.sig</code> - same
+bytes, so the signature stays valid; checks version, ZIP hash and that Stable is not newer; <code>-WhatIf</code>).
+Build-Package passes <code>min_loader</code> = <code>MXBUI_LOADER_VERSION</code> from <code>src/version.h</code>: if the loader itself changed, raise it
+there, so older loaders are offered the full download.
+Release flow - new versions go to Preview first, Stable only by decision:</p>
+<ul>
+<li>
+<p>Preview: <code>package\Build-Package.ps1 -Channel preview</code> -&gt; <code>tools\Publish-Site.ps1 -Preview</code> (only <code>update-preview.json</code> + its
+  package; Stable, the website's download and the download release stay as they are).</p>
+</li>
+<li>
+<p>Stable: <code>tools\Promote-Stable.ps1 -Version &lt;x.y.z&gt;</code> (the tested preview) or <code>package\Build-Package.ps1 -Channel stable</code> -&gt;
+  <code>tools\Publish-Site.ps1</code> (website, download release <code>v&lt;x.y.z&gt;</code>, both channels). It stops when <code>update.json</code> is not the version
+  of <code>src/version.h</code> - a preview can never become the website's download by mistake.</p>
+</li>
+<li>
+<p><code>-UpdatesOnly</code> uploads only the channel files; <code>-NoRelease</code> only the website.</p>
+</li>
+</ul>
+<p>Publishing: <code>tools\Publish-Site.ps1</code> uploads <code>update.json</code>, <code>update-preview.json</code> (each with <code>.sig</code>) and the update ZIPs
+they name to the release <code>updates</code> of this repository (dmkrtz/mxb-ui) (a pre-release whose assets are replaced
+on every release); <code>update_url</code> points at its <code>update.json</code>. GitHub redirects the downloads to its file servers - the
+plugin follows redirects, and the signature is checked as always. An <code>update_url</code> of the former docs server is moved to
+GitHub when the plugin starts.</p>
+<p><strong>Development:</strong> a file <code>reload.req</code> in <code>%LOCALAPPDATA%\MXBikesHtmlUI\</code> (Live-Explore step <code>reload</code>) loads the core
+again - after <code>Deploy.ps1</code> a new build runs without restarting the game (the loader <code>.dlo</code> itself is locked while the
+game runs). <code>reload.req</code> works without test mode. Test hooks: <code>api.req</code> ("cmd a b c", calls the game API once; test
+mode, HTML layer off), Live-Explore steps <code>api:</code>, <code>xpad:</code> (virtual Xbox 360 pad via ViGEmBus + <code>test\padtool.exe</code>);
+all test files: section 10.</p>
+<h3 id="controller-button-icons-third-party-shipped">Controller button icons (third-party, shipped)<a class="headerlink" href="#controller-button-icons-third-party-shipped" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Content</th>
+<th>Source / licence</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Input Prompts" 1.5 by Kenney - Xbox Series and PlayStation icons (SVG), 30 files</td>
+<td>www.kenney.nl, CC0 1.0 (public domain); licence file <code>web\pad\LICENSE-kenney-input-prompts.txt</code>; ZIP SHA-256 ac2fcf599080b0f3ba2d174c9474db6df1a0e96ff0662580e2da79a122ab78a1</td>
+<td><code>web\pad\xbox|ps\&lt;name&gt;.svg</code> via <code>web\padicons.js</code> (quick chat, on-screen keyboard; set chosen in Settings &gt; Menus &gt; Controller)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="test-tools-for-gamepad-and-screen-third-party-credited">Test tools for gamepad and screen (third-party, credited)<a class="headerlink" href="#test-tools-for-gamepad-and-screen-third-party-credited" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Source / licence</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ViGEmBus 1.22.0 (driver)</td>
+<td>github.com/nefarius/ViGEmBus, BSD-3-Clause, signed Nefarius Software Solutions</td>
+<td>virtual Xbox 360 / DualShock 4 pads for the tests</td>
+</tr>
+<tr>
+<td>ViGEmClient (compiled into <code>test\padtool.exe</code>)</td>
+<td>github.com/nefarius/ViGEmClient, MIT</td>
+<td><code>padtool.exe [ds4] A:120 DOWN ...</code>, Live-Explore step <code>xpad:</code></td>
+</tr>
+<tr>
+<td><code>test\wintool.exe</code> (own)</td>
+<td>-</td>
+<td><code>sendkey &lt;vk&gt;[+&lt;vk&gt;]</code> real key presses incl. combinations (scan codes, reach DirectInput), <code>screen &lt;bmp&gt;</code> screen capture incl. what the engine draws last (FPS, version), <code>fg</code> foreground diagnostics</td>
+</tr>
+<tr>
+<td><code>test\memfind.exe</code> (own)</td>
+<td>-</td>
+<td>text or code references in the running game (<code>--refs</code>, <code>--ctrlv</code>)</td>
+</tr>
+<tr>
+<td>Virtual Display Driver 26.12.3 (optional)</td>
+<td>github.com/VirtualDrivers/Virtual-Display-Driver, MIT, signed SignPath Foundation</td>
+<td>a virtual monitor for a headless test machine (<code>test\vdd.exe install &lt;MttVDD.inf&gt;</code>), so OpenGL runs on the GPU and real key presses reach the game (<code>test\Console-Session.ps1 -Attach/-Detach</code>; without a monitor OpenGL falls back to "GDI Generic" 1.1 and the game does not start). Installed on the test machine 2026-12-04 (publisher trusted only for the installation). <code>test\Run-InSession.ps1</code> starts commands through <code>conhost --headless</code> - on Windows 11 <code>cmd.exe</code> would open in Windows Terminal and take the foreground from the game</td>
+</tr>
+</tbody>
+</table></div>
+<p>None of these ship with the plugin.</p></article><aside class="onpage"><h4>On this page</h4><div class="toc">
+<ul>
+<li><a href="#1-overview">1. Overview</a></li>
+<li><a href="#2-how-the-plugin-gets-into-the-game">2. How the plugin gets into the game</a><ul>
+<li><a href="#21-mx-bikes-plugin-interface">2.1 MX Bikes plugin interface</a></li>
+<li><a href="#22-hooking-in">2.2 Hooking in</a></li>
+<li><a href="#23-webview2">2.3 WebView2</a></li>
+<li><a href="#24-mouse-and-keyboard">2.4 Mouse and keyboard</a></li>
+</ul>
+</li>
+<li><a href="#3-the-games-data-model">3. The game's data model</a></li>
+<li><a href="#4-game-html-messages">4. Game -&gt; HTML: messages</a><ul>
+<li><a href="#41-state-complete-ui-state">4.1 state – complete UI state</a></li>
+<li><a href="#42-strings-the-games-language-table">4.2 strings – the game's language table</a></li>
+<li><a href="#43-inputs-input-values-only-while-the-input-display-is-visible">4.3 inputs – input values (only while the input display is visible)</a></li>
+<li><a href="#44-key">4.4 key</a></li>
+<li><a href="#45-further-messages">4.5 Further messages</a></li>
+<li><a href="#46-own-dialogs-extensions-of-the-games-menus">4.6 Own dialogs (extensions of the game's menus)</a></li>
+</ul>
+</li>
+<li><a href="#5-html-game-commands">5. HTML -&gt; game: commands</a><ul>
+<li><a href="#51-actions-per-type">5.1 Actions per type</a></li>
+<li><a href="#52-recipes-javascript">5.2 Recipes (JavaScript)</a></li>
+</ul>
+</li>
+<li><a href="#6-the-default-interface-web">6. The default interface (web)</a></li>
+<li><a href="#7-what-the-game-draws-itself">7. What the game draws itself</a></li>
+<li><a href="#8-engine-api-reference">8. Engine API (reference)</a><ul>
+<li><a href="#81-fixed-structure-offsets">8.1 Fixed structure offsets</a></li>
+<li><a href="#82-limits-of-the-current-protocol-and-how-to-extend-it">8.2 Limits of the current protocol (and how to extend it)</a></li>
+</ul>
+</li>
+<li><a href="#9-themes-and-the-mnu2html-converter">9. Themes and the mnu2html converter</a></li>
+<li><a href="#10-tools-for-development-and-testing">10. Tools for development and testing</a></li>
+<li><a href="#11-hardening-your-own-interface-checklist">11. Hardening your own interface – checklist</a></li>
+<li><a href="#12-for-a-theme-maker">12. For a theme maker</a></li>
+<li><a href="#13-settings-of-other-plugins-page-plugins">13. Settings of other plugins (page "Plugins")</a></li>
+<li><a href="#14-performance">14. Performance</a></li>
+<li><a href="#15-updates-and-hot-reload">15. Updates and hot reload</a><ul>
+<li><a href="#controller-button-icons-third-party-shipped">Controller button icons (third-party, shipped)</a></li>
+<li><a href="#test-tools-for-gamepad-and-screen-third-party-credited">Test tools for gamepad and screen (third-party, credited)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</aside></div></main><footer class="site-foot"><div class="in"><div><p><b>MXB-UI</b> is made by dmkrtz, developed together with Claude (Anthropic). Source-available (<a href="https://github.com/dmkrtz/mxb-ui/blob/main/LICENSE">licence</a>) &middot; <a href="https://github.com/dmkrtz/mxb-ui/blob/main/THIRD-PARTY-NOTICES.md">credits &amp; third-party notices</a>.</p><p>MX Bikes is a game by PiBoSo. MXB-UI is an independent plugin, not affiliated with PiBoSo. Graphics, fonts and texts of the original theme come from MX Bikes (ui.pkz) and are the property of PiBoSo.</p><p>Last updated 2026-12-11</p></div><div class="links"><a href="https://github.com/dmkrtz/mxb-ui">GitHub</a><a href="https://github.com/dmkrtz/mxb-ui/releases">Releases</a><a href="https://github.com/dmkrtz/mxb-ui/issues">Issues</a><a href="changelog.html">Changelog</a><a href="mxb-htmlui-docs.zip">All docs (ZIP)</a></div></div></footer></body></html>

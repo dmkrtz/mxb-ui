@@ -1,0 +1,807 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Game Analysis - MXB-UI</title><meta name="description" content="How MX Bikes was analysed, what does what in the game, and how each problem is solved"><link rel="stylesheet" href="style.css?v=afe8c034"></head><body><header class="site-head"><div class="in"><a class="brand" href="index.html"><span class="mark">MX</span>MXB-UI <span class="ver">v1.0.0</span></a><nav class="mainnav"><a href="user.html">Guide</a><a href="plugins.html">Plugin API</a><a href="tracktalk.html">TrackTalk</a><a href="themes.html">Themes</a><a href="changelog.html">Changelog</a></nav><div class="actions"><a class="btn ghost txt" href="editor/">UI Editor</a><a class="icon" href="https://github.com/dmkrtz/mxb-ui" title="Source on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><a class="btn primary" href="https://github.com/dmkrtz/mxb-ui/releases/latest/download/mxb-htmlui-latest.zip">Download</a></div><details class="menu"><summary aria-label="Menu">&#9776;</summary><div class="panel"><h4>Get started</h4><a href="user.html">User Guide</a><h4>Build</h4><a href="plugins.html">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html">UI Editor</a><a href="themes.html">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html" class="on">Game Analysis</a><a href="developer.html">Technical Reference</a><a href="changelog.html">Changelog</a><div class="row"><a class="btn" href="editor/">UI Editor</a><a class="btn" href="https://github.com/dmkrtz/mxb-ui"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a></div></div></details></div></header><main><div class="docs"><aside class="sidebar"><h4>Get started</h4><a href="user.html">User Guide</a><h4>Build</h4><a href="plugins.html">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html">UI Editor</a><a href="themes.html">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html" class="on">Game Analysis</a><a href="developer.html">Technical Reference</a><a href="changelog.html">Changelog</a></aside><article><div class="crumb">Docs / Background</div><div class="doc-actions"><a class="btn" href="https://github.com/dmkrtz/mxb-ui/blob/main/documentation/MXBIKES-HTMLUI-ANALYSIS.md"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> View on GitHub</a><a class="btn" href="mxb-htmlui-analysis.md" download>Markdown</a></div><details class="toc-m"><summary>On this page</summary><div class="toc">
+<ul>
+<li><a href="#how-we-analysed-the-game">How we analysed the game</a></li>
+<li><a href="#problems-and-solutions-overview">Problems and solutions (overview)</a></li>
+<li><a href="#the-analysed-files">The analysed files</a></li>
+<li><a href="#1-the-ui-is-data-driven">1. The UI is data-driven</a></li>
+<li><a href="#2-central-engine-api">2. Central engine API</a></li>
+<li><a href="#3-data-structures">3. Data structures</a></li>
+<li><a href="#4-events-callbacks">4. Events (callbacks)</a></li>
+<li><a href="#5-page-navigation">5. Page navigation</a></li>
+<li><a href="#6-frame-sequence-fun_1401361f0">6. Frame sequence (FUN_1401361f0)</a></li>
+<li><a href="#7-plugin-principle-derived-from-this">7. Plugin principle derived from this</a></li>
+<li><a href="#8-version-independence-signature-scan-since-03122026">8. Version independence (signature scan, since 03.12.2026)</a><ul>
+<li><a href="#main-menu-background-idd_home-camera-around-bikerider">Main menu background idd_home (camera around bike/rider)</a></li>
+<li><a href="#logo">Logo</a></li>
+</ul>
+</li>
+<li><a href="#9-all-item-types-complete-reference">9. All item types (complete reference)</a><ul>
+<li><a href="#graphics-and-fonts">Graphics and fonts</a></li>
+</ul>
+</li>
+<li><a href="#10-open-next-steps">10. Open / next steps</a></li>
+<li><a href="#11-self-drawn-surfaces-key-indicators-id__state">11. Self-drawn surfaces (key indicators ID_*_STATE)</a></li>
+<li><a href="#12-input-devices">12. Input devices</a></li>
+<li><a href="#13-version-badge-ctrlv-and-fps-ctrlf">13. Version badge (Ctrl+V) and FPS (Ctrl+F)</a></li>
+<li><a href="#14-steam">14. Steam</a></li>
+<li><a href="#15-plugin-loading-piboso-plugin-interface">15. Plugin loading (PiBoSo plugin interface)</a></li>
+<li><a href="#16-webview2-as-the-drawing-layer">16. WebView2 as the drawing layer</a></li>
+<li><a href="#17-fonts">17. Fonts</a></li>
+<li><a href="#18-test-environment-findings">18. Test environment findings</a></li>
+<li><a href="#19-windows-compatibility-mode">19. Windows compatibility mode</a></li>
+<li><a href="#20-alttab-in-borderless-mode">20. Alt+Tab in borderless mode</a></li>
+<li><a href="#21-start-and-page-switches-without-gaps">21. Start and page switches without gaps</a></li>
+<li><a href="#22-menu-sounds">22. Menu sounds</a></li>
+<li><a href="#23-menu-camera-and-sun-scene-module">23. Menu camera and sun (scene module)</a></li>
+<li><a href="#24-camera-model-of-the-menu-camera-sets">24. Camera model of the menu camera sets</a></li>
+</ul>
+</div>
+</details><h1 id="mxb-ui-game-analysis-findings-solutions">MXB-UI – Game Analysis: Findings &amp; Solutions<a class="headerlink" href="#mxb-ui-game-analysis-findings-solutions" title="Permanent link">#</a></h1>
+<p>How we examined MX Bikes, what we found out, what does what in the game, and how MXB-UI solves each
+problem. The first part is the method and an overview; sections 1-11 describe the game's UI system, sections 12-18
+the findings since then (input, version badge, Steam, plugin loading, rendering, test environment).
+Analysed game: MX Bikes beta21g (Standalone and Steam). As of 05.12.2026, MXB-UI 0.9.7.</p>
+<h2 id="how-we-analysed-the-game">How we analysed the game<a class="headerlink" href="#how-we-analysed-the-game" title="Permanent link">#</a></h2>
+<ol>
+<li>
+<p><strong>Static analysis of the Standalone EXE</strong> with Ghidra (headless, scripted queries - below). The Steam EXE cannot
+   be read on disk: its code section is encrypted by SteamStub (<code>.bind</code> section) and only decrypted in memory.</p>
+</li>
+<li>
+<p><strong>Starting points:</strong> strings (menu file names, item names like <code>ID_PROFILES</code>, page names like <code>home/main_menu</code>),
+   imports (<code>DINPUT8</code>, <code>steam_api64</code>, <code>opengl32</code>) and the game's data files (<code>ui.pkz</code>: <code>.mnu</code> menus, <code>.fnt</code> fonts,
+   <code>.str</code> texts). From the strings to the code that uses them (cross references), from there to the data structures.</p>
+</li>
+<li>
+<p><strong>Offline check:</strong> every address and structure offset was checked against the real EXE without running it
+   (<code>test\offline_check.exe</code>).</p>
+</li>
+<li>
+<p><strong>Live check in the running game:</strong> the plugin logs what its signature scan finds, a self-test calls the engine
+   API once and compares the result, and test hooks record whole frames of engine commands (<code>spy.req</code>), call single
+   commands (<code>api.req</code>) or read memory of the running game (<code>test\memfind.exe</code>: where is a text, which code refers to
+   an address, the Ctrl+V switch). The Steam addresses were found this way, at runtime.</p>
+</li>
+<li>
+<p><strong>Tests with real input:</strong> a test screen (virtual monitor, console session) with real key presses and virtual
+   Xbox / DualShock 4 controllers (ViGEmBus), screen captures of the real frame (Technical Reference, section 10).</p>
+</li>
+<li>
+<p><strong>Rule:</strong> a finding counts as confirmed only when the running game behaves as predicted; otherwise it is marked
+   as derived from the code ("[analysis]" in the Technical Reference).</p>
+</li>
+</ol>
+<p>Tools of the static part: Ghidra 12.1.4 (headless), project <code>Tools\mxb-ui\analysis\ghidra-proj</code>,
+query script <code>Tools\mxb-ui\analysis\scripts\Q.java</code> + <code>q.ps1</code> (commands <code>str: dec: xref: callers: dis: range: qw: flist: bytes:</code>),
+raw output <code>Tools\mxb-ui\analysis\out\s*.txt</code>. Code searches in the running game: <code>test\memfind.exe</code>; disassembly of
+single spots with Python + capstone.</p>
+<h2 id="problems-and-solutions-overview">Problems and solutions (overview)<a class="headerlink" href="#problems-and-solutions-overview" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What we found</th>
+<th>Solution in MXB-UI</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Show HTML instead of the game's menus without changing the game</td>
+<td>The frame calls UI input and UI drawing through two <code>CALL</code>s; dialogs and items are plain structures in memory</td>
+<td>Redirect the two calls (trampoline), read dialogs/items every frame, draw them as HTML; the game keeps its logic</td>
+<td>3, 6, 7</td>
+</tr>
+<tr>
+<td>Clicks must behave exactly like the original</td>
+<td>A click ends in one "post event" function; every item type has its own event/command</td>
+<td>The plugin triggers the same events/commands as a real click</td>
+<td>4, 9</td>
+</tr>
+<tr>
+<td>Different game versions (Standalone, Steam, updates)</td>
+<td>Addresses differ, Steam's code is encrypted on disk, command numbers shift (+2)</td>
+<td>No fixed addresses: signature scan in the running game, command shift read from the code, self-test</td>
+<td>8, 9</td>
+</tr>
+<tr>
+<td>The 3D bike in the main menu and the key indicators are drawn by the UI itself</td>
+<td>Image items with a 3D surface / callback drawing (msg 0x13)</td>
+<td>Those stay with the game; 2D drawings are recorded and redrawn in HTML</td>
+<td>8, 11</td>
+</tr>
+<tr>
+<td>Gamepad navigation, also PlayStation</td>
+<td>The game reads all devices only through DirectInput; it has no XInput at all</td>
+<td>Menu navigation reads XInput and DirectInput (non-exclusive) itself; the game's own input is untouched</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Version badge (Ctrl+V) with plugins and MXB-UI</td>
+<td>The engine draws the version from an image made once; a per-frame switch decides</td>
+<td>The switch is held at 0 on HTML pages, the badge is drawn in HTML; riding: original</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Steam overlay was hidden under the HTML layer</td>
+<td>Steam draws into the game's frame; our layer lies above it</td>
+<td>The overlay renderer is asked every frame; while open the layer is hidden</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Other plugins' settings in the game's menus</td>
+<td>Plugins are DLLs in the same process, loaded in any order</td>
+<td>A C interface in the loader (<code>mxbui_plugin_api.h</code>), events on the game thread</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Slow start of the HTML (2-3 s)</td>
+<td>WebView2 waited ~2 s for a name lookup of the <code>.local</code> host</td>
+<td>Host <code>mxbui.example</code> (64 ms instead of 2036 ms)</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Blurry text</td>
+<td>The game's fonts are bitmap atlases</td>
+<td>Converted to vector fonts with the same metrics</td>
+<td>17</td>
+</tr>
+<tr>
+<td>HTML interface does not start for some players</td>
+<td>Windows compatibility mode "Windows 7" for mxbikes.exe (set e.g. by the Holeshot launcher) - WebView2 refuses its display layer inside such a process</td>
+<td>Not passed on to WebView2's own processes; the log names the cause and the fix, the installer warns</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Interface gone after Alt+Tab in borderless mode, still visible in the Alt+Tab preview</td>
+<td>Likely: Windows shows the game's frame directly (independent flip) and leaves out the composition the layer lives in</td>
+<td>Composition target created anew on every activation</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Empty menu for a moment when a page appears; classic menu could flash at game start</td>
+<td>The layer was shown in the same frame as the game stopped drawing its menu - the page then needed several frames to draw</td>
+<td>The game's menu stays until the page reports "drawn" (<code>painted</code>), loading line in the game's font</td>
+<td>21</td>
+</tr>
+<tr>
+<td>No test possible on a server without screen</td>
+<td>Without a monitor OpenGL falls back to software 1.1; keys only reach the active session</td>
+<td>Virtual monitor + console session for tests</td>
+<td>18</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-analysed-files">The analysed files<a class="headerlink" href="#the-analysed-files" title="Permanent link">#</a></h2>
+<p>Target EXE of the static analysis: <code>C:\Program Files\MX Bikes\mxbikes.exe</code>, 3 879 936 bytes,
+SHA256 <code>71EB7081B2155740B530504FA244DA60749489761D3EB68310A3A36B0E1C6153</code>, PE timestamp 27.11.2026 19:46:50,
+CheckSum <code>0x3BF5BB</code>, x64, ASLR on (all addresses below = Ghidra addresses, base 0x140000000; in the plugin as RVA).
+The Steam version (4 114 504 bytes) is a <strong>different</strong> file – the addresses do not apply there.</p>
+<p>All addresses have additionally been <strong>verified offline against the real EXE</strong> (<code>Tools\mxb-ui\test\offline_check.exe</code>,
+only loads the image, executes nothing): call targets, function entry points, data accesses, all 35 page names.</p>
+<h2 id="1-the-ui-is-data-driven">1. The UI is data-driven<a class="headerlink" href="#1-the-ui-is-data-driven" title="Permanent link">#</a></h2>
+<p><code>ui.pkz</code> is a regular ZIP. <code>ui/ui.ui</code> lists the menu files (<code>addmenu main.mnu</code> …) and sets <code>ratio 16:9</code>.
+Each <code>.mnu</code> describes dialogs with items:
+<code>item_button, item_tab, item_spin, item_slider, item_checkbox, item_radio, item_editbox, item_list, item_pull, item_text, item_bitmap, item_darkbox</code>.
+Coordinates are normalized (0..1) to a 16:9 surface. Texts via <code>textid</code> from <code>english.str</code> (line pairs id/text).
+Main menu = dialog <code>main_menu</code> in <code>main.mnu</code> (buttons <code>id_testing, ID_MULTIPLAYER, id_viewreplays, ID_BESTLAPS, id_profiles, ID_BIKE, id_settings, id_exit, ID_HOME, ID_ERROR</code>),
+plus <code>exit_confirm</code>, <code>idd_login</code>, <code>idd_error</code> …</p>
+<h2 id="2-central-engine-api">2. Central engine API<a class="headerlink" href="#2-central-engine-api" title="Permanent link">#</a></h2>
+<p><code>DAT_1405669f8</code> = function pointer to <code>FUN_140121700</code> (set in <code>FUN_140134310</code>), a large <code>switch</code> over command numbers.
+UI commands 0x100–0x150, among others:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Function</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x102</td>
+<td>FUN_140207060</td>
+<td>Create dialog (name -&gt; handle), registers the shared callback <code>FUN_140120f10</code></td>
+</tr>
+<tr>
+<td>0x103</td>
+<td>FUN_140207630</td>
+<td>Destroy dialog (msg 2)</td>
+</tr>
+<tr>
+<td>0x104</td>
+<td>FUN_140207110</td>
+<td>Show dialog (flags: 1 exclusive -&gt; dialogs underneath blocked, 2 covering)</td>
+</tr>
+<tr>
+<td>0x105</td>
+<td>FUN_140207350</td>
+<td>Hide dialog</td>
+</tr>
+<tr>
+<td>0x108</td>
+<td>FUN_1402076a0</td>
+<td>Find item by name -&gt; item handle</td>
+</tr>
+<tr>
+<td>0x109/0x10a</td>
+<td>FUN_140206400/430</td>
+<td>Show/hide item (<code>item+0x3C</code>)</td>
+</tr>
+<tr>
+<td>0x10b</td>
+<td>FUN_140206730</td>
+<td>Enable/disable item (<code>item+0x40 = !param</code>)</td>
+</tr>
+<tr>
+<td>0x110/0x112</td>
+<td>FUN_140206460/570</td>
+<td>Set text (button, spin, edit, text)</td>
+</tr>
+<tr>
+<td>0x131/0x132</td>
+<td>FUN_140206f10/f40</td>
+<td>Set/remove "guide" pointer arrow on item (<code>DAT_14057aeb0</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>In addition 0x25/0x28 read/write INI, 0x3ad load plugins (<code>FUN_14012b2f0</code>, folder <code>plugins</code>, data version 8).</p>
+<h2 id="3-data-structures">3. Data structures<a class="headerlink" href="#3-data-structures" title="Permanent link">#</a></h2>
+<ul>
+<li>Menu files: <code>MenuFile* [50]</code> at <code>0x14057aab0</code>; per file <code>Dialog* [50]</code> from <code>+0x108</code>.</li>
+<li>Handles: dialog = <code>(file+1)&lt;&lt;20 | (dialog+1)&lt;&lt;12</code>, item = dialog handle <code>| (item+1)</code>. <code>FUN_1401f9e90(handle)</code> -&gt; <code>Dialog*</code>.</li>
+<li>
+<p><strong>Dialog</strong>: <code>+0x008 name</code>, <code>+0x040 Item* [100]</code>, <code>+0x360 in_dispatch</code>, <code>+0x364 event count</code>, <code>+0x368 Events[5]</code> (16 B each: Item*, msg, value),
+  <code>+0x3B8 callback</code>, <code>+0x3C0 input blocked</code> (underneath an exclusive dialog), <code>+0x3C4 created</code>.</p>
+</li>
+<li>
+<p><strong>Item</strong>: <code>+0x00 handle</code>, <code>+0x04 name[52]</code>, <code>+0x38 type</code>, <code>+0x3C hidden</code>, <code>+0x40 disabled</code>, <code>+0x44 hover</code>, <code>+0x48 tooltip</code>, <code>+0x68 guide</code>, <code>+0x88 type data</code>.
+  Types: 1 button, 2 tab, 3 spin, 4 slider, 5 checkbox, 6 radio, 7 editbox, 8 list, 9 pull, 10 text, 11 bitmap, 12 darkbox (from parser <code>FUN_140203c20</code>).
+  Button data (0x27C B): rectangle <code>+0xE4</code> (4 float, order <strong>x1, x2, y1, y2</strong> – confirmed in the real game), sprites <code>+0x24/+0x64/+0xA4</code>, runtime text <code>+0x1D8</code>, textid <code>+0x23C</code>, colors <code>+0x270..</code>.
+  Text data (0x10C B): rectangle <code>+0x00</code> (x1, x2, y1, y2), runtime text <code>+0x6C</code>, textid <code>+0xD0</code>.</p>
+</li>
+<li>
+<p><strong>Dialog stack</strong> (visible dialogs): count <code>0x14057ac48</code> (max 20), entries from <code>0x14057ac4c</code>, 0x14 B each <code>{handle, visible, exclusive, modal, param}</code>.</p>
+</li>
+<li>Game window HWND: <code>0x140e4aff8</code>. Window class ANSI (<code>RegisterClassExA</code>).</li>
+</ul>
+<h2 id="4-events-callbacks">4. Events (callbacks)<a class="headerlink" href="#4-events-callbacks" title="Permanent link">#</a></h2>
+<p>Signature: <code>int cb(int dialog, int msg, int value, const char* itemName)</code>; return 1 = handled.
+Confirmed: 1 created, 2 destroyed, 3 shown, 4 covered, 5 per frame, 6 Esc, 7 Enter, 8 other key, <strong>9 button click</strong>, 0x14 guide.
+10–18 come from checkbox/radio/edit/value/spin/tab/pull/list (producers known, e.g. <code>FUN_1401fb0d0</code> -&gt; 10, <code>FUN_1401fde60</code> -&gt; 18 with list index; exact meaning per value still open).</p>
+<p><strong><code>FUN_1401f9ed0(handle, msg, value, item)</code> = "post event"</strong>: outside of dispatch it calls the callback immediately with <code>item+4</code> (name),
+during dispatch it enqueues the event. A real button click ends in <code>FUN_1401fb050</code>: <code>post_event(*item, 9, 0, item)</code>. This is exactly what the plugin calls.</p>
+<p>Main menu callback <code>FUN_1400a9f70</code>: msg 9 + <code>ID_TESTING</code> -&gt; <code>navigate("home/testing_setup")</code>, <code>ID_MULTIPLAYER</code> -&gt; <code>home/multisetup</code>,
+<code>ID_PROFILES</code> -&gt; <code>home/profiles</code>, <code>ID_VIEWREPLAYS</code> -&gt; <code>home/view_replay</code>, <code>ID_BESTLAPS</code> -&gt; <code>home/best_laps</code>, <code>ID_SETTINGS</code> -&gt; <code>home/settings</code>,
+<code>ID_BIKE</code> -&gt; <code>home/bike_choose</code>, <code>ID_HOME</code> -&gt; <code>home/viewer</code>, <code>ID_EXIT</code>/msg 6 -&gt; show dialog <code>exit_confirm</code> exclusively.
+<code>exit_confirm</code> (<code>FUN_1400aa520</code>): <code>ID_YES</code>/msg 7 -&gt; quit game, <code>ID_NO</code>/msg 6 -&gt; close.</p>
+<h2 id="5-page-navigation">5. Page navigation<a class="headerlink" href="#5-page-navigation" title="Permanent link">#</a></h2>
+<p><code>FUN_1400ecb60(path, flags)</code>: path such as <code>home/main_menu</code>, split at <code>/</code> (<code>FUN_1400ec940</code>), with a history stack for "Back".
+Page table from <code>0x1403953f0</code>, entries 0x28 B <code>{name, enter(), mid(), leave(), flags}</code>, ID = index+1:
+1 splash, 2 login, 3 home, 4 viewer, 5 pit, 6 background, 7 chat, 8 main_menu, 9 settings, 10 multisetup, 11 world_connection,
+12 multi_world, 13 hostsetup, 14 time_trial, 15 profiles, 16 view_replay, 17 best_laps, 18 multi_pit, 19 testing_setup, 20 setup,
+21 setup_test, 22 replay, 23 connection, 24 data_mismatch, 25 mtrack, 26 mtrackm, 27 multi_racesetup, 28 bike_choose, 29 bike_info,
+30 gate_choose, 31 password, 32 photo, 33 testingday_pit, 34 straightrhythm_pit, 35 errorpage.
+Current path: context count <code>0x1404cf754</code>, context <code>0x140e55620 + (n-1)*0x254</code>: <code>+4</code> depth, <code>+8</code> page IDs.</p>
+<h2 id="6-frame-sequence-fun_1401361f0">6. Frame sequence (<code>FUN_1401361f0</code>)<a class="headerlink" href="#6-frame-sequence-fun_1401361f0" title="Permanent link">#</a></h2>
+<pre><code>FUN_14028ddd0  input (DirectInput, mouse+keyboard NOT exclusive: SetCooperativeLevel 6; wheel/gamepad exclusive 5)
+FUN_140243bd0
+CALL FUN_1402006e0(dt)   @1401362bc   &lt;- UI input: mouse/keys -&gt; items -&gt; events -&gt; callbacks
+FUN_1402441f0, FUN_140027970(dt,0,1)  game update
+FUN_14028a460, FUN_140120a80          3D scene
+CALL FUN_140200a90()     @1401362e7   &lt;- draw UI: msg 5 to all dialogs, dialogs, mouse pointer, tooltips/guide
+... SwapBuffers
+</code></pre>
+<p><code>FUN_1402006e0</code> contains nothing but UI (mouse for the UI <code>FUN_140200110</code>, tooltip timer <code>FUN_140200200</code>).
+The UI draws its own mouse pointer from DirectInput deltas; the Windows pointer is hidden.</p>
+<h2 id="7-plugin-principle-derived-from-this">7. Plugin principle derived from this<a class="headerlink" href="#7-plugin-principle-derived-from-this" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p>Switching = redirect the two 5-byte CALLs above to custom functions (trampoline within range). Classic: call the original.
+  HTML: pause native input and drawing, keep dispatching msg 5 (dialog logic keeps running).</p>
+</li>
+<li>
+<p>Mirroring = read dialog stack/items/page directly; actions = <code>post_event(..., 9, ...)</code> or callback msg 6/7, like the original.</p>
+</li>
+<li>Originally only with an exactly matching EXE; since 03.12.2026 found by signature in any version (section 8) –
+  if something does not match, the plugin stays passive and the game shows its own UI.</li>
+</ul>
+<h2 id="8-version-independence-signature-scan-since-03122026">8. Version independence (signature scan, since 03.12.2026)<a class="headerlink" href="#8-version-independence-signature-scan-since-03122026" title="Permanent link">#</a></h2>
+<p>The plugin no longer contains <strong>any hard-coded addresses</strong>. <code>src\sigs.h</code> scans the <code>.text</code> section of the running game at runtime:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Signature</th>
+<th>yields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui_input</code> (prologue + <code>ADD [ui_time],ECX</code>, <code>MOV RAX,[guide]</code>, <code>CMP [RAX+blocked],R14D</code>)</td>
+<td>function, UI time, guide item, offset "disabled"</td>
+</tr>
+<tr>
+<td><code>ui_draw</code> (<code>MOV EDX,[stack_cnt]</code> … <code>LEA RSI,[stack]</code>)</td>
+<td>function, dialog stack</td>
+</tr>
+<tr>
+<td><code>dlg_from_handle</code> (<code>LEA R9,[menus]</code>, <code>MOV RAX,[RAX+RCX*8+imm]</code>)</td>
+<td>function, menu array, offset of dialog list</td>
+</tr>
+<tr>
+<td><code>post_event</code> (<code>CALL dlg_from_handle</code>, <code>CMP [RAX+imm],0</code>, <code>MOV RAX,[RAX+imm]</code>)</td>
+<td>function, offsets in_dispatch and callback (cross-check of the CALL target)</td>
+</tr>
+<tr>
+<td>Call sites</td>
+<td>exactly one <code>E8 rel32</code> to <code>ui_input</code> and to <code>ui_draw</code> respectively, both in the same function, input before drawing</td>
+</tr>
+<tr>
+<td>optional <code>page_ctx</code>, <code>page_names</code></td>
+<td>page path (otherwise fallback: dialog name)</td>
+</tr>
+<tr>
+<td>optional <code>pointer_flag</code> (<code>FUN_140200940</code>), <code>tooltip_flag</code> (<code>FUN_140200310</code>)</td>
+<td>disable native mouse pointer/tooltip</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each signature must match exactly <strong>once</strong>; if a mandatory signature is missing, the plugin stays passive (the log names the signature).
+In addition, <code>LayoutPlausible()</code> checks the fixed item offsets against real data on the first main menu (type 1–12, flags 0/1, readable names, item belongs to the dialog, rectangle 0..1).</p>
+<p>Results:</p>
+<ul>
+<li>Standalone beta21g: all 19 values = Ghidra manual analysis (<code>test\offline_check.exe</code>).</li>
+<li><strong>Steam version</strong> (build 26980871, SHA256 <code>60703156…FA0D</code>, 4 114 504 B): file with <strong>SteamStub</strong> (<code>.bind</code>), <code>.text</code> encrypted in the file -&gt; 0 matches offline, <strong>all signatures unique at runtime</strong>:
+  <code>ui_input=0x200190 ui_draw=0x200540 dlg=0x1f9940 post=0x1f9980 call_in=0x135d6c call_draw=0x135d97 ui_time=0x57b038 guide=0x57b0f0 stack=0x57ae88/0x57ae8c menus=0x57acf0 page=0x4cf9a8/0xe55ca0/0x3954f0 pointer=0x57a81c tooltip=0x57b088</code>; structure offsets identical.</li>
+</ul>
+<p>Further findings from the real game:</p>
+<ul>
+<li>The <strong>3D bike in the main menu is drawn by the UI itself</strong> (placeholder dialog <code>idd_home</code>, item <code>ID_PLACEHOLDER</code>). Therefore, in HTML mode the plugin hides only the replaced dialogs (those with a visible button/text) for the draw call, briefly resets the mouse pointer flag, tooltip flag and guide item, and lets the original draw.</li>
+<li>Native mouse pointer: drawn by <code>FUN_140200940</code>, only if <code>[0x14057a5dc] == 0</code>.</li>
+<li>Without a monitor the game only gets software OpenGL 1.1 ("GDI Generic") and exits; with an RDP session it runs on the AMD GPU.</li>
+</ul>
+<h3 id="main-menu-background-idd_home-camera-around-bikerider">Main menu background <code>idd_home</code> (camera around bike/rider)<a class="headerlink" href="#main-menu-background-idd_home-camera-around-bikerider" title="Permanent link">#</a></h3>
+<ul>
+<li><code>idd_home</code> (callback <code>FUN_1400eb590</code>) marks <code>ID_PLACEHOLDER</code> as a 3D view via command <code>0x106</code> (item <code>+0x90 = 1</code>); when drawing, the UI calls <code>msg 0x13</code> for it -&gt; <code>FUN_1400e8520</code> renders bike/rider. Camera values <code>home_camera*</code>/<code>home_freecamera*</code> in the profile (<code>FUN_1400e78d0</code> load, <code>FUN_1400eaf70</code> save).</li>
+<li><strong>All of the game's mouse handling runs through the UI module</strong> (DirectInput -&gt; <code>FUN_14028ddd0</code> -&gt; <code>FUN_14028e3a0</code> -&gt; <code>FUN_140200110</code>); no other place reads the mouse. Consequence: if native UI input is paused, camera interaction is dead as well.</li>
+<li>The plugin therefore runs in <strong>mixed mode</strong>: the HTML page reports whether the pointer is over an HTML element (<code>hover\t1/0</code>). If it is over empty space (or the button was pressed there), native UI input runs with the replaced dialogs hidden; the key callback <code>[0x14057ae10]</code> (signature <code>key_callback</code>) is briefly zeroed during this so that Esc does not end up at <code>idd_home</code> (there -&gt; <code>FUN_1400ece70</code>).</li>
+<li>Simulated window messages do not move the camera (DirectInput reads the device directly). Camera rotation can therefore only be tested with a real mouse.</li>
+</ul>
+<h3 id="logo">Logo<a class="headerlink" href="#logo" title="Permanent link">#</a></h3>
+<p><code>ui/logo_ui.tga</code> (512x128, 32 bit, RLE type 10, origin bottom left) from <code>ui.pkz</code>; converted with the other graphics into <code>plugins\mxb-ui_data\web\img\</code> (the package brings them converted; <code>Install-HtmlUi.ps1 -FromGame</code> / <code>Deploy.ps1</code> convert from the installation's own <code>ui.pkz</code>).</p>
+<h2 id="9-all-item-types-complete-reference">9. All item types (complete reference)<a class="headerlink" href="#9-all-item-types-complete-reference" title="Permanent link">#</a></h2>
+<p>In-depth analysis per type: <code>Tools\mxb-ui\analysis\specs\list_pull.md</code> (list, dropdown) and <code>specs\slider_edit_misc.md</code>
+(slider, editbox, spin, checkbox, radio, tab). Implementation: <code>src\items.h</code> (state + actions), <code>web\widgets.js</code> (rendering).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Data block (sub = item+0x88)</th>
+<th>Event on interaction (msg / value)</th>
+<th>Plugin action (same as the original)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Button</td>
+<td>rect +0xE4, sprites +0x24/64/A4, text +0x1D8, colors +0x270..</td>
+<td>9 / 0</td>
+<td>post 9</td>
+</tr>
+<tr>
+<td>2 Tab</td>
+<td>group +0, rect +0x98, active +0x130, text +0x1CC</td>
+<td>10 / 1 to old tab, 10 / 0 to new tab</td>
+<td>API 0x10D (produces both)</td>
+</tr>
+<tr>
+<td>3 Spin</td>
+<td>rect +0, arrows +0x28/+0x1A4, text +0x380 (no value, the game sets the text)</td>
+<td>0xB / 0 left, 1 right</td>
+<td>post 0xB</td>
+</tr>
+<tr>
+<td>4 Slider</td>
+<td>model from +0: rect +4, count +0x20, value +0x2C, arrows +0x11C/+0x298, readonly +0x414</td>
+<td>0xC / 0 arrow/API, 1 drag, 2 release</td>
+<td>API 0x12D (sets + 0xC/0)</td>
+</tr>
+<tr>
+<td>5 Checkbox</td>
+<td>checked +0xA0, rect +0xA4, text +0x1D0</td>
+<td>0xD / new state</td>
+<td>API 0x10D + post 0xD</td>
+</tr>
+<tr>
+<td>6 Radio</td>
+<td>checked +0xA0, group +0x13C, text +0x1D8</td>
+<td>0xE / 0 (only the new one)</td>
+<td>API 0x10D (group) + post 0xE</td>
+</tr>
+<tr>
+<td>7 Editbox</td>
+<td>text char* +0x158, maxlen +0x4C, password +0x20, focused +0x2C, readonly +0x34</td>
+<td>0x11 / 1 Enter, 2 Esc, 3 ongoing, 4 focus lost</td>
+<td>API 0x110 + post 0x11 (3 while typing, 1 on Enter)</td>
+</tr>
+<tr>
+<td>8 List</td>
+<td>count +8, columns +0x20/+0x24, row buffers +0xF0/+0x100/+0x108, header textid pointer +0x1F0, sorting +0x358</td>
+<td>0xF / 0 click, 1 double-click; 0x10 / column (sort header)</td>
+<td>API 0x122 + post 0xF; post 0x10</td>
+</tr>
+<tr>
+<td>9 Dropdown</td>
+<td>entries +0x4C8/+0x4E0/+0x4F0, selection +0x4D0, search +0x20 (field +0x98), paging arrows +0x92C/+0x930 (buttons +0x948/+0xAC4)</td>
+<td>0x12 / entry index</td>
+<td>set selection (API 0x129) + post 0x12</td>
+</tr>
+<tr>
+<td>10 Text</td>
+<td>rect +0, text +0x6C, color +0x104/+0x108</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>11 Image</td>
+<td>texture +0, sprite +4, rect +0x44; 3D surface at item +0x90</td>
+<td>0x13 = draw 3D</td>
+<td>stays native if 3D or runtime texture</td>
+</tr>
+<tr>
+<td>12 Darkbox</td>
+<td>rect +0, color +0x10</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<p>Text style (0xC0, identical everywhere): font name +0, fontsize +0x44 (fraction of height), pos +0x48/+0x4C, align +0x54 (0 left, 1 right, 2 center).</p>
+<p><strong>API command numbers are NOT stable across builds:</strong> Steam is shifted by <strong>+2</strong> relative to Standalone (0x102 -&gt; 0x104 ...).
+The plugin reads the shift from the code (LEA on "main_menu" -&gt; create dialog; LEA on "ID_PROFILES" -&gt; find item;
+both must agree) and shows it in the log as <code>ui_cmd_delta</code>. Self-test at startup: API 0x108 must return the
+item handle the plugin computed itself.</p>
+<h3 id="graphics-and-fonts">Graphics and fonts<a class="headerlink" href="#graphics-and-fonts" title="Permanent link">#</a></h3>
+<ul>
+<li>
+<p><code>ui.pkz</code>: 161 TGAs. Flat color sprites (bars button<em>/main</em>/back<em>/done</em>/tab<em>, dialog surfaces dialog</em>) -&gt; CSS with measured
+  colors; real graphics (arrows, icons, logo, background) -&gt; PNG (<code>tools\tga2png.exe</code>, GDI+).</p>
+</li>
+<li>
+<p><code>.fnt</code> (loader FUN_140209640): "FNT", name, size, 256 glyphs {exists, left, width, right, x1, x2, y1, y2, a, b},
+  kerning, atlas w/h/len, 8-byte header + Deflate (8-bit alpha). main.fnt = "Enter Sansman" (original glyphs via canvas mask),
+  data.fnt = Arial Bold, chat.fnt = Arial Black (CSS).</p>
+</li>
+<li>
+<p><code>english.str</code>: line pairs id/text (697 texts) -&gt; <code>img\strings-english.json</code> for text IDs (e.g. list headers).</p>
+</li>
+<li>Conversion: <code>tools\Convert-MxbUiAssets.ps1</code> (package build, <code>Install-HtmlUi.ps1 -FromGame</code>, <code>Deploy.ps1</code>); vector fonts section 17.</li>
+</ul>
+<h2 id="10-open-next-steps">10. Open / next steps<a class="headerlink" href="#10-open-next-steps" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p>Done since 03.12.: msg 10-18 and the data layout of every item type (section 9), list contents, the pit box, chat,
+  riding pages and the gate selection (enabled by default, <code>pages</code> in <code>htmlui.ini</code>).</p>
+</li>
+<li>
+<p>Done 06.12.: sounds of the menus (section 22). Open: Straight Rhythm and Testday pages
+  not checked live.</p>
+</li>
+<li>
+<p>After every MX Bikes update: start the game once and read the log - the signature scan reports what it found or
+  which signature is missing; offsets in <code>src\offsets.h</code>/<code>src\items.h</code> are checked by <code>LayoutPlausible()</code>; for the
+  Standalone EXE additionally <code>q.ps1</code> + <code>offline_check</code>.</p>
+</li>
+</ul>
+<h2 id="11-self-drawn-surfaces-key-indicators-id__state">11. Self-drawn surfaces (key indicators <code>ID_*_STATE</code>)<a class="headerlink" href="#11-self-drawn-surfaces-key-indicators-id__state" title="Permanent link">#</a></h2>
+<ul>
+<li>Settings &gt; Input 2 (<code>FUN_1400d08b0</code>) and Input 3 (<code>FUN_1400d1360</code>): on msg 1 the callback marks every <code>ID_*_STATE</code> via API <code>0x106</code> (item <code>+0x90</code>); on msg <code>0x13</code> it calls <code>FUN_1400cd630(dlg, item, set, control, color)</code>.</li>
+<li><code>FUN_1400cd630</code>: handle from table <code>set</code> (0: <code>DAT_140e55dc0</code> = input handles, 1: <code>e55e60</code>, 2: <code>e55fc0</code>), value via API <code>0x2e5</code> (key state, Steam <code>0x2e7</code>). Pressed (value &gt;= <code>DAT_1403535c0</code>, for axis type 2 also &lt;= <code>DAT_1403537dc</code>) -&gt; API <code>0x107</code> (item rectangle) and <code>0xef</code> (fill surface, Steam <code>0xf1</code>) with fixed color <code>0xff0000ff</code> (blue). Otherwise nothing.</li>
+<li>API <code>0x107</code> = <code>FUN_140207cc0</code>: returns x1, x2 (/ image width <code>DAT_14057b01c</code>), y1, y2 (/ image height <code>DAT_14057b020</code>) - window scale, not the 16:9 stage. <code>0xef</code> arguments: x1, x2, y1, y2 (double), color ARGB.</li>
+<li><code>draw_item</code> (<code>FUN_1401fff50</code>) draws, for image items, first the image (API <code>0xf4</code>/Steam <code>0xf6</code>), then sends msg <code>0x13</code> to the callback.</li>
+<li>Plugin: <code>DrawNativeItem</code> redirects the game's API pointer (a variable, found by searching for the pointer to the dispatcher; Steam RVA <code>0x566c48</code>) to <code>ApiSpy</code> only for the duration of a draw_item call. Everything is passed through; recorded are input reads, <code>0x107</code> (reference) and surfaces (relative to the element). If the callback reads input and afterwards only calls UI commands/surfaces -&gt; 2D, the HTML redraws the <code>fills</code> (no cut-out). Otherwise (3D view <code>ID_PLACEHOLDER</code>) it stays native. Command numbers via signatures <code>key_state</code> / <code>fill_rect</code> (both versions verified).</li>
+</ul>
+<h2 id="12-input-devices">12. Input devices<a class="headerlink" href="#12-input-devices" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p><strong>Imports:</strong> the game uses <code>DINPUT8</code> (<code>DirectInput8Create</code>) and nothing else for input - no XInput, no Raw Input.
+  Mouse and keyboard: non-exclusive (<code>SetCooperativeLevel</code> 6), wheels/gamepads: exclusive (5) (section 6).</p>
+</li>
+<li>
+<p>Consequence: Xbox pads reach the game as DirectInput devices; PlayStation pads (DualShock 4, DualSense) work in the
+  game as well - bound in Settings &gt; Input. Only for menus the game has no gamepad navigation at all.</p>
+</li>
+<li>
+<p><strong>Solution for the menus:</strong> the plugin reads XInput itself and, for pads without XInput, DirectInput in the
+  background, non-exclusive (<code>src\dipad.h</code>); XInput devices are recognised by <code>IG_</code> in their raw-input name and
+  skipped there. Sony layout (VID <code>054C</code>): cross/circle/square/triangle = A/B/X/Y, L1/R1, L2/R2, Share = View,
+  Options = Start. Tested with virtual Xbox 360 and DualShock 4 pads.</p>
+</li>
+<li>
+<p><strong>Keys for tests:</strong> <code>SendInput</code> with scan codes reaches DirectInput - but only in the active session and with the game
+  window in the foreground (section 18).</p>
+</li>
+</ul>
+<h2 id="13-version-badge-ctrlv-and-fps-ctrlf">13. Version badge (Ctrl+V) and FPS (Ctrl+F)<a class="headerlink" href="#13-version-badge-ctrlv-and-fps-ctrlf" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p><strong>Code</strong> (Standalone <code>0x1400f1dc0</code> ff., found by searching for <code>mov edx,0x2F</code> = DIK_V next to <code>0x1D</code>/<code>0x9D</code> =
+  left/right Ctrl): API <code>0x2CF</code> (key pressed this frame) for F (<code>0x21</code>) or V (<code>0x2F</code>), API <code>0x2D0</code> (key held) for Ctrl;
+  then <code>xor</code> toggles a global flag - FPS: Standalone RVA <code>0xE55348</code>, version: <code>0xE5534C</code> (Steam <code>0xE559D8</code>).</p>
+</li>
+<li>
+<p><strong>Every frame</strong> the game passes both flags to the engine: API <code>0x12</code> (FPS, mode 1) and <code>0x13</code> (version, mode 3).</p>
+</li>
+<li>
+<p><strong>The text:</strong> "beta21g" exists exactly once in memory (<code>.rdata</code>, the string after <code>mxbikes.ico</code>), and no code reads it
+  after the start - the engine renders the badge into an image once. Extending its text is therefore impossible.</p>
+</li>
+<li>
+<p>The engine draws these overlays at the end of the frame, after the UI - a frame captured inside the UI hook does not
+  contain them (screen captures for tests: section 18).</p>
+</li>
+<li>
+<p><strong>Solution:</strong> the plugin finds the switch by code pattern (<code>mov edx,0x2F</code> ... <code>mov edx,[flag]; xor edx,1;
+  mov [flag],edx</code>) and the version by the <code>mxbikes.ico</code> neighbour. On HTML pages it holds the switch at 0 (the engine
+  draws nothing) and keeps the player's Ctrl+V state itself; the page draws <code>&lt;game version&gt; - &lt;plugins&gt; - MXB-UI x.y.z</code>
+  in the look of the bottom bar. On riding pages and in the classic UI the switch goes back - the original badge.
+  Verified with real Ctrl+V: switch 1/0, all four states.</p>
+</li>
+</ul>
+<h2 id="14-steam">14. Steam<a class="headerlink" href="#14-steam" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p><strong>SteamStub:</strong> the Steam EXE's code is encrypted on disk (<code>.bind</code> section, entropy 8.0) and decrypted at start -
+  static analysis only with the Standalone EXE; the plugin finds everything at runtime (section 8).</p>
+</li>
+<li>
+<p><code>steam_api64.dll</code> imports: <code>SteamAPI_Init</code>, <code>SteamAPI_RunCallbacks</code>, <code>SteamAPI_RegisterCallResult</code> ... (old SDK
+  without manual dispatch).</p>
+</li>
+<li>
+<p><strong>Overlay (Shift+Tab):</strong> <code>gameoverlayrenderer64.dll</code> is injected into the game and draws into the game's own frame -
+  under the HTML layer, which is a separate DirectComposition layer above the frame. The callback
+  <code>GameOverlayActivated_t</code> (id 331) did not arrive in the test; the renderer itself exports <code>SteamOverlayIsUsingMouse</code>
+  / <code>SteamOverlayIsUsingKeyboard</code> (true while the overlay is open) and <code>BOverlayNeedsPresent</code>.</p>
+</li>
+<li>
+<p><strong>Solution:</strong> the plugin asks the renderer every frame and hides the HTML layer while the overlay is open; verified
+  with real Shift+Tab. Steam's corner notifications give no signal and stay under a shown HTML page.</p>
+</li>
+</ul>
+<h2 id="15-plugin-loading-piboso-plugin-interface">15. Plugin loading (PiBoSo plugin interface)<a class="headerlink" href="#15-plugin-loading-piboso-plugin-interface" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p>The game loads every <code>plugins\*.dlo</code> (API <code>0x3AD</code>, data version 8) in no fixed order and calls <code>GetModID()</code>
+  ("mxbikes"), <code>GetModDataVersion()</code> (8), <code>GetInterfaceVersion()</code> (9), then <code>Startup(savePath)</code>; a return value of -1
+  unloads the plugin again. <code>Shutdown()</code> at exit. All other plugin functions are optional.</p>
+</li>
+<li>
+<p>The game calls plugins only while riding - in the menus no plugin code runs. MXB-UI therefore calls other plugins'
+  settings callbacks itself, on the game thread, once per frame.</p>
+</li>
+<li>
+<p><strong>Solution:</strong> MXB-UI is a loader (<code>mxb_htmlui.dlo</code>) plus a replaceable core; the loader holds the settings interface
+  for other plugins (<code>MXBUI_GetApi</code>, <code>mxbui_plugin_api.h</code>), so registrations survive updates in the running game. A
+  plugin that registered a callback is kept loaded (protection against being unloaded with a callback).</p>
+</li>
+</ul>
+<h2 id="16-webview2-as-the-drawing-layer">16. WebView2 as the drawing layer<a class="headerlink" href="#16-webview2-as-the-drawing-layer" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p>WebView2 in visual-hosting mode on a DirectComposition layer above the game window: the game's OpenGL frame is not
+  touched, transparent parts of the page show the game.</p>
+</li>
+<li>
+<p><strong>2-second start:</strong> with the virtual host <code>mxbui.local</code> every page load waited about 2 s before the first file
+  (name lookup of <code>.local</code> names); <code>mxbui.example</code> loads in 64 ms. Measured in the game log (<code>page timing</code>).</p>
+</li>
+<li>
+<p>While nothing is shown (riding), the WebView is frozen (<code>TrySuspend</code>) - about 0.03 ms per frame for the plugin.</p>
+</li>
+</ul>
+<h2 id="17-fonts">17. Fonts<a class="headerlink" href="#17-fonts" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p><code>.fnt</code> format: section 9 "Graphics and fonts". The atlases are bitmaps (main: 80-pixel glyph cells, 224 glyphs);
+  scaled they look blurry.</p>
+</li>
+<li>
+<p><strong>Solution:</strong> <code>tools\fnt2otf.py</code> traces every glyph (potrace) into a vector font (<code>.otf</code>) with the original advance
+  widths and line box; the page uses it as a normal font (sharp at every size), the atlas stays as fallback.
+  Compared side by side with the bitmap rendering: identical positions.</p>
+</li>
+</ul>
+<h2 id="18-test-environment-findings">18. Test environment findings<a class="headerlink" href="#18-test-environment-findings" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p><strong>Without a monitor</strong> OpenGL is only software 1.1 ("GDI Generic") and the game does not start; a virtual monitor
+  (Virtual Display Driver) gives it the GPU again.</p>
+</li>
+<li>
+<p><strong>Real key presses</strong> (DirectInput, Ctrl+V, Shift+Tab, Esc) only reach the active session: the disconnected desktop
+  session is attached to the console for tests (<code>test\Console-Session.ps1</code>).</p>
+</li>
+<li>
+<p>On Windows 11 <code>cmd.exe</code> opens in Windows Terminal, which takes the foreground (keys then go there) - test commands
+  run through <code>conhost --headless</code>.</p>
+</li>
+<li>
+<p>Screen captures of the real frame (incl. engine overlays): <code>wintool screen</code> (section 13).</p>
+</li>
+</ul>
+<h2 id="19-windows-compatibility-mode">19. Windows compatibility mode<a class="headerlink" href="#19-windows-compatibility-mode" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p>Reported by a player (thomas4f, 05.12.2026): with <code>mxbikes.exe</code> in "Windows 7" compatibility mode (set by another
+  plugin; later confirmed: the Holeshot launcher) the HTML interface did not appear. Reproduced: <code>AppCompatFlags\Layers</code> = <code>~ WIN7RTM</code> -&gt; WebView2's
+  composition controller fails with <code>0x8007139f</code> (invalid state); the game keeps its own UI.</p>
+</li>
+<li>
+<p>Windows passes the mode to child processes through <code>__COMPAT_LAYER</code>; removing it from the plugin's environment
+  before WebView2 starts is not enough - the version shim also acts inside the game process, where WebView2 checks
+  for visual hosting. Faking Windows functions inside the game would be a hack, so it is not done.</p>
+</li>
+<li>
+<p><strong>Solution:</strong> the plugin does not pass the mode on, logs <code>CAUSE: Windows compatibility mode ...</code> with the fix (turn it
+  off in the file properties of <code>mxbikes.exe</code>), and the installer warns when the mode is set (HKCU and HKLM).</p>
+</li>
+<li>
+<p><strong>In the game:</strong> the player sees it in the main menu, once per start, in the game's own error box <code>idd_error</code>
+  (<code>main.mnu</code>: title <code>ID_TEXT</code>, line <code>ID_MESSAGE</code>, button <code>id_close</code>). The game shows its errors the same way
+  (Standalone <code>FUN_1400aaaa0</code>): API <code>0x102</code> create with a <code>{handle, callback}</code> slot, <code>0x108</code> + <code>0x110</code> set the texts,
+  <code>0x104</code> show exclusive. The game calls dialog callbacks through its own slot table (<code>FUN_1400f2510</code> searches it by
+  handle), so a callback of the plugin is never called; the plugin watches the box itself: Esc, Enter or a click while
+  the game marks "Close" as hovered (item <code>+0x44</code>) - acted on when the key is released, otherwise the same Esc also
+  reaches the main menu behind it ("Exit?") - then API <code>0x105</code> hides it. Verified with real key presses.</p>
+</li>
+</ul>
+<h2 id="20-alttab-in-borderless-mode">20. Alt+Tab in borderless mode<a class="headerlink" href="#20-alttab-in-borderless-mode" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p>Reported by a player (thomas4f, 05.12.2026): borderless window, Alt+Tab away and back - the HTML interface was gone
+  from the screen, but visible in the Alt+Tab preview. The preview is drawn by the desktop compositor (DWM), so the
+  layer itself was still there; only the picture on screen came without it.</p>
+</li>
+<li>
+<p>Likely cause: for a window covering the whole screen Windows may show the game's frame directly ("fullscreen
+  optimization" / independent flip) and skip composition - the layer, a DirectComposition visual on the game window,
+  then does not appear. Not reproducible on the virtual test monitor (it has no direct flip): two Alt+Tab rounds in
+  borderless 1920x1080 kept the interface.</p>
+</li>
+<li>
+<p><strong>Solution (attempt):</strong> on <code>WM_ACTIVATEAPP</code> (game active again) the plugin creates the composition target for the
+  game window anew two frames later and sets the layer as its root again, so Windows sees content on top of the game.
+  Logged as <code>Game window activated</code> / <code>Layer attached again after activation: 0x00000000 (...)</code>. Verified on the test
+  monitor: no harm, interface stays; whether it fixes the reported case needs a test on real hardware.</p>
+</li>
+</ul>
+<h2 id="21-start-and-page-switches-without-gaps">21. Start and page switches without gaps<a class="headerlink" href="#21-start-and-page-switches-without-gaps" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p>Requirement: with the HTML interface on, the classic menu must never pop up; at most a
+  loading notice; no stutter, nothing shown too late.</p>
+</li>
+<li>
+<p><strong>How it was measured:</strong> a recorder for what the screen really shows (<code>test\dupcap.exe</code>, DXGI Desktop
+  Duplication - the composed picture including the HTML layer), every presented frame with its time, plus an
+  automatic check of every frame (<code>test\frame-check.py</code>) and a per-frame time log of the plugin (<code>spike:</code> lines).</p>
+</li>
+<li>
+<p><strong>Found:</strong> at game start and on every switch from the game's UI to the HTML the layer was put on the screen in the
+  same frame in which the game stopped drawing its menu; the page then needed 60-140 ms (several frames) to draw the
+  new state - visible as 2 frames with bike but no menu. A WebView that has not rendered for a while needs about
+  100 ms for its first picture. The classic menu itself did not flash at start (the page was ready before the main
+  menu), but it would have on a slow PC after 6 s, and after a theme switch or page reload it did.</p>
+</li>
+<li>
+<p><strong>Solution:</strong> numbered states and a "painted" answer from the page (only when templates and fonts are complete);
+  until then the WebView renders off screen and the game keeps its menu (or, while held, draws nothing of the menu);
+  during the splash the page already renders off screen. Result at game start: 47-78 ms from main menu to layer, at
+  most 1 frame without menu, never the classic menu; on a simulated slow PC (page 4 s late) the line
+  <code>MXB-UI loading...</code> in the game's font instead of the classic menu; menu page switches (Settings, Exit) without
+  empty frames.</p>
+</li>
+<li>
+<p><strong>Not the plugin:</strong> single black or half-drawn game frames on the test machine appear just as often with the
+  classic UI (7 in 15 s each) - the virtual test monitor; the "Race" button takes about 30 s on the test machine with
+  the classic UI as well (the game's own work).</p>
+</li>
+<li>
+<p><strong>Also from the review:</strong> page reload after a failed freeze left an empty page; a failed freeze was retried every
+  frame; WebView2 crashes were not handled (now reload/rebuild); centred texts lost their position on the next
+  unchanged update; the on-screen keyboard stayed open after its field was gone; a password field could be shown
+  through <code>mx-text</code>; a list marquee kept animating after the list was gone; one odd structure check switched HTML off
+  for the whole session (now 3 checks, 1 s apart); the compatibility-mode notice was lost after a core reload.</p>
+</li>
+</ul>
+<h2 id="22-menu-sounds">22. Menu sounds<a class="headerlink" href="#22-menu-sounds" title="Permanent link">#</a></h2>
+<p>The <code>.wav</code> samples in <code>ui.pkz</code> (<code>ui_button_over</code>, <code>ui_button_click</code>, <code>ui_checkbox</code>, <code>ui_button_radiobox</code>, <code>ui_tab</code>,
+<code>ui_pullswitch</code>, <code>ui_slider</code>) are stored encrypted (no RIFF header, a different key stream per file) - they are not
+decrypted or extracted. Instead the game plays them itself:</p>
+<ul>
+<li>The <code>.mnu</code> parser stores sample <em>names</em> (<code>sample1</code> = mouse over, <code>sample2</code> = click, <code>sample</code> for pull / slider).</li>
+<li>
+<p>The UI keeps a table of loaded samples, 100 pointers (Standalone <code>DAT_14057a790</code>), entries of 0x4c bytes: name at
+  +0, OpenAL buffer +0x40, source +0x44, references +0x48.</p>
+</li>
+<li>
+<p><code>FUN_1401f9160(int* idx, const char* name)</code> finds the name (or loads <code>ui\&lt;name&gt;</code> from the pkz) -&gt; index 1..100.</p>
+</li>
+<li>
+<p><code>FUN_1401f9380(int idx)</code> stops the other UI samples, sets the UI volume and plays it (OpenAL <code>alSourcePlay</code> through
+  the pointer at <code>0x140585748</code>). The button handler <code>FUN_1401f95e0</code> calls it with the indices at +0xf4 (over) / +0xf8
+  (click) of its item data.</p>
+</li>
+<li>
+<p>Signatures <code>ui_snd_load</code> / <code>ui_snd_play</code> in <code>sigs.h</code> (unique in Standalone and Steam). The page sends
+  <code>sound    &lt;file name&gt;</code> (<code>web/sound.js</code>), the plugin resolves the index once per name and plays it in the game frame.</p>
+</li>
+</ul>
+<h2 id="23-menu-camera-and-sun-scene-module">23. Menu camera and sun (scene module)<a class="headerlink" href="#23-menu-camera-and-sun-scene-module" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p><strong>Camera:</strong> the profile reader stores <code>home_cameradistance</code> with <code>LEA R11,[global]</code> / <code>LEA R9,["home_cameradistance"]</code>
+  (<code>FUN_1400e78d0</code>, save <code>FUN_1400eaf70</code>). In memory: <code>home_cameramode</code> (int), then 5 floats <code>distance, anglex,
+  angley, shiftx, shifty</code> (Standalone 0x4caa14, set 2 <code>home_camera2*</code> 0x4caa40; Steam 0x4cac64 / 0x4cac90). <code>sigs.h</code>
+  finds the global for each key string (all LEA pairs must agree). Set 0 = main menu and viewer, set 1 = bike selection.</p>
+</li>
+<li>
+<p><strong>Sun:</strong> <code>FUN_14023fc10</code> averages the switched-on directional lights of a table of 100 entries (0x3c bytes: +0 on
+  (float != 0), +4 type (0 = directional), +0x18 direction[3], +0x24 colour[3]; Standalone 0x5814c0..0x582c48); objects
+  get a copy at +0x270 / +0x27c, <code>glLightfv(GL_LIGHT0, GL_POSITION/GL_DIFFUSE)</code> reads that copy. The sun = first
+  directional entry (Steam: exe+0x581718). Writing direction/colour there moves light and shadows of the 3D menus.
+  Signature <code>lights</code> (<code>LEA RDX,[table+0x18]</code> / <code>LEA R8,[end]</code> in <code>FUN_14023fc10</code>).</p>
+</li>
+<li>
+<p>Values from the old UI (handoff 0.6.294): height 30..89 degrees (the menu shadow map covers ~1 m), only the 5 orbit
+  values may move - a changed projection breaks sun and shadows.</p>
+</li>
+</ul>
+<h2 id="24-camera-model-of-the-menu-camera-sets">24. Camera model of the menu camera sets<a class="headerlink" href="#24-camera-model-of-the-menu-camera-sets" title="Permanent link">#</a></h2>
+<p>The smart camera needs, per camera set, where the game's orbit puts the eye: <code>eye = C + (sx + a)*right + (sy + b)*up -
+(dist + c)*forward</code>, view angle <code>-ax + axOff</code>, elevation <code>ay + ayOff</code> (handoff 01 section 5). It is learnt from still
+views (glcap measures eye / direction from the modelview). Measured on a test PC (Steam, 2026-12-06, 8 views
+each): set 0 <code>C = (-0.038, 0.876, 0.350)</code>, a = b = c = 0, axOff -90, ayOff 0. The old UI had learnt set 1 over
+many sessions: <code>C = (0.001, 0.871, 0.350)</code>, a = -1.000 (1 m to the side), b, c ~ 0 - the same centre as set 0, so both
+sets orbit the same point and set 1 is shifted by 1 m. These are the built-in starting values (the rig is the game's,
+the same for every player); every player's sessions refine them. A fresh model from a single view put the camera into
+the void on the first part focus.</p></article><aside class="onpage"><h4>On this page</h4><div class="toc">
+<ul>
+<li><a href="#how-we-analysed-the-game">How we analysed the game</a></li>
+<li><a href="#problems-and-solutions-overview">Problems and solutions (overview)</a></li>
+<li><a href="#the-analysed-files">The analysed files</a></li>
+<li><a href="#1-the-ui-is-data-driven">1. The UI is data-driven</a></li>
+<li><a href="#2-central-engine-api">2. Central engine API</a></li>
+<li><a href="#3-data-structures">3. Data structures</a></li>
+<li><a href="#4-events-callbacks">4. Events (callbacks)</a></li>
+<li><a href="#5-page-navigation">5. Page navigation</a></li>
+<li><a href="#6-frame-sequence-fun_1401361f0">6. Frame sequence (FUN_1401361f0)</a></li>
+<li><a href="#7-plugin-principle-derived-from-this">7. Plugin principle derived from this</a></li>
+<li><a href="#8-version-independence-signature-scan-since-03122026">8. Version independence (signature scan, since 03.12.2026)</a><ul>
+<li><a href="#main-menu-background-idd_home-camera-around-bikerider">Main menu background idd_home (camera around bike/rider)</a></li>
+<li><a href="#logo">Logo</a></li>
+</ul>
+</li>
+<li><a href="#9-all-item-types-complete-reference">9. All item types (complete reference)</a><ul>
+<li><a href="#graphics-and-fonts">Graphics and fonts</a></li>
+</ul>
+</li>
+<li><a href="#10-open-next-steps">10. Open / next steps</a></li>
+<li><a href="#11-self-drawn-surfaces-key-indicators-id__state">11. Self-drawn surfaces (key indicators ID_*_STATE)</a></li>
+<li><a href="#12-input-devices">12. Input devices</a></li>
+<li><a href="#13-version-badge-ctrlv-and-fps-ctrlf">13. Version badge (Ctrl+V) and FPS (Ctrl+F)</a></li>
+<li><a href="#14-steam">14. Steam</a></li>
+<li><a href="#15-plugin-loading-piboso-plugin-interface">15. Plugin loading (PiBoSo plugin interface)</a></li>
+<li><a href="#16-webview2-as-the-drawing-layer">16. WebView2 as the drawing layer</a></li>
+<li><a href="#17-fonts">17. Fonts</a></li>
+<li><a href="#18-test-environment-findings">18. Test environment findings</a></li>
+<li><a href="#19-windows-compatibility-mode">19. Windows compatibility mode</a></li>
+<li><a href="#20-alttab-in-borderless-mode">20. Alt+Tab in borderless mode</a></li>
+<li><a href="#21-start-and-page-switches-without-gaps">21. Start and page switches without gaps</a></li>
+<li><a href="#22-menu-sounds">22. Menu sounds</a></li>
+<li><a href="#23-menu-camera-and-sun-scene-module">23. Menu camera and sun (scene module)</a></li>
+<li><a href="#24-camera-model-of-the-menu-camera-sets">24. Camera model of the menu camera sets</a></li>
+</ul>
+</div>
+</aside></div></main><footer class="site-foot"><div class="in"><div><p><b>MXB-UI</b> is made by dmkrtz, developed together with Claude (Anthropic). Source-available (<a href="https://github.com/dmkrtz/mxb-ui/blob/main/LICENSE">licence</a>) &middot; <a href="https://github.com/dmkrtz/mxb-ui/blob/main/THIRD-PARTY-NOTICES.md">credits &amp; third-party notices</a>.</p><p>MX Bikes is a game by PiBoSo. MXB-UI is an independent plugin, not affiliated with PiBoSo. Graphics, fonts and texts of the original theme come from MX Bikes (ui.pkz) and are the property of PiBoSo.</p><p>Last updated 2026-12-11</p></div><div class="links"><a href="https://github.com/dmkrtz/mxb-ui">GitHub</a><a href="https://github.com/dmkrtz/mxb-ui/releases">Releases</a><a href="https://github.com/dmkrtz/mxb-ui/issues">Issues</a><a href="changelog.html">Changelog</a><a href="mxb-htmlui-docs.zip">All docs (ZIP)</a></div></div></footer></body></html>

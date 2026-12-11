@@ -1,0 +1,3 @@
+/* "original-improved" is the old name of "original-mxbui" (renamed 2026-12-07). Kept only so that themes built on it
+ * still work - it is not listed in the game or the editor (file ALIAS). Build new themes on "original-mxbui". */
+@import url("../original-mxbui/theme.css?v=20261209193142");

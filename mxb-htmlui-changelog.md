@@ -1,0 +1,1232 @@
+# Changelog
+
+All notable changes to MXB-UI, newest first, in three parts:
+
+- **Plugin** - the mod in the game. Only these get a version number; the game installs them by itself (signed, with a pop-up in the main menu).
+- **UI Editor** - the online editor (changes are live at once, nothing to install).
+- **Website & documentation** - this site.
+
+## UI Editor
+
+### 2026-12-09
+- New modal page: "Welcome (new installation)".
+- Calibration is in the Modals area and edited like every modal: elements selectable, the modal styles apply, the positions come from the system (here the game's layout) and are not moved.
+- The left column scrolls as a whole ("Pages" and the area dropdown stay at the top) - long page lists no longer hide the element list.
+- Settings > Plugins: only the page area (`mx_plugins_area`, "scripted") is edited, like Menus - the page is laid out inside it.
+- The plugin's own pages sit in their areas: Menus and Plugins under Settings, Scene button, Plugin window and Now playing under Main menu.
+- New modal pages: "Update available", "Report a problem" and "What is sent (report)" - with sample contents, styled like every modal.
+- Settings > Menus shows the Updates section like in the game (installed version, "Up to date", Channel, Report a problem under the credits).
+- Areas a script fills (the Menus / Plugins page area, plugin window, footer) are listed as "scripted" instead of "bitmap".
+- "Text position (own fonts)": texts can be put at the top, in the middle or at the bottom of their element (plain CSS, any font).
+- After an update of the editor the pages always load in their new version (before, the server could hand out the previous one for a while).
+- New form "Text position (own fonts)" (Styles): put every text in the middle of its element - measured from the font, for any font you choose - and keep button texts away from the edge.
+
+### 2026-12-08
+- Test mode: the theme's mouse pointer is the browser's own pointer now (moves smoothly; before, a drawn pointer followed the mouse a little behind).
+- "Mouse pointer & menu sounds": clearer form - a list for pointer and shadow (like the theme, MXB-UI pointer, game pointer, no shadow, own picture with a preview).
+- Test mode plays MXB-UI's own menu sounds for themes that use them.
+- The test mode shows the theme's mouse pointer, like in the game.
+- New form "Mouse pointer & menu sounds" (Styles): pointer picture (game graphics or your own images), shadow, size, "MXB-UI pointer" / "Game pointer", menu sounds (game / MXB-UI / off).
+- Settings - idd_mxbui_options (Menus): only the panel and the page's area (`mx_menus_area`) are edited; the page is laid out inside it like in the game.
+- Test mode: every "Settings" button leads to the settings; the pit's settings are the same pages (no separate "Pit settings" area).
+- "Corrupted Paints" is in the modals.
+- Big areas show their pages in groups (Main, Results, Chat, Garage, Admin, Gate); clearer page names (Pit frame, Garage frame, Gate selection ...).
+- Every dialog of the game now has a page (126 of 128 - only the standalone license login is missing): confirmations, overwrite questions, garage tabs, all result views, server info, password, polls, error messages, Straight Rhythm and Testing Day. Built from the game's own menu files where there was no recording.
+- Pages sorted into the areas where they belong (garage, admin, gate and bike info in "Multiplayer pit", photo in "Pit box"); test mode clicks lead into and out of the new dialogs.
+- New page: "Share Setup" (multiplayer pit, from the chat's client list).
+- New page: pit box > Photo.
+- Multiplayer garage pages: the garage itself, Save As, Copy, Shared, Export and the bike info - recorded in a hosted session, with the pit picture behind.
+- New sample pages for the quick chat designs Center cross and Floating.
+- New toolbar choice "Input": see the pages with the prompts of the mouse (none), the keyboard, an Xbox, PlayStation 5 or PlayStation 4 controller.
+- Pit pages (offline pit box, multiplayer pit, admin setup) show the bike at the track behind them, the gate selection the starting gate - like in the game, instead of the main menu picture.
+- Multiplayer pit: new pages Results, Track Info, Admin (race setup) and Gate Selection; the pit frame and Event Info no longer show the chat on top of them.
+- All input prompts have one size everywhere (menus, player view, quick chat, on-screen keyboard; themes: --prompt-size). White icons (D-pad, shoulder buttons, View / Menu, keys) stay readable on light panels. The player view's corner hint says what it does ("Show / hide"). Comes into the game with the next plugin version.
+- Keyboard hints use proper key caps (Esc, Enter, Tab, PgUp / PgDn, arrow keys - "Input Prompts" by Kenney), dark on light themes, white on dark ones. Comes into the game with the next plugin version.
+- Online player view page: Enter and the @ button show what happens in the game (the chat opens with "@#<race number>" typed in) instead of closing the view.
+- The player view uses the theme's table font from the start (before: only after another page had loaded it).
+
+## Website & documentation
+
+### 2026-12-11 (2)
+- The website, the UI editor and the downloads are now on GitHub: https://dmkrtz.github.io/mxb-ui/ (downloads: the newest release of dmkrtz/mxb-ui).
+
+### 2026-12-11
+- New page **MXB TrackTalk: Proximity Voice & API**: how the voice chat works (positions from the game, rooms, peer to peer, ranges, hitches, talking modes, hot-swap updates) and how other plugins read its state with `TrackTalk_State` - C++ examples, the JSON, drawing ranges on a map, the header.
+
+### 2026-12-10 (2)
+- Phones: the site fits the screen (nothing sticks out to the right any more), the menu is one row you can swipe, the contents of a page fold away behind "Contents", and the download is the first thing on the start page (big button).
+- The menu link to the editor itself is called "Open Editor" (the guide is "UI Editor").
+- User Guide: TrackTalk volume per rider, keys while typing, riders in the server browser, home network addresses stay private.
+### 2026-12-10
+- User Guide: MXB TrackTalk section with a privacy part (what is sent and when, who sees it, storage, encrypted sound, when the microphone is open).
+### 2026-12-09
+- The download holds only the `plugins` folder - copy it into your MX Bikes folder, done (no installer any more). It is always the newest release. The plugin SDK is its own download (`mxb-ui-sdk.zip`).
+- New page: [Problem reports](reports/) - the reports sent from the game ("Report a problem"), anonymized, newest first, with their log.
+
+### 2026-12-08
+- New name everywhere: **MXB-UI - The MX Bikes UI total overhaul mod** (was "MX Bikes HTML-UI").
+- The changelog is split into Plugin, UI Editor and Website & documentation.
+
+## Plugin
+
+### 1.0.0 - 2026-12-11
+- MXB-UI 1.0.0 and MXB TrackTalk 1.0.0 - the first release with the source code on GitHub: https://github.com/dmkrtz/mxb-ui (MXB TrackTalk: https://github.com/dmkrtz/mxb-tracktalk), source-available licence.
+- Website, documentation, UI editor and downloads: https://dmkrtz.github.io/mxb-ui/. Updates come from the repository's releases; installations switch over by themselves.
+
+### 0.11.8 - 2026-12-11
+- Updates now come from GitHub, signed as before. Installations switch over by themselves.
+- "Report a problem": reports go to the new report service and become issues on GitHub (anonymised in the plugin as before).
+
+### 0.11.7 - 2026-12-11
+- MXB TrackTalk: a new version is taken over only in the menus, never during a race - or at once when you install the update yourself.
+- MXB TrackTalk: a rider who briefly drops out of the game's position data (a hitch of the game's netcode) is no longer muted - his last position is kept for up to 1.5 s and carried on with his speed and direction.
+- MXB TrackTalk: less upload on full servers - your voice only goes to riders whose range reaches you (each rider hears the others within his own range).
+
+### 0.11.6 - 2026-12-11
+- MXB TrackTalk 0.4.0 is hot-swappable: `mxb_tracktalk.dlo` is now a small loader, the voice chat itself (`mxb_tracktalk_data\tracktalk_core.dll`) is replaced while the game runs. This update needs one more game restart (for the new loader); after that, TrackTalk updates work without one.
+- "Restart MX Bikes" only appears when an update really changes a game plugin file.
+- Links and folders opened from the game (MXB-Mods pages, browser links, Spotify login, music folder) no longer belong to the game: Steam showed "MX Bikes running" for as long as such a browser window stayed open.
+- MXB-Mods (look "Like the main menu"): goes further down and stays square in every theme (dark rounded it).
+- Settings > Input: controller icons take the colour of the binding text (also on hover), like the keys. Stick axes show the stick pushed each way in the binding's order - also reversed axes ("><"), which showed nothing before.
+- Profiles: the GUID is no longer cut off.
+- Settings > Menus: after applying a theme or reloading, you are back on the Menus page (was Input).
+- In-game browser: scales with the game's window instead of Windows' display scaling - no more zoomed-in pages on laptops with 150 %.
+- Dark themes: Refresh in the world server list is back at its original place; the microphone level bar has its colours again.
+
+### 0.11.5 - 2026-12-11
+- "Report a problem" from Settings > Menus opens at once on top of the settings (before, it only appeared after Done).
+- Pop-ups with a dark background are always on top - the MXB-Mods widget no longer lies over it.
+- MXB-Mods has its own page: on / off and its look - "Like the main menu" (the menu's panel, attached to it at the bottom) or "Window" (the theme's dialog look, fits every theme and own main menus). More room around the content.
+- The in-game browser identifies itself to mxb-mods.com again (like the old MXB-WebUI): log in with "Connect Game" and a code instead of typing your password in the game.
+- MXB TrackTalk: smarter voice activation - it listens all the time (every 10 ms, speech band only), keeps sending through short pauses between words, adapts to the noise of your room, ignores clicks and knocks, and no longer cuts off the first syllable.
+- MXB TrackTalk: an API for other plugins (`TrackTalk_State`, header `tracktalk_api.h`): connected / talking / microphone off / voice range of every rider - e.g. for a talk radius on a track map.
+
+### 0.11.4 - 2026-12-11
+- The data folders are now named like their plugins: `mxb_htmlui.dlo` + `mxb_htmlui_data`, `mxb_tracktalk.dlo` + `mxb_tracktalk_data` (were `mxb-ui_data` and `tracktalk_data`). The update moves them by itself: the new folder is created now, the old one is removed at the next game start.
+- An update that brings a game plugin (MXB TrackTalk) or MXB-UI's loader now says so: "Restart MX Bikes" - the game loads plugins only when it starts. MXB TrackTalk is also installed when an older version of MXB-UI installed the update.
+- MXB-Mods browser: "Close" top right; correct size and position with Windows display scaling (e.g. 150 % on laptops).
+- TrackTalk card while riding: the mouse works on it (MXB-UI's pointer over the card - with MXBMRP3 its pointer stayed under it) and the voice range slider changes the range.
+- TrackTalk card: "Auto" shows it only when settings change - no longer when someone talks (the voice list shows that).
+- TrackTalk settings: the live microphone level is a level bar like the input displays of Settings > Input, about 30 times a second; with voice activation a line marks the level, green = it would send.
+- Plugin API: new item type "meter" (a live level bar).
+
+### 0.11.3 - 2026-12-10
+- New: **MXB-Mods browser in the game.** A click on a mod in the main menu (or "Browse mxb-mods.com") opens the site inside the game, with a toolbar in your theme (Back, < >, Reload, Home, Open in browser). Log in like in any browser - the login stays. Esc or Back closes it.
+- **Downloads** from the browser go straight into `Documents\PiBoSo\MX Bikes\downloads` (no "Save as"), with progress, Cancel and Show in the folder. The download buttons' file hosts work in the browser (MediaFire, Google Drive, MEGA, Dropbox, OneDrive, GitHub); other links open in your normal browser, pop-ups of those sites are blocked.
+
+### 0.11.2 - 2026-12-10
+- New: **MXB-Mods** in the main menu - trending (last 7 days), popular and new mods from mxb-mods.com, five each with picture, category, rating and views. A click opens the mod's page in the Steam overlay, so you stay in the game (without Steam: in your browser); "Browse mxb-mods.com" opens the whole site. It is built from the game's own elements, so every theme draws it in its own look. Hides when a dialog is open, during the idle camera and while the side menu is open; three mods while "Now playing" is shown. Switch it off in Settings > Plugins > MXB-UI > Features > MXB-Mods.
+
+### 0.11.1 - 2026-12-10
+- MXB TrackTalk without MXB-UI: servers with the same name are told apart - TrackTalk finds the address of your server itself and joins its room.
+- MXB TrackTalk: addresses of your home network (192.168.x.x and the like) are never sent to the other riders.
+- MXB TrackTalk: volume per rider - new settings page "Riders" (also in the F8 window while riding), 0-200 % per rider, saved by rider name.
+- MXB TrackTalk: while you type in the chat or use the player view / F8 window, its keys do nothing (typing "p" no longer talks, "i" no longer opens the card). The card key works only on the track.
+- Server browser: a green microphone with a number shows how many riders are in TrackTalk on a server right now.
+- TrackTalk card: the text sits right next to the key.
+### 0.11.0 - 2026-12-10
+- **New: MXB TrackTalk - proximity voice (experimental).** A plugin of its own that comes with MXB-UI (`plugins\mxb_tracktalk.dlo` + `plugins\tracktalk_data\`; the update installs it once - delete it and it stays gone). Talk to the riders near you on the same server: the closer, the louder, from their direction. Push to talk (key P or a controller button), voice activation, always on or listen only; range 10-100 m (default 50); microphone device choice. It also runs without MXB-UI (settings in `Documents\PiBoSo\MX Bikes\tracktalk\settings.ini`). Spectators do not talk.
+- TrackTalk card on the track (key I pins it, + / - change the range): drawn in your theme by MXB-UI; the push-to-talk key is shown as its icon (keyboard key or controller button) instead of a button.
+- Plugin cards on the track no longer stay away until they change when the interface wakes up on the track.
+- Voice list (who is in range, who speaks, microphone off, no TrackTalk, no link yet) - drawn by MXB-UI in HTML, with Steam avatars.
+- Player view (TAB): "YOU" on your dot and in your row, smaller dots, your voice range as a ring on the map and a range control under it (- / +, arrow keys, D-pad left / right).
+- Settings > Plugins: MXB-UI and MXB TrackTalk first, then a line, then MXBMRP3 and the others. Plugin key settings look like Options > Input and can take a controller button.
+- Settings > Input / Input 2 / Input 3: the bindings are shown as icons (keyboard keys in the text colour, Xbox / PlayStation buttons and sticks); unknown devices keep their text.
+- Online Services: live timing per rider (position, laps, last / best lap, gap, status; invalid laps marked) for servers.mxb-mods.com; your race number is sent as empty while you spectate.
+### 0.10.34 - 2026-12-09 (Preview)
+- "Opening quick chat ..." now shows while the D-pad is held on the track (the interface was off while riding, so it was not visible).
+- "Report a problem" is always on top (above the player view, the quick chat and the chat).
+- Steam avatars: your own avatar via your Steam ID; the log tells how many of the Steam IDs Steam could name and whether they match the riders (to find out where the other riders' IDs are).
+
+### 0.10.33 - 2026-12-09 (Preview)
+- Chat on a multiplayer track: the first letter after "T" is no longer lost ("T", "Hi" arrived as "i" on some PCs) - only the chat key itself is held back when it comes late.
+- Steam avatars of the other riders: the Steam IDs the game holds are matched by their Steam names (online the game shows the Steam name as the rider name).
+- Quick chat: the D-pad direction that opens it stays with the game until it is released (walking back keeps working); "Opening quick chat ..." while it is held, like the player view.
+- Pause menu with a controller: the button prompts (Options on "Continue" ...) stay - the layer coming on counted as a mouse movement and hid them.
+- A DualSense / DualShock 4 behind Steam Input (or DS4Windows) gets the PlayStation button icons: a connected Sony pad is recognised while the game reads it as an Xbox pad.
+- Report a problem: "What happened?" takes line breaks (Enter; Ctrl+Enter sends) and up to 4000 characters.
+
+### 0.10.32 - 2026-12-09 (Preview)
+- Pause menu on a multiplayer track: a tap shows the plain pause menu again; the riders and the map below it are an option now (Players > "Also in the pause menu", off). Holding Menu / Options or Esc still opens the player view.
+- The quick chat and the pause menu take the D-pad and the face / shoulder buttons for themselves - the rider no longer turns his head or walks while you choose there. Menu / Options and View / Back stay with the game.
+- Better chat: the chat input on the track is a bubble of the chat feed ("Say: ..."), a private message shows "Whisper to #283: ..." - the game's grey line across the screen is gone.
+- Server browser: the controller focus starts on the server list (it was on the tab bar).
+- Report a problem: after sending, "Cancel" becomes "Close".
+- Steam avatars of other riders: the search also looks for the GUID as text; it stops after five searches without a hit (it read several GB of memory every 15 s) and the log says how many Steam IDs it saw.
+- Log: the keys after "T" on a track are written down (to find the first letter that goes missing in the chat).
+
+### 0.10.31 - 2026-12-09 (Preview)
+- Welcome dialog: "Let's ride" is on Start / Options / Menu (with its prompt), like "Start" in the bike selection; B / Esc do nothing there (before, B closed it).
+- The plugin window (F8 / Scene button) closes with B / Esc as well - before only with the Scene button or "Close".
+
+### 0.10.30 - 2026-12-09 (Preview)
+- Old copies of `htmlui.ini` (plugin folder, `%LOCALAPPDATA%` - from 0.10.26 / 0.10.27) are removed once the file lives in the save folder; where the game may not delete (Program Files without admin rights) the log says that the old copy is not used any more.
+
+### 0.10.29 - 2026-12-09 (Preview)
+- Welcome dialog with a controller: the focus stays inside the dialog (it could land on the main menu behind it), B / Esc closes it like the other dialogs, and after picking a theme (the interface reloads) the focus is back on the theme dropdown.
+- Log: no more wrong "htmlui.ini could not be written" line when the file is there.
+
+### 0.10.28 - 2026-12-09 (Preview)
+- The welcome dialog comes until it was closed once ("Let's ride") - also when the first start was an older version that then updated itself in the game (it did not come then). Existing installations see it once after this update.
+- The configuration `htmlui.ini` lives in the game's save folder now, next to the player's settings (`Documents\PiBoSo\MX Bikes\mxb-ui\`, like MXBMRP3); an existing one is taken over. New keys and pages of an update are added once - a page you remove from `pages` stays removed.
+- Welcome dialog redesigned in the game's style: "What you get" (five features with icons) next to "Your choices" (theme with a preview in three views - main menu, settings, bike selection -, menu background, updates); "Let's ride" in the modals' button bar like the game's own dialogs.
+- Every theme has three previews (main menu, settings, bike selection), rendered from the real interface.
+
+### 0.10.27 - 2026-12-09 (Preview)
+- Welcome dialog after a new installation (once, in the main menu, after a possible update question): what MXB-UI is and what it brings, then the first choices - theme (applied at once), menu background and update channel. "Let's ride" (Esc / B) closes it for good; everything can be changed later in Settings > Menus.
+- An own menu background (`misc\bg.pkz`, or a folder `misc\bg\` that is not empty) is recognised: the colouring of the menu background (made for the game's standard background) stays off and the option shows "Your own (misc\bg)".
+
+### 0.10.26 - 2026-12-09 (Preview)
+- The plugin writes its configuration (`htmlui.ini`) itself at the first start and adds the keys and pages of a new version on its own - the download is only the plugin and its data folder, no installer. If the plugin folder is not writable, the file goes to `%LOCALAPPDATA%\MXBikesHtmlUI\`.
+
+### 0.10.25 - 2026-12-09
+
+- Update channels: Settings > Menus > Updates > "Channel: Stable / Preview". Stable (default) only gets releases that were tested and confirmed; Preview gets every release as soon as it is out. Switching checks again at once.
+- Dark theme: titles, buttons and other texts no longer jump up and down when the game updates the page (e.g. ticking "Hide Missing Contents" in the server browser). Texts are now placed top / middle / bottom with plain CSS (the text box is trimmed to the capital letters), no more measuring.
+- Settings > Input > Calibration looks like every modal of the theme (box, text colour, button bar, field styles; the positions stay the game's); the axis markers are small boxes at the axis value like in the game (they were drawn as white bars); in the dark theme in the accent colour.
+- Settings > Plugins is laid out by MXB-UI like the Menus page: a theme places only the page area (`mx_plugins_area`); plugin / profile pickers, page list, the plugin's rows and the footer are arranged inside it. Older themes that place every element themselves keep working.
+- Settings > Menus: the update buttons share the column, no text is cut off any more; "Report a problem" is under the credits (the credits box scrolls when it is too short).
+
+### 0.10.24 - 2026-12-09
+
+**New**
+- **Report a problem**: Ctrl+Shift+F everywhere (menus, track, pause menu) or the button on Settings > Menus. It is a popup in your theme's look, like every other dialog: tick one or more kinds of problem (check boxes - your check box settings apply), describe what happened in a three-line field if you like, see exactly what is sent, then send. Esc / B closes it. The report holds the last part of the MXB-UI log, the versions and where you are - names, Steam IDs, IP addresses and your Windows user are removed before it leaves the PC. While the window is open the game gets no keys.
+- Hold Esc for the player view: on a multiplayer track a tap opens the pause menu as always; held, no pause menu shows - "Opening player view ..." fills at the bottom and after 1.5 s the player list with the map opens (like the game's reset: tap = reset, hold = hard reset). Released earlier, the pause menu appears. Esc in the view closes it.
+- Hold Menu / Options for the player view works the same way (pause menu at once, held 1.5 s = player view), also with the game's "XInput" controller setting and in the Steam version.
+- Player list and track map in the pause menu: on a multiplayer track the pause menu (Esc / Menu / Options) shows the riders and the map below it. Holding Menu / Options is gone; the Xbox / PS button (if chosen) and the Tab key still open the separate view.
+
+**Fixed**
+- No more visible transitions when menus switch: the game's classic menu is no longer shown for a moment first (main menus and the pause menu on the track, also in the very first frame). A new dialog shows complete in its first frame: templates and pictures are loaded ahead of time, the game's button pictures are decoded before it shows, and button fades no longer start from "no background".
+- Menus build about twice as fast, which matters most on slower PCs (settings tabs: half the time or less). The page no longer makes the browser lay out the whole page again in the middle of building it (stage size, sliders, the chat design and the "anything to operate?" check are read once, when the page is complete). The look is unchanged (checked pixel by pixel).
+- Steam version: buttons and keys the plugin holds back from the game (assigning a control, on-screen keyboard, player view) reach the game no longer - the Steam overlay puts a stand-in in front of the keyboard and controllers, which went past the plugin.
+- Popups can have sections now (a heading, more space, full-width multi-line fields; themes: `--modal-section-gap`, `--modal-check-gap`) - the game's own popups keep their look.
+- Theme dark-mxbui: every text sits in the middle of its element - buttons, tabs, check boxes, heading bars, dropdown and spinner values - measured from the font itself, and button texts keep space to the edge (the game's text offsets are made for its pixel font). New theme switches for themes with their own font: `--text-valign: center`, `--button-pad-x` (`--button-valign: center` for buttons only). original and original-mxbui are unchanged.
+- Theme dark-mxbui: popups with clearer contrast - an opaque box with an edge and a shadow, a darker button bar, fields sunk in with an edge (orange when focused), title and headings white, notes muted.
+- Our own popups (update question, report) close with Esc / B like the game's - before, Esc went to the game behind them.
+- Settings > Input: after assigning a control with the keyboard or the controller, the focus is back on that control (it was gone).
+- The mouse pointer shows only when the mouse is moved - not after keyboard / controller input and not when the pause menu opens (it showed a frame before the menu).
+- Log: every step of the start intro (curtain, main menu reached, why a swing did not run, curtain lifted) - to find the black intro on some starts.
+- Esc opens the pause menu also while the chat history (F5) is shown - before, the same key press closed it again at once.
+- Settings > Input: a short tap on LB / RB while assigning a control no longer switches the tab.
+- Better chat: Steam avatars and names also as a client on other servers - the riders are now found by their names in the game's memory (the old place is empty in this game version).
+
+### 0.10.23 - 2026-12-08
+
+**Fixed**
+- Settings > Input: after assigning a control, the game no longer takes the same button again (B asked "discard changes?", L1 / R1 switched the tab).
+- Player view (TAB): opens / closes when the button is released (hold it 0.7 s, then let go) - it no longer closes again at once, also with lag. The Tab key works the same way.
+- Settings > MXB-UI: the previews (chat, quick chat) are cut off at the top and the bottom of the scrolling area.
+
+**Diagnosis**
+- Better chat: when no rider is found on a server, the log tells where the game keeps your own Steam ID - to make the Steam avatars work with this game version.
+
+### 0.10.22 - 2026-12-08
+
+**Fixed**
+- Better chat knows every rider of the event (also when no Steam ID is found for them): messages are one line again instead of yellow server lines. Avatars still need the rider's Steam ID.
+- Player view (TAB) with the controller: hold the button (Menu / Options or View / Create) 0.7 s to open it - a short press stays the game's (e.g. pause). While it is open the game gets no buttons and no D-pad (the D-pad moved the rider).
+- Windows on ARM: the start intro, the menu background colour and hiding the rider work again (no code patch: the game's own pointers to the graphics driver are used).
+- Server browser: rows that arrive after Refresh are sorted in, too.
+- Settings > MXB-UI > Chat: the chat preview is cut off when scrolled half out (it lay over the row above).
+
+### 0.10.21 - 2026-12-08
+
+**Fixed**
+- The dimming behind dialogs covers the whole screen - on screens that are not 16:9 (3:2, 4:3, ultrawide) the strips outside the menu stayed light.
+
+### 0.10.20 - 2026-12-08
+
+**Improved**
+- Better chat: servers that show a message as "> name:" with the text on the next line (also your own messages) - name and text are one line again, with the avatar; server lines keep their colour and are never glued to a message; the same indent for every line; no empty strip at the top of the pit chat; a lighter text shadow and no artificial bold (the text looked smeared).
+- Online player view: the track map is built like MXBMRP3's and the riders are placed by their real position - the map matches every track.
+- Controller: "Hold Menu / Options" no longer opens the pause menu at once - a short press still pauses (after the release), holding opens the player view. "View / Create": a short press opens the player view, holding is the game's own (e.g. reset).
+- Controller: Y / Triangle opens "Info" of the selected server in the server browser.
+- Controller: tables with sortable columns (server browser ...) - in the table, left / right choose a column header, A sorts by it.
+- The server browser keeps the sort order you chose (also after Refresh).
+- Settings > Input: A acts when it is released, and after a control was assigned nothing counts until every button is released - the assigned button (e.g. LB / RB) no longer also switches the tab.
+- The on-screen keyboard: while it is open the game gets no buttons and no D-pad (before, e.g. the D-pad also turned the rider's head).
+- Touchpad scrolling is as fast as the mouse wheel (it scrolled 3 rows on every small step).
+- Loading screen: the whole tip is shown, without a scrollbar.
+- Settings > MXB-UI > Chat: the chat preview no longer vanishes when scrolled half out; the quick chat overview is a cross in the theme's colours.
+
+### 0.10.19 - 2026-12-08
+
+**New**
+- Smooth mouse pointer: the theme's pointer is now the real Windows pointer - it moves at your display's refresh rate, without lag.
+- Menu sounds of original-mxbui and dark are played by the game itself, like the game's own sounds: same audio output (apps that route sound per program, e.g. SteelSeries Sonar, keep them on the game's channel), Settings > Sound > UI applies, volume like the original sounds. Settings > Menus > "Menu sounds: through the game / through the browser" - the browser is a fallback.
+- Keyboard and controller make the same sounds as the mouse, also on the Menus and Plugins tabs.
+
+**Fixed**
+- Windows on ARM: the game crashed right after the PiBoSo splash (Microsoft's OpenGL mapping layer). MXB-UI runs there now; the start intro, the menu background colour and hiding the rider are not available on ARM yet.
+- Faster start (especially on Windows on ARM).
+
+### 0.10.18 - 2026-12-08
+
+**Changed**
+- Settings > Menus: the "Button icons" button shows A / B or Cross / Circle of the chosen set inside the button instead of the name ("Auto" and "PS4" stay as words; the row of icons next to it is gone).
+
+### 0.10.17 - 2026-12-08
+
+**New**
+- Themes original-mxbui and dark have MXB-UI's own mouse pointer (a white arrow with a dark outline and a soft shadow) and their own menu sounds: short, soft hover / click / tab / open sounds at the game's UI volume (Settings > Sound). original and original-html keep the game's pointer and sounds.
+- Themes can set their pointer and sounds: `--pointer-image`, `--pointer-image-shadow`, `--pointer-image-w` / `-h`, `--ui-sounds: modern` (or `off`). MXB-UI's arrow is `var(--mx-pointer-modern)`.
+- Settings > Menus: "Button icons" shows the face buttons of the icon set in use - A B X Y or Cross Circle Square Triangle - instead of only the name.
+
+### 0.10.16 - 2026-12-08
+
+**Changed**
+- Settings > Menus is laid out by MXB-UI itself and fits every theme: left the themes with Apply and below them "Interface" (Reload / Classic interface), right Updates, Controller and Credits. Themes only place the page's area (template element `mx_menus_area`, like `mx_items_area` on the Plugins page) - templates that placed every element one by one are no longer used.
+- The credits are one text box that wraps long lines and scrolls (mouse wheel, right stick).
+
+**Fixed**
+- Keyboard / controller: with Menus or Plugins open, the game's tab underneath (e.g. Graphics) showed no focus ring when the focus moved onto it.
+
+### 0.10.15 - 2026-12-08
+
+**Changed**
+- Button icons "Auto": PlayStation icons only when the controller is certainly a PlayStation controller (connected directly). Generic controllers and everything that is not certain - also a DualSense behind Steam Input or DS4Windows - get Xbox icons. You can always choose PlayStation 4 / 5 by hand in Settings > Menus.
+
+### 0.10.14 - 2026-12-08
+
+**Improved**
+- The PS button hint uses the PlayStation logo (icon from SVG Repo, MIT - credited in Settings > Menus).
+
+### 0.10.13 - 2026-12-08
+
+**Fixed**
+- "Press a key" (assigning a control): its Cancel shows the Xbox / PS button (keyboard: Esc) again - B would be taken as the new binding there. The hint above says "PS button" on PlayStation controllers.
+
+### 0.10.12 - 2026-12-08
+
+**Improved**
+- Dialogs with the controller: Yes = A (Cross), No / Cancel / Close = B (Circle), OK / Join stay on Start - with the matching hints on the dialog's own buttons (before, the B hint could sit on the page's Back under the dialog). The keyboard works the same: Enter = Yes, Esc = No / Cancel / Close.
+- Wider message boxes like "Corrupted Paints" are shown as dialogs too.
+
+### 0.10.11 - 2026-12-08
+
+**Fixed**
+- Esc closes dialogs with a text field (Save As, Export ...) at once - before, the first Esc only ended the typing.
+- Checkboxes in dialogs (e.g. "Common" in Save Setup) no longer run into their label.
+- Quick chat and player view: the descenders of g / p / y are no longer cut off.
+- Pit box > Photo works like the main menu's Viewer: Space hides / shows the interface, the mouse turns the camera.
+
+### 0.10.10 - 2026-12-08
+
+**Fixed**
+- Private messages from the player view use your own chat key (Settings > Controls "Chat"), not always T.
+- Quick chat and player view: the first and the last letter of the italic game font are no longer cut off.
+
+### 0.10.9 - 2026-12-08
+
+**Improved**
+- Quick chat: a sent message turns green and the window fades out - no check mark and no "Sent" text any more, nothing moves.
+
+### 0.10.8 - 2026-12-08
+
+**New**
+- Quick chat in three designs (page "Chat"): **Adapt to the theme** (looks like the theme's menus and tables, with the game's font), **Center cross** (the four messages where the D-pad points, a D-pad in the middle that lights up the pressed direction) and **Floating** (the theme's buttons on a veil as transparent as the chat lines).
+- Quick chat with the keyboard: arrow keys like the D-pad, X for the auto chat, PgUp / PgDn for its pages, Esc / Backspace to go back or close - with key hints.
+- Optional: open the quick chat by holding the arrow key of the same direction (off by default - keyboard riders steer with the arrows).
+
+### 0.10.7 - 2026-12-08
+
+**Fixed**
+- Controller reading: a possible memory overwrite when reading Xbox controllers (since 0.10.1) is fixed.
+
+**Improved**
+- Quick chat: the auto chat texts are read again only after the settings were saved (or the profile changed), not each time the quick chat opens.
+
+### 0.10.6 - 2026-12-08
+
+**Fixed**
+- Quick chat: auto chat texts follow Settings > Misc as soon as you leave Settings with Done; texts changed and then discarded with Back are not used (0.10.5 took them over too early).
+
+### 0.10.5 - 2026-12-08
+
+**Fixed**
+- Quick chat: auto chat texts changed in Settings > Misc during the game are picked up.
+
+### 0.10.4 - 2026-12-08
+
+**New**
+- Online player view on the gamepad: hold Menu / Options (0.7 s) to open and close it - Tab always works on the keyboard. The Xbox / PS button and View / Create can be chosen on the page "Players" (the Xbox / PS button also opens the Steam overlay unless that is switched off in Steam).
+- PlayStation 4 and PlayStation 5 controllers are told apart: Options / Share (PS4) and Options / Create (PS5) get their own icons. Button icons: Auto, Xbox, PlayStation 5, PlayStation 4.
+
+**Improved**
+- LB / RB (L1 / R1) hints sit inside the first and the last tab, beside the text - also on tab columns (Settings, multiplayer pit) and on tab rows over the full width.
+
+**Fixed**
+- Quick chat: the game's auto chat texts are read exactly where the game keeps them (the active profile, fields 1 - 10).
+
+### 0.10.3 - 2026-12-08
+
+**Fixed**
+- Player view: the heads of the list and of the track map have the same height and font; "Penalty" in the head is no longer greyed out.
+
+### 0.10.2 - 2026-12-08
+
+**Improved**
+- Keyboard hints use real key caps (Esc, Enter, Tab, PgUp / PgDn, arrow up / down - "Input Prompts" by Kenney).
+- All input prompts have one size everywhere: menus, player view, quick chat, on-screen keyboard.
+- White controller icons (D-pad, shoulder buttons, View / Menu) and keys stay readable on light panels.
+- Player view: the corner hint says what the key does ("Show / hide").
+
+### 0.10.1 - 2026-12-08
+
+**New**
+- Input prompts everywhere for the device you use: Xbox or PlayStation buttons with a controller, key caps (Esc, PgUp / PgDn) with the keyboard, nothing with the mouse.
+- Button icons "Auto" (new default, Settings > Menus): Xbox or PlayStation icons follow the controller you use - also a DualSense / DS4 behind Steam Input or DS4Windows.
+- The Xbox / PS button can open the online player view (page "Players"). Default stays View, because Steam opens its overlay with that button.
+- The player view's hints follow the device in use.
+
+**Changed**
+- New name in the game's texts: MXB-UI - The MX Bikes UI total overhaul mod.
+
+**Fixed**
+- The player view uses the theme's table font from the first moment.
+
+### 0.10.0 - 2026-12-08
+
+**Important**
+- This version needs the **full installer** once: it brings a new loader (the part in the game's plugins folder), which the in-game update cannot replace. The update in Settings > Menus tells you so instead of installing. Everything from 0.9.109 / 0.9.110 (online player view, private messages, theme-table look) works only with the new loader.
+
+### 0.9.110 - 2026-12-08
+
+**Improved**
+- Online player view: the list and the map now look like the theme's own tables - same colours, same game font, same selection and hover colours.
+
+### 0.9.109 - 2026-12-08
+
+**New**
+- Online player view: press Tab (or View / Back on the gamepad) on a multiplayer track to see every rider with avatar, bike, best and last lap, position and penalty, plus a track map with every rider's position. The chosen rider is highlighted on the map.
+- Private messages from the player view: Enter opens the game's chat with "@#<race number> " already typed in - write and send as usual. With a gamepad: A and the on-screen keyboard.
+- Private messages in the chat get their own colour and a tag with the addressed rider.
+- New settings page "Players" (keys, map, avatars, size) and an editor page with sample riders.
+
+**Note**
+- This version needs the full installer once (new loader). The automatic update alone keeps everything else working, but without the player view.
+- The track map follows MXBMRP3 by thomas4f - thanks! (credited in Settings > Menus).
+
+### 0.9.108 - 2026-12-08
+
+**Improved**
+- Motocross sample texts in the UI editor and the chat preview.
+
+**Fixed**
+- Opening the chat settings with the gear keeps the chat window visible, so you see your changes on the real chat.
+
+### 0.9.107 - 2026-12-08
+
+**Fixed**
+- Quick chat: no size jump when it first appears (it waits until the game font is loaded).
+
+### 0.9.106 - 2026-12-08
+
+**Changed**
+- Better chat text settings made simpler: choose the font for the whole chat (the game's chat or menu font, or Arial, Segoe UI, Verdana, Impact and more), one text size, and a style per part (names, messages, server messages).
+
+### 0.9.105 - 2026-12-08
+
+**New**
+- Better chat: text size and style (normal, italic, bold, bold italic) separately for names, messages and server messages, plus the text size of the quick chat (Settings > Plugins > Chat > Text).
+
+### 0.9.104 - 2026-12-08
+
+**Fixed**
+- Quick chat and chat messages use the game's chat font right away (in the UI editor they only got it after a second click).
+
+### 0.9.103 - 2026-12-08
+
+**Improved**
+- Quick chat: a clean black overlay (50 %), the chosen row is filled like a pressed button of your theme.
+
+### 0.9.102 - 2026-12-08
+
+**Fixed**
+- Quick chat: the D-pad symbols sit exactly in the middle of their rows.
+
+### 0.9.101 - 2026-12-08
+
+**Improved**
+- New quick chat window: a title bar, rows with D-pad symbols, the chosen row on a slanted red bar (green once sent) and a hint bar.
+- Quick chat texts for motocross: Racing (Go ahead!, Ready?, Waiting at the gate, One more moto?), Props (Nice pass!, Nice save!, Sick whip!, Great moto!), Reactions (Holeshot!, Send it!, Close one!, Big air!) and Sorry (Sorry!, My bad, Didn't see you, No worries) - more to choose from in Settings > Plugins > Chat.
+
+**Fixed**
+- The quick chat closes when you leave the track or the page changes.
+
+### 0.9.100 - 2026-12-08
+
+**Improved**
+- Chat window: a slim header with the move bar and a small gear - nothing covers the first line any more; avatars sit exactly at the height of the text, long messages wrap neatly beside them.
+
+### 0.9.99 - 2026-12-08
+
+**New**
+- UI editor: the pages under "Riding online" show Better chat (messages, chat window) and the quick chat with sample riders, and their colours can be edited in Global styles > "Chat (Better chat / quick chat)".
+
+**Fixed**
+- The focus frame of tabs (gamepad / keyboard) sits cleanly on the tab instead of running into the neighbouring tab.
+- The online UI editor was not updated since 0.9.88 - it is current again.
+
+### 0.9.98 - 2026-12-08
+
+**New**
+- Controller prompts in the menus while you use a gamepad: B beside the Back / Cancel button, Start beside the page's main button (Done, Start, OK, To Track, Join ...) and LB / RB beside the tabs. They disappear when you use the mouse or the keyboard.
+- Start on the gamepad now also means "To Track" in the pit and "Join" in the server browser.
+
+**Fixed**
+- Button icons sit at the height of the text (they looked a bit too low).
+
+### 0.9.97 - 2026-12-08
+
+**Fixed**
+- Controller button icons and their texts sit on one line (quick chat, on-screen keyboard).
+
+### 0.9.96 - 2026-12-08
+
+**Fixed**
+- The tip on the loading screen is centred like in the game.
+- Quick chat: changed auto chat messages show up right after saving the settings.
+
+### 0.9.95 - 2026-12-08
+
+**New**
+- Quick chat: X (Square) opens your auto chat messages from the game settings, four per page (X / RB next page, LB back).
+
+**Improved**
+- Quick chat feels better: it slides in, the pressed row lights up, a sent message turns green with a tick and "Sent", rows fade in when you switch groups, and the list keeps its size instead of jumping.
+
+### 0.9.94 - 2026-12-08
+
+**Fixed**
+- The hints on the loading screen got the chat look of Better chat (gear, line spacing, yellow, first line cut off) - Better chat now only touches the chat windows.
+
+### 0.9.93 - 2026-12-08
+
+**New**
+- Settings > Menus shows the credits of third-party content used by the plugin: controller icons "Input Prompts" by Kenney (CC0), Microsoft Edge WebView2, MinHook by Tsuda Kageyu (BSD 2-Clause).
+
+### 0.9.92 - 2026-12-08
+
+**Fixed**
+- The controller icons were missing in 0.9.91.
+
+### 0.9.91 - 2026-12-08
+
+**Improved**
+- Controller icons now use the "Input Prompts" set by Kenney (www.kenney.nl, CC0): proper Xbox and PlayStation buttons and D-pads in the quick chat and the on-screen keyboard.
+
+### 0.9.90 - 2026-12-08
+
+**Fixed**
+- Controller button icons are drawn as clean vector graphics: letters and PlayStation shapes sit exactly in the middle of their circles.
+
+**Changed**
+- The quick chat looks the same in every theme - like the game's own chat lines.
+
+### 0.9.89 - 2026-12-08
+
+**Improved**
+- The quick chat window matches the theme: like the game's chat in original / original-html, like the theme's own windows in original-mxbui and dark-mxbui.
+
+### 0.9.88 - 2026-12-08
+
+**New**
+- Controller button icons: the hints of the quick chat and the on-screen keyboard show real Xbox buttons (coloured A / B / X / Y, LB, RB, ...) or PlayStation buttons (Cross, Circle, Square, Triangle, L1, R1, ...). Choose the set in Settings > Menus > Controller > Button icons.
+
+### 0.9.87 - 2026-12-08
+
+**Improved**
+- Quick chat in the style of console games: a small list on the left ("QUICK CHAT", the group, four short messages with a D-pad mark). Groups: Information (up), Compliments (left), Reactions (right), Apologies (down).
+- Choose all 16 messages yourself in Settings > Plugins > Chat: from a list of short messages and your 10 auto chat messages. An overview shows all four groups at a glance.
+
+### 0.9.86 - 2026-12-08
+
+**Improved**
+- Quick chat as a D-pad menu: a big D-pad in the middle and a small one per group around it, each with its four messages. The first press picks the group, the second press sends the message in that direction. Groups: Cool, Friendly, Salty and Auto chat (with pages).
+
+### 0.9.85 - 2026-12-08
+
+**New**
+- **Quick chat with the gamepad.** On a multiplayer track, hold the D-pad down (direction and time can be changed) and a small D-pad menu opens: up Cool, left Friendly, right Salty, down Auto chat (the game's own 10 auto chat messages). In a group, up / left / right send a message, down shows the next page, holding down goes back. B closes it.
+- Press Y (Triangle) in the quick chat to type any message with the on-screen keyboard - chatting from the couch, without a keyboard.
+- Settings > Plugins > Chat > Quick chat: on/off, which D-pad direction opens it and how long to hold it.
+
+### 0.9.84 - 2026-12-08
+
+**New**
+- Better chat: the chat window (F5) can be moved (bar at its top) and resized (lower right corner). It always stays inside the visible screen - also on 4:3 and 21:9 screens - and remembers its place per theme. "Chat window (F5): back to its place" on the page Chat puts it back.
+
+### 0.9.83 - 2026-12-08
+
+**Fixed**
+- Better chat showed a wrong race number ("#1") - it now shows the rider's real race number.
+
+### 0.9.82 - 2026-12-08
+
+**New**
+- Better chat remembers its settings per theme: switching the theme switches the chat look as well.
+- "Copy the chat design of" on the page Chat: take over the complete chat look of another theme you have used.
+- Theme makers can predefine the chat: `:root { --bc-design: classic | modern; --bc-start-gap: 8; --bc-start-back: 60; ... }` (keys as on the page Chat).
+
+### 0.9.81 - 2026-12-08
+
+**Fixed**
+- Better chat, classic design (original / original-html): the chat lines at the top have the game's black 50 % bar across the whole screen again.
+
+**New**
+- Chat setting "Background over the whole width" - for every design.
+
+### 0.9.80 - 2026-12-08
+
+**Improved**
+- Better chat: the theme only gives the start values (classic in original / original-html, modern in original-mxbui / dark-mxbui). Every setting can still be changed in every theme - position, spacing, background, shape, width, wrapping and more. Changed values are marked with * and stay; "Standard values" goes back to the theme's look.
+- New chat settings: inner space of the messages and line height.
+
+### 0.9.79 - 2026-12-08
+
+**New**
+- Better chat follows the theme: in `original` and `original-html` the chat looks like the game's own (plain lines at their usual place, just with avatar, names and colours); in `original-mxbui` and `dark-mxbui` it uses the modern design with backgrounds, shapes and its own position. Settings > Plugins > Chat > Design lets you choose Classic or Modern for every theme.
+- Theme makers: `:root { --bc-design: classic | modern; }` sets the chat design of a theme.
+
+**Changed**
+- The theme `dark` is now called `dark-mxbui`. A saved choice "dark" switches over by itself; themes built on `dark` keep working.
+
+### 0.9.78 - 2026-12-08
+
+**Improved**
+- Better chat: by default the chat messages keep the same distance from the side and from the top (16 px).
+
+### 0.9.77 - 2026-12-08
+
+**Improved**
+- Better chat: more space between the chat messages and the screen edges.
+
+**New**
+- Position of the chat messages while riding: top left, top centre, top right, bottom left or bottom right, with adjustable distance from the side and from the top / bottom (Settings > Plugins > Chat).
+
+### 0.9.76 - 2026-12-07
+
+**New**
+- Better chat: shape of the messages - Square, Rounded (with adjustable corner radius) or Pill with round avatars (Settings > Plugins > Chat).
+
+### 0.9.75 - 2026-12-07
+
+**Fixed**
+- Better chat: the chat lines at the top have the same space on all sides, also around the avatar.
+- The chat window kept extra line spacing even with Better chat switched off - removed.
+
+### 0.9.74 - 2026-12-07
+
+**New**
+- Better chat is fully configurable on its own page "Chat" in the plugin window, with a live preview at the top: name format, Steam avatars on/off, rider colours (like the game, or an own colour per rider - never two riders with the same colour - on the name or the whole line), colouring of server messages on/off with selectable colours for normal messages, kick / ban / eject / disqualification and session starts, space between messages, text size, background, rounded corners and width of the feed at the top, wrapping or cutting long messages, and "Standard values".
+- A small gear in the chat window (F5 on the track, the chat in the pit) opens these settings directly.
+
+### 0.9.73 - 2026-12-07
+
+**Improved**
+- Better chat: more space between the chat lines, at the top of the screen and in the chat window (F5).
+
+### 0.9.72 - 2026-12-07
+
+**New**
+- Better chat: riders are shown with their race number ("Name #42"). The name format can be chosen in Settings > Plugins > Features: Name #42 (default), Name #42 (Steam name), Name (Steam name), #42 Name, Name or Steam name.
+- Server messages are coloured: yellow for normal messages, red for kick / ban / eject / disqualification / penalty, green when a session or race starts.
+
+### 0.9.71 - 2026-12-07
+
+**Improved**
+- Better chat: every line reads "game name (Steam name): message", all in full.
+- The chat lines at the top of the screen are now a modern feed: avatar, full names, and long messages wrap onto the next line instead of being cut off at the screen edge.
+- Chat window (F5): a long message that the game split over several lines is shown as one message again, wrapping cleanly.
+
+### 0.9.70 - 2026-12-07
+
+**New**
+- Module **Better chat** (Settings > Plugins > Features, on by default): in multiplayer every chat line of a rider shows their Steam avatar and name - in the chat window (F5) and in the chat lines at the top of the screen. Click a name in the chat window to open that rider's Steam profile in the Steam overlay. Steam edition only; the data stays on your PC.
+
+### 0.9.69 - 2026-12-07
+
+**Fixed**
+- Chat on the track: the T that opens the chat is never typed into it. The game sometimes opened the chat and then also took that same key press as the first letter ("tHello") - this also happened without MXB-UI. Messages that really start with a t are not touched.
+
+### 0.9.68 - 2026-12-07
+
+**Improved**
+- Chat window: long messages wrap onto the next line instead of being cut off at the window edge (the original cuts them).
+- The chat line shows the end of a long text while you type. Messages keep the game's limit of 97 characters.
+
+### 0.9.67 - 2026-12-07
+
+**Fixed**
+- Chat on the track now works exactly like the original: T opens it, the game takes your typing, Enter sends and closes, Esc closes. Before, the HTML layer took Enter itself, so the game stayed in its chat mode and ignored every further key. While riding the game keeps all its keys; the HTML only shows the chat.
+
+### 0.9.66 - 2026-12-07
+
+**Fixed**
+- Chat on the track: the chat line keeps its focus while you type (T). Previously every typed letter ended the game's own editing, so the field lost its focus after the first character. Enter sends the message, Esc closes the chat.
+
+**Improved**
+- While riding, the keyboard and controller menu navigation is completely off - chat (T), chat history (F5) and messages only take typing, and the keys and the pad keep driving the bike. Navigation works only in the pause menu (Esc / Start) and in the plugin window.
+
+### 0.9.65 - 2026-12-07
+
+**Fixed**
+- Softlock after using the chat on the track (T, type, Enter): the hidden chat field now releases keyboard focus, a passive page resets focus and keyboard navigation, and the plugin hands focus back to the game window when the HTML layer deactivates. Edit boxes on the track only count while you are typing.
+- Tab and radio sounds now also play on `select`.
+
+### 0.9.64 - 2026-12-07
+
+**Improved**
+- The page tabs of the plugin window (Scene / Music / Features) are now native game tabs: same `tabh1` / `tabh2` sprites as the Settings tabs, seamlessly side by side, 30 high, left-aligned text (light when inactive, black when active). Every theme styles them like all other tabs; the custom `mxtab-off` sprite is gone.
+
+### 0.9.63 - 2026-12-07
+
+**Improved**
+- Chained themes start noticeably faster. A build step now generates `themes/manifest.json` (theme chain plus the folder of each dialog template) and `themes/<theme>/theme.flat.css` (the CSS of the whole chain in one file), so the page no longer loads `@import`, `theme.json` and dialog templates link by link. In the editor, `original-mxbui` and `dark` load in roughly half the time; in the game the difference is about one frame.
+- The editor loads the variable lists of the whole chain in parallel.
+- Custom themes in their own folder need no changes and fall back to the old loading path. If you edit a bundled theme directly, run `python tools/theme_index.py` so the flat file is regenerated.
+
+### 0.9.62 - 2026-12-07
+
+**Improved**
+- Password fields now show asterisks in the UI font instead of dots. The real text is stored separately and returned by `inp.value` everywhere; typing, deleting, pasting and replacing a selection behave like a normal field. Copy and cut stay blocked, and there is still no `type=password`, so no browser password manager is involved.
+
+### 0.9.61 - 2026-12-07
+
+**Fixed**
+- The browser (for example in the editor) no longer offers to save or update passwords: password fields are text fields with masking, and every input field has `autocomplete=off`, `autocapitalize=off` and password-manager opt-outs.
+
+### 0.9.60 - 2026-12-07
+
+**Fixed**
+- Password masks and typographic characters in input fields showed squares. The game's vector font only has empty boxes for characters such as quotation marks, dashes, bullet and euro. Input fields and labels now fall back to Arial for everything the font cannot draw (`unicodeRange` U+0020-007E and U+00A1-00FF stay in the game font), so apostrophes, em dashes, accents and other scripts such as Cyrillic display correctly.
+
+### 0.9.59 - 2026-12-07
+
+**New**
+- Modal chassis for the plugin window and widgets. Dialogs marked `chassis: true` (the plugin window `idd_mxbui_window`, Now playing) get the surface, rounding, border and shadow of the modals, so one set of variables styles them all. The window padding uses `--modal-pad` unless `--mxw-pad` is set.
+
+**Improved**
+- The popup variables `--pop-*` are now called `--modal-*`. Old names keep working through per-dialog aliases, editor projects are renamed on load, and docs and the editor are updated.
+- Plugins and custom mods only supply content through the settings API and inherit the styles; per-dialog variants are not planned.
+
+### 0.9.58 - 2026-12-07
+
+**New**
+- Modal Designer, runtime part: centered dialog boxes up to 640 x 620 (Server Info, Setup save / export / notes / copy, Replay save, Trainer add and more) are now recognized as modals and may contain spinners, sliders, checkboxes, radios and lists. The button bar is detected, and rows are grouped by their top edge.
+- Modal Designer, editor part: a new "Modals" area with 17 pages (13 recorded game modals plus 4 examples), a "Modals (chassis)" entry in Global styles and a new scope "Only in modals (all of them)". Precedence: theme < global < modals < area < pages < menu < element.
+
+### 0.9.57 - 2026-12-07
+
+**Fixed**
+- Dragging the replay timeline now really seeks: the HTML replay page sends the same start, drag and release messages as the native slider, so the time display and bike follow the mouse.
+
+**Improved**
+- Editor: the green frame in test mode is gone (the Design / Test switch and status line show the mode).
+- Editor: the preview margin now has the color of the frame in both Design and Test mode, and the stage geometry is identical in both modes.
+- Editor: the canvas has a 15 px margin around the preview so selection frames and handles of elements at the image edge stay visible instead of being cut off. Zoom and fit take the margin into account.
+
+### 0.9.56 - 2026-12-07
+
+**Improved**
+- One plugin window for menu and riding. The old side menu (`idd_mxbui_side`) and floating window (`idd_mxbui_float`) are merged into `idd_mxbui_window` with the same functions: dock to the right edge or undock, move by the title, resize at the corner, pages as tabs. Menu and riding remember their own state (docked in menus, floating on track).
+- The window is built from code and styled by the theme panel plus the modal variables (`--pop-back`, `--pop-round`, `--pop-border`, `--pop-shadow`); in the editor it is a single view-only page "Plugin window".
+- Arrow fields look like the original again: arrows on the left, value next to them.
+
+### 0.9.55 - 2026-12-07
+
+**Fixed**
+- Text in buttons of `original-mxbui` and `dark` is vertically centered like the game, after a wrong shift from 0.9.53 was removed. Side-menu buttons are right-aligned like all game buttons and tabs left-aligned like the game tabs.
+- Line wrapping in the plugin window measures the real text width in the game font (`MXBFont.width`) instead of estimating characters, and re-wraps after fonts load, so notes, labels and checkbox texts are no longer cut off.
+
+**New**
+- Editor: "Popups (all small dialogs)" in Global styles with `--pop-*` for size, spacing, background, rounding, border, shadow, title and text color, button bar and buttons, plus an area "Global" with example popups (Message, Question, Three buttons, Form).
+- Editor: new area "MXB-UI" collecting Menus, Plugins, Plugin window, Scene button, Plugin side menu and Now playing.
+- Editor: fourth scope "Only this area" in Global styles (all pages of the current area).
+- Editor: "Edit global styles for this type" opens the Global styles tab at the right element kind and highlights the values that affect the selected element (blue = style applies, orange = element has its own value); new scope "Applies to these pages (overrides global)" with page sets. Precedence: theme < global < these pages < only this menu < element.
+- Editor: new element kinds "Menu texts / icon buttons" and "Boxes and bars" so every element has a global-style button; elements without a style show a hint.
+
+**Fixed**
+- Editor: "States" in the element tab applies only to the selected element, and menu/area/page styles never override a value set on the element itself.
+
+### 0.9.54 - 2026-12-07
+
+**New**
+- The plugin window and side menu read their layout from the theme: `--mxw-row`, `--mxw-label`, `--mxw-tab`, `--mxw-pad`, `--mxw-width` (template pixels). Editor: Global styles > "Plugin window / side menu (layout)" re-lays out the page live. Without the variables the result is pixel-identical to before.
+- Editor: new tab "Global styles" with colors and surfaces per state and part, border, rounding, font, text size, alignment, text offset and height for each element kind (buttons, tabs, dropdowns, spinners, checkboxes, radios, sliders, inputs, lists, texts/headings, panels), for all menus or only the current one. The inspector shows "Style: inherits ..." with an "Edit global style" button. Styles are stored in the project and exported in `theme.css`.
+- Editor: image picker next to every surface, showing your own images and all game graphics with a filter (`game:img/ui/...`, exported as `/img/ui/...`).
+- Editor: every dialog is editable. Dialogs that only exist underneath another one (Replay Controls and Classification, the Settings frame, garage, testing pit, server browser, multi pit, race info/setup, best laps, track image and more; 12 in total) get their own page.
+- Editor: new pages "Scene button (MXB-UI)", "Plugin side menu (MXB-UI)", "Now playing (MXB-UI)" and "Viewer". The Scene button is also editable as context on the main menu, bike selection and Viewer. Test mode can navigate Main menu -> Viewer and open and close the side menu.
+
+### 0.9.53 - 2026-12-07
+
+**Improved**
+- Plugin settings window (F8 / Scene): pages as tabs (up to 4 pages without groups, otherwise a dropdown), label left and control right even in the narrow window with wrapping labels, buttons full width with centered text, and the hint "Changes are saved automatically."
+- Now playing: gear at the top right, title and artist, a timeline across the text column with elapsed and total time, larger centered buttons, and a "pause" icon on the play button. The widget is 152 high.
+- `original-mxbui` and `dark`: round tabs (`--round-mxtab-off`, light inactive `--sprite-mxtab-off`, dark: `--dk-field`).
+
+**New**
+- Editor: in test mode the Local / World tab pair in the server browser now leads back as well (the other tab returns to the page of origin).
+- Editor: selecting a row in the server list now enables Info / Join / Spectate, and the Server info dialog (`idd_serverinfo4`) is available as page Multiplayer > Server info (real server name replaced by a placeholder).
+- Editor: page selection is now a dropdown for the area (main menu, Settings, Garage ...) with tabs for its pages under it, readable names ("Graphics" instead of `idd_graphic_options`), game order and Arrow / Page up / Page down in the tabs.
+- Editor: real 16:9 backgrounds for the main menu (`menu-bg.jpg`) and bike selection (`bikes-bg.jpg`), recorded in the game as pure 3D scene at 1920 x 1080.
+
+**Fixed**
+- Editor: preview images are cache-busted with the build version (`?v=`), so old backgrounds no longer linger in the browser.
+
+### 0.9.52 - 2026-12-07
+
+**Improved**
+- Existing installations without a theme choice get `original-mxbui` once: if neither `settings.ini` nor `htmlui.ini` names a theme, the plugin starts with `original-mxbui` and saves it as your choice in `<save game>\mxb-ui\settings.ini`. Anyone who later picks another theme, or already has one, is left untouched.
+
+### 0.9.51 - 2026-12-07
+
+**Improved**
+- New installations start with `original-mxbui` (shipped `htmlui.ini` has `theme=original-mxbui`) so everyone sees the full potential without changing settings. Existing installations keep their value.
+
+### 0.9.50 - 2026-12-07
+
+**Improved**
+- New theme chain: `original` -> `original-html` (1:1 in pure CSS) -> `original-mxbui` (CSS plus all improvements and widgets) -> `dark` (colors on top). `original-improved` was renamed `original-mxbui` and `original-html` now builds directly on `original` (generator `tools/make_original_html.py`). The old name stays as an invisible alias and a stored player setting is rewritten at startup. The vertical Settings templates now live in `original-mxbui/dialogs`.
+- Verified by rendering 10 recorded pages before and after: `original-mxbui` equals the old `original-html` and `dark` equals the old `dark` pixel for pixel.
+
+**New**
+- Editor: "Copy style" / "Paste style" (right click, Ctrl+Alt+C / Ctrl+Alt+V) transfers sprites, colors, font, alignment, extra style and the own states of an element to all selected elements of the same kind, while position, size, content and function stay.
+- Editor: state colors (background, border, radius per state) have the scope "All menus" / "Only this menu" / "Only this element".
+
+**Fixed**
+- Editor: the context menu closes on a click into the preview.
+
+### 0.9.49 - 2026-12-07
+
+**Fixed**
+- Handlebars no longer disappear with the rider in the idle fly-around. "Disappear / appear" now parks the whole rig outside any menu camera immediately, without animation and without a mask.
+- The Scene button stays visible (shown pressed) while the side menu is open, and a second click closes it.
+
+### 0.9.48 - 2026-12-07
+
+**Improved**
+- "Scene" in the main menu is a text button in the bottom row, right-aligned directly to the left of the Viewer ring, using the same font and hover as the other bottom-bar buttons.
+
+### 0.9.47 - 2026-12-07
+
+**New**
+- A "Scene" button in the 3D menus opens the side menu on MXB-UI > Scene. It is built like the buttons of the respective menu (main menu, text button in the bike selection's bottom bar, bottom right in the Viewer) and only shows in that menu. `original` and `original-html` keep the original style; `original-mxbui` and `dark` show the full potential.
+
+**Improved**
+- All features (camera, sun/background, rider, depth of field, music) are on by default until the player turns them off. Depth of field starts as "depth of field only".
+- Settings are reorganized into three pages: "Scene" (camera, bike-selection views, smart camera, sun and background, rider, depth of field), "Music" and "Features" (switches, "Everything is on").
+- The side menu takes the theme's panel instead of a fixed beige.
+
+### 0.9.46 - 2026-12-07
+
+**Improved**
+- "Now playing" has no black title bar any more: the content starts at the top of the panel and the source is a small gray line above the title. The panel is lower (138 instead of 154).
+- The F8 window title "Plugin settings" is a plain dark title in the panel and still the handle for moving.
+
+### 0.9.45 - 2026-12-07
+
+**New**
+- Own icon `settings-gear` (56 x 32, three states `--sprite-settings-gear1/2/3`) for the Settings button, replaceable by every theme (color, gradient or image). `original-html` draws it as a mask in the state colors.
+
+**Improved**
+- "Now playing" is back in the settings look (black bar, `dialog440x470` panel, replay icons); the Settings button is an icon button at the far right next to Prev / Play / Next.
+
+### 0.9.44 - 2026-12-07
+
+**Improved**
+- "Now playing" was briefly restyled after the game popups: title as dark text in the panel and replay icons plus "SETTINGS" on a dark strip at the bottom, without a "No preview" text for songs without cover. (Reverted to the settings look in 0.9.45.)
+
+### 0.9.43 - 2026-12-07
+
+**New**
+- "Now playing" gets cover art, a timeline and replay buttons. Buttons are the game's replay sprites (`rwend`, `play` with play/pause symbol, `ffend`, three states), the timeline is the game's replay slider (click or drag to seek) with a "0:20 / 1:30" time. Covers come from Spotify, YouTube thumbnails, embedded mp3 images (ID3v2 APIC) or `cover.jpg` / `folder.jpg` / `front.jpg` / `album.jpg` in the music folder.
+
+### 0.9.42 - 2026-12-07
+
+**New**
+- "Now playing" is its own dialog `idd_mxbui_nowplaying` at the bottom right, made of the game's building blocks, so it matches every theme and is editable in the editor (template `dialogs/idd_mxbui_nowplaying.html`). It appears for about 7 seconds on every new song and stays as long as the mouse is on it. Prev / Pause-Play / Next / Settings buttons; "Settings" opens F8 directly on MXB-UI > Music (`MXBPlugins.openFor`).
+
+### 0.9.41 - 2026-12-07
+
+**New**
+- YouTube via Edge: whatever YouTube refuses to play embedded (for example official music videos) continues automatically on youtube.com in a hidden Microsoft Edge, including playlists, with ads muted and skipped and the cookie question rejected. Optional YouTube sign-in (Premium means no ads).
+- Spotify as in the old UI: your own Spotify app (client ID), sign-in in the browser (PKCE), DPAPI-encrypted refresh token, background player "MX Bikes" or the Spotify app, playlists and links, random start, "Spotify is playing elsewhere - take over?", pause on the track and fade out on exit with the previous playback resumed afterwards. Client ID and token from the old UI configuration are taken over once.
+
+**Improved**
+- The Edge DevTools port is chosen freely instead of being fixed, links are never logged, and newer Edge versions that open `--app=about:blank` as `edge://newtab/` are recognized.
+- Security: the small local Spotify server only answers with a random key (the old UI handed the token to every local caller).
+- Start playlist/start song are supported, and F8 opens MXB-UI even when only music is enabled.
+
+### 0.9.40 - 2026-12-07
+
+**New**
+- Music module, stage 1: page "Music" in F8 with Now playing, Play/Pause, Next, Previous, volume, source "My music (folder)" or "YouTube", playlists from `Documents\PiBoSo\MX Bikes\music` (files = "All tracks", every subfolder = a playlist; mp3/ogg/wav/flac/m4a), open folder / rescan, YouTube link and history (max. 8, names automatic), shuffle, repeat, autostart at the first main menu, pause on the track (fade back in in the menu), a "Now playing" notice, and fades as in the old UI.
+- Security: the YouTube player runs in an iframe with its own origin and the plugin only accepts messages from its own page, so YouTube scripts cannot reach the plugin. Music files are served from the music folder only, and link inputs are never logged.
+
+**Fixed**
+- The undocked F8 window redrew itself hundreds of times per second.
+
+### 0.9.39 - 2026-12-06
+
+**Fixed**
+- Camera and sun keys (Ctrl+Shift + arrows / + - / Page up-down / R / mouse wheel, Ctrl+Alt + arrows / + -) stopped working after a click into the menu; the page now passes them on and navigation ignores Ctrl+Shift/Ctrl+Alt.
+- In the Viewer, Esc went back and also opened "Exit?"; only the space bar hides the interface now.
+
+**Improved**
+- Additive steps for camera, sun, strength and depth of field: click = 1 degree / 0.01, right-click or Shift+click = 10 degrees / 0.10, and the initial value can always be reached again. "Game's sun" is now called "Default".
+- The Viewer shows a hint line with all camera keys and controller buttons (only with the camera module and while the interface is visible).
+- Rider: "Hide the rider in the main menu" with "Disappear / appear" (default) or "Walk out / in (experimental)".
+- F8 in menus docks between the header and footer bars (title and Done stay visible) or undocks as a window (title = move, corner = size), and the window captures the mouse so the camera does not rotate behind it.
+- Controller: camera control also in the Viewer, L3 + right stick up/down moves the camera up and down, and the left stick no longer navigates menus (D-pad only).
+
+### 0.9.38 - 2026-12-06
+
+**New**
+- F8 in the menus opens a side menu on the right edge (full height, slides in, opaque) while the menu stays visible and usable. While riding, the movable window remains.
+- Bike selection with a controller: right stick rotates the camera, R3 + up/down zooms, R3 + left/right pans sideways; in the smart camera the stick orbits the part. XInput and DirectInput are both supported.
+
+**Improved**
+- Camera views follow `profile.ini`: `home_camera*` for main menu and Viewer, `home_camera2*` for bike selection, each with mode and free-cam values. When you leave the Viewer, the main menu takes over its view and that is what the profile keeps.
+
+**Fixed**
+- Without the camera module nothing is learned or saved any more.
+- Profile > Modify: the camera move to the back is disabled for now (the handlebar disappeared).
+
+### 0.9.37 - 2026-12-06
+
+**Fixed**
+- Rotating the camera with the mouse in the bike selection outside the HTML elements works again: the dialog and background image stay active for input and only the controls are switched off.
+- In the Viewer the space bar ("hide / show interface") reaches the game.
+- Rider Font no longer moves the camera, and the camera returns to its own view when a bike-selection dropdown closes.
+
+### 0.9.36 - 2026-12-06
+
+**Improved**
+- Without an own sun, the "Sun and background" page shows the values of the game sun with the suffix "(default)" instead of just "game".
+- Smart camera focus moves re-checked: Rider Font moves behind the rider, Helmet gives a close-up with slow circling.
+
+### 0.9.35 - 2026-12-06
+
+**New**
+- Module "Depth of field" (only depth of field from the old graphics module, no AO or bloom): close-ups in 3D menus only, adjustable strength, off with ReShade/ENB.
+
+**Improved**
+- Narrow areas (floating window) are single-column: the label on its own line(s), the control below at full width, long texts and switches wrap, buttons full width with centered text.
+- The glide to the default view no longer interferes with running smart camera, showcase or intro moves.
+
+**Fixed**
+- An empty sun in `scene.json` counted as an own sun at 60 / 0 degrees and silently changed the game sun; it now stays the game sun.
+
+### 0.9.34 - 2026-12-06
+
+**Fixed**
+- Camera profile values are read from `profile.ini` as in the old UI (memory only as a fallback, plausible values only). Previously the bike selection could glide to an empty distance (camera inside the fender) and the smart camera reported "not possible".
+
+### 0.9.33 - 2026-12-06
+
+**Fixed**
+- "Bike far away": in the bike selection without an own view the camera stayed on the main menu's view after switching sets; it now glides to the game's default view.
+- Intro, showcase or custom camera values could end up in your profile because the game saves the menu camera on exit. Profile values are now written back before exit (Exit "Yes", closing the window, Alt+F4), when the module is switched off and on core stop.
+
+**New**
+- Default views for a fresh profile (main menu 2.75 m / -30 / 10 / -0.2, bike selection 3.3 m / -40 / 5) are set once after the update and via the button "Standard views (all menus)".
+- Themes copied into the folder while the game is running appear when the Menus page is opened; modules can be switched in the game and core updates need no restart.
+
+### 0.9.32 - 2026-12-06
+
+**New**
+- Optional modules, part 2: the 3D menu functions of the old UI as a module - an own view per 3D menu with transitions (also between the two camera sets without a jump), smart camera in the bike selection (approaches parts, orbits helmet and goggles, returns after idle), showcase in the main menu (menu fades out, rider walks out, camera orbits with close-ups, any input ends it), start intro with curtain, back camera when editing the profile, sun, menu background, rider out/in/hide and the old keyboard shortcuts.
+- Settings on the plugin page "MXB-UI" (Modules / Camera / Sun and background / Rider).
+
+**Improved**
+- Camera and sun are found by signature instead of value search; the chest protector and neck brace move along with the rider (they used to float in the air); the curtain also covers the game view (no menu flash); the camera model has built-in start values and is saved while learning.
+- Hooks use MinHook 1.3.3 (official source, license included) and are only active when a module is on.
+
+### 0.9.31 - 2026-12-06
+
+**New**
+- Optional modules, part 1: MXB-UI registers itself as the plugin "MXB-UI" (pages Modules / Camera / Sun, shown like any plugin in Settings > Plugins and the F8 window). Camera: own view per 3D menu (main menu, bike selection, Viewer) with smooth transitions. Sun: elevation 30-89 degrees, direction and brightness, in 3D menus only. Off by default, settings in `mxb-ui\scene.ini`; F8 in 3D menus opens the window directly on MXB-UI.
+
+### 0.9.30 - 2026-12-06
+
+**New**
+- Original menu sounds. The game's own UI sound samples are played by the game itself (the plugin finds the UI sound table and the page reports `sound <file>`): button hover and click, tab, checkbox, radio, dropdown and slider, with hover also on controller focus. Themes can switch this off with `--ui-sounds: off`.
+
+### 0.9.29 - 2026-12-06
+
+**Fixed**
+- Left/right on dropdowns is reliable: a bike change makes the game hang for about a second, so key releases used to arrive late and trigger up to 9 extra steps. The plugin now reports held keys every ~80 ms and repeats only as long as that arrives. The arrow button briefly shows "pressed" when changed via pad or keyboard (`.sub-btn.pressed`).
+
+### 0.9.28 - 2026-12-06
+
+**Improved**
+- In single-column menus (for example Bike Selection) left/right change the value directly, with no green edit mode.
+- Typographic characters that the game fonts only have as boxes (right single quote, curly quotes, en/em dash, ellipsis, euro, non-breaking space) are drawn as `'`, `"`, `-`, `...` ("22' O'Neal").
+
+### 0.9.27 - 2026-12-06
+
+**Improved**
+- Dropdowns without a neighbor left/right in their row open directly with A. Multi-column pages keep the selection step (green ring).
+
+### 0.9.26 - 2026-12-06
+
+**Fixed**
+- Input fields, the search field of an open dropdown and the chat history use the vector version of the field's game font (`main.otf` / `chat.otf`) instead of Arial, so the font no longer jumps while searching. Only a theme's own `--ui-font` overrides this.
+
+### 0.9.25 - 2026-12-06
+
+**New**
+- One table standard for all tables (`web/table.js`, `MXBTable.style`): own tables (Plugins page, theme list) follow the game tables - dark gray text, red selection, black mouse-over. A theme sets the standard with `--list-*` on `.w-list` and can override individual tables.
+
+**Improved**
+- The bold font on selected rows is off by default (`--list-sel-bold: 1` switches it back on).
+
+### 0.9.24 - 2026-12-06
+
+**New**
+- One popup style for all popups. All small dialogs (19 game popups such as Exit, error, delete/overwrite/save, keep resolution, press key, leave race/testing, plus MXB-UI's own like the update question) are filled from a configuration into the theme's popup template (`themes/<theme>/popup.html` with `--pop-*`): title, text lines, form rows (label plus input or dropdown, for example login, server password, profile) and buttons. 25 game popups are covered; popups grow with their content (up to 800 wide, then wrap) and own calls can set `width`, `minWidth`, `maxWidth`, `minHeight`.
+
+### 0.9.23 - 2026-12-06
+
+**New**
+- Popup module `web/popup.js` (`MXBPopup.build`): builds popups from the same parts as the game's own (`dialog600x200`, centered title, dark button bar with `b_button`), so they look native in every theme. The update question uses it; `.mx-popup` is the theme hook.
+
+**Fixed**
+- Group headings (PROFILE / MORE) are `skip` rows now, so keyboard and gamepad no longer get stuck at them.
+
+### 0.9.22 - 2026-12-06
+
+**Fixed**
+- Tables scroll along with the selection, so the selected row is always visible (applies to all tables, including the Plugins page list in edit mode).
+
+### 0.9.21 - 2026-12-06
+
+**New**
+- Edit mode for all values: arrow fields and dropdowns with arrows behave like sliders (A = edit mode, left/right change, A/B/up/down end it; a second A opens a dropdown's list). Dropdowns with only a down arrow open directly with A.
+- The right stick scrolls plugin rows, tables and open dropdown lists (XInput and DirectInput; PlayStation Z/Rz).
+- Auto-check interval adjustable: 30 min (default) / 1 min / Off (`update_interval` in `settings.ini`).
+
+**Fixed**
+- Within the settings area left/right now stay in the area instead of jumping to "Profil" at the top right.
+
+### 0.9.20 - 2026-12-06
+
+**Improved**
+- The Plugins page scrollbar is a real list scrollbar (own element type 13 with the exact structure and classes of the list scrollbar), so theme rules apply equally.
+
+**Fixed**
+- Navigation: down from "Profil" now goes into the settings area first; right from "Zurucksetzen Allgemein" no longer jumps diagonally.
+- The button no longer flickers while scrolling or changing pages (own page elements are recognized by name, not position).
+
+### 0.9.19 - 2026-12-06
+
+**Improved**
+- Settings remembers your own pages: leaving Settings on "Menus" and re-entering opens "Menus" again, and switching from "Menus" straight to "Input" no longer flashes Graphics first.
+
+### 0.9.18 - 2026-12-06
+
+**Fixed**
+- Controller: L1/R1 tab switching moves the frame along with the focus; the Plugins page no longer jumps when opened (templates are preloaded); plugin settings have a real scrollbar (click pages, drag the thumb, mouse wheel) and up/down scroll along; B on the Plugins page steps back through tab and Settings correctly.
+
+### 0.9.17 - 2026-12-06
+
+**Fixed**
+- Update check reliability: the game could show "Up to date" for a newer release because the web server cache kept serving an old `update.json`. Caching is disabled in the download folder and the plugin requests `update.json` / `.sig` with a changing `?t=`.
+- The update pop-up is secured: no input for the first second, focus on "Later", modal for navigation, and the first press in a newly appeared window only shows focus, so a key press meant for the menu can never install an update.
+
+**Improved**
+- In-menu update check every 10 instead of 30 minutes.
+
+### 0.9.16 - 2026-12-06
+
+**Improved**
+- On the Input pages a short tap (< 0.35 s) of LB/RB switches the tab, while holding only tests the button, so clutch and rear brake testing no longer collides with tab switching.
+- The first focus is the open tab, and it stays there after A on a tab.
+
+### 0.9.15 - 2026-12-06
+
+**Improved**
+- Controller navigation prefers elements in the same column (up/down) or row (left/right); a column change needs left/right.
+- The update question appears for every version found (as long as you did not choose "Later" / "Skip") and only in the main menu, with an additional check when returning from a track or server (last check > 10 min). Esc without a question no longer counts as "Later".
+- The input display on Settings > Input updates at 60 Hz while drawn (previously choppy at 20 Hz).
+- The controller test mode (View/Select) is removed: on the Input pages the left stick, triggers and LB/RB only operate the input display, D-pad and buttons navigate.
+
+### 0.9.14 - 2026-12-06
+
+**New**
+- The Xbox/Guide button cancels the "Assign key" dialog (read through `XInputGetStateEx`, the game does not see it), with a theme-independent hint banner (`--pad-banner-back` / `--pad-banner-text`) if a controller has been used.
+
+**Improved**
+- The tabs "Menus" / "Plugins" are real entries of the game dialog `idd_options` (same renderer, layer, dimming and focus). Templates get placeholders right after the last game tab; third-party themes without them continue the tab row.
+- Menus page navigation: the direction only counts if the near edge lies beyond the middle of the current element; tables have edit mode like sliders.
+- The automatic update check while playing only runs in the menus, never on track, in pits or on a server.
+
+**Fixed**
+- Controller test mode did not switch off cleanly (a second input source joined after 2 seconds).
+
+### 0.9.13 - 2026-12-06
+
+**Improved**
+- The update area is complete: "Install" button and note no longer stuck into the theme column, status in color (green / orange / red; game colors are ABGR, the error red used to be blue) with the time of the last check, a one-line note, and "Check now" / "Auto check" / "Install x now". It checks every 30 minutes while playing (not while driving) and when you open the Menus page (last check > 5 min).
+- Dropdown search with the on-screen keyboard: B only closes the keyboard, the filter stays, the pad scrolls the filtered list and A selects. The pad also operates a list opened with the mouse.
+- After a mouse click the pad continues from there.
+
+**Fixed**
+- Dropdowns without arrow buttons no longer change value with left/right.
+- The mouse cursor was drawn under dropdown lists.
+
+### 0.9.12 - 2026-12-06
+
+**Fixed**
+- Re-binding Lean with a controller: A triggered on press, so the binding dialog accepted "XInput A / Button 1" immediately. The plugin now passes page actions of Enter/space/pad A to the game only after release (applies to all themes and also the keyboard).
+- The tabs "Menus" / "Plugins" lay above the dimming of the binding dialog (they now use the layer of the settings dialog).
+
+**New**
+- Sliders are selected first with A (green border = edit mode, `.nav-edit`, `--nav-edit-ring` / `--nav-edit-glow`), then left/right (LT/RT = steps of 10) change the value, so left/right no longer get stuck on sliders and Misc is fully reachable.
+
+### 0.9.11 - 2026-12-06
+
+**Improved**
+- Seamless start and page changes: states are numbered and the page reports "painted"; until then the WebView renders invisibly and the game keeps its menu. With MXB-UI active you never see the classic menu, at most a line "MXB-UI loading..." in the game font after 300 ms. The page renders during the splash screen and the controller search moved there. Start takes 47-78 ms until the menu appears, with at most one frame without a menu; page changes show no empty frame.
+
+**Fixed**
+- Hardening after a full code review: WebView2 crash recovery, freeze failure handling (retry every frame), a compatibility hint after a core reload, inputs only to the visible layer, a data race in the update, lost position of centered texts, password field visible above `mx-text`, on-screen keyboard staying open after field loss, endless marquee loop, dropdown listener leak, language file reloaded on every message, and the structure check disabling HTML after a single outlier (now 3x, 1 s apart).
+
+### 0.9.10 - 2026-12-05
+
+**Fixed**
+- Alt+Tab in a borderless window: after returning, the interface could be gone. On every activation of the game window the composition target is recreated and the layer reattached (logged as "Game window activated" / "Layer attached again ...").
+
+### 0.9.9 - 2026-12-05
+
+**New**
+- In-game notice for Windows compatibility mode: the HTML interface cannot run in that case, so the plugin shows the game's own error box `idd_error` in original look ("MXB-UI: Windows compatibility mode is on" / "mxbikes.exe > Properties > Compatibility: turn it off") once per start in the main menu. Esc, Enter or a click on Close dismisses it, only on release so the same Esc does not land in the main menu.
+
+### 0.9.8 - 2026-12-05
+
+**Fixed**
+- Windows compatibility mode (for example Win7 mode set by another plugin or launcher) prevented WebView2 from working. The log now names the cause and the remedy ("CAUSE: Windows compatibility mode ..."), the installer warns about it, and the User Guide has a new "Troubleshooting" section. `__COMPAT_LAYER` is no longer passed on to WebView2.
+
+**Improved**
+- Documentation: the analysis page is now "Game Analysis: Findings & Solutions" with a section "How we analysed the game", an overview table problem -> finding -> solution -> section and new sections on input devices, version badge, Steam overlay, plugin loading, WebView2, fonts and test setup. Pages are renamed and reordered: User Guide, For Developers: Plugin API, UI Editor, Themes & Attribute Reference, Game Analysis, Technical Reference.
+
+### 0.9.7 - 2026-12-05
+
+**Improved**
+- The plugin developer documentation was verified by building a real C++ plugin from the page alone (two pages, switch, selection, slider, text field, button, own INI, event log); 15 ambiguities were resolved: a complete C++ skeleton (compiled verbatim, all 5 exports), event encoding, slider values, start page, no `close` at game end, folder and file names, buffer sizes.
+- The Developer Guide and the User Guide plus Themes reference were checked point by point against the code and corrected; the editor guide was written from the editor code.
+
+**Fixed**
+- Update question and floating window shared a dialog ID (now separate).
+- The loader re-checks a freshly installed update before loading (signature, core hash); `Deploy.ps1 -Check` also compares the core; the shipped `htmlui.ini` always contains the current keys (previously `update_url` was missing). Loader version 3.
+
+### 0.9.6 - 2026-12-04
+
+**Fixed**
+- Switching plugins in the floating window did not send a `preview` event, so the old HUD stayed visible.
+- The plugin version resource was never read (wrong format placeholder); Register, `MXBUI_PLUGIN_INFO` and the version resource all appear in the version badge now.
+
+**Improved**
+- Plugin documentation after an independent review (28 findings): new section "Adding it to an existing plugin (step by step)", "What players see with a controller", "Details and limits", notes on `extern "C"`, mandatory exports, threads and self-update. The example plugin now includes `link`, so it covers all building blocks, and the header compiles warning-free in C and C++.
+- Documentation site restructured: the AI-oriented brief was removed and a new "UI Editor" page (12 sections including keyboard shortcuts) was added; the editor help now names the correct folder `mxb-ui_data` and theme selection under Settings > Menus.
+
+### 0.9.3 - 2026-12-04
+
+**New**
+- Plugin versions in the version badge: the loader (version 2) assembles the list from three sources, once per plugin - `Register()`, the new macro `MXBUI_PLUGIN_INFO("Name", "1.0", "Author")` (export `MXBUI_PluginInfoData`) and the Windows version resource (ProductName / ProductVersion) of the `.dlo`. Plugins do not need to report their version twice.
+- The MXBMRP3 demo integration is updated with the new header and tested in the game.
+
+### 0.9.2 - 2026-12-04
+
+**New**
+- Version badge (Ctrl+V): on HTML pages it shows the game version, the registered plugins and MXB-UI, for example `beta21g - MXBMRP3 1.36.1.1 - MXB-UI 0.9.x`. While riding the game's own badge remains.
+
+**Fixed**
+- Steam overlay (Shift+Tab): the overlay appeared underneath the menu. The plugin now asks Steam's overlay renderer every frame and hides its layer while the overlay is open.
+
+### 0.9.1 - 2026-12-04
+
+**New**
+- On-screen keyboard for the controller (`web/osk.js`): A on a text field opens it, QWERTY (English) or QWERTZ (German with ae oe ue ss) plus a symbol page. A types, B cancels, X deletes, Y space, LB/RB move the cursor, LT is Shift, RT symbols, View switches layout, Start confirms. Settings > Menus > Controller: on/off and layout Auto / English / Deutsch.
+- PlayStation and other controllers in the menu: DualShock 4, DualSense (cross = A, circle = B ...) and generic DirectInput pads are read non-exclusively and translated to the same actions as Xbox pads.
+
+**Improved**
+- Dropdowns opened with the controller start without a search field (the D-pad scrolls); search with Y or "up" above the first entry, with the hint "Y: search".
+
+### 0.9.0 - 2026-12-04
+
+**New**
+- Self-update with reload in the running game. The plugin is split into a small loader (`plugins\mxb_htmlui.dlo`) and a core (`mxb-ui_data\mxbui_core.dll`). The loader keeps the registrations of other plugins (MXBMRP3 stays registered during a reload) and swaps the core at the start of a frame.
+- Update flow: a background check at startup (can be disabled), a question in the main menu ("Install and reload" / "Later" / "Skip this version") and Settings > Menus > Updates (installed version, status, "Check for updates", "Check at start: On/Off", install button). Never while riding. Updates land in `%LOCALAPPDATA%\MXBikesHtmlUI\versions\<x.y.z>\` and game graphics and custom themes are taken over from the installation.
+- Security: `update.json` plus `update.json.sig` (ECDSA P-256) with the public key inside the plugin, ZIP verified via SHA-256 and the core file checked against the signed hash before every load. Without a valid signature nothing happens.
+- Developer reload: a newly deployed core can be loaded without restarting the game; the package build produces the update ZIP and signature; the installer merges `htmlui.ini`.
+
+**Improved**
+- Download packages are no longer served from a CDN cache (`no-cache`), so players always get the current build.
+- A request to the download host that offers client certificates is repeated without one (previously error 12044).
+
+### 2026-12-04 - pre-release builds (before 0.9.0)
+
+**New**
+- Plugin settings: "Plugins" page, interface for other plugins. The page (`idd_mxbui_plugins`) has a plugin dropdown, a page list with groups and rows built from game building blocks (checkbox, arrows, dropdown, slider, input, color, key binding, buttons, hints), profiles, footer actions, status and scrolling. The C header `src\mxbui_plugin_api.h` (header only) offers Register / Publish (JSON) / callback or poll / Unregister; `MXBUI_Load` loads MXB-UI itself if needed. Example plugin `examples\settings-plugin` shows all types.
+- Floating plugin settings window while riding: `plugins_key` (`htmlui.ini`, default F8) or the button "Plugin settings" below the pause menu opens a window with plugin and page dropdowns, movable by its title (position remembered) and slightly translucent. While riding, the game receives all input except over the window. New event `preview` (on/page); the MXBMRP3 bridge uses it to hide its own menu.
+- "Menus" settings page as its own dialog `idd_mxbui_options` (tab right of the game tabs): theme table with Apply (double-click or Enter = apply), "Reload interface" and "Classic interface"; every theme can override the template. The plugin accepts `theme\t<name>` and `reload` and sends the list of installed themes.
+- Theme preview: below the table a 16:9 `preview.png` plus name, description, author, version and "Made for" from `theme.json` (`author`, `version`, `game`). Built-in themes have preview images; the editor can set theme info and image and writes `theme.json` and `preview.png` on export.
+- Vertical settings tabs in `original-html` and `dark` (like the pit box), generated by `tools\vertical_settings.js`. Our tabs "Menus" and "Plugins" attach themselves.
+- Folder layout like MXBMRP3: shipped files in `plugins\mxb-ui_data\` (the old `htmlui\` folder still works as a fallback) and the player's choice in `Documents\PiBoSo\MX Bikes\mxb-ui\settings.ini`. The header exposes `MXBUI_DataDir` / `MXBUI_UserDir`.
+- Demo integration for MXBMRP3: a bridge reads every tab (texts and click areas per row, real option names) and triggers actions through the same click areas, with a patch for the author, an integration description and a tested demo build.
+- Keyboard and gamepad navigation ("couch mode") in `web\nav.js`: spatial focus across all controls of the top dialog level (OK = press/open/select, Back = close list or Esc, left/right = value, LT/RT = 10 steps, Page Up/Down or LB/RB = tab, Start = Done/Start/Continue). The start focus is remembered per page and tab, the focus ring is `.nav-focus` (`--nav-ring`), and the mouse hides it. While `idd_wait_control` (key binding) or `idd_calibration` is visible, no keys or gamepad messages are intercepted.
+- Typeable slider values: `.w-slider { --slider-input: value; }` makes the value text clickable; type only the number (unit and prefix fixed), Enter applies, Esc cancels, arrow up/down = one step; `--value-font` sets the font; `value-text` / `value-input="off"` attributes control mapping. The number-to-step conversion is learned in the game. Active in `original-mxbui` (then called `original-improved`) and `dark`.
+- Texts are no longer clipped: the game's italic fonts extend beyond their character cell, so the label now gets an overhang margin and is shifted by exactly that amount. Right-aligned texts no longer shift up to 2 px depending on resolution.
+- Fonts as vector fonts (`img\fonts\<name>.otf`, redrawn from the atlases by `tools\fnt2otf.py` with identical advance widths), sharp at any size. Themes can use TTF/OTF/WOFF(2) via `@font-face` and `--font-main`, `--font-chat`, `--font-data`.
+- Performance: every 10 s the plugin can log its own time per frame (`perf=1`). State is only sent after input or page change, otherwise at most 20/s when visible; while riding, HTML only serves the pause menu, chat input and chat lines, and after 3 s the WebView is frozen (`TrySuspend`) and woken on the next display. Measured: main menu 128 -> 54 us per frame, Testing menu 330 -> 80 us, pit box 38 us, riding 29 us.
+- Dropdowns build only visible rows (5,000 entries: opening in 33 ms instead of hanging), search directly in the value field (typing filters, Esc restores, Enter selects), and Esc closes an open dropdown first.
+- Controller on Settings: tab column and page content are separated (up/down stay in the content, left from the left edge goes into the tabs), so key bindings on Settings > Input and the "Plugins" tab are reachable. B steps back from content to tab.
+- Own elements with game actions: custom content inside a placeholder replaces the label while keeping action and state (`<mx-button item="id_settings"><svg/></mx-button>`); any element with `mx-item` + `mx-act` (+ `mx-value`) triggers game actions, `data-mx-state` shows ready/off/missing, and `mx-text` shows live values (never password fields). The plugin only accepts messages from its own page origin.
+- Download package (`mxb-htmlui-<date>.zip`): plugin, themes, installer `Install.cmd` / `Install-HtmlUi.ps1` (detects standalone and Steam, keeps `htmlui.ini`), `Uninstall.cmd` and README. Converted original graphics and fonts are shipped (160 sprites plus fonts) with a note that they are PiBoSo's property.
+- Theme `dark`: a pure recoloring of `original-html` with a small palette (`--dk-panel`, `--dk-field`, `--dk-control`, `--dk-heading`, `--dk-text`), an accent only for hover, pressed and active tab, and uniform rounding (areas `--dk-radius` 8, controls `--dk-radius-sm` 5; header bar, screen-wide dimming, heading bars, input fields and lists stay square). The runtime switch `--game-colors: dark` converts colors fixed by the game: light areas become `--scheme-back`, gray and black texts `--scheme-text`, signal colors keep their hue but get lighter.
+- Theme `original-html`: all sprites that only set a background or change on hover/click (arrows, checkbox and radio boxes, +/-, refresh, session start, replay buttons, home button, chat player list) are pure CSS with SVG masks and state colors `--state-1..3`, `--state-r1..3`, `--state-icon`. Sort arrows use `--sort-arrow: triangle` and `--sort-color`. Visually identical to `original`.
+- Editor: a full layout editor. Real original graphics and fonts (160 sprites, fonts main/chat/data, language texts), a Resources tab (replace, remove, reset sprites and fonts, add your own, export `img\`, `fonts\` and `theme.css`), multi-selection (Ctrl+click, rectangle, Alt+click for the element below), smart snap with guides, grid (1/5/10/20), 8 handles (Shift = aspect ratio), align and distribute, multi-edit, copy/paste/duplicate and arrow-key nudging. Element states via CSS (background and border color plus corner radius per state, for all elements with a sprite or only one element) with "Back to textures". Layer order (Bring to front / Send backward / Ctrl+] / Ctrl+[, drag in the element list, "Layer n / m" in the inspector), per-element lock (Ctrl+L, "Unlock all on this page"), named projects in the browser (IndexedDB, Ctrl+S) and a complete project file `<name>.mxbui-project.json` (also accepts exported theme ZIPs).
+- Editor: History tab with named steps (click to jump, undone steps grey and redoable) that survives reloading (last 100 steps); undo/redo first switches to the affected page. Zoom (Ctrl+mouse wheel at the pointer, -/+/Fit, Ctrl+0/1/+/-), panning (Space+drag or middle mouse), transform handles toggle (T, Ctrl+T in fullscreen), mouse pointers that show the action, and a Design / Test switch (Ctrl+E): test mode operates the interface like in the game from a navigation map of 47 recorded transitions, with keyboard and gamepad (Back / Done / Cancel / OK / Close / No and Esc go back; Esc on the main menu opens "Exit MX Bikes?").
+- Editor: context dialogs. Only the dialog the page is named after is editable; all other visible dialogs are dimmed, locked and collapsed in the element list ("context - click to edit"); the "edit" link releases a context dialog for the current page only. Shift+click selects ranges. Page list shows edited pages (dot, red/bold), shared dialogs (circle) and custom plugin pages (italic, "(custom)"). "Based on" switches a theme directly without own changes, otherwise asks "Start a new theme based on ...?" after saving the current one. Extra recordings via `extra-areas.json` (key-binding dialog and more) bring the editor to 40 pages and 49 transitions.
+- Editor zoom without stutter: the preview renders at a fixed 1600 x 900 and is only scaled with CSS, selection frames and handles keep their screen size (`--eds`), and after 250 ms of rest the render resolution is raised so text and lists stay sharp.
+- Mouse camera interaction: "mixed mode" - while the pointer is over HTML only HTML reacts, over a free area the game's own camera input works.
+- When the game runs as a server without a menu UI, the plugin stays passive.
+
+**Improved**
+- Settings pages and elements: arrow buttons of spin/slider/dropdown take their width from the unrounded element height (`--hpx`) so lists no longer shift at odd scalings. Mouse cursor over input fields is the text cursor in the preview.
+- Documentation: user manual, developer manual, theme reference and analysis fully in English, published as a documentation site at server.dmkrtz.de/mxb-ui/ (HTML with table of contents, each page also as Markdown, everything as ZIP). A new "For Plugin Developers" page covers how it works, three ways to integrate, a quick start in C, all building blocks and events, profiles and actions, the floating window and `preview`, folders, performance rules, testing, a case study and a checklist, with eight rendered images.
+- Every comment, log message, script output and INI text of the plugin is in English.
+
+**Fixed**
+- Start: the page ran under `mxbui.local`, where WebView2 waits about 2 s for name resolution. It now uses `mxbui.example` (old INIs are converted): the page is ready after 64 ms instead of 2036 ms.
+- F8 only opens on the track and the window closes when leaving; the input display is no longer drawn twice; the installer now adds new keys and pages to an existing `htmlui.ini` while player values stay.
+- Handles regained their air after a theme rebuild reset `background-clip: content-box`; the keyboard no longer clicks the first operable element on Enter without a prior arrow/Tab selection.
+- A crash when the game unloaded a registered plugin: modules with a callback now stay loaded until the game ends.
+
+### 2026-12-03 - first public builds (before 0.9.0)
+
+**New**
+- The first release of the plugin: a complete replacement of all menus in the original look. Analysis of the game's 12 item types, events and engine API; the plugin redirects the two UI calls (input and drawing), pauses native drawing and input in HTML mode, keeps dialog logic running and sends clicks through the engine's own event function. WebView2 (Visual Hosting, DirectComposition) draws transparent over the OpenGL image. F9 toggles between HTML and classic UI, and unsupported pages stay native automatically.
+- Runs without fixed addresses: the plugin locates every needed place in the game by pattern search at runtime and verifies the item layout on real data. If a pattern is missing the plugin stays passive. Works with the standalone and the Steam version (their API command numbers differ and are detected).
+- Display in the original look: position-accurate from the game rectangles, colors, sprites and alignment from the `.mnu` files, and the original font "Enter Sansman" as a glyph atlas. Lists are canvases in the original look with the original scrollbar, only visible rows drawn, column headers and sorting.
+- Multilingual: the plugin reads the text table loaded by the game and sends it on every language change; own texts live in `web\lang\<language>.json` (`data-str` / `MXB.t()`).
+- Theme system: appearance moved completely to CSS (`base.css` for technology plus `themes\original.css`), the whole interface as HTML templates (`themes\<name>\dialogs\*.html`, 132 dialogs and 1706 elements as readable `<mx-TYPE item=... style=--x/--y/--w/--h>` placeholders in pixels of 1600 x 900), `theme=` in `htmlui.ini`, a `themes\README.md` guide, example themes `example-dark` (about 30 lines) and `modern` (own main menu) and the theme chain via `theme.json` `{"extends": ...}`.
+- `mnu2html` translator: all display-relevant `.mnu` keys become HTML attributes (font, size, text offset, alignment, colors as `#rrggbb(aa)`, sprites with states, checkbox position/size, handle width, dropdown rows/height/width, columns, header row, sort arrows, scrollbar, search and input field colors) plus element variants such as `arrows` (left/split/right/none), `opener`, `box`, `scrollbar` and `align`. `ui.ui` is translated to `ui.html` with tooltips and hints, and an attribute reference table documents everything.
+- The whole game UI in HTML: box, garage with all tabs and notes (multi-line text), settings from the box, riding HUD, replay viewer, best laps, bike selection, track info, multiplayer (Local) with chat, pit box, Event Info / Results / Track Info and race settings. Key displays on Input 2/3, the input display (steering, throttle, brake, clutch, rider position) and the force-feedback display are drawn in HTML from read-along data.
+- Original logo, mouse pointer, tooltip (1 s delay, game placement) and hint box with arrow per corner.
+- Theme `original-improved` (later `original-mxbui`) as an add-on to the pixel-faithful `original`: step slider with fields and dividers, proportional scrollbar handles with hover, shadow below dropdowns and a wider name column in the server browser; behavior switches via CSS variables (`--slider-steps: fields`, `--scroll-knob: proportional`).
+- Plugin test and developer tooling: mode switch HTML/classic in the same game state, a pixel comparison tool with 1 px tolerance and a dialog coverage report (65 of 132 dialogs verified live, 78 including multiplayer).
+- German language file `deutsch.str` for MX Bikes (705 entries, "du" form, real umlauts, MX terminology such as compression and rebound damping, preload, sag, fork height, holeshot), built and checked against the game's `english.str` with an installer and a way back.
+
+**Improved**
+- Corner radii measured from the original TGAs (buttons r = 5.75 px, slider track and handle 3.75 px, dialog areas 10 px) and drawn as true circular arcs; simple areas and boxes are CSS, only real graphics are PNG. Slider handle with air all around, step sliders with equal fields, and bigger proportional scroll handles for lists.
+- Lists: cells and headers are shortened with an ellipsis and scroll back and forth as marquee text on hover.
+
+**Fixed**
+- Game colors: the game stores them as `0xAABBGGRR`, but MXB-UI read `0xAARRGGBB`, so red and blue were swapped (list selection now red, bars brown, key displays red). Bar classes are `.throttle`, `.brake`, `.rearbrake`, `.clutch`.
+- Slider `sprite1` / `sprite2` were swapped, spin `text-pos` counted from the wrong edge, locked controls are drawn at half brightness, all element edges are rounded to whole pixels like the engine.
+- Leaving an input field no longer submits the text like Enter, Enter in multi-line fields sends (as in the original chat), Esc reports "cancelled", and the chat history shows colored rows.
+- Input contents and passwords are no longer logged, and `state.json` is only written in test or developer mode.

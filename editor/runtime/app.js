@@ -1,0 +1,529 @@
+/* MXB-UI - logic.
+ *
+ * Data flow:
+ *   game -> HTML:  {type:"state", active, page, guide, dialogs:[{h,name,visible,modal,blocked,items:[...]}]}
+ *                  {type:"key", vk}   (keys, while the HTML is active)
+ *   HTML -> game:  "click\t<dialog-handle>\t<item-name>"   triggers the real button (engine event 9)
+ *                  "esc" | "enter"                         like Esc/Enter in the native menu
+ *                  "native"                                back to the classic UI
+ *                  "ready", "log\t<text>"
+ *
+ * Custom pages: RENDERERS[dialogName] = function(dialog, state) {...}
+ * Everything without its own renderer is shown by renderGeneric() (texts + buttons).
+ */
+(function () {
+  "use strict";
+
+  var bridge = window.chrome && window.chrome.webview;
+  var preview = !bridge;
+  var state = null;
+  var focusIdx = 0;
+
+  function send(msg) {
+    if (bridge) bridge.postMessage(msg);
+    else previewSend(msg);
+  }
+  if (window.MXBSound && bridge) window.MXBSound.init(send);   // menu sounds: in the game the plugin lets the game play them (without: the editor plays MXB-UI's own files)
+  function click(dialog, item) { send("click\t" + dialog.h + "\t" + item); }
+
+  // ------------------------------------------------------------------ Texts
+  // Native texts come from the game (in the configured language). These are only additions.
+  var t = window.MXB.t;
+  function SUBTXT(id) { var k = "htmlui.sub." + id.toLowerCase(); return window.MXB.hasStr(k) ? t(k) : ""; }
+
+  // Label of an item: runtime text of the game (already in the active language), otherwise text ID via MXB.t
+  function label(it) {
+    if (it.text && it.text.trim() && it.text !== "?????") return it.text;
+    if (it.textid) return t(it.textid, "");
+    return "";
+  }  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+
+  // ------------------------------------------------------------ Main menu
+  var MENU_SKIP = { ID_HOME: 1, ID_ERROR: 1 };
+
+  function renderMainMenu(dlg, st) {
+    var root = document.getElementById("main-menu");
+    root.hidden = false;
+    var buttons = dlg.items.filter(function (it) {
+      return it.type === 1 && !it.hidden && !MENU_SKIP[it.name.toUpperCase()] && it.rect;
+    }).sort(function (a, b) { return a.rect[2] - b.rect[2]; });  // order like in the original (rect = [x1, x2, y1, y2])
+
+    var menu = document.getElementById("menu");
+    var html = "";
+    buttons.forEach(function (it) {
+      var id = it.name.toUpperCase();
+      var cls = id === "ID_EXIT" ? "exit" : "";
+      if (st.guide && st.guide.toUpperCase() === id) cls += " guide";
+      html += '<button class="' + cls + '" data-item="' + esc(it.name) + '"' + (it.disabled ? " disabled" : "") + ">" +
+        esc(label(it)) + (SUBTXT(id) ? '<span class="sub">' + esc(SUBTXT(id)) + "</span>" : "") + "</button>";
+    });
+    if (menu.innerHTML !== html) menu.innerHTML = html;
+
+    var err = find(dlg, "ID_ERROR");
+    document.getElementById("btn-error").hidden = !err || err.hidden;
+    var home = find(dlg, "ID_HOME");
+    document.getElementById("btn-viewer").hidden = !home || home.hidden;
+    document.getElementById("toggle-key").textContent = st.toggleKey || "F9";
+
+    root.querySelectorAll("[data-item]").forEach(function (b) {
+      b.onclick = function () { if (!b.disabled && !topBlocks(dlg)) click(dlg, b.getAttribute("data-item")); };
+    });
+  }
+
+  // Default: original look for all dialogs (widgets.js). Custom modern main menu only with ?theme=modern.
+  var RENDERERS = /theme=modern/.test(location.search) ? { main_menu: renderMainMenu } : {};
+
+  // ---------------------------------------------------------- generic dialogs
+  function renderGeneric(dlg, container) {
+    var texts = dlg.items.filter(function (it) { return it.type === 10 && !it.hidden && label(it); });
+    var buttons = dlg.items.filter(function (it) { return it.type === 1 && !it.hidden; })
+      .sort(function (a, b) { return (a.rect ? a.rect[0] : 0) - (b.rect ? b.rect[0] : 0); });
+    if (!texts.length && !buttons.length) return;   // e.g. idd_home (placeholders only) -> draw nothing
+    var modal = dlg.modal || dlg.items.some(function (it) {
+      return it.type === 12 && !it.hidden;   // dimming in the original
+    });
+    var layer = document.createElement("div");
+    layer.className = "dlg-layer" + (modal ? " modal" : "");
+    var box = document.createElement("div");
+    box.className = "dlg";
+    box.innerHTML = texts.map(function (t) { return '<div class="text">' + esc(label(t)) + "</div>"; }).join("") +
+      '<div class="buttons">' + buttons.map(function (b) {
+        return '<button data-item="' + esc(b.name) + '"' + (b.disabled ? " disabled" : "") + ">" + esc(label(b)) + "</button>";
+      }).join("") + "</div>";
+    box.querySelectorAll("button").forEach(function (b) {
+      b.onclick = function () { if (!b.disabled) click(dlg, b.getAttribute("data-item")); };
+    });
+    layer.appendChild(box);
+    container.appendChild(layer);
+  }
+
+  // ------------------------------------------------------------------ State
+  function find(dlg, name) {
+    name = name.toUpperCase();
+    for (var i = 0; i < dlg.items.length; i++) if (dlg.items[i].name.toUpperCase() === name) return dlg.items[i];
+    return null;
+  }
+  function visibleDialogs(st) { return (st.dialogs || []).filter(function (d) { return d.visible; }); }
+  function topDialog(st) {
+    var v = visibleDialogs(st).filter(function (d) { return !d.blocked; });
+    return v[v.length - 1] || null;
+  }
+  function topBlocks(dlg) { return dlg.blocked; }
+
+  // Context for the generic renderer (widgets.js)
+  var uiCache = {}, uiPending = {};
+  // own dialogs (e.g. idd_mxbui_options) bring their own handler (dlg.onAct); false = send it on like a game action
+  function itemOf(dlg, name) { var l = dlg && dlg.items || []; for (var i = 0; i < l.length; i++) if (l[i].name === name) return l[i]; return null; }
+  function snd(dlg, item, action) { if (window.MXBSound) window.MXBSound.forAction(itemOf(dlg, item), action); }   // the game's menu sound (sound.js)
+  var CTX = {
+    click: function (dlg, item) { snd(dlg, item, "click"); if (dlg.onAct && dlg.onAct(item, "click") !== false) return; click(dlg, item); },
+    act: function (dlg, item, action, value) {
+      snd(dlg, item, action);
+      if (dlg.onAct && dlg.onAct(item, action, value) !== false) return;
+      send("act\t" + dlg.h + "\t" + item + "\t" + action + "\t" + (value === undefined ? "" : value));
+    },
+    label: label,
+    log: function (msg) { send("log\t" + msg); },
+    field: function (dlg, item) { if (dlg && /^idd_bikechoose/i.test(dlg.name || "")) send("field\t" + item); },   // smart camera (modules)
+    fieldClose: function (dlg, item) { if (dlg && /^idd_bikechoose/i.test(dlg.name || "")) send("fieldclose\t" + item); },   // a dropdown closed: camera back
+    kbd: function (on) { send("kbd\t" + (on ? 1 : 0)); },
+    ui: function (sprite) {   // image from ui.pkz (the installer puts the TGA files into img/ui/)
+      if (uiCache[sprite] !== undefined) return uiCache[sprite];
+      if (!uiPending[sprite] && window.fetch && location.protocol !== "file:") {
+        uiPending[sprite] = true;
+        fetch("img/ui/" + sprite).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+          .then(function (b) { uiCache[sprite] = decodeTga(b); if (state) render(state); })
+          .catch(function () { uiCache[sprite] = ""; });
+      }
+      return "";
+    }
+  };
+
+  var interactiveQueued = false;
+  function checkInteractive() {
+    if (interactiveQueued) return;
+    interactiveQueued = true;
+    requestAnimationFrame(function () {
+      interactiveQueued = false;
+      var interactive = Array.prototype.some.call(document.querySelectorAll("#generic .w-button, #generic .w-tab, #generic .w-check, #generic .w-spin, #generic .w-slider, #generic .w-edit, #generic .w-list, #generic .w-pull"),
+        function (el) { return !!el.offsetParent; }) || !document.getElementById("main-menu").hidden || !!(window.MXBPlayers && window.MXBPlayers.isOpen()) || !!(window.MXBReport && window.MXBReport.isOpen());
+      var was = document.body.classList.contains("passive");
+      if (was && interactive && Date.now() - lastMove > 400) pointerIdle(true);   // (operable now - the pointer waits for the mouse)
+      document.body.classList.toggle("passive", !interactive);
+      if (was === interactive && state && window.MXBNav) window.MXBNav.afterRender(state);   // (changed: keyboard / pad focus follows at once)
+      // nothing to operate any more (back on the track): drop any page focus and give the keyboard back to the game, so no key
+      // stays with the page (otherwise the keyboard navigation would take every key and the game gets none)
+      if (!interactive) { var ae = document.activeElement; if (ae && ae !== document.body) { ae.blur(); send("kbd	0"); } if (!preview) cursor.style.display = "none"; }
+    });
+  }
+  function render(st) {
+    state = st;
+    if (window.MXBMenus) window.MXBMenus.inject(st);   // our tabs "Menus" / "Plugins" as items of the settings dialog
+    document.getElementById("main-menu").hidden = true;
+    var generic = [];
+    visibleDialogs(st).forEach(function (d) {
+      var r = RENDERERS[d.name];
+      if (r) r(d, st); else generic.push(d);
+    });
+    var own = window.MXBMenus ? window.MXBMenus.dialogs(st) : [];   // own dialogs of the plugin (rendered like the game's)
+    if (window.MXBSceneButton) own = own.concat(window.MXBSceneButton.dialogs(st));   // the "Scene" button of the 3D menus
+    if (window.MXBMusic) own = own.concat(window.MXBMusic.dialogs());   // music: "Now playing" (bottom right)
+    if (window.MXBWelcome) own = own.concat(window.MXBWelcome.dialogs(st));   // welcome dialog of a new installation (welcome.js)
+    if (window.MXBReport) own = own.concat(window.MXBReport.dialogs());   // "Report a problem": the theme's popups, on top of everything
+    // riding (mtrack*): the game types into its chat itself (its own "chat open" state ends only with its own Enter / Esc), the page only
+    // shows it - see widgets.js (edit box) and nav.js (rideLock)
+    document.body.classList.toggle("ride", /^mtrack/i.test(st.page || ""));
+    if (st.mxbSample && st !== sampleFor) applySample(st);   // editor page with sample riders / quick chat (tools/editor_states.py)
+    // the quick chat belongs to the multiplayer track: another page (or an editor page without it) closes it
+    if (window.MXBPlayers && window.MXBPlayers.isOpen() && !(st.mxbSample ? st.mxbSample.players : (window.MXB_PV_ANYTRACK ? /^mtrack/ : /^mtrackm/).test(st.page || ""))) window.MXBPlayers.close();
+    if (window.MXBQuickChat && window.MXBQuickChat.isOpen() && !(st.mxbSample ? st.mxbSample.qchat : /^mtrackm/.test(st.page || ""))) window.MXBQuickChat.close();
+    window.MXBGeneric.render(generic.concat(own), document.getElementById("generic"), CTX);
+    // a focused input field that is gone / hidden now (the game hides its chat box after Enter) sends no blur: give the keyboard back to the game
+    var fa = document.activeElement;
+    if (fa && /^(INPUT|TEXTAREA)$/.test(fa.tagName) && !fa.offsetParent) { fa.blur(); send("kbd	0"); }
+    if (window.MXBGlobal) window.MXBGlobal.update(st);   // hint box (guide), tooltip
+    document.body.classList.toggle("mx-viewer-ui", visibleDialogs(st).some(function (d) { return /^idd_viewer$/i.test(d.name); }));   // (modules.js help line)
+    // Display only without controls (e.g. while riding: testing_hud) -> no mouse pointer, everything goes to the game
+    // (checked once the page is complete, at the frame: the visibility check needs the layout - read in the middle of the render it
+    // forced an extra layout of the whole page, a large part of the render time on slow PCs)
+    checkInteractive();
+    // preview/editor only: the game shows its 3D scene (rider + bike) behind the home pages - show a photo of it instead
+    if (preview) document.body.classList.toggle("home-bg", visibleDialogs(st).some(function (d) { return /^idd_home$/i.test(d.name); }));
+    if (preview) document.body.classList.toggle("bikes-bg", visibleDialogs(st).some(function (d) { return /^idd_bike(choose2?|info)$/i.test(d.name); }));   // (its own camera)
+    // pit (offline pit box, multiplayer pit and its admin setup): the bike on its stand at the track; gate selection: the starting gate
+    if (preview) document.body.classList.toggle("pit-bg", /^(pit\/|chat\/pit\/)/.test(st.page || ""));
+    if (preview) document.body.classList.toggle("gate-bg", /(^|\/)gate_choose$/.test(st.page || ""));
+    if (preview) { var db = document.getElementById("devbar"); db.textContent = "Preview | page: " + st.page; db.hidden = /[?&]clean/.test(location.search); }
+    if (/selftest/.test(location.search)) reportRects();
+    if (lastPos) updateHover(lastPos.x, lastPos.y);   // sent to the game only when it changes
+    if (window.MXBMenus) window.MXBMenus.update(st);     // plugin settings tab "Menus" in the game's Settings
+    if (window.MXBBadge) window.MXBBadge.place(st);     // version badge: in the bottom bar, next to its buttons
+    window.MXBGeneric.closeStalePulls();   // a list whose field is gone (page changed) must not stay open
+    if (window.MXBNav) window.MXBNav.afterRender(st);   // keyboard/gamepad focus
+    if (window.MXBChat) window.MXBChat.decorate(st);   // better chat: HUD chat lines with avatar + name
+    confirmPainted();
+  }
+  // Seamless switch: the plugin keeps the game's own menu on the screen until the page reports that it has drawn the
+  // state (number "seq") completely - templates loaded, fonts in place - and the browser has shown that frame.
+  var paintSeq = 0;
+  function confirmPainted() {
+    if (!paintSeq || window.MXBGeneric.busy() || !window.MXBFont.settled()) return;   // called again after the next render
+    var seq = paintSeq; paintSeq = 0;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { send("painted	" + seq); }); });
+  }
+  // Redraw when the game font has loaded or the window size changes (font masks are in pixels)
+  window.MXBGeneric.onChange = function () { if (state) render(state); };   // e.g. dialog template loaded later
+  ["main", "chat", "data"].forEach(function (f) { window.MXBFont.load(f); });   // all game fonts at once: no text jumps later
+  window.MXBFont.onReady(function () { if (state) render(state); });
+  window.MXB.onStrings(function () { if (state) render(state); });
+  var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (state) render(state); }, 120); });
+  var lastPos = null;
+  // The mouse pointer shows only when the mouse is really moved (owner 2026-12-09): it goes away with keyboard / pad input and when a
+  // page becomes operable from riding (the pause menu) without the mouse having moved just before - it showed a frame before the menu.
+  var lastMove = 0, moveFrom = null;
+  // (going idle: the next mouse event only sets the starting point - the layer reports the current position once when it comes on,
+  // compared with an old one from before riding it counted as a movement and the pointer showed at once)
+  function pointerIdle(on) { document.body.classList.toggle("mx-cursor-idle", !!on); if (on) moveFrom = null; }
+  document.addEventListener("mousemove", function (e) {
+    lastPos = { x: e.clientX, y: e.clientY };
+    if (!moveFrom) moveFrom = { x: e.clientX, y: e.clientY };
+    if (Math.abs(e.clientX - moveFrom.x) + Math.abs(e.clientY - moveFrom.y) > 2) { lastMove = Date.now(); moveFrom = { x: e.clientX, y: e.clientY }; pointerIdle(false); }
+  });
+
+  if (/selftest/.test(location.search)) {
+    window.addEventListener("resize", function () { setTimeout(reportRects, 300); });
+    window.MXBGeneric.onOpen = function () { setTimeout(reportRects, 50); };
+  }
+  // Tests only (?selftest): report button positions in device pixels
+  function reportRects() {
+    function rep(name, el) {
+      if (!el || el.hidden || !el.offsetParent) return;
+      var r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return;
+      send("log\tRECT " + name.toUpperCase() + " " + Math.round(r.left + r.width / 2) + " " + Math.round(r.top + r.height / 2));
+    }
+    document.querySelectorAll("#main-menu button[data-item], .g-item[data-item]").forEach(function (el) {
+      var n = el.getAttribute("data-item");
+      if (el.classList.contains("w-bitmap") || el.classList.contains("w-text") || el.classList.contains("w-dark")) return;
+      rep(n, el);
+      if (el._b1) rep(n + ":B1", el._b1);
+      if (el._b2) rep(n + ":B2", el._b2);
+      if (el._knob) rep(n + ":KNOB", el._knob);
+      if (el.classList.contains("w-list")) {
+        var L = el._L, cr = el._cv && el._cv.getBoundingClientRect();
+        if (L && cr) {
+          for (var i = 0; i < 3; i++) send("log\tRECT " + n.toUpperCase() + ":ROW" + i + " " + Math.round(cr.left + (L.x0 || 0) + (L.rowsW / 2)) + " " + Math.round(cr.top + L.headH + (i + 0.5) * L.rowH));
+          L.colX.forEach(function (x, c) { send("log\tRECT " + n.toUpperCase() + ":HC" + c + " " + Math.round(cr.left + (L.x0 || 0) + x + L.colW[c] / 2) + " " + Math.round(cr.top + L.headH / 2)); });
+        }
+      }
+    });
+    document.querySelectorAll(".drop .opt").forEach(function (o) { rep("OPT:" + o.dataset.i, o); });
+  }
+  // ------------------------------------------------- Keyboard / focus
+  function focusables() {
+    var top = state && topDialog(state);
+    if (!top) return [];
+    var scope = RENDERERS[top.name] ? document.getElementById("main-menu") : document.querySelector('#generic .g-dlg[data-name="' + top.name + '"]');
+    if (!scope) return [];
+    return Array.prototype.slice.call(scope.querySelectorAll("button:not([disabled])")).filter(function (b) { return !b.hidden; });
+  }
+  function applyFocus() {
+    var f = focusables();
+    document.querySelectorAll("button.focus").forEach(function (b) { b.classList.remove("focus"); });
+    if (!f.length) return;
+    if (focusIdx >= f.length) focusIdx = f.length - 1;
+    if (focusIdx < 0) focusIdx = 0;
+    if (keyboardUsed) f[focusIdx].classList.add("focus");
+  }
+  var keyboardUsed = false;
+  // editor pages of the riding online chat: sample riders for Better chat, the quick chat opened (and a group chosen)
+  var sampleFor = null;
+  function applySample(st) {
+    sampleFor = st; var s = st.mxbSample;
+    if (window.MXBChat) window.MXBChat.msg({ type: "chatRiders", on: true, list: s.riders || [], cfg: { qcstyle: s.qcstyle | 0 } });   // (quick chat design of the sample page)
+    if (window.MXBPlayers) window.MXBPlayers.sample(s.players || null);   // player view (TAB)
+    var q = window.MXBQuickChat;
+    if (q) {
+      q.msg({ type: "qchat", open: !!s.qchat, auto: ["See you at the gate!", "Good moto, gg", "Brb, changing bikes"] });
+      if (s.qchat) { q.pad(0); var dir = { up: 1, left: 4, right: 8, down: 2 }[s.qchat]; if (dir) { q.pad(dir); q.pad(0); } }
+    }
+  }
+  // Keys from the game (plugin) or the browser -> keyboard/gamepad navigation (nav.js)
+  var VK_NAV = { 38: "up", 40: "down", 37: "left", 39: "right", 13: "ok", 32: "ok", 27: "back", 8: "back", 9: "down", 33: "tabprev", 34: "tabnext" };
+  function onKey(vk) {
+    pointerIdle(true);
+    // Enter/Esc via the game window while an HTML input field has focus: pass it on to the field
+    var ae = document.activeElement;
+    if ((vk === 13 || vk === 27) && Date.now() - (window.MXB_FIELD_CLOSED || 0) < 500) return;   // Enter/Esc that just closed a value field: not for the menu
+    if ((vk === 13 || vk === 27) && ae && ae.closest && (ae.closest(".w-edit") || ae.closest(".value-edit"))) {
+      ae.dispatchEvent(new KeyboardEvent("keydown", { key: vk === 13 ? "Enter" : "Escape", bubbles: true })); return;
+    }
+    if (vk === 27 || vk === 8) { var op = window.MXBGeneric.openPull(); if (op) { op.close(); return; } }   // Esc closes an open dropdown list first
+    if ((vk === 27 || vk === 8) && window.MXBMenus && window.MXBMenus.isOpen()) { window.MXBMenus.close(); return; }   // Esc closes "Menus" first
+    if (vk === 32 && state && /^(home\/viewer|(chat\/)?pit\/photo)$/.test(state.page || "")) return;   // viewer / pit photo: Space is the game's (hide / show interface)
+    if (window.MXBPlayers && window.MXBPlayers.key(vk)) return;   // player view (TAB) open: its keys
+    if (window.MXBQuickChat && window.MXBQuickChat.key && window.MXBQuickChat.key(vk)) return;   // quick chat open: its keys
+    var name = VK_NAV[vk];
+    if (name && window.MXBNav && window.MXBNav.input(name)) return;
+    if (vk === 27 || vk === 8) send("esc");   // no controls on the page (e.g. riding): Esc still goes to the game
+  }
+  document.addEventListener("keydown", function (e) {
+    var map = { Escape: 27, Backspace: 8, ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39, Tab: 9, Enter: 13, " ": 32, PageUp: 33, PageDown: 34 };
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && e.key !== "Escape" && e.key !== "Enter") return;
+    // Ctrl+Shift / Ctrl+Alt + key: the camera / sun keys of the old UI (modules) - to the plugin, never navigation
+    // (the page has the keyboard after a click into it, the game window then does not see these keys)
+    if (e.ctrlKey && (e.shiftKey || e.altKey)) {
+      if (["Control", "Shift", "Alt"].indexOf(e.key) < 0) { e.preventDefault(); send("hotkey	" + e.keyCode + "	1	" + (e.shiftKey ? 1 : 0) + "	" + (e.altKey ? 1 : 0)); }
+      return;
+    }
+    if (map[e.key] !== undefined) { e.preventDefault(); onKey(map[e.key]); }
+  });
+
+  // ------------------------------------------------- Original logo (TGA)
+  // The installer copies ui/logo_ui.tga from the ui.pkz of the respective installation to img/.
+  // Browsers cannot read TGA -> decode here (type 2 = raw, type 10 = RLE; 24/32 bit).
+  function decodeTga(buf) {
+    var b = new Uint8Array(buf), idLen = b[0], type = b[2];
+    var w = b[12] | (b[13] << 8), h = b[14] | (b[15] << 8), bpp = b[16] >> 3, desc = b[17];
+    if ((type !== 2 && type !== 10) || (bpp !== 3 && bpp !== 4)) throw new Error("TGA type not supported");
+    var px = new Uint8ClampedArray(w * h * 4), p = 18 + idLen, n = 0;
+    function put(o) { px[n] = b[o + 2]; px[n + 1] = b[o + 1]; px[n + 2] = b[o]; px[n + 3] = bpp === 4 ? b[o + 3] : 255; n += 4; }
+    while (n < px.length) {
+      if (type === 2) { put(p); p += bpp; continue; }
+      var c = b[p++], cnt = (c & 127) + 1;
+      if (c & 128) { for (var i = 0; i < cnt; i++) put(p); p += bpp; }
+      else { for (var k = 0; k < cnt; k++) { put(p); p += bpp; } }
+    }
+    var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    var img = new ImageData(px, w, h), ctx = cv.getContext("2d");
+    if (desc & 32) ctx.putImageData(img, 0, 0);
+    else { var t = document.createElement("canvas"); t.width = w; t.height = h; t.getContext("2d").putImageData(img, 0, 0);
+           ctx.translate(0, h); ctx.scale(1, -1); ctx.drawImage(t, 0, 0); }   // origin bottom left
+    return cv.toDataURL("image/png");
+  }
+  // Original logo (converted by the installation from ui/logo_ui.tga to img/ui/logo_ui.png)
+  (function () {
+    var im = new Image();
+    im.onload = function () { var el = document.getElementById("logo"); el.innerHTML = ""; im.className = "logo-img"; im.alt = "MX Bikes"; el.appendChild(im); };
+    if (!(window.MXB_ASSETS && window.MXB_ASSETS.placeholder)) im.src = "img/ui/logo_ui.png";   // editor without ui.pkz: no logo request
+  })();
+  // ---------------------------------------------------------- Mouse pointer
+  var cursor = document.getElementById("cursor");
+  var hoverState = null;
+  function updateHover(x, y) {
+    var el = document.elementFromPoint(x, y);
+    var over = !!(el && el.closest && el.closest("#main-menu, .g-item:not(.native):not(.w-bitmap):not(.w-text), button, .drop, [mx-act], .bc-name, .bc-gear, .bc-grip, .bc-resize, .g-dlg[data-name='idd_mxbui_window' i] .g-item"));   // (side menu: all of it - the game's camera must not turn behind it)
+    if (over !== hoverState) { hoverState = over; send("hover\t" + (over ? 1 : 0)); }
+  }
+  document.addEventListener("mousemove", function (e) {
+    updateHover(e.clientX, e.clientY);
+    if (keyboardUsed) { keyboardUsed = false; applyFocus(); }
+    cursor.style.display = (preview && !document.body.classList.contains("ed-test")) || document.body.classList.contains("passive") ? "none" : "block";   // (UI editor, test mode: like in the game)
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+  });
+  document.addEventListener("mouseleave", function () { cursor.style.display = "none"; });
+  // Hardware pointer (owner 2026-12-08: the pointer felt choppy): #cursor moved only when the game passed a mouse move on and
+  // the page drew again. The theme's pointer (picture, shadow, size - whatever #cursor shows) is drawn once into pixels and the
+  // plugin makes it the real Windows pointer, moved by Windows at the display's rate. #cursor stays the fallback (older plugin,
+  // UI editor) and is hidden once the plugin confirms ({"type":"hwcursor"} -> body.hw-cursor).
+  // UI editor (test mode): the same picture becomes the browser's own pointer (CSS cursor) - #cursor lagged there as well.
+  (function hardwarePointer() {
+    var key = "", shown = null, busy = false, edStyle = null;
+    var editor = function () { return preview && !!window.MXBEditorBridge; };
+    var urlOf = function (s) { var m = /url\("?([^")]*)"?\)/.exec(s || ""); return m ? m[1] : null; };
+    function load(src) { return new Promise(function (ok) { if (!src) { ok(null); return; } var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; }); }
+    function place(g, im, x, y, w, h, size) {   // like the CSS background: "contain" (left top) or stretched
+      if (!im) return;
+      if (/contain/.test(size) && im.naturalWidth && im.naturalHeight) { var k = Math.min(w / im.naturalWidth, h / im.naturalHeight); g.drawImage(im, x, y, im.naturalWidth * k, im.naturalHeight * k); }
+      else g.drawImage(im, x, y, w, h);
+    }
+    function image() {
+      if (busy || (preview && !editor())) return;
+      var ed = editor(), zoom = ed ? (window.MXBEditorBridge.scale || 1) : 1;
+      var cs = getComputedStyle(cursor), a = getComputedStyle(cursor, "::after"), b = getComputedStyle(cursor, "::before");
+      var dpr = (window.devicePixelRatio || 1) * zoom, w = parseFloat(cs.width) || 0, h = parseFloat(cs.height) || 0;   // (editor: its zoom)
+      var main = urlOf(a.backgroundImage), shadow = urlOf(b.backgroundImage);
+      var mt = /matrix\(([^)]+)\)/.exec(b.transform || ""), mv = mt ? mt[1].split(",").map(Number) : [1, 0, 0, 1, 0, 0];
+      var sx = mv[4] || 0, sy = mv[5] || 0, sprite = cursor.classList.contains("sprite") || !!cs.getPropertyValue("--pointer-image").trim();   // (tip top left)
+      var k = [main, shadow, w, h, sx, sy, dpr, a.backgroundSize, b.backgroundSize, sprite].join("|");
+      if (k === key || !main || w < 1 || h < 1) return;
+      busy = true;
+      Promise.all([load(main), load(shadow)]).then(function (ims) {
+        busy = false; key = k;
+        var W = Math.min(256, Math.ceil((w + Math.max(0, sx)) * dpr)), H = Math.min(256, Math.ceil((h + Math.max(0, sy)) * dpr));
+        var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var g = cv.getContext("2d"); g.scale(dpr, dpr);
+        place(g, ims[1], sx, sy, w, h, b.backgroundSize); place(g, ims[0], 0, 0, w, h, a.backgroundSize);
+        var px; try { px = g.getImageData(0, 0, W, H).data; } catch (e) { return; }   // (a picture from elsewhere: no pixels - #cursor stays)
+        var bin = "";
+        for (var i = 0; i < px.length; i += 4) bin += String.fromCharCode(px[i + 2], px[i + 1], px[i], px[i + 3]);   // RGBA -> BGRA
+        var hx = sprite ? 0 : Math.round(w / 2 * dpr), hy = sprite ? 0 : Math.round(h / 2 * dpr);
+        if (ed) {   // browser pointer: the picture at the screen's pixel density, hot spot in CSS pixels
+          var url = cv.toDataURL("image/png"), r = window.devicePixelRatio || 1;
+          if (!edStyle) { edStyle = document.createElement("style"); document.head.appendChild(edStyle); }
+          edStyle.textContent = "html body.ed-test, html body.ed-test * { cursor: -webkit-image-set(url(\"" + url + "\") " + r + "x) " + Math.round(hx / r) + " " + Math.round(hy / r) + ", auto !important; }";
+          document.body.classList.add("hw-cursor");
+          return;
+        }
+        send("hwcur\timg\t" + W + "\t" + H + "\t" + hx + "\t" + hy + "\t" + btoa(bin));
+        sync();
+      });
+    }
+    function sync() {   // shown while the page would show #cursor
+      if (preview) { image(); return; }
+      var b = document.body.classList, want = !b.contains("passive") && !b.contains("mx-cursor-hidden") && !b.contains("mx-cursor-idle");
+      if (want !== shown) { shown = want; send("hwcur\tshow\t" + (want ? 1 : 0)); }
+    }
+    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    // the on-screen keyboard is open: the game gets no buttons / D-pad meanwhile (it reads the pad itself - the D-pad also turned the
+    // rider's head while typing, owner 2026-12-08)
+    var oskWas = false;
+    new MutationObserver(function () { var o = document.body.classList.contains("osk-open"); if (o !== oskWas) { oskWas = o; send("padblock\t" + (o ? 1 : 0)); } })
+      .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    setInterval(image, 1000);   // theme / size / pointer changed: a new picture (only when something changed)
+    image(); sync();
+  })();
+  document.addEventListener("mousedown", function (e) { updateHover(e.clientX, e.clientY); });
+
+  document.getElementById("btn-native").onclick = function () { send("native"); };
+
+  // ------------------------------------------- Preview without game (browser)
+  function btn(name, y, text) { return { type: 1, hidden: 0, disabled: 0, fs: 0.022222, align: 2, name: name, text: text, textid: "", rect: [0, 0.2125, y, y + 0.0444] }; }
+  var MAIN = { h: 4096 + 1048576, name: "main_menu", visible: 1, modal: 0, blocked: 0, items: [
+    { type: 12, hidden: 0, disabled: 0, name: "ID_DARKBOX" },
+    btn("id_testing", 0.2778, "Testing"), btn("id_settings", 0.7222, "Settings"), btn("id_exit", 0.8111, "Exit"),
+    btn("id_viewreplays", 0.4333, "View Replays"), btn("id_profiles", 0.5889, "Profiles"),
+    btn("ID_MULTIPLAYER", 0.3444, "Race"), btn("ID_HOME", 0.9667, ""), btn("ID_BESTLAPS", 0.5, "Best Laps"),
+    btn("ID_BIKE", 0.6556, "Bike Selection"), Object.assign(btn("ID_ERROR", 0.9667, "!"), { hidden: 1 })
+  ] };
+  var EXIT = { h: 8192 + 1048576, name: "exit_confirm", visible: 1, modal: 0, blocked: 0, items: [
+    { type: 12, hidden: 0, disabled: 0, name: "idc_darkbox1", rect: [0, 1, 0, 1], color: 0x7f000000 },
+    { type: 11, hidden: 0, disabled: 0, name: "ID_BITMAP", sprite: "dialog600x200.tga", rect: [0.3125, 0.6875, 0.388889, 0.611111] },
+    { type: 12, hidden: 0, disabled: 0, name: "ID_DARKBOX1", rect: [0.31875, 0.68125, 0.566667, 0.6], color: 0x7f000000 },
+    btn("id_no", 0.5667, "No"), btn("id_yes", 0.5667, "Yes"),
+    { type: 10, hidden: 0, disabled: 0, name: "ID_TEXT", text: "Exit MX Bikes?", textid: "exit_confirm", fs: 0.022222, align: 2, rect: [0.31875, 0.68125, 0.4, 0.422222] }
+  ] };
+  EXIT.items[3].rect = [0.58125, 0.68125, 0.566667, 0.6]; EXIT.items[4].rect = [0.31875, 0.41875, 0.566667, 0.6];
+  var pv = { type: "state", active: true, toggleKey: "F9", page: "home/main_menu", guide: "ID_PROFILES", dialogs: [MAIN] };
+
+  if (window.MXBNav) window.MXBNav.init({ send: function (m) { send(m); } });
+  if (window.MXBMenus) window.MXBMenus.init(function (m) { send(m); }, function () { if (state) render(state); });
+  if (window.MXBMusic) window.MXBMusic.init(function () { if (state) render(state); });
+  if (window.MXBSceneButton) window.MXBSceneButton.init(function () { if (state) render(state); });
+  function startPreview() {
+    window.MXB_PREVIEW = { render: render, state: function () { return state; } };   // for the editor's test mode
+    document.body.classList.add("preview");
+    var bgm = /[?&]bg=([^&]+)/.exec(location.search);   // preview: game image as background (Render-Preview.ps1 -Background)
+    if (bgm) document.body.style.background = "#000 url(" + decodeURIComponent(bgm[1]) + ") center / cover no-repeat";
+    window.MXB.loadStaticGameStrings((/[?&]lang=([a-z]+)/.exec(location.search) || [0, "english"])[1]);
+    document.getElementById("devbar").hidden = false;
+    window.MXB.setInputs([0.35, 0.8, 0.25, 0, 0.6, -0.4, 0.3]);   // sample values for the input monitor
+    var sm = /[?&]state=([^&]+)/.exec(location.search);
+    if (sm) {   // replay a state recorded in the game (state.json from %LOCALAPPDATA%\MXBikesHtmlUI)
+      fetch(decodeURIComponent(sm[1])).then(function (r) { return r.json(); }).then(function (st) { render(st); })
+        .catch(function (e) { document.getElementById("devbar").textContent = "state.json could not be loaded: " + e; });
+      return;
+    }
+    if (/exit/.test(location.search)) { MAIN.blocked = 1; pv.dialogs = [MAIN, EXIT]; }
+    render(pv);
+  }
+  function previewSend(msg) {
+    if (window.MXB_SIM && window.MXB_SIM(msg)) return;   // editor test mode simulates the game
+    var p = msg.split("\t");
+    console.log("-> game:", msg);
+    if (p[0] === "click" && /^id_exit$/i.test(p[2])) { MAIN.blocked = 1; pv.dialogs = [MAIN, EXIT]; }
+    else if ((p[0] === "click" && /^id_no$/i.test(p[2])) || (p[0] === "esc" && pv.dialogs.length > 1)) { MAIN.blocked = 0; pv.dialogs = [MAIN]; }
+    else if (p[0] === "esc") { MAIN.blocked = 1; pv.dialogs = [MAIN, EXIT]; }
+    else if (p[0] === "click" && /^id_profiles$/i.test(p[2])) pv.guide = null;
+    else { document.getElementById("devbar").textContent = "Would trigger in game: " + msg.replace(/\t/g, " | "); return; }
+    render(pv);
+  }
+
+  // ------------------------------------------------------------- Connection
+  if (bridge) {
+    bridge.addEventListener("message", function (e) {
+      var m = e.data;
+      if (!m) return;
+      try {
+        if (m.type === "strings") { window.MXB.setGameStrings(m); return; }
+      if (m.type === "inputs") { window.MXB.setInputs(m.v); if (/selftest/.test(location.search) && !window.__il) { window.__il = 1; send("log\tinputs-log first values " + m.v.join(",")); } return; }
+      if (m.type === "idle") { document.body.classList.add("mx-idle"); return; }   // the plugin freezes the page: empty stage until the next state
+      if (m.type === "state") {
+          document.body.classList.remove("mx-idle");
+          if (m.seq) paintSeq = m.seq;
+          var t0 = performance.now();
+          render(m);
+          var dt = performance.now() - t0;
+          if (dt > 30 || /selftest/.test(location.search)) send("log\trender " + m.page + " " + dt.toFixed(1) + " ms");
+        }
+        else if (window.MXBModules && window.MXBModules.msg(m)) {}   // optional modules: curtain, vignette, showcase (modules.js)
+        else if (m.type === "welcome" && window.MXBWelcome) window.MXBWelcome.msg(m);   // welcome dialog (welcome.js)
+        else if (m.type === "report" && window.MXBReport) window.MXBReport.msg(m);   // "Report a problem" window (report.js)
+        else if (m.type === "key") onKey(m.vk);
+        else if (m.type === "pvtest") window.MXB_PV_ANYTRACK = true;   // (test: the player view also on an offline track)
+        else if (m.type === "pad" && window.MXBNav) { if (m.b && !m.h) pointerIdle(true); if (m.h) window.MXBNav.padBeat(m.b); else window.MXBNav.pad(m.b, true); }   // gamepad (XInput) via the plugin; h = still held
+        else if (m.type === "themes" && window.MXBMenus) window.MXBMenus.themes(m.list, m.current);   // installed themes
+    else if (m.type === "plugins" && window.MXBMenus) window.MXBMenus.plugins(m.list);            // other plugins with settings (page "Plugins")
+    else if (m.type === "plugin" && window.MXBMenus) window.MXBMenus.plugin(m.h, m.json);        // a plugin's settings description
+    else if (m.type === "float" && window.MXBMenus) window.MXBMenus.float(m.open, m.plugin, m.side);
+    else if (m.type === "update" && window.MXBMenus) window.MXBMenus.update_(m);   // self-update: state / question
+    else if (m.type === "badge" && window.MXBBadge) window.MXBBadge.set(m);   // version badge (Ctrl+V): badge.js   // floating plugin settings window (key / pause menu)
+      } catch (err) { send("log\tJS error: " + err); }
+    });
+    window.onerror = function (msg, src, line) { send("log\tJS error: " + msg + " @" + line); };
+    send("ready");
+    (function () {   // load timing for the log (startup speed)
+      var nv = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      send("log\tpage timing: ready at " + Math.round(performance.now()) + " ms" + (nv ? " (request " + Math.round(nv.requestStart) + ", response " + Math.round(nv.responseEnd) + ")" : ""));
+      window.addEventListener("load", function () {
+        var res = (performance.getEntriesByType("resource") || []).slice(0, 8);
+        send("log\tpage timing: load at " + Math.round(performance.now()) + " ms; slowest: " + res.map(function (r) { return r.name.split("/").pop() + " " + Math.round(r.startTime) + "+" + Math.round(r.duration); }).join(", "));
+      });
+    })();
+  } else {
+    startPreview();
+  }
+})();

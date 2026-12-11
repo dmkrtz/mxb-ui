@@ -1,0 +1,1103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Themes &amp; Attributes - MXB-UI</title><meta name="description" content="Build your own themes by hand: all .mnu attributes, CSS hooks"><link rel="stylesheet" href="style.css?v=afe8c034"></head><body><header class="site-head"><div class="in"><a class="brand" href="index.html"><span class="mark">MX</span>MXB-UI <span class="ver">v1.0.0</span></a><nav class="mainnav"><a href="user.html">Guide</a><a href="plugins.html">Plugin API</a><a href="tracktalk.html">TrackTalk</a><a href="themes.html" class="on">Themes</a><a href="changelog.html">Changelog</a></nav><div class="actions"><a class="btn ghost txt" href="editor/">UI Editor</a><a class="icon" href="https://github.com/dmkrtz/mxb-ui" title="Source on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><a class="btn primary" href="https://github.com/dmkrtz/mxb-ui/releases/latest/download/mxb-htmlui-latest.zip">Download</a></div><details class="menu"><summary aria-label="Menu">&#9776;</summary><div class="panel"><h4>Get started</h4><a href="user.html">User Guide</a><h4>Build</h4><a href="plugins.html">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html">UI Editor</a><a href="themes.html" class="on">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html">Game Analysis</a><a href="developer.html">Technical Reference</a><a href="changelog.html">Changelog</a><div class="row"><a class="btn" href="editor/">UI Editor</a><a class="btn" href="https://github.com/dmkrtz/mxb-ui"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a></div></div></details></div></header><main><div class="docs"><aside class="sidebar"><h4>Get started</h4><a href="user.html">User Guide</a><h4>Build</h4><a href="plugins.html">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html">UI Editor</a><a href="themes.html" class="on">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html">Game Analysis</a><a href="developer.html">Technical Reference</a><a href="changelog.html">Changelog</a></aside><article><div class="crumb">Docs / Build</div><div class="doc-actions"><a class="btn" href="https://github.com/dmkrtz/mxb-ui/blob/main/web/themes/README.md"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> View on GitHub</a><a class="btn" href="mxb-htmlui-themes.md" download>Markdown</a></div><details class="toc-m"><summary>On this page</summary><div class="toc">
+<ul>
+<li><a href="#states-in-css-instead-of-textures">States in CSS instead of textures</a></li>
+<li><a href="#your-own-theme-in-3-steps">Your own theme in 3 steps</a></li>
+<li><a href="#dialogs-layout">Dialogs (layout)</a></li>
+<li><a href="#ui-editor-no-code">UI Editor (no code)</a></li>
+<li><a href="#custom-elements-and-actions">Custom elements and actions</a></li>
+<li><a href="#variants-arrangement-of-the-inner-parts">Variants: arrangement of the inner parts</a></li>
+<li><a href="#own-dialogs-of-the-plugin">Own dialogs of the plugin</a></li>
+<li><a href="#behavior-switches-css-variables-read-by-the-script">Behavior switches (CSS variables read by the script)</a></li>
+<li><a href="#unit-u">Unit --u</a></li>
+<li><a href="#look-themecss">Look (theme.css)</a><ul>
+<li><a href="#sounds">Sounds</a></li>
+<li><a href="#font">Font</a></li>
+<li><a href="#resources-images-and-fonts-of-your-theme">Resources: images and fonts of your theme</a></li>
+<li><a href="#dialog-areas">Dialog areas</a></li>
+<li><a href="#sprites-buttons-bars-sliders-scrollbars">Sprites: buttons, bars, sliders, scrollbars …</a></li>
+<li><a href="#popups-one-look-for-every-small-dialog">Popups (one look for every small dialog)</a></li>
+<li><a href="#tables-lists">Tables (lists)</a></li>
+<li><a href="#text-colors">Text colors</a></li>
+</ul>
+</li>
+<li><a href="#what-the-script-writes-into-a-placeholder">What the script writes into a placeholder</a></li>
+<li><a href="#attribute-reference-every-mnu-setting-as-an-html-attribute">Attribute reference: every .mnu setting as an HTML attribute</a></li>
+<li><a href="#global-parts-uihtml-from-uiui">Global parts: ui.html (from ui.ui)</a></li>
+<li><a href="#for-developers-mnu2html-converting-menu-files-to-html">For developers: mnu2html – converting menu files to HTML</a></li>
+<li><a href="#plugin-settings-window-side-menu-layout-variables">Plugin settings window / side menu: layout variables</a></li>
+<li><a href="#generated-files-themeflatcss-and-manifestjson">Generated files: theme.flat.css and manifest.json</a></li>
+<li><a href="#better-chat-module">Better chat (module)</a></li>
+</ul>
+</div>
+</details><h1 id="themes-for-mxb-ui">Themes for MXB-UI<a class="headerlink" href="#themes-for-mxb-ui" title="Permanent link">#</a></h1>
+<p>The entire interface is HTML and CSS. A <strong>theme is a folder</strong>:</p>
+<pre><code>themes/&lt;name&gt;/
+  theme.css          Look: colors, radii, fonts, spacing (required - folders without it are not listed)
+  theme.json         optional: &quot;extends&quot; (base theme) and the details shown in Settings &gt; Menus
+  preview.png        optional: 16:9 picture shown in Settings &gt; Menus
+  ui.html            global parts from ui.ui: mouse pointer, tooltip, guide box (optional - if missing, &quot;original&quot; is used)
+  dialogs/*.html     Layout: one file per game dialog (optional - missing ones come from &quot;original&quot;)
+</code></pre>
+<p>The game only supplies content and states (texts, values, lists, what is currently active) and receives the clicks.
+<strong>How it looks and where things are placed is decided by the theme alone.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>original/</code></td>
+<td><strong>Pixel-perfect like the game</strong> (graphics and fonts: property of PiBoSo, from <code>ui.pkz</code>). All 132 dialogs, converted 1:1 from the <code>.mnu</code> files by <code>tools/mnu2html.py</code>, look measured against the original. No deviations. <strong>Template for everything.</strong></td>
+</tr>
+<tr>
+<td><code>original-html/</code></td>
+<td><strong>The original look 1:1 in HTML/CSS:</strong> every sprite that only paints a background or changes on mouse over / click (arrows, check boxes, radio buttons, openers, +/-, refresh, replay buttons ...) is plain CSS (SVG masks for the shapes, <code>--state-*</code> colors) - no improvements, no layout changes. Base: <code>original</code>. Generated by <code>tools/make_original_html.py</code>.</td>
+</tr>
+<tr>
+<td><code>original-mxbui/</code></td>
+<td><strong>MXB-UI's own theme:</strong> <code>original-html</code> plus every improvement and widget - stepped sliders with fields, typeable slider values, nicer sliders and scrollbars (proportional knob), shadows under dropdowns, wider name column in the server browser, the Settings with a vertical tab list. Base: <code>original-html</code> (<code>theme.json</code> <code>"extends": "original-html"</code>). Formerly <code>original-improved</code> (that name still works as an alias).</td>
+</tr>
+<tr>
+<td><code>dark/</code></td>
+<td><code>original-mxbui</code> in dark: same layout and shapes, every improvement, a small calm palette (<code>--dk-*</code>), regular font. Uses <code>--game-colors: dark</code> – builds on <code>original-mxbui</code> (<code>theme.json</code> <code>"extends": "original-mxbui"</code>). Brings its own server browser file in which "Refresh" has been moved.</td>
+</tr>
+<tr>
+<td><code>example-variants/</code></td>
+<td>Example: original look, but a different arrangement of the arrows/boxes/scrollbar (only attributes changed).</td>
+</tr>
+<tr>
+<td><code>modern/</code></td>
+<td>Custom modern main menu, otherwise like the original. The main menu is drawn by the script (<code>app.js</code>, <code>renderMainMenu</code>), not by a template - no <code>dialogs/</code> folder; it has a "Classic UI" button.</td>
+</tr>
+<tr>
+<td><code>../base.css</code></td>
+<td>Technical internals (mouse behavior, placeholders). Not for themes.</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> All graphics, fonts and texts of the standard (original) theme come from MX Bikes (ui.pkz) and are the property of PiBoSo. They are shown here only so the editor looks exactly like the game; MXB-UI is an unofficial fan project.</p>
+</blockquote>
+<h2 id="states-in-css-instead-of-textures">States in CSS instead of textures<a class="headerlink" href="#states-in-css-instead-of-textures" title="Permanent link">#</a></h2>
+<p>MX Bikes uses one texture per state (<code>button1</code> normal, <code>button2</code> mouse over, <code>button3</code> pressed). In MXB-UI every
+sprite is just a CSS background, so a state is a color:</p>
+<pre><code class="language-css">:root {
+  --sprite-button1: #3c3c3c;  --sprite-button2: #646464;  --sprite-button3: #b42d2d;   /* normal / mouse over / pressed */
+  --frame-button2: #fff;                                                                /* optional frame per state */
+  --round-button1: calc(6 * var(--u));                                                  /* corner radius */
+}
+</code></pre>
+<p>Theme <code>original-html</code> does this for <strong>all</strong> state sprites and adds shared state colors:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--state-1</code> / <code>--state-2</code> / <code>--state-3</code></td>
+<td>dark controls: normal / mouse over / pressed (arrows, +/-, refresh, check boxes, slider and scroll arrows)</td>
+</tr>
+<tr>
+<td><code>--state-icon</code></td>
+<td>icon color on dark boxes</td>
+</tr>
+<tr>
+<td><code>--state-r1</code> / <code>--state-r2</code> / <code>--state-r3</code></td>
+<td>light controls (race and replay screens): normal / mouse over / pressed</td>
+</tr>
+<tr>
+<td><code>--state-r-icon</code> / <code>--state-r-icon3</code></td>
+<td>icon color on light boxes, normal / pressed</td>
+</tr>
+<tr>
+<td><code>--state-round</code></td>
+<td>corner radius of icon boxes</td>
+</tr>
+<tr>
+<td><code>--icon-&lt;name&gt;</code></td>
+<td>shapes (SVG masks, only the shape counts): <code>tri-l</code>, <code>tri-r</code>, <code>tri-u</code>, <code>tri-d</code>, <code>check</code>, <code>check-on</code>, <code>radio</code>, <code>radio-on</code>, <code>minus</code>, <code>plus</code>, <code>refresh</code>, <code>play</code>, <code>ff</code>, <code>rw</code>, ...</td>
+</tr>
+<tr>
+<td><code>--sort-arrow: triangle</code> + <code>--sort-color</code></td>
+<td>list headers draw the sort arrow themselves instead of <code>sort1/sort2.tga</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Change <code>--state-3</code> once and every pressed arrow, icon button and box follows. In the UI editor, select an element and
+use <strong>States (CSS instead of textures)</strong> in the Element tab: one color per state for every element using these sprites,
+or tick <strong>only this element</strong> to change just this one.</p>
+<h2 id="your-own-theme-in-3-steps">Your own theme in 3 steps<a class="headerlink" href="#your-own-theme-in-3-steps" title="Permanent link">#</a></h2>
+<ol>
+<li>
+<p>Create the folder <code>themes/my-theme/</code> and in it a <code>theme.css</code> whose first line is
+   <code>css
+   @import url("../original/theme.css");</code>
+   This makes everything look like the original to begin with.
+   If the theme should build on MXB-UI's improvements: <code>@import url("../original-mxbui/theme.css");</code> and a file
+   <code>theme.json</code> containing <code>{ "extends": "original-mxbui" }</code> – then missing dialogs and <code>ui.html</code> are looked up there first, then in <code>original</code>.
+<code>theme.json</code> also describes the theme for the game's Settings &gt; Menus: <code>"description"</code>, <code>"author"</code>, <code>"version"</code>, <code>"game"</code>
+(the game version it was made for). A <code>preview.png</code> in the theme folder (16:9, e.g. 640 x 360 - a picture of the main
+menu with your theme) is shown there next to these details. The UI editor writes both (tab "Theme CSS" &gt; Theme info).</p>
+</li>
+<li>
+<p>Change the look: in <code>theme.css</code>, override only what should be different (see below).
+   Change the layout: copy the dialog's file from <code>original/dialogs/</code> to <code>my-theme/dialogs/</code> and edit it.</p>
+</li>
+<li>
+<p>In the game: Settings &gt; Menus, pick <code>my-theme</code>, Apply (or double-click) - the interface reloads at once; while
+   working on it, "Reload interface" there loads your changes. The choice is saved in <code>&lt;game save path&gt;\mxb-ui\settings.ini</code>
+   and overrides <code>theme=</code> in <code>plugins\mxb_htmlui_data\htmlui.ini</code> (that is only the installation's default).
+   Without the game: open <code>index.html?theme=my-theme</code> in the browser. <code>test\Render-Preview.ps1</code> shows a recorded page.</p>
+</li>
+</ol>
+<p>Plugin updates only overwrite the bundled themes. Your own folders are kept. With an update installed in the game
+(<code>%LOCALAPPDATA%\MXBikesHtmlUI\versions\</code>), your own themes are copied over from the installation at game start - a
+theme folder added while the game runs appears after the next start.</p>
+<h2 id="dialogs-layout">Dialogs (layout)<a class="headerlink" href="#dialogs-layout" title="Permanent link">#</a></h2>
+<p>Every page in the game consists of one or more dialogs. The settings, for example, consist of <code>idd_options</code> (tabs,
+Back/Done) and <code>idd_graphic_options</code> (contents of the graphics tab). Which dialogs are currently visible is shown in the
+developer view (<code>devtools=1</code> in <code>htmlui.ini</code>, then F12): <code>&lt;div class="g-dlg" data-name="…" data-template="…"&gt;</code>.</p>
+<p>A dialog file looks like this:</p>
+<pre><code class="language-html">&lt;mx-bitmap item=&quot;ID_BITMAP&quot; style=&quot;--x:10; --y:120; --w:1580; --h:700&quot;&gt;&lt;/mx-bitmap&gt;
+&lt;mx-text   item=&quot;id_drawdist_text&quot; style=&quot;--x:820; --y:290; --w:200; --h:20&quot;&gt;&lt;/mx-text&gt;   &lt;!-- Draw distance: --&gt;
+&lt;mx-slider item=&quot;id_drawdist&quot; style=&quot;--x:820; --y:320; --w:300; --h:20&quot;&gt;&lt;/mx-slider&gt;
+</code></pre>
+<ul>
+<li><code>item="…"</code> connects the placeholder to the game element. The name must stay, everything else is up to you.</li>
+<li>
+<p><code>--x --y --w --h</code> = position and size in <strong>pixels of the 1600 × 900 template</strong>. To move something, just change the numbers.
+  Add the attribute <code>moved</code> and the log will not report a deviation from the game position.</p>
+</li>
+<li>
+<p>Without <code>style</code>, the position reported by the game is used. This is the case for elements that are placed differently in Steam and Standalone.</p>
+</li>
+<li>Order = drawing order: whatever comes further down is drawn on top.</li>
+<li>You may add your own HTML elements: images, texts, frames, groups. Plain elements are decoration; with <code>mx-act</code> / <code>mx-text</code> they can trigger game actions and show live game values (see "Custom elements and actions").</li>
+<li>Free layout instead of fixed pixels: set <code>position: static</code> (or <code>relative</code>), then Flexbox/Grid work as on any web page:
+  ```html
+<br />
+<div style="position:absolute; left:calc(20*var(--u)); top:calc(130*var(--u)); display:flex; gap:calc(10*var(--u))">
+    <mx-button item="id_host"        style="position:relative; width:calc(200*var(--u)); height:calc(30*var(--u))"></mx-button>
+    <mx-button item="id_refreshlist" style="position:relative; width:calc(200*var(--u)); height:calc(30*var(--u))"></mx-button>
+  </div></li>
+</ul>
+<p>```</p>
+<ul>
+<li>
+<p>Placeholders without a matching game element stay invisible. Game elements without a placeholder (e.g. new after a
+  game update) automatically appear at the position from the game. So nothing gets lost.</p>
+</li>
+<li>
+<p>Lists: <code>grow="N"</code> gives column N (starting at 1) the free space up to the scrollbar.</p>
+</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Game element</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mx-button</code></td>
+<td>Button</td>
+</tr>
+<tr>
+<td><code>mx-tab</code></td>
+<td>Tab</td>
+</tr>
+<tr>
+<td><code>mx-checkbox</code>, <code>mx-radio</code></td>
+<td>Checkbox / radio button</td>
+</tr>
+<tr>
+<td><code>mx-spin</code></td>
+<td>Value with left/right arrows</td>
+</tr>
+<tr>
+<td><code>mx-slider</code></td>
+<td>Slider</td>
+</tr>
+<tr>
+<td><code>mx-pull</code></td>
+<td>Dropdown</td>
+</tr>
+<tr>
+<td><code>mx-edit</code></td>
+<td>Input field</td>
+</tr>
+<tr>
+<td><code>mx-list</code></td>
+<td>Table/list (e.g. server list)</td>
+</tr>
+<tr>
+<td><code>mx-text</code></td>
+<td>Text</td>
+</tr>
+<tr>
+<td><code>mx-bitmap</code></td>
+<td>Image or area (dialog areas: class <code>.panel</code>)</td>
+</tr>
+<tr>
+<td><code>mx-darkbox</code></td>
+<td>Darkening</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ui-editor-no-code">UI Editor (no code)<a class="headerlink" href="#ui-editor-no-code" title="Permanent link">#</a></h2>
+<p>Everything on this page can also be done visually: <strong>https://dmkrtz.github.io/mxb-ui/editor/</strong> - pick a recorded game
+page, move/resize elements, edit every attribute, change theme variables, replace/remove game graphics and fonts, add
+your own images, fonts, action buttons and live values, and export the theme as a ZIP (unpack into
+<code>plugins\mxb_htmlui_data\web\themes\</code>, then choose it in Settings &gt; Menus). The original game graphics and fonts are included in the editor.</p>
+<p><strong>Context dialogs:</strong> only the dialog a page is named after is editable; dialogs below/around it (e.g. the pit page under<code>idd_chatswitch</code>) are dimmed and locked. The small "edit" link next to such a dialog in the element list opens it for editing (for this page).</p>
+<p>The full guide to the editor: <a href="editor.html"><code>MXBIKES-HTMLUI-EDITOR.md</code></a> (UI Editor) on the documentation site.
+<strong>Lock</strong> elements with the lock icon in the element list (or right click -&gt; Lock, Ctrl+L): they can no longer be selected or
+moved in the preview. The menu frame placeholder <code>idd_home / ID_PLACEHOLDER</code> is locked by default.
+<strong>Projects:</strong> your work is saved automatically in the browser; <em>Projects</em> saves named projects (Ctrl+S) and downloads a
+<strong>project file</strong> (<code>&lt;name&gt;.mxbui-project.json</code>) - a complete backup with layout, CSS, states, locks, images and fonts that
+you open again with <em>Projects -&gt; Open project file</em>.</p>
+<p><strong>Design / Test</strong> (Ctrl+E): in Test mode the preview works like the game - buttons and tabs navigate along the recorded
+clicks (<code>states/nav.json</code>), check boxes, sliders, dropdowns, lists and input fields change, Esc goes back.
+<strong>History</strong> tab (every step by name, click to jump), <strong>zoom</strong> (Ctrl+wheel, 100% = 1:1, pan with Space+drag or the middle
+mouse button), <strong>Shift+T</strong> toggles the transform handles (Ctrl+T in the editor's Fullscreen mode), the last page is remembered.</p>
+<p><strong>Layer order:</strong> elements later in a dialog file are drawn in front (normal HTML stacking). The editor reorders them for you:
+right click an element (Bring to front / forward, Send backward / to back, Ctrl+] / Ctrl+[ with Shift for front / back),
+the Layer buttons in the inspector, or drag entries in the element list (top of the list = front).</p>
+<h2 id="custom-elements-and-actions">Custom elements and actions<a class="headerlink" href="#custom-elements-and-actions" title="Permanent link">#</a></h2>
+<p>A theme is not limited to the game's elements. Three building blocks:</p>
+<p><strong>1. Own content inside a game element.</strong> Whatever you put inside a placeholder replaces the element's label.
+The element stays the game's element: same action, hover, pressed and disabled state.</p>
+<pre><code class="language-html">&lt;mx-button item=&quot;id_settings&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot;&gt;...&lt;/svg&gt;&lt;/mx-button&gt;   &lt;!-- icon button --&gt;
+&lt;mx-button item=&quot;id_testing&quot;&gt;&lt;img src=&quot;themes/my-theme/img/testing.png&quot; alt=&quot;&quot;&gt;&lt;/mx-button&gt;
+</code></pre>
+<p><strong>2. Own elements that trigger a game action.</strong> Any HTML element with <code>mx-item</code> + <code>mx-act</code> triggers the action on the
+named game element (found in the topmost visible dialog that has it). Actions and values are the same as in the
+protocol (Technical Reference, section 5.1):</p>
+<pre><code class="language-html">&lt;div class=&quot;quick-tile&quot; mx-item=&quot;id_testing&quot; mx-act=&quot;click&quot;&gt;▶ Quick Testing&lt;/div&gt;          &lt;!-- button --&gt;
+&lt;span mx-item=&quot;id_gfx_tab&quot; mx-act=&quot;select&quot;&gt;Graphics&lt;/span&gt;                                 &lt;!-- tab --&gt;
+&lt;i mx-item=&quot;ID_ANTIALIAS&quot; mx-act=&quot;set&quot; mx-value=&quot;2&quot;&gt;AA 2x&lt;/i&gt;                              &lt;!-- slider step --&gt;
+&lt;b mx-item=&quot;id_resolution&quot; mx-act=&quot;inc&quot;&gt;+&lt;/b&gt;                                              &lt;!-- spin --&gt;
+&lt;li mx-item=&quot;ID_SCREENRATIO&quot; mx-act=&quot;pick&quot; mx-value=&quot;2&quot;&gt;16:9&lt;/li&gt;                         &lt;!-- dropdown entry --&gt;
+</code></pre>
+<p>The element gets <code>data-mx-state</code>: <code>ready</code>, <code>off</code> (game element disabled/hidden or dialog blocked – the click does
+nothing, like in the original) or <code>missing</code> (not on this page – hidden by default). Style it in <code>theme.css</code>, e.g.
+<code>.quick-tile[data-mx-state="off"] { opacity: .4; }</code>.</p>
+<p><strong>3. Live values.</strong> <code>&lt;span mx-text="ITEM"&gt;&lt;/span&gt;</code> shows the current text/value of a game element: button/text label,
+selected dropdown entry, spin text, slider step, checkbox <code>1</code>/<code>0</code>. Password fields are never shown.</p>
+<pre><code class="language-html">&lt;h2&gt;Track: &lt;span mx-text=&quot;id_changetrack&quot;&gt;&lt;/span&gt;&lt;/h2&gt;
+</code></pre>
+<p>Example: theme <code>example-variants</code> (gear icon on Settings, "Quick Testing" tile in the main menu, live track name in
+Testing Setup). Scripts (<code>&lt;script&gt;</code>) inside dialog files are not executed.</p>
+<h2 id="variants-arrangement-of-the-inner-parts">Variants: arrangement of the inner parts<a class="headerlink" href="#variants-arrangement-of-the-inner-parts" title="Permanent link">#</a></h2>
+<p>The engine places arrows, the opener button and boxes as <strong>squares of the element's height, one after another</strong>. The HTML does
+the same (Flexbox). Which arrangement is used is set as an attribute on the placeholder. The generator writes the original's values
+into it; changing them is allowed. Without the attribute, the original applies.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Attribute</th>
+<th>Values</th>
+<th>Picture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mx-spin</code></td>
+<td><code>arrows</code></td>
+<td><code>left</code> · <code>split</code> · <code>right</code> · <code>none</code></td>
+<td>◀▶ Text · ◀ Text ▶ · Text ◀▶ · Text</td>
+</tr>
+<tr>
+<td><code>mx-pull</code></td>
+<td><code>arrows</code> (browse without opening)</td>
+<td><code>none</code> · <code>left</code> · <code>split</code> · <code>right</code></td>
+<td>▼ Field · ◀▶ ▼ Field · ◀ ▼ Field ▶ · ▼ Field ◀▶</td>
+</tr>
+<tr>
+<td><code>mx-pull</code></td>
+<td><code>opener</code> (▼)</td>
+<td><code>left</code> · <code>right</code> · <code>none</code></td>
+<td>▼ Field · Field ▼ · Field (clicking the field opens it)</td>
+</tr>
+<tr>
+<td><code>mx-slider</code></td>
+<td><code>arrows</code></td>
+<td><code>ends</code> · <code>left</code> · <code>right</code> · <code>none</code></td>
+<td>◀ Track ▶ · ◀▶ Track · Track ◀▶ · Track</td>
+</tr>
+<tr>
+<td><code>mx-checkbox</code>, <code>mx-radio</code></td>
+<td><code>box</code></td>
+<td><code>left</code> · <code>right</code></td>
+<td>☐ Text · Text ☐</td>
+</tr>
+<tr>
+<td><code>mx-list</code></td>
+<td><code>scrollbar</code></td>
+<td><code>right</code> · <code>left</code> · <code>none</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>mx-list</code></td>
+<td><code>grow</code></td>
+<td>column number (starting at 1)</td>
+<td>this column gets the free space</td>
+</tr>
+<tr>
+<td><code>mx-button</code>, <code>mx-text</code>, <code>mx-tab</code>, <code>mx-spin</code>, <code>mx-pull</code>, <code>mx-edit</code>, <code>mx-checkbox</code></td>
+<td><code>align</code></td>
+<td><code>left</code> · <code>center</code> · <code>right</code></td>
+<td>Text alignment</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-html">&lt;mx-spin  item=&quot;id_resolution&quot;  arrows=&quot;split&quot;  style=&quot;--x:220; --y:160; --w:200; --h:20&quot;&gt;&lt;/mx-spin&gt;
+&lt;mx-pull  item=&quot;id_changetrack&quot; arrows=&quot;right&quot; opener=&quot;right&quot; style=&quot;--x:220; --y:130; --w:600; --h:30&quot;&gt;&lt;/mx-pull&gt;
+&lt;mx-slider item=&quot;ID_ANTIALIAS&quot;  arrows=&quot;right&quot; style=&quot;--x:30; --y:340; --w:300; --h:20&quot;&gt;&lt;/mx-slider&gt;
+&lt;mx-checkbox item=&quot;ID_VSYNC&quot;    box=&quot;right&quot;    style=&quot;--x:20; --y:280; --w:200; --h:20&quot;&gt;&lt;/mx-checkbox&gt;
+</code></pre>
+<p>A complete example is the theme <code>example-variants</code> (only changed attributes in <code>dialogs/</code>).</p>
+<p><strong>What the game decides</strong> (HTML adopts it automatically, cannot be changed via attribute): searchable dropdown
+(search field in the dropdown), dropdown without selection, multi-line input field, password field, read-only, disabled,
+stepped slider (class <code>.stepped</code>, tick marks <code>.ticks</code> hidden in the original), slider without knob (progress bar), list sortable/selectable, header row.
+Visible on the element as classes (<code>.search</code>, <code>.stepped</code>, <code>.progress</code>, <code>.off</code> …) and therefore stylable via CSS.</p>
+<p>In the DOM, the chosen variant is additionally stored as <code>data-arrows</code>, <code>data-opener</code>, <code>data-box</code>, <code>data-scrollbar</code> on the element,
+e.g. for CSS: <code>.w-spin[data-arrows="split"] .spin-text { text-align: center; }</code>.</p>
+<h2 id="own-dialogs-of-the-plugin">Own dialogs of the plugin<a class="headerlink" href="#own-dialogs-of-the-plugin" title="Permanent link">#</a></h2>
+<p><code>idd_mxbui_options</code> ("Menus") and <code>idd_mxbui_plugins</code> ("Plugins", the settings of other plugins) are laid out by the
+plugin: their templates hold only the panel (<code>ID_BITMAP</code>) and the page area (<code>mx_menus_area</code> / <code>mx_plugins_area</code>) -
+move/resize the area, the page is arranged inside it (Plugins: plugin and profile pickers on top, pages left, the
+plugin's rows right, footer buttons and status at the bottom). Older Plugins templates that place every element
+themselves (<code>mx_items_area</code>, <code>mx_footer</code> ...) still work.</p>
+<p>Previews: <code>preview.png</code> (16:9, the Menus page) and <code>preview-1.jpg</code> .. <code>preview-3.jpg</code> (main menu, settings, bike
+selection - the welcome dialog of a new installation). For the shipped themes <code>tools\Make-ThemePreviews.ps1</code> renders them
+from the real interface; an own theme can bring its own pictures with these names.</p>
+<p>The plugin settings window (<code>idd_mxbui_window</code>: F8, the Scene button, the pause menu's "Plugin settings") is the same in the menus and while riding: docked to the right edge or floating (title = move, corner = resize). It has no template - it is built from code and filled by the plugins (API / modules), so themes do not arrange it; it follows the standard dialog look: the theme's panel surface, the Popups variables (<code>--modal-back</code>, <code>--modal-round</code>, <code>--modal-border</code>, <code>--modal-shadow</code>), the standard elements (buttons, tabs, spinners, dropdowns) and the layout variables below.</p>
+<p><code>idd_mxbui_scene</code> is the "Scene" button of the 3D menus (opens the side menu MXB-UI &gt; Scene). It is built like the buttons of the menu it is in: <code>mxs_menu</code> a text button in the main menu's bottom row, right next to the viewer button (<code>ID_HOME</code>, the ring; b_button2 / b_button3), <code>mxs_bikes</code> a text button at the left of the bike selection's bottom bar (b_button2 / b_button3, like "Info"), <code>mxs_viewer</code> the same at the right of the viewer's bottom bar. Only the one of the current menu is shown. Template: <code>dialogs/idd_mxbui_scene.html</code>.</p>
+<p><code>idd_mxbui_nowplaying</code> is the "Now playing" note of the music module (bottom right, at every new song, about 7 s, longer while the mouse is on it): <code>mxn_title</code> (heading with the source), <code>mxn_cover</code> (album picture: Spotify's, YouTube's video picture, an mp3's own picture or the folder's cover.jpg / folder.jpg), <code>mxn_track</code>, <code>mxn_artist</code>, <code>mxn_time</code>, the timeline <code>mxn_seek</code> (the replay page's slider, drag = jump; <code>mxn_bar</code> behind it) and the replay page's icon buttons <code>mxn_prev</code> (rwend), <code>mxn_toggle</code> (play), <code>mxn_next</code> (ffend), and <code>mxn_settings</code> (opens the F8 menu on MXB-UI's page Music) with the plugin's own icon <code>settings-gear</code> (not in the game's ui.pkz: <code>--sprite-settings-gear1/2/3</code> = normal / mouse over / pressed, 56 x 32 like the replay buttons; <code>base.css</code> has a default, a theme may replace it with a colour, gradient or image - <code>original-html</code> draws it as a mask like its other icons). Template: <code>dialogs/idd_mxbui_nowplaying.html</code> - move or restyle it like any other dialog.</p>
+<p>Besides the game's dialogs there are the plugin's own: <code>idd_mxbui_options</code> is the "Menus" page in the game's Settings:
+theme table and details (<code>mx_theme_*</code>), <code>mx_apply</code>, <code>mx_reload</code>, <code>mx_classic</code>, the Updates section (<code>mx_upd_head</code>,
+<code>mx_upd_installed</code>, <code>mx_upd_status</code>, <code>mx_upd_notes</code>, <code>mx_upd_check</code>, <code>mx_upd_mode</code>, <code>mx_upd_install</code> - all always in
+the template, hidden while not needed) and the Controller section (<code>mx_pad_head</code>, <code>mx_osk_on</code>, <code>mx_osk_layout</code>,
+<code>mx_osk_note</code>, <code>mx_pad_test_note</code>, <code>mx_pad_guide_note</code>). It has a template like any game dialog -
+<code>themes/original/dialogs/idd_mxbui_options.html</code> - copy it into your theme's <code>dialogs/</code> to move or restyle its elements,
+or edit the page "Settings - idd_mxbui_options" in the UI editor. The tabs "Menus" and "Plugins" are items of the
+game's settings dialog <code>idd_options</code> (<code>mx_menus_tab</code>, <code>mx_plugins_tab</code>): place them in your <code>idd_options.html</code> like the
+game's tabs (<code>&lt;mx-tab item="mx_menus_tab" ...&gt;</code> - the generated templates put them right after the last game tab);
+without a placeholder they continue the game's row. Extra classes: <code>.mx-own-tab</code> plus <code>.mx-menus-tab</code> /
+<code>.mx-plugins-tab</code>. The panel behind the pause menu button is <code>.g-dlg.mx-pause</code>.</p>
+<p><code>idd_mxbui_update</code> (handle <code>0x7f00a004</code>) is the update question (<code>mx_upd_pinstall</code>, <code>mx_upd_plater</code>, <code>mx_upd_pskip</code>).
+Like every own popup it is built by the popup module (<code>popup.js</code>) from the parts of the game's own popups (sprite
+<code>dialog600x200.tga</code>, <code>button1..3.tga</code> / <code>b_button2..3.tga</code>, the game's fonts and colours: <code>mx_pop_dim</code>, <code>mx_pop_box</code>,
+<code>mx_pop_title</code>, <code>mx_pop_line1..4</code>, <code>mx_pop_bar</code>), so it looks like the game's "Exit?" / error popups in every theme
+without extra work. It has no template; to restyle all own popups at once use the class <code>.g-dlg.mx-popup</code>.</p>
+<p>The templates <code>original/dialogs/idd_mxbui_*.html</code> (from <code>tools/own_dialogs.js</code>) and the vertical settings of
+<code>original-mxbui/dialogs/</code> (from <code>tools/vertical_settings.js</code>) are generated again on every build - hand edits there are
+overwritten. Change them in your own theme's <code>dialogs/</code> instead.</p>
+<h2 id="behavior-switches-css-variables-read-by-the-script">Behavior switches (CSS variables read by the script)<a class="headerlink" href="#behavior-switches-css-variables-read-by-the-script" title="Permanent link">#</a></h2>
+<p>Texts with their own background color (heading bars, info lines) carry the class <code>.w-text.has-back</code>, so a theme can
+style them as a group. In the browser preview and the UI editor a photo of the main menu scene (<code>web/preview/menu-bg.jpg</code>)
+is shown behind the home pages - in the game the real 3D scene is there.</p>
+<p><strong>Slider value input</strong> (<code>original-mxbui</code> and everything based on it): <code>.w-slider { --slider-input: value; }</code> turns the
+text that shows a slider's value ("50%", "1.0x", "90") into an input. Click it, type a number, Enter - the slider moves;
+moving the slider updates the text (two-way). Arrow up/down = one step, Esc = cancel. Only the number is typed: prefix and
+unit ("%", "x", " sec") stay fixed in the same element. Look: <code>.w-text.value-input</code> (clickable value), <code>.w-text .value-edit</code>
+(the field: <code>input</code> = number, <code>.unit</code> / <code>.pre</code> = fixed parts), font via <code>--value-font</code>.
+The game only knows slider steps; which number a step shows is learned from the game's own texts (start data
+<code>web/sliders.js</code> from <code>tools/slider_map.py</code>, plus everything seen while playing). Per slider in a template:
+<code>value-text="ID_..."</code> = which text shows the value, <code>value-input="off"</code> = no input for this slider. Theme <code>original</code>
+does not set the switch - it stays exactly like the game.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>on</th>
+<th>Values</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--slider-steps</code></td>
+<td><code>.w-slider</code></td>
+<td><em>(empty)</em> = original, <code>fields</code></td>
+<td><code>fields</code>: stepped sliders (up to 11 steps) are divided into fields, the knob fills one field, a click selects the field under the mouse</td>
+</tr>
+<tr>
+<td><code>--scroll-knob</code></td>
+<td><code>.w-list .scrollbar</code></td>
+<td><em>(empty)</em> = original (fixed knob <code>sb.knob</code>), <code>proportional</code></td>
+<td><code>proportional</code>: knob as long as the visible portion of the list (at least the knob's <code>min-height</code>)</td>
+</tr>
+<tr>
+<td><code>--game-colors</code></td>
+<td><code>:root</code></td>
+<td><em>(empty)</em> = original, <code>dark</code></td>
+<td><code>dark</code>: the game's own colors are converted - light surfaces (bars, boxes the game colors light gray) -&gt; <code>--scheme-back</code>, gray/black texts -&gt; <code>--scheme-text</code>, signal colors (red, green ...) keep their hue and get lighter. One palette instead of many shades</td>
+</tr>
+<tr>
+<td><code>--scheme-back</code> / <code>--scheme-text</code></td>
+<td><code>:root</code></td>
+<td>color</td>
+<td>target colors for <code>--game-colors: dark</code></td>
+</tr>
+<tr>
+<td><code>--nav-ring</code> / <code>--nav-ring-glow</code></td>
+<td><code>:root</code></td>
+<td>color</td>
+<td>keyboard/gamepad focus ring (<code>.nav-focus</code>, <code>.drop .opt.nav-opt</code>, focused on-screen key; default yellow)</td>
+</tr>
+<tr>
+<td><code>--nav-edit-ring</code> / <code>--nav-edit-glow</code></td>
+<td><code>:root</code></td>
+<td>color</td>
+<td>focus ring of a slider in edit mode (<code>.nav-focus.nav-edit</code>: A / Enter on a slider, then left/right change the value; default green)</td>
+</tr>
+<tr>
+<td><code>--pad-banner-back</code> / <code>--pad-banner-text</code></td>
+<td><code>:root</code></td>
+<td>color</td>
+<td>banner of our own layer at the top: "Controller: Xbox button = cancel" while the game waits for a control to assign (<code>#pad-hint</code>, text <code>htmlui.pad_cancel_binding</code> in <code>web\lang\&lt;language&gt;.json</code>)</td>
+</tr>
+<tr>
+<td><code>--osk-font</code></td>
+<td><code>:root</code></td>
+<td>font family</td>
+<td>font of the on-screen keyboard (default: game font <code>main</code>)</td>
+</tr>
+<tr>
+<td><code>--frame-width</code></td>
+<td>element</td>
+<td>length</td>
+<td>frame width used for the focus look of buttons (default 0)</td>
+</tr>
+<tr>
+<td><code>--slider-input</code></td>
+<td><code>.w-slider</code></td>
+<td><em>(empty)</em> = original, <code>value</code></td>
+<td><code>value</code>: the text showing the slider's value becomes an input (number only, unit fixed), two-way with the slider (see above)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="unit-u">Unit <code>--u</code><a class="headerlink" href="#unit-u" title="Permanent link">#</a></h2>
+<p><code>1 --u</code> = <strong>1 pixel of the original template (1600 × 900)</strong>. At Full HD that is 1.2 px, at 4K 2.4 px. Everything scales along.</p>
+<h2 id="look-themecss">Look (<code>theme.css</code>)<a class="headerlink" href="#look-themecss" title="Permanent link">#</a></h2>
+<h3 id="sounds">Sounds<a class="headerlink" href="#sounds" title="Permanent link">#</a></h3>
+<p>The menus play the game's own sounds (button over / click, tab, checkbox, radio, dropdown, slider) with the game's UI
+volume. A theme can mute them: <code>:root { --ui-sounds: off; }</code>.</p>
+<h3 id="font">Font<a class="headerlink" href="#font" title="Permanent link">#</a></h3>
+<p>The game fonts (<code>main</code>, <code>chat</code>, <code>data</code>) are drawn as <strong>vector fonts</strong> (<code>img\fonts\&lt;name&gt;.otf</code>): traced from the game's
+<code>.fnt</code> atlases with the same metrics, sharp at every size. Without the <code>.otf</code> the atlas is used (bitmap, scaled).
+Typing fields use the same font as the text they show otherwise: input fields, the search field of an opened dropdown
+and the chat history (only with <code>--game-font: off</code> / <code>--ui-font</code> they use the theme's font).</p>
+<pre><code class="language-css">:root {
+  --game-font: off;                          /* original bitmap font off */
+  --ui-font: &quot;Segoe UI&quot;, Arial, sans-serif;  /* use this instead */
+  --text-valign: center;                     /* texts in their element: top | center | bottom (default: the game's offset) */
+  --button-valign: center;                   /* the same for buttons only */
+  --text-edge: 18%;                          /* top / bottom: space to the edge */
+  --button-pad-x: 16;                        /* button texts: at least this far from the edge (template px) */
+}
+</code></pre>
+<p>The game's text offsets are made for its pixel font; with another font they sit too high. <code>--text-valign</code> places the
+letters themselves with plain CSS (<code>text-box: trim-both cap alphabetic</code> trims the text box to the capital letters and
+the baseline), so "center" is the real middle for every font. A text taller than its element (main menu) keeps the
+game's offset.</p>
+<p>Replace only one game font (<code>main</code>, <code>chat</code> or <code>data</code> – tooltip/guide box) with your own font file:</p>
+<pre><code class="language-css">@font-face { font-family: &quot;My Font&quot;; src: url(&quot;/themes/my-theme/fonts/myfont.woff2&quot;); }
+:root {
+  --font-main: &quot;My Font&quot;;        /* replaces main.fnt; --font-chat, --font-data likewise */
+  --font-main-weight: 700;       /* optional, default 400 */
+}
+</code></pre>
+<p>Any TTF, OTF, WOFF or WOFF2 works this way. A bitmap font in the game's <code>.fnt</code> format: convert it once with
+<code>tools\fnt2otf.py</code> (Python 3 with <code>pip install fonttools potracer pillow</code>), then use the <code>.otf</code> as above:
+<code>python fnt2otf.py fonts\myfont.fnt fonts\myfont.otf</code> (same metrics as the <code>.fnt</code>, the italic overhang included).</p>
+<h3 id="resources-images-and-fonts-of-your-theme">Resources: images and fonts of your theme<a class="headerlink" href="#resources-images-and-fonts-of-your-theme" title="Permanent link">#</a></h3>
+<p>Put your files into the theme folder (<code>img\</code>, <code>fonts\</code>) and reference them with absolute paths from the web root,
+e.g. <code>url("/themes/my-theme/img/check.png")</code> – then they work in the game regardless of where the CSS is declared.</p>
+<ul>
+<li><strong>Replace a game graphic:</strong> <code>--sprite-&lt;name&gt;: url("/themes/my-theme/img/&lt;file&gt;") center / 100% 100% no-repeat;</code></li>
+<li><strong>Remove a game graphic:</strong> <code>--sprite-&lt;name&gt;: transparent;</code></li>
+<li><strong>Own images in elements:</strong> <code>&lt;img mx-free src="/themes/my-theme/img/logo.png" style="--x:20; --y:20; --w:200; --h:80"&gt;</code></li>
+</ul>
+<p>The UI editor does all of this in its <em>Resources</em> tab (sprites with preview, game fonts, own files) and writes the files
+and paths into the exported theme.</p>
+<h3 id="dialog-areas">Dialog areas<a class="headerlink" href="#dialog-areas" title="Permanent link">#</a></h3>
+<pre><code class="language-css">:root { --panel-back: rgba(22, 24, 30, .92); --panel-round: calc(16 * var(--u)); }
+</code></pre>
+<h3 id="sprites-buttons-bars-sliders-scrollbars">Sprites: buttons, bars, sliders, scrollbars …<a class="headerlink" href="#sprites-buttons-bars-sliders-scrollbars" title="Permanent link">#</a></h3>
+<p>The game names a <em>sprite</em> for every area, e.g. <code>button1</code> (button normal), <code>button2</code> (mouse over), <code>button3</code> (pressed).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+<th>without entry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--sprite-&lt;name&gt;</code></td>
+<td>Background: color, gradient or image</td>
+<td>Original graphic <code>img/ui/&lt;name&gt;.png</code></td>
+</tr>
+<tr>
+<td><code>--round-&lt;name&gt;</code></td>
+<td>Corner radius</td>
+<td>square</td>
+</tr>
+<tr>
+<td><code>--frame-&lt;name&gt;</code></td>
+<td>Border color</td>
+<td>no border</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-css">:root {
+  --sprite-button1: #2c2f38;  --sprite-button2: #ff7a1a;  --round-button1: calc(14 * var(--u));
+  --sprite-slider_box: #ff7a1a;   /* slider knob (sprite1) */
+  --sprite-slider: #3a3e48;       /* slider track (sprite2) */
+}
+</code></pre>
+<p>All sprites are listed in <code>original/theme.css</code>, section "Sprites". On the element, the sprite appears as <code>data-sprite="…"</code>.</p>
+<h3 id="popups-one-look-for-every-small-dialog">Popups (one look for every small dialog)<a class="headerlink" href="#popups-one-look-for-every-small-dialog" title="Permanent link">#</a></h3>
+<p>Every small dialog - the game's popups (exit, errors, "Delete?", "Overwrite?", "Keep resolution?", "Press a key",
+login, server password, edit profile, "Connecting / Syncing", leave race/testing ... 25 in all) and the plugin's own
+(update question and future messages) - is built from <strong>one</strong> popup look of the theme instead of the game positions.
+Design it once and all popups follow ("modals": the UI editor's Modal Designer). Which dialogs count: exactly one dialog box
+with at least one button and one text/field inside, and inside only texts, buttons, input fields, dropdowns, spinners, sliders,
+check boxes, radios, lists, bars and pictures; size 400..640 x 140..320 anywhere, or up to 640 x 620 in the middle of the
+screen (server info, profile, save / export / notes). Page panels stay pages. Element styles for all modals at once:
+<code>.g-dlg.mx-popup .w-button { ... }</code> (the editor writes this for "Only in modals").</p>
+<p>Like a SweetAlert call, each popup is a configuration that fills one container: title (top line), message lines,
+form rows (label + input field / dropdown / value, like "Password:" or "Race number:"), buttons (one: centred without
+bar; several: in the button bar). The box is at least the standard size and grows with its content: width up to
+<code>--modal-max-w</code>, then long text wraps and the box gets taller. What lies outside the box (page title, logo, background)
+stays where the game puts it. Clicks, keyboard and gamepad still go to the game's elements.</p>
+<p>Sizes: the theme gives the <strong>standard</strong> (<code>--modal-min-w</code>, <code>--modal-min-h</code>, <code>--modal-max-w</code>). A game popup with a bigger box
+(600 x 300: password, login, profile) is called with that size relative to the standard (here: 1.5 x the standard
+height). Own popups can be called with their own size (<code>width</code>, <code>minWidth</code>, <code>maxWidth</code>, <code>minHeight</code>, e.g. narrower
+input popups). A theme can also give single popups other values: <code>.mx-popup[data-name="idd_wait_control"] { --modal-min-w: 450; }</code>.</p>
+<p>Variables (sizes in template pixels, colours as CSS; unset = the game's popup). Named <code>--modal-*</code> since 0.9.59 - the older <code>--pop-*</code> names still work:</p>
+<pre><code class="language-css">.mx-popup {
+  --modal-min-w: 600; --modal-min-h: 200; --modal-max-w: 800;    /* box size */
+  --modal-pad: 10; --modal-gap: 10; --modal-line-gap: 5;          /* inner spacing, title -&gt; text, between lines */
+  --modal-col-gap: 10;                                        /* form rows: label -&gt; field */
+  --modal-back: #2a2d35; --modal-round: 12px; --modal-border: 1px solid #444; --modal-shadow: 0 8px 30px #000a;
+  --modal-title-color: #fff; --modal-text-color: #ccc;          /* unset: the game's colours (through the theme's text colours) */
+  --modal-bar-back: #0008; --modal-bar-round: 6px;              /* button row (unset: the game's dark bar) */
+  --modal-single-back: none;                                  /* button row with only one button */
+  --modal-button-w: 160; --modal-button-h: 30; --modal-button-gap: 10;
+  --modal-button-align: center;                               /* button text centred (unset: like the game, left / right) */
+}
+</code></pre>
+<p>Without <code>--modal-back</code> / <code>--modal-round</code> the box uses the theme's dialog surface (<code>--panel-back</code>, <code>--panel-round</code>); the
+buttons use their sprites (<code>--sprite-b_button2/3</code>, <code>--sprite-button1..3</code>) like everywhere. For more than variables:
+the structure is <code>themes/original/popup.html</code> (areas <code>mx-slot="box|title|text|buttons"</code>) - copy it as
+<code>themes/&lt;name&gt;/popup.html</code> and change it; CSS hooks: <code>.g-dlg.mx-popup.pop-mode</code>, <code>.pop-box</code>, <code>.pop-title</code>, <code>.pop-text</code>,
+<code>.pop-buttons</code> (<code>.single</code>), <code>.pop-row</code> (form row), <code>.pop-label</code>, <code>.pop-field</code>, <code>.pop-line</code>, <code>.pop-outside</code>, the elements inside as usual (<code>.w-text</code>, <code>.w-button</code>, <code>[data-item]</code>). A theme
+that ships its own <code>dialogs/&lt;dialog&gt;.html</code> for a popup dialog gets exactly that dialog at its own positions instead.</p>
+<h3 id="tables-lists">Tables (lists)<a class="headerlink" href="#tables-lists" title="Permanent link">#</a></h3>
+<p>One standard for every table - the game's (server browser, profiles, replays ...) and the plugin's own (Plugins page,
+theme list): set it once on <code>.w-list</code>, and change single tables where needed. Without values from the theme a table
+shows the game's colours; the plugin's own tables use the same standard as the game's tables (text dark grey,
+selected row red, row under the mouse black, light background, grey header - <code>web/table.js</code>).</p>
+<pre><code class="language-css">/* standard for all tables */
+.w-list { --list-back: #1c1f26; --list-head-back: #101217; --list-text: #d0d2d8;
+          --list-text-selected: #ff7a1a; --list-text-hover: #fff; --list-head-text: #fff; --list-head-text-hover: #ff7a1a;
+          --list-sel-bold: 0; }                 /* 1 = selected row also bold (off by default: hard on the eyes) */
+/* one table differently: by element or by dialog */
+.w-list[data-item=&quot;id_sessionlist&quot;] { --list-text-selected: #3cf; }
+.g-dlg[data-name=&quot;idd_mxbui_plugins&quot; i] .w-list { --list-back: #222; }
+</code></pre>
+<h3 id="text-colors">Text colors<a class="headerlink" href="#text-colors" title="Permanent link">#</a></h3>
+<p>Every label uses <code>--text</code>. If not set, this is the color from the game (<code>--text1</code>).</p>
+<pre><code class="language-css">.w-text { --text: #e8e8ea; }
+.w-button:hover { --text: #000; }
+</code></pre>
+<h2 id="what-the-script-writes-into-a-placeholder">What the script writes into a placeholder<a class="headerlink" href="#what-the-script-writes-into-a-placeholder" title="Permanent link">#</a></h2>
+<pre><code>&lt;mx-slider item=&quot;id_drawdist&quot; class=&quot;bound&quot;&gt;
+  &lt;div class=&quot;w-slider g-item fill stepped&quot; data-item=&quot;id_drawdist&quot;&gt;
+    &lt;div class=&quot;track&quot; data-sprite=&quot;slider&quot;&gt; &lt;div class=&quot;ticks&quot;&gt;&lt;i&gt;&lt;/i&gt;…&lt;/div&gt; &lt;div class=&quot;knob&quot; data-sprite=&quot;slider_box&quot;&gt;&lt;/div&gt; &lt;/div&gt;
+    &lt;div class=&quot;sub-btn b1&quot;&gt;&lt;/div&gt; &lt;div class=&quot;sub-btn b2&quot;&gt;&lt;/div&gt;
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Element</th>
+<th>States</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.w-button</code></td>
+<td>Button</td>
+<td><code>:hover</code>, <code>.on</code>, <code>[disabled]</code>, <code>.nav-focus</code> (keyboard/gamepad)</td>
+</tr>
+<tr>
+<td><code>.w-tab</code></td>
+<td>Tab</td>
+<td><code>.active</code></td>
+</tr>
+<tr>
+<td><code>.w-check</code> / <code>.w-check.w-radio</code></td>
+<td>Checkbox / radio button (radio carries both classes), box = <code>.box</code></td>
+<td><code>.checked</code></td>
+</tr>
+<tr>
+<td><code>.w-spin</code></td>
+<td>Text <code>.spin-text</code>, arrows <code>.sub-btn.b1/.b2</code></td>
+<td><code>.off</code></td>
+</tr>
+<tr>
+<td><code>.w-slider</code></td>
+<td><code>.track</code> &gt; <code>.knob</code>, <code>.ticks i</code>, arrows <code>.sub-btn</code></td>
+<td><code>.stepped</code>, <code>.vertical</code>, <code>.off</code>, <code>.progress</code> (without track sprite, e.g. replay timeline)</td>
+</tr>
+<tr>
+<td><code>.w-edit</code></td>
+<td><code>input</code>/<code>textarea</code>; history (chat) <code>.log</code> with <code>.log-lines .line</code></td>
+<td><code>:focus</code></td>
+</tr>
+<tr>
+<td><code>.w-pull</code></td>
+<td><code>.value</code>, <code>.arrow</code>; dropdown <code>.drop &gt; .opt</code>; search hint <code>.pull-hint</code> (opened with the gamepad)</td>
+<td><code>.search</code>, <code>.searching</code>, <code>.off</code>, <code>.opt.sel</code></td>
+</tr>
+<tr>
+<td><code>.w-list</code></td>
+<td>Canvas + <code>.scrollbar</code> &gt; <code>.up</code>, <code>.track</code> &gt; <code>.knob</code>, <code>.down</code></td>
+<td><code>.off</code>, <code>.scrollbar.inactive</code>, <code>.scrollbar.drag</code></td>
+</tr>
+<tr>
+<td><code>.w-text</code>, <code>.w-bitmap</code>, <code>.w-dark</code></td>
+<td>Text (<code>.has-back</code>), image/area (<code>.panel</code>, <code>.native</code>, <code>.w-image</code> = theme preview on the Menus page), darkening</td>
+<td></td>
+</tr>
+<tr>
+<td><code>.w-monitor</code></td>
+<td>Input display: <code>.mon-lean</code>, <code>.mon-bar.throttle/.brake/.rearbrake/.clutch</code>, <code>.mon-pad</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>.w-bitmap.custom</code></td>
+<td>Drawn by the game (key displays, gearbox diagram, tire wear, replay telemetry): <code>svg.draw</code> with <code>.fill</code> (area), <code>.frame</code> (border) and <code>.line</code> (line), <code>.draw-text .txt</code> (label); color in each case <code>--fill</code></td>
+<td><code>.active</code> (something is currently drawn)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Outside the elements: on-screen keyboard <code>#osk</code> (<code>.osk-title</code>, <code>.osk-text</code>, <code>.osk-caret</code>, <code>.osk-row</code>, <code>.osk-key</code>,
+<code>.osk-focus</code>, <code>.osk-on</code>, <code>.osk-lock</code>, <code>.osk-done</code>, <code>.osk-help</code>), banner <code>#pad-hint</code> (cancel "assign a control" with the Xbox button). Classes on
+<code>body</code>: <code>nav-mode</code> (keyboard/gamepad in use), <code>osk-open</code>, <code>mx-menus-open</code> (Menus/Plugins page shown), <code>mx-floating</code>
+(floating plugin window). The version badge is fixed on purpose and cannot be styled.</p>
+<p>Values from the game are available as variables on the element and can be <strong>read, but not overridden</strong>:
+<code>--text1/2/3</code>, <code>--back</code>, <code>--bg1/2/3</code>, <code>--round</code>, <code>--frame1/2/3</code>, <code>--hpx</code>. To change them, set the actual property
+(<code>background</code>, <code>color</code> …) or the theme variables (<code>--text</code>, <code>--sprite-*</code>, <code>--list-*</code>).</p>
+<h2 id="attribute-reference-every-mnu-setting-as-an-html-attribute">Attribute reference: every <code>.mnu</code> setting as an HTML attribute<a class="headerlink" href="#attribute-reference-every-mnu-setting-as-an-html-attribute" title="Permanent link">#</a></h2>
+<p>The original templates are a 1:1 conversion of the PiBoSo menu files (<code>ui.pkz</code>, <code>*.mnu</code>). Every setting there that
+determines the look is available as an attribute on the placeholder and can be changed the same way in your own theme.
+Rules:</p>
+<ul>
+<li><strong>Dimensions</strong> in template units (1 = 1 px of the 1600×900 template, see <code>--u</code>). Position/size of the element: <code>style="--x;--y;--w;--h"</code> (= <code>rect</code> in the <code>.mnu</code>).</li>
+<li><strong>Colors</strong> as <code>#rrggbb</code> or <code>#rrggbbaa</code> (the <code>.mnu</code> writes <code>color A B G R</code>, which is converted).</li>
+<li><strong>Sprites</strong> by name without extension (<code>check1</code> → <code>img/ui/check1.png</code>). Multiple states separated by spaces: <code>normal hover pressed</code>.</li>
+<li>
+<p><strong>Precedence:</strong> template attribute &gt; value from the game. But if the game changes a value at runtime (e.g. a text color for
+  "selected" or a disabled element), the game's change wins — so the logic always stays original.</p>
+</li>
+<li>
+<p>If an attribute is missing, the value from the game or from <code>theme.css</code> applies.</p>
+</li>
+</ul>
+<p><strong>For all types with text</strong> (<code>.mnu</code> block <code>text { … }</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th><code>.mnu</code></th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>font</code></td>
+<td><code>font</code> (without <code>.fnt</code>)</td>
+<td><code>main</code></td>
+</tr>
+<tr>
+<td><code>font-size</code></td>
+<td><code>fontsize</code></td>
+<td><code>20</code></td>
+</tr>
+<tr>
+<td><code>text-pos</code></td>
+<td><code>pos x y</code> (text offset within the element)</td>
+<td><code>25 0</code></td>
+</tr>
+<tr>
+<td><code>align</code></td>
+<td><code>align</code></td>
+<td><code>left</code> / <code>center</code> / <code>right</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Per type:</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Attribute</th>
+<th><code>.mnu</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mx-button</code></td>
+<td><code>sprite1/2/3</code></td>
+<td><code>button { sprite1..3 }</code></td>
+<td>Graphic normal / mouse over / pressed</td>
+</tr>
+<tr>
+<td></td>
+<td><code>color1/2/3</code></td>
+<td><code>color1..3</code></td>
+<td>Text color normal / mouse over / pressed</td>
+</tr>
+<tr>
+<td><code>mx-tab</code></td>
+<td><code>sprite1/2</code>, <code>color1/2</code></td>
+<td><code>sprite1/2</code>, <code>color1/2</code></td>
+<td>inactive / active</td>
+</tr>
+<tr>
+<td></td>
+<td><code>group</code></td>
+<td><code>group</code></td>
+<td>Tab group</td>
+</tr>
+<tr>
+<td><code>mx-checkbox</code>, <code>mx-radio</code></td>
+<td><code>sprite1/2</code></td>
+<td><code>sprite1/2</code></td>
+<td>Box empty / checked</td>
+</tr>
+<tr>
+<td></td>
+<td><code>box-pos</code>, <code>box-size</code></td>
+<td><code>spriteposx/y</code>, <code>spritesizex/y</code></td>
+<td>Position and size of the box within the element</td>
+</tr>
+<tr>
+<td></td>
+<td><code>box</code></td>
+<td>(derived from <code>box-pos</code>)</td>
+<td>Box <code>left</code> / <code>right</code> of the text</td>
+</tr>
+<tr>
+<td></td>
+<td><code>color</code>, <code>group</code></td>
+<td><code>color</code>, <code>group</code></td>
+<td>Text color, selection group (radio)</td>
+</tr>
+<tr>
+<td><code>mx-spin</code></td>
+<td><code>arrows</code></td>
+<td><code>spin { type }</code></td>
+<td><code>left</code> (both arrows on the left), <code>split</code> (left + right), <code>right</code>, <code>none</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>arrow-left</code>, <code>arrow-right</code></td>
+<td><code>spin { button1/2 }</code></td>
+<td>Arrow graphics (3 states)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>color</code></td>
+<td><code>color</code></td>
+<td>Text color</td>
+</tr>
+<tr>
+<td><code>mx-slider</code></td>
+<td><code>knob</code>, <code>track</code>, <code>knob-size</code></td>
+<td><code>slider { sprite1, sprite2, size }</code></td>
+<td>Knob (sprite1), track (sprite2), knob size</td>
+</tr>
+<tr>
+<td></td>
+<td><code>arrow-left</code>, <code>arrow-right</code></td>
+<td><code>slider { button0/1 }</code></td>
+<td>Arrows</td>
+</tr>
+<tr>
+<td></td>
+<td><code>arrows</code></td>
+<td></td>
+<td><code>ends</code> (left + right), <code>left</code>, <code>right</code>, <code>none</code></td>
+</tr>
+<tr>
+<td><code>mx-pull</code> (selection list)</td>
+<td><code>opener-sprite</code></td>
+<td><code>sprite1/2</code></td>
+<td>▼ button normal / mouse over</td>
+</tr>
+<tr>
+<td></td>
+<td><code>opener</code></td>
+<td></td>
+<td>▼ <code>left</code> / <code>right</code> / <code>none</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>arrows</code>, <code>arrow-left/right</code></td>
+<td><code>spin { … }</code></td>
+<td>additional ◀▶ (<code>none</code>/<code>left</code>/<code>split</code>/<code>right</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>rows</code>, <code>row-height</code>, <code>drop-width</code></td>
+<td><code>visiblerows</code>, <code>spacing</code>, <code>pullwidth</code></td>
+<td>Dropdown: visible rows, row height, width</td>
+</tr>
+<tr>
+<td></td>
+<td><code>color</code>, <code>back</code></td>
+<td><code>textcolor</code>, <code>backcolor</code></td>
+<td>Value field</td>
+</tr>
+<tr>
+<td></td>
+<td><code>drop-back</code>, <code>drop-color1/2</code></td>
+<td><code>pullbackcolor</code>, <code>pulltextcolor1/2</code></td>
+<td>Dropdown: background, text, text selected</td>
+</tr>
+<tr>
+<td></td>
+<td><code>search-back</code>, <code>search-color1/2</code></td>
+<td><code>editbox { … }</code> with <code>search 1</code></td>
+<td>Search field of the searchable list</td>
+</tr>
+<tr>
+<td><code>mx-edit</code></td>
+<td><code>back</code>, <code>color1/2</code></td>
+<td><code>editbox { backcolor, color1/2 }</code></td>
+<td>Background, text, cursor/selection</td>
+</tr>
+<tr>
+<td></td>
+<td><code>line-height</code></td>
+<td><code>editbox { spacing }</code></td>
+<td>Line spacing (multi-line, e.g. chat)</td>
+</tr>
+<tr>
+<td><code>mx-list</code></td>
+<td><code>columns</code></td>
+<td><code>columnsize0..n</code></td>
+<td>Column widths</td>
+</tr>
+<tr>
+<td></td>
+<td><code>headers</code>, <code>column-types</code></td>
+<td><code>columntextid0..n</code>, <code>columntype0..n</code></td>
+<td>Column titles (<code>-</code> = none), column type (bit 1 = without background)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>row-height</code>, <code>fit</code></td>
+<td><code>spacing</code>, <code>autosizeback</code></td>
+<td>Row height; <code>fit="1"</code> = background only as tall as the rows</td>
+</tr>
+<tr>
+<td></td>
+<td><code>back</code>, <code>color1/2/3</code></td>
+<td><code>backcolor</code>, <code>color1..3</code></td>
+<td>Background, text normal / mouse over / selected</td>
+</tr>
+<tr>
+<td></td>
+<td><code>head-height</code>, <code>head-back</code>, <code>head-color1/2/3</code>, <code>head-font</code>, <code>head-font-size</code>, <code>head-text-pos</code></td>
+<td><code>sortbar…</code></td>
+<td>Header row (sort bar)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sort-sprites</code></td>
+<td><code>sortsprite1/2</code></td>
+<td>Sort arrow ascending / descending</td>
+</tr>
+<tr>
+<td></td>
+<td><code>scrollbar</code>, <code>scroll-track</code>, <code>scroll-knob</code>, <code>arrow-up/down</code></td>
+<td><code>slider { … }</code></td>
+<td>Scrollbar <code>right</code>/<code>left</code>/<code>none</code> and its graphics</td>
+</tr>
+<tr>
+<td></td>
+<td><code>grow</code></td>
+<td>(not in the .mnu)</td>
+<td><code>N</code> = column N gets the free space up to the scrollbar (only in custom themes, e.g. <code>original-mxbui</code>)</td>
+</tr>
+<tr>
+<td><code>mx-text</code></td>
+<td><code>color</code>, <code>back</code></td>
+<td><code>color</code>, <code>backcolor</code></td>
+<td>Text color, background</td>
+</tr>
+<tr>
+<td><code>mx-bitmap</code></td>
+<td><code>sprite</code></td>
+<td><code>sprite</code></td>
+<td>Image</td>
+</tr>
+<tr>
+<td><code>mx-darkbox</code></td>
+<td><code>color</code></td>
+<td><code>color</code></td>
+<td>Color of the darkening</td>
+</tr>
+<tr>
+<td>all</td>
+<td><code>tooltip</code>, <code>guide</code></td>
+<td><code>tooltip</code>, <code>guide</code></td>
+<td>Text id of the tooltip or guide box (text from the language table, line break <code>/r</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Example (graphics settings, original):</p>
+<pre><code class="language-html">&lt;mx-checkbox item=&quot;ID_VSYNC&quot; box=&quot;left&quot; sprite1=&quot;check1&quot; sprite2=&quot;check2&quot; box-pos=&quot;0 0&quot; box-size=&quot;20 20&quot;
+             font=&quot;main&quot; font-size=&quot;20&quot; text-pos=&quot;25 0&quot; align=&quot;left&quot; color=&quot;#3c3c3c&quot;
+             style=&quot;--x:20; --y:280; --w:200; --h:20&quot;&gt;&lt;/mx-checkbox&gt;
+</code></pre>
+<p>More space between box and text: <code>text-pos="32 0"</code>. Box on the right: <code>box="right"</code>. Larger box: <code>box-size="24 24"</code>.</p>
+<p>Not yet converted: sounds (<code>sample…</code>).</p>
+<h2 id="global-parts-uihtml-from-uiui">Global parts: <code>ui.html</code> (from <code>ui.ui</code>)<a class="headerlink" href="#global-parts-uihtml-from-uiui" title="Permanent link">#</a></h2>
+<pre><code class="language-html">&lt;mx-ui ratio=&quot;16:9&quot;&gt;&lt;/mx-ui&gt;
+&lt;mx-pointer sprite=&quot;pointer&quot; shadow=&quot;pointer_shadow&quot; size=&quot;36 36&quot;&gt;&lt;/mx-pointer&gt;
+&lt;mx-tooltip font=&quot;data&quot; font-size=&quot;18&quot; color=&quot;#000000&quot; back=&quot;#ffffe1&quot; border=&quot;#000000&quot;&gt;&lt;/mx-tooltip&gt;
+&lt;mx-guide font=&quot;data&quot; font-size=&quot;18&quot; color=&quot;#f0f0f0&quot; back=&quot;#3c0a0a&quot; border=&quot;#f0f0f0&quot; arrow-tl=&quot;guide_arrowtl&quot; …&gt;&lt;/mx-guide&gt;
+</code></pre>
+<ul>
+<li><strong>Mouse pointer</strong> (<code>#cursor</code>): tip at top left = mouse position. Variables <code>--pointer</code>, <code>--pointer-shadow</code>, <code>--pointer-w/-h</code>.</li>
+<li><strong>Tooltip</strong> (<code>.mx-tooltip</code>): appears when the mouse rests for 1 s on an element with <code>tooltip</code>, below the pointer as in the game.</li>
+<li><strong>Guide box</strong> (<code>.mx-guide</code> + <code>.mx-guide-arrow</code>): shown by the game to new players on an element with <code>guide</code> (e.g. "Bike").</li>
+<li>Colors come as <code>--back</code>, <code>--border</code>, <code>--color</code> from <code>ui.html</code>; the look is determined by <code>theme.css</code>. Position and timing
+  come from the game code (<code>web/uiglobal.js</code>).</li>
+</ul>
+<h2 id="for-developers-mnu2html-converting-menu-files-to-html">For developers: mnu2html – converting menu files to HTML<a class="headerlink" href="#for-developers-mnu2html-converting-menu-files-to-html" title="Permanent link">#</a></h2>
+<p>Two separate building blocks:</p>
+<ol>
+<li>
+<p><strong><code>tools/mnu2html.py</code> (converter):</strong> reads the menu files (<code>ui.pkz</code>) of all specified game versions and writes
+   one HTML file per dialog, plus <code>ui.html</code> from <code>ui.ui</code>. A pure 1:1 conversion, nothing is changed (values that differ
+   between the versions are left out and come from the game at runtime).
+   <code>python tools/mnu2html.py --game "&lt;Standalone&gt;" --game "&lt;Steam&gt;" --out web/themes/original/dialogs</code></p>
+</li>
+<li>
+<p><strong>Theme <code>original</code> (look):</strong> <code>theme.css</code> recreates the game graphics in CSS, measured against the original and checked
+   by pixel comparison (<code>test\Live-Explore.ps1 -Compare</code>, <code>test\Compare-Shots.ps1</code>). Together with (1), this gives
+   the original UI pixel-perfect in HTML. Every custom theme builds on it.</p>
+</li>
+</ol>
+<p>Deviations from the original <strong>never</strong> go into <code>original</code>, but into a separate theme – by hand or via a change list:</p>
+<pre><code>python tools/mnu2html.py --game ... --game ... --fixes tools/fixes-original-mxbui.json --only-fixed --out web/themes/original-mxbui/dialogs
+</code></pre>
+<p>Then run <code>build.ps1</code> and <code>Deploy.ps1</code>. <code>build.ps1</code> also runs <code>tools/own_dialogs.js</code> (templates <code>original/dialogs/idd_mxbui_*.html</code>)
+and with it <code>tools/vertical_settings.js</code> (settings with a vertical tab list in <code>original-mxbui/dialogs/</code>) - these files are
+regenerated on every build, hand edits there are overwritten.</p>
+<h2 id="plugin-settings-window-side-menu-layout-variables">Plugin settings window / side menu: layout variables<a class="headerlink" href="#plugin-settings-window-side-menu-layout-variables" title="Permanent link">#</a></h2>
+<p>The settings window of MXB-UI and other plugins (F8, "Scene" button; dialog <code>idd_mxbui_window</code>) is
+laid out by <code>web/plugins-dialog.js</code> from the rows a plugin describes - it has no template. Its measures come from these
+theme variables (template pixels, <code>:root</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--mxw-row</code></td>
+<td>30</td>
+<td>Row height</td>
+</tr>
+<tr>
+<td><code>--mxw-label</code></td>
+<td>42</td>
+<td>Label column in % of the width (label left, control right)</td>
+</tr>
+<tr>
+<td><code>--mxw-tab</code></td>
+<td>30</td>
+<td>Height of the page tabs</td>
+</tr>
+<tr>
+<td><code>--mxw-pad</code></td>
+<td>10</td>
+<td>Inner margin</td>
+</tr>
+<tr>
+<td><code>--mxw-width</code></td>
+<td>440</td>
+<td>Width of the side menu when docked</td>
+</tr>
+</tbody>
+</table></div>
+<p>Colors, fonts and shapes come from the normal element styles (buttons, tabs, spinners ...). The UI editor sets the
+variables under Global styles &gt; Plugin window / side menu.</p>
+<h2 id="generated-files-themeflatcss-and-manifestjson">Generated files: theme.flat.css and manifest.json<a class="headerlink" href="#generated-files-themeflatcss-and-manifestjson" title="Permanent link">#</a></h2>
+<p>Shipped themes are a chain (<code>dark-mxbui</code> builds on <code>original-mxbui</code>, that on <code>original-html</code>, that on <code>original</code>). To start fast, <code>tools/theme_index.py</code> (part of the build) writes <code>themes/&lt;name&gt;/theme.flat.css</code> (the CSS of the whole chain in one file) and <code>themes/manifest.json</code> (the chain and the folder that has each dialog template). The plugin uses them when they exist; a custom theme in its own folder (<code>theme.css</code> + <code>theme.json</code> + <code>dialogs/</code>) has no entry and loads the normal way - nothing to do for it. If you change a shipped theme in place, run <code>python tools/theme_index.py</code> afterwards.</p>
+<h2 id="better-chat-module">Better chat (module)<a class="headerlink" href="#better-chat-module" title="Permanent link">#</a></h2>
+<p>A theme can predefine the look of the multiplayer chat (module "Better chat"). These are start values - the player can still change
+everything on the page "Chat" of the plugin window, separately for every theme.</p>
+<pre><code class="language-css">:root {
+  --bc-design: modern;     /* classic = the game's chat lines (black 50 % bar, 20 px per line), modern = messages with own background */
+  --bc-start-gap: 8;       /* any key of the page &quot;Chat&quot; as a whole number: names, avatars, ridercolors, syscolor, sys, bad, good, gap, */
+  --bc-start-back: 60;     /* size, back, wrap, width, radius, shape, pos, mx, my, pad, lh, full                                     */
+}
+</code></pre>
+<p>Colours of server messages and the rider colours can be styled with <code>--bc-sys</code>, <code>--bc-bad</code>, <code>--bc-good</code> and the classes <code>.bc-msg</code>, <code>.bc-av</code>,
+<code>.bc-name</code>, <code>.bc-text</code>, <code>.bc-hline</code>, <code>#bc-hud</code>.</p></article><aside class="onpage"><h4>On this page</h4><div class="toc">
+<ul>
+<li><a href="#states-in-css-instead-of-textures">States in CSS instead of textures</a></li>
+<li><a href="#your-own-theme-in-3-steps">Your own theme in 3 steps</a></li>
+<li><a href="#dialogs-layout">Dialogs (layout)</a></li>
+<li><a href="#ui-editor-no-code">UI Editor (no code)</a></li>
+<li><a href="#custom-elements-and-actions">Custom elements and actions</a></li>
+<li><a href="#variants-arrangement-of-the-inner-parts">Variants: arrangement of the inner parts</a></li>
+<li><a href="#own-dialogs-of-the-plugin">Own dialogs of the plugin</a></li>
+<li><a href="#behavior-switches-css-variables-read-by-the-script">Behavior switches (CSS variables read by the script)</a></li>
+<li><a href="#unit-u">Unit --u</a></li>
+<li><a href="#look-themecss">Look (theme.css)</a><ul>
+<li><a href="#sounds">Sounds</a></li>
+<li><a href="#font">Font</a></li>
+<li><a href="#resources-images-and-fonts-of-your-theme">Resources: images and fonts of your theme</a></li>
+<li><a href="#dialog-areas">Dialog areas</a></li>
+<li><a href="#sprites-buttons-bars-sliders-scrollbars">Sprites: buttons, bars, sliders, scrollbars …</a></li>
+<li><a href="#popups-one-look-for-every-small-dialog">Popups (one look for every small dialog)</a></li>
+<li><a href="#tables-lists">Tables (lists)</a></li>
+<li><a href="#text-colors">Text colors</a></li>
+</ul>
+</li>
+<li><a href="#what-the-script-writes-into-a-placeholder">What the script writes into a placeholder</a></li>
+<li><a href="#attribute-reference-every-mnu-setting-as-an-html-attribute">Attribute reference: every .mnu setting as an HTML attribute</a></li>
+<li><a href="#global-parts-uihtml-from-uiui">Global parts: ui.html (from ui.ui)</a></li>
+<li><a href="#for-developers-mnu2html-converting-menu-files-to-html">For developers: mnu2html – converting menu files to HTML</a></li>
+<li><a href="#plugin-settings-window-side-menu-layout-variables">Plugin settings window / side menu: layout variables</a></li>
+<li><a href="#generated-files-themeflatcss-and-manifestjson">Generated files: theme.flat.css and manifest.json</a></li>
+<li><a href="#better-chat-module">Better chat (module)</a></li>
+</ul>
+</div>
+</aside></div></main><footer class="site-foot"><div class="in"><div><p><b>MXB-UI</b> is made by dmkrtz, developed together with Claude (Anthropic). Source-available (<a href="https://github.com/dmkrtz/mxb-ui/blob/main/LICENSE">licence</a>) &middot; <a href="https://github.com/dmkrtz/mxb-ui/blob/main/THIRD-PARTY-NOTICES.md">credits &amp; third-party notices</a>.</p><p>MX Bikes is a game by PiBoSo. MXB-UI is an independent plugin, not affiliated with PiBoSo. Graphics, fonts and texts of the original theme come from MX Bikes (ui.pkz) and are the property of PiBoSo.</p><p>Last updated 2026-12-11</p></div><div class="links"><a href="https://github.com/dmkrtz/mxb-ui">GitHub</a><a href="https://github.com/dmkrtz/mxb-ui/releases">Releases</a><a href="https://github.com/dmkrtz/mxb-ui/issues">Issues</a><a href="changelog.html">Changelog</a><a href="mxb-htmlui-docs.zip">All docs (ZIP)</a></div></div></footer></body></html>

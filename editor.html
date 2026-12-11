@@ -1,0 +1,1400 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>UI Editor - MXB-UI</title><meta name="description" content="Build themes visually in the browser: pages, elements, resources, test mode, projects, export"><link rel="stylesheet" href="style.css?v=afe8c034"></head><body><header class="site-head"><div class="in"><a class="brand" href="index.html"><span class="mark">MX</span>MXB-UI <span class="ver">v1.0.0</span></a><nav class="mainnav"><a href="user.html">Guide</a><a href="plugins.html">Plugin API</a><a href="tracktalk.html">TrackTalk</a><a href="themes.html">Themes</a><a href="changelog.html">Changelog</a></nav><div class="actions"><a class="btn ghost txt" href="editor/">UI Editor</a><a class="icon" href="https://github.com/dmkrtz/mxb-ui" title="Source on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><a class="btn primary" href="https://github.com/dmkrtz/mxb-ui/releases/latest/download/mxb-htmlui-latest.zip">Download</a></div><details class="menu"><summary aria-label="Menu">&#9776;</summary><div class="panel"><h4>Get started</h4><a href="user.html">User Guide</a><h4>Build</h4><a href="plugins.html">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html" class="on">UI Editor</a><a href="themes.html">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html">Game Analysis</a><a href="developer.html">Technical Reference</a><a href="changelog.html">Changelog</a><div class="row"><a class="btn" href="editor/">UI Editor</a><a class="btn" href="https://github.com/dmkrtz/mxb-ui"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a></div></div></details></div></header><main><div class="docs"><aside class="sidebar"><h4>Get started</h4><a href="user.html">User Guide</a><h4>Build</h4><a href="plugins.html">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html" class="on">UI Editor</a><a href="themes.html">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html">Game Analysis</a><a href="developer.html">Technical Reference</a><a href="changelog.html">Changelog</a></aside><article><div class="crumb">Docs / Build</div><div class="doc-actions"><a class="btn" href="https://github.com/dmkrtz/mxb-ui/blob/main/documentation/MXBIKES-HTMLUI-EDITOR.md"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> View on GitHub</a><a class="btn" href="mxb-htmlui-editor.md" download>Markdown</a></div><details class="toc-m"><summary>On this page</summary><div class="toc">
+<ul>
+<li><a href="#1-what-it-is-and-what-you-need">1. What it is and what you need</a></li>
+<li><a href="#2-screen-layout">2. Screen layout</a><ul>
+<li><a href="#top-bar">Top bar</a></li>
+<li><a href="#left-column">Left column</a></li>
+<li><a href="#center">Center</a></li>
+<li><a href="#right-column-tabs">Right column (tabs)</a></li>
+</ul>
+</li>
+<li><a href="#3-pages-and-dialogs">3. Pages and dialogs</a><ul>
+<li><a href="#31-choosing-a-page">3.1 Choosing a page</a></li>
+<li><a href="#32-dialogs-on-a-page">3.2 Dialogs on a page</a></li>
+<li><a href="#33-what-is-listed">3.3 What is listed</a></li>
+</ul>
+</li>
+<li><a href="#4-working-with-elements-design-mode">4. Working with elements (Design mode)</a><ul>
+<li><a href="#41-selecting-in-the-preview">4.1 Selecting in the preview</a></li>
+<li><a href="#42-selecting-in-the-element-list">4.2 Selecting in the element list</a></li>
+<li><a href="#43-moving-and-resizing">4.3 Moving and resizing</a></li>
+<li><a href="#44-the-inspector-element-tab">4.4 The inspector (Element tab)</a></li>
+<li><a href="#45-states-css-instead-of-textures">4.5 States (CSS instead of textures)</a></li>
+<li><a href="#46-layer-order-stacking">4.6 Layer order (stacking)</a></li>
+<li><a href="#47-lock">4.7 Lock</a></li>
+<li><a href="#48-context-menu-copypaste-html-tab">4.8 Context menu, copy/paste, HTML tab</a></li>
+<li><a href="#49-global-element-styles-global-styles-tab">4.9 Global element styles (Global styles tab)</a></li>
+</ul>
+</li>
+<li><a href="#5-theme-css-tab">5. Theme CSS tab</a><ul>
+<li><a href="#51-base-theme">5.1 Base theme</a></li>
+<li><a href="#52-theme-info">5.2 Theme info</a></li>
+<li><a href="#53-variables">5.3 Variables</a></li>
+<li><a href="#54-extra-css">5.4 Extra CSS</a></li>
+</ul>
+</li>
+<li><a href="#6-resources-tab">6. Resources tab</a><ul>
+<li><a href="#61-game-fonts">6.1 Game fonts</a></li>
+<li><a href="#62-sprites-game-graphics">6.2 Sprites (game graphics)</a></li>
+<li><a href="#63-your-files">6.3 Your files</a></li>
+</ul>
+</li>
+<li><a href="#7-own-elements-action-buttons-live-values-text-images-boxes">7. Own elements: action buttons, live values, text, images, boxes</a></li>
+<li><a href="#8-modes-history-view">8. Modes, history, view</a><ul>
+<li><a href="#81-design-and-test-mode">8.1 Design and Test mode</a></li>
+<li><a href="#82-history-undo-redo">8.2 History, undo, redo</a></li>
+<li><a href="#83-zoom-and-pan">8.3 Zoom and pan</a></li>
+<li><a href="#84-fullscreen">8.4 Fullscreen</a></li>
+</ul>
+</li>
+<li><a href="#9-projects-import-and-export">9. Projects, import and export</a><ul>
+<li><a href="#91-autosave">9.1 Autosave</a></li>
+<li><a href="#92-named-projects-projects-dialog">9.2 Named projects (Projects dialog)</a></li>
+<li><a href="#93-what-is-saved">9.3 What is saved</a></li>
+<li><a href="#94-import-theme">9.4 Import theme</a></li>
+<li><a href="#95-export-theme-zip">9.5 Export theme (.zip)</a></li>
+<li><a href="#96-installing-in-the-game">9.6 Installing in the game</a></li>
+</ul>
+</li>
+<li><a href="#10-the-plugins-own-pages">10. The plugin's own pages</a></li>
+<li><a href="#11-keyboard-and-mouse-shortcuts">11. Keyboard and mouse shortcuts</a><ul>
+<li><a href="#keyboard">Keyboard</a></li>
+<li><a href="#mouse-design-mode">Mouse (Design mode)</a></li>
+</ul>
+</li>
+<li><a href="#12-limits-and-tips">12. Limits and tips</a></li>
+</ul>
+</div>
+</details><h1 id="mxb-ui-ui-editor-user-guide">MXB-UI - UI Editor user guide<a class="headerlink" href="#mxb-ui-ui-editor-user-guide" title="Permanent link">#</a></h1>
+<p>The UI Editor is a browser tool for making themes for MXB-UI without writing code. You edit the menus on
+pages recorded from the real game, see the result exactly as the plugin draws it, and export a theme ZIP that you
+install in the game.</p>
+<ul>
+<li>Online: <strong>https://dmkrtz.github.io/mxb-ui/editor/</strong></li>
+<li>
+<p>Source: <code>Tools\mxb-ui\editor\</code> (<code>index.html</code>, <code>editor.js</code>, <code>editor.css</code>, <code>pkz.js</code>, <code>zip.js</code>), preview bridge
+  <code>Tools\mxb-ui\web\editor-bridge.js</code>, publishing script <code>Tools\mxb-ui\tools\Build-Editor.ps1</code></p>
+</li>
+<li>
+<p>Background reading: <a href="themes.html">Themes &amp; Attribute Reference</a> (<code>web/themes/README.md</code>)</p>
+</li>
+</ul>
+<hr />
+<h2 id="1-what-it-is-and-what-you-need">1. What it is and what you need<a class="headerlink" href="#1-what-it-is-and-what-you-need" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You need</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A current desktop browser</td>
+<td>Your work is stored in the browser (IndexedDB). Reading a <code>ui.pkz</code> needs <code>DecompressionStream</code>, which current Chrome, Edge and Firefox have.</td>
+</tr>
+<tr>
+<td>Nothing else</td>
+<td>The original game graphics, fonts and texts are published with the editor, so the preview looks like the game straight away.</td>
+</tr>
+<tr>
+<td>Optional: your own <code>ui.pkz</code></td>
+<td><strong>Use my ui.pkz</strong> (top bar) loads the graphics, fonts and English texts of <em>your</em> game version for the preview. The file is read in your browser only and is never uploaded. It is not saved: load it again after a reload.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>How the preview works.</strong> The preview panel is the real plugin runtime (the same HTML/CSS/JS the game uses), loaded
+with the recorded game state of the page you pick. The editor hands your templates and CSS to it live. The preview
+always renders the template size 1600 x 900; all positions and sizes in the editor are in these template pixels
+(<code>--u</code>, see the reference).</p>
+<p><strong>Recorded pages.</strong> <code>Build-Editor.ps1</code> publishes states recorded in the real game (scrubbed: no input contents, names,
+GUIDs or chat). Behind the home menu pages a photo of the main menu scene is shown; in the game the real 3D scene is
+there.</p>
+<hr />
+<h2 id="2-screen-layout">2. Screen layout<a class="headerlink" href="#2-screen-layout" title="Permanent link">#</a></h2>
+<pre><code>+-------------------------------------------------------------------------------------------+
+| Top bar: theme name, base theme, Design/Test, Fullscreen, Undo, Redo, ui.pkz,            |
+|          Import theme, Export theme (.zip), Projects, Help                                |
++----------------+------------------------------------------------+-------------------------+
+| Pages          | Toolbar: Add / Align &amp; distribute / Transform, | Tabs:                   |
+|                |          zoom / Smart snap, Grid, Outlines     |  Element | Theme CSS |  |
+|----------------|------------------------------------------------|  Resources | HTML |     |
+| Elements       | Preview (the real runtime)                     |  History                |
+| (layer list)   |                                                |                         |
++----------------+------------------------------------------------+-------------------------+
+</code></pre>
+<h3 id="top-bar">Top bar<a class="headerlink" href="#top-bar" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Theme name</strong></td>
+<td>Name of the theme folder. On export it is turned into lowercase letters, digits, <code>-</code> and <code>_</code> (everything else becomes <code>-</code>).</td>
+</tr>
+<tr>
+<td><strong>Based on</strong></td>
+<td>Base theme: <code>original</code> (game textures, 1:1), <code>original-html</code> (1:1 in CSS, no textures), <code>original-mxbui</code> (CSS + all MXB-UI improvements and widgets), <code>dark-mxbui</code> (original-mxbui in dark). Projects on the old <code>original-improved</code> open as <code>original-mxbui</code>. See 5.1.</td>
+</tr>
+<tr>
+<td><strong>Design / Test</strong></td>
+<td>Edit the layout, or use the UI like in the game (Ctrl+E). See 8.1.</td>
+</tr>
+<tr>
+<td><strong>Fullscreen</strong></td>
+<td>Browser fullscreen for the whole editor; there Ctrl+T also reaches the editor.</td>
+</tr>
+<tr>
+<td><strong>Undo / Redo</strong></td>
+<td>Ctrl+Z / Ctrl+Y. The full list is in the History tab.</td>
+</tr>
+<tr>
+<td><strong>Use my ui.pkz</strong></td>
+<td>Optional, see section 1.</td>
+</tr>
+<tr>
+<td><strong>Import theme</strong></td>
+<td>Open a theme ZIP to keep editing it (see 9.4).</td>
+</tr>
+<tr>
+<td><strong>Export theme (.zip)</strong></td>
+<td>Download the finished theme (see 9.5).</td>
+</tr>
+<tr>
+<td><strong>Projects</strong></td>
+<td>Named saves in the browser and the project file (see 9).</td>
+</tr>
+<tr>
+<td><strong>Help</strong></td>
+<td>Short built-in guide and a link to the reference.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="left-column">Left column<a class="headerlink" href="#left-column" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Pages</strong> - the recorded game pages (section 3).</li>
+<li><strong>Elements</strong> - every element of the dialogs on the current page, front layer on top (section 4.2).</li>
+</ul>
+<h3 id="center">Center<a class="headerlink" href="#center" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Toolbar</strong> - add elements, align/distribute, transform handles, zoom, snapping and display options.</li>
+<li><strong>Preview</strong> - the page as the game would show it.</li>
+<li>Below the preview: a one-line reminder of the mouse and keyboard controls.</li>
+<li>A status line at the right end of the toolbar reports what just happened (e.g. "3 rows aligned left").</li>
+</ul>
+<h3 id="right-column-tabs">Right column (tabs)<a class="headerlink" href="#right-column-tabs" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Element</strong></td>
+<td>Inspector for the selection: position, layer, attributes, states, own content (section 4.4).</td>
+</tr>
+<tr>
+<td><strong>Global styles</strong></td>
+<td>One look per kind of element (buttons, dropdowns, check boxes ...) for all menus or one menu (section 4.9).</td>
+</tr>
+<tr>
+<td><strong>Theme CSS</strong></td>
+<td>Theme info (<code>theme.json</code>, <code>preview.png</code>), theme variables, extra CSS (section 5).</td>
+</tr>
+<tr>
+<td><strong>Resources</strong></td>
+<td>Game fonts, your own files, sprites (section 6).</td>
+</tr>
+<tr>
+<td><strong>HTML</strong></td>
+<td>The dialog file of the selected element as it will be exported; editable (section 4.8).</td>
+</tr>
+<tr>
+<td><strong>History</strong></td>
+<td>Every step by name; click to jump (section 8.2).</td>
+</tr>
+</tbody>
+</table></div>
+<p>The editor remembers the last page, the open tab and the transform-handle setting in the browser.</p>
+<hr />
+<h2 id="3-pages-and-dialogs">3. Pages and dialogs<a class="headerlink" href="#3-pages-and-dialogs" title="Permanent link">#</a></h2>
+<h3 id="31-choosing-a-page">3.1 Choosing a page<a class="headerlink" href="#31-choosing-a-page" title="Permanent link">#</a></h3>
+<p>Choose the <strong>area</strong> in the dropdown (Main menu, Settings, Garage, Replay viewer ...; the number of pages in brackets),
+then the <strong>page</strong> in the tabs below it. Tabs show readable names ("Graphics", "Controls"); the dialog's own name is in
+the tooltip. Arrow keys or Page Up / Page Down in the tabs go to the next / previous page, also into the next area.</p>
+<p>Every dialog has a page where it is editable. Dialogs that the game only shows under another one - frames like the
+settings tab bar (<code>idd_options</code>), the garage or pit frame, the replay controls (<code>idd_replay</code>) and classification - get
+their own page, listed first in their area (e.g. "Frame (tab bar)", "Controls").</p>
+<p>Markers in the list:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Marker</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>●</code></td>
+<td>The page's own dialog was edited.</td>
+</tr>
+<tr>
+<td><code>○</code></td>
+<td>Only a dialog the page shares with other pages was edited (e.g. the settings frame or tabs) - that change also shows on those pages.</td>
+</tr>
+<tr>
+<td>italic</td>
+<td>An own page of MXB-UI, not a recorded game dialog (section 10): Menus, Plugins, Scene button, plugin window, Now playing.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-dialogs-on-a-page">3.2 Dialogs on a page<a class="headerlink" href="#32-dialogs-on-a-page" title="Permanent link">#</a></h3>
+<p>A game page often shows several dialogs on top of each other. Example: <code>idd_chatswitch</code> only adds the Chat button
+over the pit page. In the <strong>Elements</strong> list each dialog has a heading; <code>(changed)</code> after the name means its template
+differs from the base theme.</p>
+<ul>
+<li>Only the dialog the page is <strong>named after</strong> is editable.</li>
+<li>
+<p>The others are <strong>context dialogs</strong>: shown dimmed in the preview for orientation, collapsed in the element list,
+  locked.</p>
+</li>
+<li>
+<p>Click <strong>edit</strong> next to a context dialog heading to open it for editing <strong>on this page only</strong>. Its heading then
+  shows <strong>lock</strong>, which locks it again. Changing the page also locks it again.</p>
+</li>
+<li>
+<p>The menu frame <code>idd_home</code> is never shown in the element list and cannot be selected.</p>
+</li>
+</ul>
+<p>Each dialog is one template file. A change to a dialog appears on every page that shows that dialog.</p>
+<h3 id="33-what-is-listed">3.3 What is listed<a class="headerlink" href="#33-what-is-listed" title="Permanent link">#</a></h3>
+<p>The element list only shows game elements that exist in the current recorded state (hidden items of this state are
+left out). Elements you added yourself are always listed.</p>
+<hr />
+<h2 id="4-working-with-elements-design-mode">4. Working with elements (Design mode)<a class="headerlink" href="#4-working-with-elements-design-mode" title="Permanent link">#</a></h2>
+<h3 id="41-selecting-in-the-preview">4.1 Selecting in the preview<a class="headerlink" href="#41-selecting-in-the-preview" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Click</td>
+<td>Select the element (the smallest one under the mouse; same size: the front one).</td>
+</tr>
+<tr>
+<td>Ctrl+click</td>
+<td>Add to / remove from the selection.</td>
+</tr>
+<tr>
+<td>Drag on empty space, or drag starting on an unselected element</td>
+<td>Selection rectangle (selects everything it touches).</td>
+</tr>
+<tr>
+<td>Ctrl+drag</td>
+<td>Selection rectangle added to the current selection.</td>
+</tr>
+<tr>
+<td>Alt+click</td>
+<td>Repeated Alt+click on the same spot cycles through the elements stacked there.</td>
+</tr>
+<tr>
+<td>Click on empty space</td>
+<td>Clear the selection.</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Clear the selection.</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all unlocked elements on the page (except full-screen panels wider than 1500 px).</td>
+</tr>
+<tr>
+<td>Right click</td>
+<td>Select the element under the mouse (a multi-selection is kept if it contains it) and open the context menu.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Texts and images are selected by their position, so they can be picked even though they are click-through in the
+game. Locked elements cannot be selected in the preview.</p>
+<p>The selection is drawn in red (orange for multiple elements) with a label showing name, position and size.</p>
+<h3 id="42-selecting-in-the-element-list">4.2 Selecting in the element list<a class="headerlink" href="#42-selecting-in-the-element-list" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Click</td>
+<td>Select the entry.</td>
+</tr>
+<tr>
+<td>Ctrl+click</td>
+<td>Add / remove.</td>
+</tr>
+<tr>
+<td>Shift+click</td>
+<td>Select the range from the last clicked entry.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+click</td>
+<td>Add that range to the selection.</td>
+</tr>
+<tr>
+<td>Right click</td>
+<td>Context menu (on a locked entry: only Unlock / Unlock all on this page).</td>
+</tr>
+<tr>
+<td>Drag an entry</td>
+<td>Change the stacking order (4.6).</td>
+</tr>
+<tr>
+<td>Lock icon</td>
+<td>Lock / unlock (4.7).</td>
+</tr>
+</tbody>
+</table></div>
+<p>The filter box above the list filters by label; the number next to "Elements" counts the listed entries. Modified
+entries are highlighted. Labels show the game item name (e.g. <code>id_settings</code>), or for own elements the first class
+and the target (<code>.my-action -&gt; id_testing</code>), followed by the element type.</p>
+<h3 id="43-moving-and-resizing">4.3 Moving and resizing<a class="headerlink" href="#43-moving-and-resizing" title="Permanent link">#</a></h3>
+<p>Only <strong>already selected</strong> elements are moved: select first, then drag one of them (dragging an unselected element
+draws a selection rectangle instead).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>While dragging</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(nothing)</td>
+<td>Snaps to edges and centers of other elements and of the screen (Smart snap), otherwise to the grid.</td>
+</tr>
+<tr>
+<td>Shift (move)</td>
+<td>Lock to the horizontal or vertical axis.</td>
+</tr>
+<tr>
+<td>Shift (resize)</td>
+<td>Keep the aspect ratio.</td>
+</tr>
+<tr>
+<td>Alt</td>
+<td>No snapping at all (neither smart nor grid).</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>
+<p><strong>Resize</strong> with the eight handles around a single selected element. Handles are only shown for one element and
+  can be switched off with <strong>Transform</strong> / Shift+T (useful for small elements). Minimum size is 4 x 4.</p>
+</li>
+<li>
+<p><strong>Arrow keys</strong> nudge the selection by 1 px, <strong>Shift+arrow</strong> by 10 px.</p>
+</li>
+<li><strong>Inspector X / Y / W / H</strong> set exact values.</li>
+<li>Snap guides are drawn in light blue. Locked elements still act as snap targets; full-screen panels do not.</li>
+</ul>
+<p>Toolbar options:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Smart snap</strong></td>
+<td>Snap to edges/centers of other elements and the screen (on by default).</td>
+</tr>
+<tr>
+<td><strong>Grid</strong> 1 / 5 / 10 / 20</td>
+<td>Grid step used when no smart snap applies (default 5).</td>
+</tr>
+<tr>
+<td><strong>Show grid</strong></td>
+<td>Draw the grid over the preview.</td>
+</tr>
+<tr>
+<td><strong>Outlines</strong></td>
+<td>Dashed outline around every element (on by default).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="44-the-inspector-element-tab">4.4 The inspector (Element tab)<a class="headerlink" href="#44-the-inspector-element-tab" title="Permanent link">#</a></h3>
+<p>For one selected element:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title / subtitle</td>
+<td>Element label; "Game element (button, tab, slider ...) in <code>&lt;dialog&gt;</code>" or "Own element in <code>&lt;dialog&gt;</code>".</td>
+</tr>
+<tr>
+<td><strong>X Y W H</strong></td>
+<td>Position and size in template pixels (stored as <code>--x --y --w --h</code>).</td>
+</tr>
+<tr>
+<td><strong>Layer</strong></td>
+<td>Position in the stacking order (<code>3 / 12</code>, higher = in front) and buttons Back, down, up, Front.</td>
+</tr>
+<tr>
+<td>Own-element fields</td>
+<td>Only for elements you added: <code>mx-item (target)</code>, <code>mx-act (action)</code>, <code>mx-value</code>, <code>mx-text (shows)</code>, <code>src (image URL)</code> for images, <code>class</code>, <code>style (extra)</code> (section 7).</td>
+</tr>
+<tr>
+<td>Attribute fields</td>
+<td>Every other attribute of the element (the game's <code>.mnu</code> settings as HTML attributes). Changed values are highlighted, <strong>x</strong> removes an attribute. Color attributes have a color picker (the alpha part of <code>#rrggbbaa</code> is kept).</td>
+</tr>
+<tr>
+<td>Choice fields</td>
+<td><code>arrows</code>, <code>opener</code>, <code>box</code>, <code>scrollbar</code>, <code>align</code>, <code>value-input</code> offer their allowed values; "(game value)" removes the attribute. Game elements always offer <code>arrows</code> and <code>align</code>, even if not set.</td>
+</tr>
+<tr>
+<td>Slider extras</td>
+<td>Sliders offer <code>value-input</code> (on/off) and <code>value-text (shows the value)</code> - only effective in themes with <code>--slider-input: value</code> (see reference, "Behavior switches").</td>
+</tr>
+<tr>
+<td><strong>States</strong></td>
+<td>CSS colors instead of textures (4.5).</td>
+</tr>
+<tr>
+<td><strong>Own content</strong></td>
+<td>Replaces the element's label; HTML allowed (e.g. an <code>&lt;svg&gt;</code> icon or <code>&lt;img src=...&gt;</code>). For game elements the game action stays the same.</td>
+</tr>
+<tr>
+<td><strong>Add attribute</strong></td>
+<td>Name + value. Names must start with a letter.</td>
+</tr>
+<tr>
+<td><strong>Reset to original</strong></td>
+<td>Restore this element from the base theme (not available for elements you added).</td>
+</tr>
+<tr>
+<td><strong>Hide element</strong> / <strong>Delete element</strong></td>
+<td>Game elements are hidden (<code>display: none</code>) because they exist in the game; own elements are deleted.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Field changes are applied when you leave the field or press Enter. The meaning of every attribute (arrows, opener,
+box, scrollbar, grow, align, sprites, colors ...) is described in the
+<a href="themes.html">Themes &amp; Attribute Reference</a> (sections "Variants" and "Attribute reference").</p>
+<p><strong>Multi-selection:</strong> the inspector shows "N elements". X / Y / W / H show a value only if all elements share it
+("mixed" otherwise); typing a value sets it for all. Attributes that all selected elements have are listed and change
+all of them. Own content and Reset are not available; the delete button reads "Delete / hide N".</p>
+<h3 id="45-states-css-instead-of-textures">4.5 States (CSS instead of textures)<a class="headerlink" href="#45-states-css-instead-of-textures" title="Permanent link">#</a></h3>
+<p>For elements that use state sprites (buttons, tabs, check boxes, arrows, sliders, scrollbars ...), the inspector shows
+<strong>States (CSS instead of textures)</strong>. Per sprite group:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State rows</td>
+<td>Normal / Mouse over / Pressed (buttons), Off / On (check boxes, radio buttons), Normal / Active (tabs); other groups: State 1, 2 ...</td>
+</tr>
+<tr>
+<td><strong>Background</strong></td>
+<td>Any CSS background (color picker or typed value) instead of the texture. Empty = texture (or the base theme's color).</td>
+</tr>
+<tr>
+<td><strong>Frame</strong></td>
+<td>A frame color for that state. Empty = none.</td>
+</tr>
+<tr>
+<td><strong>Corner radius</strong></td>
+<td>A plain number means template pixels (written as <code>calc(N * var(--u))</code>); any other CSS value is used as is.</td>
+</tr>
+<tr>
+<td><strong>only this element</strong></td>
+<td>(Surface of game elements) Off: the colors apply to <strong>every element using these sprites</strong>, written as <code>--sprite-&lt;name&gt;</code>, <code>--frame-&lt;name&gt;</code>, <code>--round-&lt;name&gt;</code>. On: only this element is changed.</td>
+</tr>
+<tr>
+<td><strong>Back to textures</strong> / <strong>Remove element states</strong></td>
+<td>Remove your colors for this group.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For elements of a <strong>kind</strong> (buttons, tabs, check boxes ...) this section is <strong>for this element only</strong> ("States of this
+element"); the look of all of them is set in <strong>Global styles</strong> (button in the note). Projects that already set
+sprite-wide values keep the old "All menus / Only this menu" choice for those groups.</p>
+<p>Base theme <code>original-html</code> already uses no state textures. Background: reference section "States in CSS instead of
+textures".</p>
+<p>Every background field has a <strong>picture button</strong> next to it: it opens the picture picker - your images (Resources tab)
+first, then all graphics of the game, with a filter. <strong>None (transparent)</strong> draws nothing, <strong>Like the theme</strong> removes
+your value.</p>
+<h3 id="46-layer-order-stacking">4.6 Layer order (stacking)<a class="headerlink" href="#46-layer-order-stacking" title="Permanent link">#</a></h3>
+<p>Elements later in a dialog file are drawn in front. The element list shows the front layer <strong>on top</strong>.</p>
+<ul>
+<li>Inspector buttons <strong>Back</strong>, down, up, <strong>Front</strong>.</li>
+<li>Context menu: Bring to front, Bring forward, Send backward, Send to back.</li>
+<li>Keys: Ctrl+] forward, Ctrl+[ backward, Ctrl+Shift+] front, Ctrl+Shift+[ back.</li>
+<li>Drag entries in the element list (only within the same dialog). Dragging a selected entry moves all selected
+  entries of that dialog.</li>
+</ul>
+<p>Forward/backward only step over elements that exist on the current page, so each step has a visible effect.</p>
+<h3 id="47-lock">4.7 Lock<a class="headerlink" href="#47-lock" title="Permanent link">#</a></h3>
+<p>A locked element cannot be selected or moved in the preview (it still acts as a snap target).</p>
+<ul>
+<li>Lock: lock icon in the element list, context menu <strong>Lock</strong>, or Ctrl+L.</li>
+<li>
+<p>Unlock: click the lock icon, or right click a locked list entry -&gt; <strong>Unlock</strong>; <strong>Unlock all on this page</strong> in the
+  context menu.</p>
+</li>
+<li>
+<p>Locked by default: the menu frame placeholder (<code>idd_home / ID_PLACEHOLDER</code>) and any element named <code>id_background</code>
+  in every dialog (until you unlock it).</p>
+</li>
+<li>
+<p>Locks are saved with the project.</p>
+</li>
+</ul>
+<h3 id="48-context-menu-copypaste-html-tab">4.8 Context menu, copy/paste, HTML tab<a class="headerlink" href="#48-context-menu-copypaste-html-tab" title="Permanent link">#</a></h3>
+<p>Context menu (right click in the preview or the list): layer commands, <strong>Copy</strong>, <strong>Paste</strong>, <strong>Duplicate</strong>, <strong>Lock</strong>,
+<strong>Unlock all on this page</strong>, <strong>Reset to original</strong>, <strong>Delete / hide</strong>. With one element selected it shows its layer
+position.</p>
+<ul>
+<li>
+<p><strong>Copy / Paste / Duplicate</strong> (Ctrl+C / Ctrl+V / Ctrl+D) work for <strong>own elements only</strong> - game elements exist once.
+  Pasted copies are offset by 20 px and go into the dialog of the selected element (otherwise the last dialog of the
+  page). The clipboard is internal to the editor and lost on reload.</p>
+</li>
+<li>
+<p><strong>HTML tab</strong>: shows the full dialog file of the selected element. You can edit it and press <strong>Apply HTML</strong>; the
+  selection is kept by element position. <code>theme:</code> references (6.3) stay as they are here and are converted on export.</p>
+</li>
+</ul>
+<h3 id="49-global-element-styles-global-styles-tab">4.9 Global element styles (Global styles tab)<a class="headerlink" href="#49-global-element-styles-global-styles-tab" title="Permanent link">#</a></h3>
+<p>Set the look of a <strong>kind</strong> of element once; every element of that kind follows. Kinds: Buttons (boxed text buttons),
+Tabs, Dropdowns, Spinners (arrow fields), Check boxes, Radio buttons, Sliders, Input fields, Lists / tables, Texts and
+headings, Panels (dialog surfaces), Menu texts / icon buttons (the big main menu texts, bottom bar texts, icon buttons) and Boxes and bars. Images and monitors have no global style (the Element tab says so). Kinds with settings are marked <code>●</code> in the selection.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Applies globally / Only in modals / Applies to these pages / Only this area / Only this menu</strong></td>
+<td>Where it applies. <em>Globally</em>: every menu of the theme. <em>These pages</em>: a <strong>set</strong> of pages you tick in a list (grouped by area, with a tick per area); the set overrides the global style on those pages. <strong>New set</strong> / <strong>Delete set</strong> manage several groups per kind. <em>Only this area</em>: all pages of the area of the current page (e.g. all pages in "Garage"). <em>Only this menu</em>: the dialog of the current page. Empty fields show the value of the wider scope in grey.</td>
+</tr>
+<tr>
+<td>Colors and surfaces</td>
+<td>Per part and state, e.g. text normal / mouse over / pressed, surface, frame; dropdown field, opener, list; spinner arrows; check box off / on; slider track and knob. A color or (surfaces) a picture from the picker. Empty = like the game / the theme.</td>
+</tr>
+<tr>
+<td><strong>Corner radius</strong></td>
+<td>Template pixels (a plain number) or any CSS value.</td>
+</tr>
+<tr>
+<td><strong>Font</strong>, <strong>Text size</strong>, <strong>Text alignment</strong>, <strong>Text offset (down)</strong></td>
+<td>The label: your fonts (Resources) or common fonts; size in template pixels; left / centre / right; the offset moves the text down (negative: up), e.g. to centre it vertically.</td>
+</tr>
+<tr>
+<td><strong>Height</strong></td>
+<td>New height in template pixels, centred on the element's place.</td>
+</tr>
+<tr>
+<td><strong>Reset</strong></td>
+<td>Removes the kind's settings (in the chosen scope).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Order of precedence: theme &lt; <strong>globally</strong> &lt; <strong>only in modals</strong> (modal dialogs only) &lt; <strong>only this area</strong> &lt; <strong>these pages</strong> &lt; <strong>only this menu</strong> &lt; the element itself. An element keeps its own values:
+attributes changed in the inspector (colors, sprites) and "Only this element" states. The Element tab shows which kind
+an element inherits ("Style: inherits Dropdowns (all menus)") with the button <strong>Edit global styles for this type</strong>. It opens
+the Global styles tab at the right kind and scope and <strong>marks the values that affect the selected element</strong>: blue =
+this style's value applies to it, orange = the element has its own value (shown below the row), which wins - <strong>Use global</strong>
+removes that value again.</p>
+<p>The settings are written into the exported <code>theme.css</code> (section "global element styles").</p>
+<p><strong>Modals (Modal Designer).</strong> A modal is a dialog box on top of a page - exit question, error, password, profile, server
+info, save / export / notes ... - and the runtime lays <strong>all of them out the same way</strong>: one box (the <em>chassis</em>) with a
+title, message lines, form rows (label + field: input, dropdown, spinner, slider, check box, radio), lists, and a button
+bar. Which game dialogs count: one dialog box with buttons and texts/fields inside, 400..640 x 140..320 anywhere, or up
+to 640 x 620 in the middle of the screen; page panels (wider, or at the side like the bike selection) stay pages. In the
+editor these are the pages of the area <strong>Modals</strong> (17: the 13 recorded game modals - exit, profile, server info,
+save setup, save replay, export, notes ... - and four examples: Message, Question, Three buttons, Form). Opening one switches
+to Global styles &gt; <strong>Modals (chassis)</strong>.</p>
+<p>Design it once, in two places - then no modal page has to be edited one by one:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Global styles &gt; <strong>Modals (chassis)</strong></td>
+<td>The box and its measures: width / height / margins / gaps, background, radius, border, shadow, title and text color, button bar, button size and text alignment (theme variables <code>--modal-*</code>, themes README "Popups").</td>
+</tr>
+<tr>
+<td>Global styles &gt; a kind &gt; scope <strong>Only in modals (all of them)</strong></td>
+<td>The look of the elements inside every modal: buttons (also the bar buttons OK / Cancel), dropdowns, spinners, check boxes, sliders, inputs, lists, texts. Everything not set there follows the global element styles.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Order of precedence for an element in a modal: theme &lt; globally &lt; <strong>only in modals</strong> &lt; only this area &lt; these pages &lt; only
+this menu &lt; the element itself. The runtime builds each modal when the game opens it, from the game's own items (rows read
+from the positions: a text alone = a message line, text + field = a form row) - so own modals (plugin, update question)
+and future ones use the same chassis. The <strong>plugin window</strong> (F8 / Scene button, menus and riding) and the <strong>widgets</strong> (Now playing) use the same chassis: their panel takes the surface (--modal-back, --modal-round, --modal-border, --modal-shadow) and the inner margin (--modal-pad, unless --mxw-pad is set) from Global styles &gt; Modals (chassis). Own dialogs get it with <code>chassis: true</code> in their dialog data. Plugins that use the Settings API (MXBMRP3 ...) only deliver the content - the look is always ours. The variables were called <code>--pop-*</code> before 0.9.59; the old names and old projects keep working.</p>
+<p>Test: a style for all modals changes the button bar of Server info, Profile and
+Save setup at once and leaves the pages untouched.</p>
+<p><strong>Widgets of MXB-UI:</strong> the pages of MXB-UI's own parts are in the area <strong>MXB-UI</strong>: Menus, Plugins, Plugin window
+Scene button, Plugin window (view only), Now playing. Colors, fonts and shapes come from the kinds (buttons, tabs ...),
+the window measures from the entry "Plugin window / side menu (layout)".</p>
+<p><strong>Plugin window / side menu (layout)</strong> (last entry of the kind selection): the measures of the settings window of
+MXB-UI and other plugins (F8, Scene button) in template pixels - row height, label column (% of the width), tab
+height, inner margin, width when docked. Theme variables <code>--mxw-row</code>, <code>--mxw-label</code>, <code>--mxw-tab</code>, <code>--mxw-pad</code>,
+<code>--mxw-width</code>; the window is laid out from them in the game and in the preview (page MXB-UI &gt; Plugin window).</p>
+<hr />
+<h2 id="5-theme-css-tab">5. Theme CSS tab<a class="headerlink" href="#5-theme-css-tab" title="Permanent link">#</a></h2>
+<h3 id="51-base-theme">5.1 Base theme<a class="headerlink" href="#51-base-theme" title="Permanent link">#</a></h3>
+<p><strong>Based on</strong> chooses the theme you build on. Your theme only stores the differences; the export <code>@import</code>s the base
+theme's CSS and declares it in <code>theme.json</code> (<code>extends</code>).</p>
+<p>Changing the base when you already have changes <strong>starts a new theme</strong> after a confirmation; the current one is saved
+under Projects first. Without changes it simply switches.</p>
+<h3 id="52-theme-info">5.2 Theme info<a class="headerlink" href="#52-theme-info" title="Permanent link">#</a></h3>
+<p>Shown in the game under <strong>Settings &gt; Menus</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Exported as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Description, Author, Version, Made for game version</td>
+<td><code>theme.json</code> (<code>description</code>, <code>author</code>, <code>version</code>, <code>game</code>) - only filled fields</td>
+</tr>
+<tr>
+<td>Preview picture (<strong>Choose picture...</strong>, <strong>Remove</strong>)</td>
+<td><code>preview.png</code>. Any picture is scaled and cut to 16:9 from the middle, 640 x 360. Tip: a screenshot of the main menu with your theme.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="53-variables">5.3 Variables<a class="headerlink" href="#53-variables" title="Permanent link">#</a></h3>
+<p>All CSS variables (<code>--name</code>) of the base theme chain, with their current values. Filter box on top; up to 300 are
+listed at once. Hex colors get a color picker. Changed variables are highlighted; <strong>x</strong> (or setting the default value
+again) removes your override. Changes apply to every page. Meanings: reference section "Look (<code>theme.css</code>)" and
+"Behavior switches".</p>
+<h3 id="54-extra-css">5.4 Extra CSS<a class="headerlink" href="#54-extra-css" title="Permanent link">#</a></h3>
+<p>Free CSS added to the end of your <code>theme.css</code>, applied when you leave the field. <code>theme:img/...</code> and
+<code>theme:fonts/...</code> references work here too (6.3).</p>
+<hr />
+<h2 id="6-resources-tab">6. Resources tab<a class="headerlink" href="#6-resources-tab" title="Permanent link">#</a></h2>
+<p>Everything here goes into the export.</p>
+<h3 id="61-game-fonts">6.1 Game fonts<a class="headerlink" href="#61-game-fonts" title="Permanent link">#</a></h3>
+<p>The three game fonts <code>main</code>, <code>chat</code> and <code>data</code> (tooltip / guide box). <strong>Replace</strong> with a TTF, OTF, WOFF or WOFF2 file;
+<strong>Reset</strong> returns to the original bitmap font. Exported as <code>@font-face</code> plus <code>--font-&lt;name&gt;</code>.</p>
+<h3 id="62-sprites-game-graphics">6.2 Sprites (game graphics)<a class="headerlink" href="#62-sprites-game-graphics" title="Permanent link">#</a></h3>
+<p>A grid of all game sprites with thumbnails (from your <code>ui.pkz</code> if loaded, otherwise the published originals).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filter box</td>
+<td>Filter by sprite name.</td>
+</tr>
+<tr>
+<td><strong>this page</strong> (on by default)</td>
+<td>Only sprites used on the current page.</td>
+</tr>
+<tr>
+<td><strong>Replace</strong></td>
+<td>Pick an image; it is stretched to the sprite's box (<code>--sprite-&lt;name&gt;: url(...) center / 100% 100% no-repeat</code>).</td>
+</tr>
+<tr>
+<td><strong>Remove</strong></td>
+<td>The sprite becomes <code>transparent</code>.</td>
+</tr>
+<tr>
+<td><strong>Reset</strong></td>
+<td>Back to the game graphic.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Up to 400 sprites are listed at once - use the filter to find others.</p>
+<h3 id="63-your-files">6.3 Your files<a class="headerlink" href="#63-your-files" title="Permanent link">#</a></h3>
+<p><strong>Add files</strong> (images or TTF/OTF/WOFF/WOFF2, several at once). Names are converted to lowercase; fonts go to
+<code>fonts/</code>, everything else to <code>img/</code>. Each file shows its reference and buttons:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Copy</strong></td>
+<td>Copy the reference, e.g. <code>theme:img/logo.png</code>, to the clipboard.</td>
+</tr>
+<tr>
+<td><strong>Use</strong></td>
+<td>(images) Put it into the selected element: sets <code>src</code> of an Image element, otherwise inserts an <code>&lt;img&gt;</code> as own content.</td>
+</tr>
+<tr>
+<td><strong>Delete</strong></td>
+<td>Remove the file (and any sprite or font replacement using it).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use <code>theme:img/name.png</code> in HTML and <code>url("theme:fonts/name.woff2")</code> in CSS. The export turns these into
+<code>/themes/&lt;name&gt;/img/...</code> paths (see reference "Resources: images and fonts of your theme").</p>
+<hr />
+<h2 id="7-own-elements-action-buttons-live-values-text-images-boxes">7. Own elements: action buttons, live values, text, images, boxes<a class="headerlink" href="#7-own-elements-action-buttons-live-values-text-images-boxes" title="Permanent link">#</a></h2>
+<p>The <strong>Add</strong> buttons in the toolbar insert a new element at 700, 400 (220 x 50; image 220 x 120) into the dialog of the
+selected element (otherwise the last dialog of the page). Select an element of the target dialog first.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Creates</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Action button</strong></td>
+<td><code>&lt;div class="my-action" mx-item="" mx-act="click"&gt;Action&lt;/div&gt;</code> (red)</td>
+<td>Set <code>mx-item (target)</code> and <code>mx-act (action)</code>.</td>
+</tr>
+<tr>
+<td><strong>Live value</strong></td>
+<td><code>&lt;div class="my-value" mx-text=""&gt;</code></td>
+<td>Set <code>mx-text (shows)</code> to a game item.</td>
+</tr>
+<tr>
+<td><strong>Text</strong></td>
+<td><code>&lt;div class="my-text"&gt;Text&lt;/div&gt;</code></td>
+<td>Edit the text in Own content.</td>
+</tr>
+<tr>
+<td><strong>Image</strong></td>
+<td><code>&lt;img class="my-image" src=""&gt;</code></td>
+<td>Resources -&gt; Your files -&gt; <strong>Use</strong>, or type <code>src</code>.</td>
+</tr>
+<tr>
+<td><strong>Box</strong></td>
+<td>Semi-transparent dark box with rounded corners</td>
+<td>Style via <code>style (extra)</code> or Extra CSS.</td>
+</tr>
+</tbody>
+</table></div>
+<p>All own elements carry the attribute <code>mx-free</code> and can be moved, resized, layered, copied and deleted.</p>
+<p><strong>Action buttons.</strong> The <code>mx-item</code> field suggests the game items of the current page. The <code>mx-act</code> choices depend on
+the target type:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Target type</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>button</td>
+<td><code>click</code></td>
+</tr>
+<tr>
+<td>tab</td>
+<td><code>select</code></td>
+</tr>
+<tr>
+<td>spin</td>
+<td><code>inc</code>, <code>dec</code></td>
+</tr>
+<tr>
+<td>slider, checkbox</td>
+<td><code>set</code> (with <code>mx-value</code>)</td>
+</tr>
+<tr>
+<td>radio</td>
+<td><code>select</code></td>
+</tr>
+<tr>
+<td>input</td>
+<td><code>commit</code>, <code>input</code></td>
+</tr>
+<tr>
+<td>list</td>
+<td><code>select</code>, <code>dbl</code>, <code>sort</code></td>
+</tr>
+<tr>
+<td>dropdown</td>
+<td><code>pick</code>, <code>step</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>If the target is not on the page, a general list is offered. <code>mx-value</code> is the value for <code>set</code>, <code>pick</code> etc.</p>
+<p><strong>Live values</strong> show the current text/value of a game element (label, selected entry, slider step, checkbox 1/0).</p>
+<p>How these attributes behave in the game (<code>data-mx-state</code> ready/off/missing, password fields, examples): reference
+section "Custom elements and actions".</p>
+<hr />
+<h2 id="8-modes-history-view">8. Modes, history, view<a class="headerlink" href="#8-modes-history-view" title="Permanent link">#</a></h2>
+<h3 id="81-design-and-test-mode">8.1 Design and Test mode<a class="headerlink" href="#81-design-and-test-mode" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Design</strong></td>
+<td>Clicks select and move elements (sections 4-7).</td>
+</tr>
+<tr>
+<td><strong>Test</strong> (Ctrl+E, green frame)</td>
+<td>The preview works like the game. Add and align tools are disabled; the selection is cleared.</td>
+</tr>
+</tbody>
+</table></div>
+<p>In Test mode:</p>
+<ul>
+<li>Buttons and tabs <strong>navigate along recorded clicks</strong> to the matching page; the status line shows where you went.</li>
+<li>Check boxes, radio buttons, tabs, sliders, dropdowns, lists and input fields <strong>change locally</strong> (simulation).</li>
+<li>
+<p><strong>Esc</strong> goes back to the page you came from, otherwise to the parent page (menu pages -&gt; main menu; pit, garage and
+  replay pages -&gt; pit event info). Esc on the main menu opens the "Exit MX Bikes?" page.</p>
+</li>
+<li>
+<p>Back / Done / Cancel / OK / Close / No buttons without a recorded click behave like Esc.</p>
+</li>
+<li>On the input settings pages a binding button opens the game's "press a key" dialog; Cancel or Esc closes it.</li>
+<li>Actions without a recording are reported in the status line ("would happen in the game").</li>
+<li>Choosing a page from the list starts a new test run (the back history is cleared).</li>
+<li>Test changes are not part of your theme.</li>
+</ul>
+<p>All other keys go to the preview; only Ctrl+E and zoom (Ctrl++ / Ctrl+- / Ctrl+0) stay with the editor.</p>
+<h3 id="82-history-undo-redo">8.2 History, undo, redo<a class="headerlink" href="#82-history-undo-redo" title="Permanent link">#</a></h3>
+<ul>
+<li>Every change is a named step (e.g. "Move / resize 2 element(s)", "Theme variable --panel-back").</li>
+<li>
+<p><strong>History</strong> tab: click a step to go back to it; grey steps were undone and can be redone. The page a step was made on
+  is shown next to it, and undo/redo switches to that page so you see the change.</p>
+</li>
+<li>
+<p><strong>Clear history</strong> forgets the steps; your work stays.</p>
+</li>
+<li>The last <strong>100 steps</strong> are kept in the browser, also after a reload. Opening another project starts a fresh history.</li>
+</ul>
+<h3 id="83-zoom-and-pan">8.3 Zoom and pan<a class="headerlink" href="#83-zoom-and-pan" title="Permanent link">#</a></h3>
+<p>The preview shows a <strong>15 px margin</strong> around the 1600 x 900 picture (the dark frame), so selection outlines and handles of elements at the picture's edge stay visible.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+wheel</td>
+<td>Zoom at the mouse position.</td>
+</tr>
+<tr>
+<td><code>−</code> / <code>+</code> buttons, Ctrl+- / Ctrl++ (also Ctrl+=)</td>
+<td>Zoom out / in.</td>
+</tr>
+<tr>
+<td><strong>Fit</strong>, Ctrl+0</td>
+<td>Fit the preview to the panel (the smallest zoom).</td>
+</tr>
+<tr>
+<td>Percentage button, Ctrl+1</td>
+<td>100 % = one template pixel per screen pixel.</td>
+</tr>
+<tr>
+<td>Space+drag, middle mouse button</td>
+<td>Pan the zoomed preview.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Zoom ranges from Fit up to 8 x Fit. After zooming the preview is redrawn sharp for the new size.</p>
+<h3 id="84-fullscreen">8.4 Fullscreen<a class="headerlink" href="#84-fullscreen" title="Permanent link">#</a></h3>
+<p><strong>Fullscreen</strong> puts the whole editor into browser fullscreen and, where the browser supports it, captures Ctrl+T,
+Ctrl+W and Ctrl+N. There Ctrl+T toggles the transform handles. Hold Esc to leave fullscreen (browser behaviour).</p>
+<hr />
+<h2 id="9-projects-import-and-export">9. Projects, import and export<a class="headerlink" href="#9-projects-import-and-export" title="Permanent link">#</a></h2>
+<h3 id="91-autosave">9.1 Autosave<a class="headerlink" href="#91-autosave" title="Permanent link">#</a></h3>
+<p>Your current work is saved automatically in the browser shortly after every change and restored when you open the
+editor again.</p>
+<h3 id="92-named-projects-projects-dialog">9.2 Named projects (Projects dialog)<a class="headerlink" href="#92-named-projects-projects-dialog" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Save in browser</strong> (Ctrl+S)</td>
+<td>Saves the current work under its theme name (same name overwrites).</td>
+</tr>
+<tr>
+<td><strong>Download project file</strong></td>
+<td>Downloads <code>&lt;name&gt;.mxbui-project.json</code>: a complete backup (pages, layout, CSS, variables, states, locks, theme info, your images and fonts).</td>
+</tr>
+<tr>
+<td><strong>Open project file</strong></td>
+<td>Opens a project file - or a theme ZIP exported by this editor.</td>
+</tr>
+<tr>
+<td><strong>New project</strong></td>
+<td>Starts a new theme on the current base theme; the current one is saved under Projects first (after a confirmation).</td>
+</tr>
+<tr>
+<td>Table: <strong>Open</strong> / <strong>Download</strong> / <strong>Delete</strong></td>
+<td>Per saved project.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Projects are stored per browser and are lost when the site data is cleared. <strong>Download the project file</strong> to keep
+your work safe or to move it to another computer.</p>
+<h3 id="93-what-is-saved">9.3 What is saved<a class="headerlink" href="#93-what-is-saved" title="Permanent link">#</a></h3>
+<p>Theme name, base theme, variables, extra CSS, every edited dialog, resources (files, sprite and font replacements),
+per-element states, locks and theme info. Not saved: the loaded <code>ui.pkz</code>, opened context dialogs, the clipboard and
+Test-mode changes.</p>
+<h3 id="94-import-theme">9.4 Import theme<a class="headerlink" href="#94-import-theme" title="Permanent link">#</a></h3>
+<p><strong>Import theme</strong> (top bar) opens a ZIP:</p>
+<ul>
+<li>A ZIP <strong>exported by the editor</strong> contains <code>editor-project.json</code> and is opened completely, as it was.</li>
+<li><strong>Any other theme folder</strong> is imported as far as possible: <code>dialogs/*.html</code>, <code>theme.css</code> (without its first
+  <code>@import</code> line, into Extra CSS), files in <code>img/</code> and <code>fonts/</code>, and the base theme from <code>theme.json</code> (<code>extends</code>). The
+  theme name comes from the top folder. Theme info fields and <code>preview.png</code> are not read in this case, and sprite or
+  font replacements stay plain CSS in Extra CSS.</li>
+</ul>
+<h3 id="95-export-theme-zip">9.5 Export theme (.zip)<a class="headerlink" href="#95-export-theme-zip" title="Permanent link">#</a></h3>
+<p><strong>Export theme (.zip)</strong> downloads <code>&lt;name&gt;.zip</code> with one folder <code>&lt;name&gt;/</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>theme.css</code></td>
+<td><code>@import</code> of the base theme, font/sprite replacements, changed variables, per-element states, extra CSS</td>
+</tr>
+<tr>
+<td><code>theme.json</code></td>
+<td><code>extends</code> (if the base is not <code>original</code>) and the theme info - only if there is something to write</td>
+</tr>
+<tr>
+<td><code>preview.png</code></td>
+<td>The preview picture, if set</td>
+</tr>
+<tr>
+<td><code>dialogs/&lt;dialog&gt;.html</code></td>
+<td>Only the dialogs you changed</td>
+</tr>
+<tr>
+<td><code>img/...</code>, <code>fonts/...</code></td>
+<td>Your files</td>
+</tr>
+<tr>
+<td><code>editor-project.json</code></td>
+<td>The project, so the theme can be imported and edited again</td>
+</tr>
+<tr>
+<td><code>README.txt</code></td>
+<td>Install note</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="96-installing-in-the-game">9.6 Installing in the game<a class="headerlink" href="#96-installing-in-the-game" title="Permanent link">#</a></h3>
+<ol>
+<li>
+<p>Unpack the ZIP into <code>&lt;MX Bikes&gt;\plugins\mxb_htmlui_data\web\themes\</code> so that you get
+   <code>...\themes\&lt;name&gt;\theme.css</code>.</p>
+</li>
+<li>
+<p>In the game choose the theme under <strong>Settings &gt; Menus</strong>
+   (or set <code>theme=&lt;name&gt;</code> in <code>&lt;MX Bikes&gt;\plugins\mxb_htmlui_data\htmlui.ini</code>).</p>
+</li>
+</ol>
+<p>To change it later: open the editor, <strong>Import theme</strong> (or Projects -&gt; Open project file) with the ZIP.</p>
+<hr />
+<h2 id="10-the-plugins-own-pages">10. The plugin's own pages<a class="headerlink" href="#10-the-plugins-own-pages" title="Permanent link">#</a></h2>
+<p>Besides the recorded game dialogs the page list contains the plugin's own dialogs, marked <em>(custom)</em>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Dialog</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Settings - idd_mxbui_options</code></td>
+<td><code>idd_mxbui_options</code></td>
+<td>The <strong>Menus</strong> page in the game's Settings (themes, Interface, Updates, Controller, Credits). Generated: move / resize the panel and the area <code>mx_menus_area</code>, the page is laid out inside it.</td>
+</tr>
+<tr>
+<td><code>Settings - idd_mxbui_plugins</code></td>
+<td><code>idd_mxbui_plugins</code></td>
+<td>The <strong>Plugins</strong> page: settings of other plugins, shown with sample data. The rows are laid out inside the element <code>mx_items_area</code> - move/resize it to place them.</td>
+</tr>
+<tr>
+<td><code>MXB-UI - idd_mxbui_window</code></td>
+<td><code>idd_mxbui_window</code></td>
+<td>The plugin settings window (menus and riding; F8, Scene button, pause menu), <strong>view only</strong>: it is built from code and filled by the plugins, shown with sample data; it follows the standard dialog / popup look and the layout entry of Global styles.</td>
+</tr>
+</tbody>
+</table></div>
+<p>They are edited like any game dialog. The two settings pages use the recorded settings frame as context; in Test mode
+the plugin's tabs on the settings pages lead to these pages. Details: reference section "Own dialogs of the plugin".</p>
+<hr />
+<h2 id="11-keyboard-and-mouse-shortcuts">11. Keyboard and mouse shortcuts<a class="headerlink" href="#11-keyboard-and-mouse-shortcuts" title="Permanent link">#</a></h2>
+<p>Ctrl means Cmd on macOS. Shortcuts are ignored while typing in a field, except Ctrl+E.</p>
+<h3 id="keyboard">Keyboard<a class="headerlink" href="#keyboard" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>Action</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+E</td>
+<td>Switch Design / Test</td>
+<td>both</td>
+</tr>
+<tr>
+<td>Ctrl+Z</td>
+<td>Undo</td>
+<td>Design</td>
+</tr>
+<tr>
+<td>Ctrl+Y</td>
+<td>Redo</td>
+<td>Design</td>
+</tr>
+<tr>
+<td>Ctrl+S</td>
+<td>Save project in the browser</td>
+<td>Design</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all (unlocked) elements</td>
+<td>Design</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Clear selection, close context menu (Test mode: Esc goes back, see 8.1)</td>
+<td>Design</td>
+</tr>
+<tr>
+<td>Ctrl+C</td>
+<td>Copy (own elements)</td>
+<td>Design, with selection</td>
+</tr>
+<tr>
+<td>Ctrl+V</td>
+<td>Paste</td>
+<td>Design</td>
+</tr>
+<tr>
+<td>Ctrl+D</td>
+<td>Duplicate (own elements)</td>
+<td>Design, with selection</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Delete own / hide game elements</td>
+<td>Design, with selection</td>
+</tr>
+<tr>
+<td>Ctrl+L</td>
+<td>Lock selection</td>
+<td>Design, with selection</td>
+</tr>
+<tr>
+<td>Ctrl+]</td>
+<td>Bring forward</td>
+<td>Design, with selection</td>
+</tr>
+<tr>
+<td>Ctrl+[</td>
+<td>Send backward</td>
+<td>Design, with selection</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+]</td>
+<td>Bring to front</td>
+<td>Design, with selection</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+[</td>
+<td>Send to back</td>
+<td>Design, with selection</td>
+</tr>
+<tr>
+<td>Arrow keys</td>
+<td>Nudge 1 px</td>
+<td>Design, with selection</td>
+</tr>
+<tr>
+<td>Shift+arrow keys</td>
+<td>Nudge 10 px</td>
+<td>Design, with selection</td>
+</tr>
+<tr>
+<td>Shift+T</td>
+<td>Transform handles on/off</td>
+<td>Design</td>
+</tr>
+<tr>
+<td>Ctrl+T</td>
+<td>Transform handles on/off (only in the editor's Fullscreen)</td>
+<td>Design</td>
+</tr>
+<tr>
+<td>Ctrl++ or Ctrl+=</td>
+<td>Zoom in</td>
+<td>both</td>
+</tr>
+<tr>
+<td>Ctrl+-</td>
+<td>Zoom out</td>
+<td>both</td>
+</tr>
+<tr>
+<td>Ctrl+0</td>
+<td>Fit</td>
+<td>both</td>
+</tr>
+<tr>
+<td>Ctrl+1</td>
+<td>100 % (1:1)</td>
+<td>Design</td>
+</tr>
+</tbody>
+</table></div>
+<p>The layer keys use the physical <code>[</code> and <code>]</code> key positions (US layout); on other layouts use the keys in the same place.</p>
+<h3 id="mouse-design-mode">Mouse (Design mode)<a class="headerlink" href="#mouse-design-mode" title="Permanent link">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Click</td>
+<td>Select</td>
+</tr>
+<tr>
+<td>Ctrl+click</td>
+<td>Add / remove from selection</td>
+</tr>
+<tr>
+<td>Alt+click</td>
+<td>Next element stacked below at that spot</td>
+</tr>
+<tr>
+<td>Drag on empty space / on an unselected element</td>
+<td>Selection rectangle</td>
+</tr>
+<tr>
+<td>Ctrl+drag</td>
+<td>Add a selection rectangle</td>
+</tr>
+<tr>
+<td>Drag a selected element</td>
+<td>Move the selection</td>
+</tr>
+<tr>
+<td>Drag a handle</td>
+<td>Resize (single element)</td>
+</tr>
+<tr>
+<td>Shift while dragging</td>
+<td>Lock axis (move) / keep aspect ratio (resize)</td>
+</tr>
+<tr>
+<td>Alt while dragging</td>
+<td>No snapping</td>
+</tr>
+<tr>
+<td>Right click</td>
+<td>Select + context menu</td>
+</tr>
+<tr>
+<td>Ctrl+wheel</td>
+<td>Zoom</td>
+</tr>
+<tr>
+<td>Space+drag, middle mouse button</td>
+<td>Pan</td>
+</tr>
+<tr>
+<td>Element list: Shift+click / Ctrl+Shift+click</td>
+<td>Select range / add range</td>
+</tr>
+<tr>
+<td>Element list: drag</td>
+<td>Change layer order</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="12-limits-and-tips">12. Limits and tips<a class="headerlink" href="#12-limits-and-tips" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p><strong>Your work lives in this browser.</strong> Clearing site data deletes autosave and named projects. Download the project
+  file regularly; it is also the way to move work to another computer or browser.</p>
+</li>
+<li>
+<p><strong>Big images and fonts</strong> are stored inside the project and the history. If the browser cannot store the history
+  any more, the status line says so - your work itself is still saved.</p>
+</li>
+<li>
+<p><strong>Game elements cannot be deleted or copied</strong>, only hidden, moved and restyled; they exist once in the game.</p>
+</li>
+<li>
+<p><strong>One dialog, many pages:</strong> editing a shared dialog (settings frame, tabs, pit page under a context dialog)
+  changes every page that shows it - watch the <code>○</code> marker in the page list.</p>
+</li>
+<li>
+<p><strong>Test mode is a simulation</strong> of recorded clicks; anything not recorded only shows a status message. Check the final
+  theme in the game.</p>
+</li>
+<li>
+<p><strong>The preview uses recorded states.</strong> Elements the game shows only in other situations are not listed on that page;
+  unknown or new game elements without a placeholder appear in the game at their original position (see reference).</p>
+</li>
+<li>
+<p><strong>Changing the base theme</strong> with existing changes starts a new theme (the old one is saved under Projects).</p>
+</li>
+<li>
+<p><strong>Export contains only changed dialogs</strong>; everything else comes from the base theme, which must be installed too
+  in the same <code>themes\</code> folder (the export <code>@import</code>s <code>../&lt;base&gt;/theme.css</code>).</p>
+</li>
+<li>
+<p><strong><code>ui.pkz</code> is not stored</strong> - load it again after a reload if you want your own game version's graphics.</p>
+</li>
+<li><strong>Small elements:</strong> switch off the transform handles (Shift+T) and use Alt+click to reach elements under others.</li>
+<li><strong>Exact layout:</strong> use the inspector values, Grid 1, or Alt while dragging; Align/Distribute in the toolbar:</li>
+<li>One element: align to the screen.</li>
+<li>
+<p>Several: left / center / right move rows as a block (elements side by side stay together); top / middle /
+    bottom move columns as a block.</p>
+</li>
+<li>
+<p>Distribute horizontally / vertically: equal gaps between 3 or more columns / rows; the outer ones stay.</p>
+</li>
+<li><strong>W=</strong> / <strong>H=</strong>: same width / height as the last selected element.</li>
+<li><code>&lt;script&gt;</code> inside dialog files is not executed (reference, "Custom elements and actions").</li>
+</ul></article><aside class="onpage"><h4>On this page</h4><div class="toc">
+<ul>
+<li><a href="#1-what-it-is-and-what-you-need">1. What it is and what you need</a></li>
+<li><a href="#2-screen-layout">2. Screen layout</a><ul>
+<li><a href="#top-bar">Top bar</a></li>
+<li><a href="#left-column">Left column</a></li>
+<li><a href="#center">Center</a></li>
+<li><a href="#right-column-tabs">Right column (tabs)</a></li>
+</ul>
+</li>
+<li><a href="#3-pages-and-dialogs">3. Pages and dialogs</a><ul>
+<li><a href="#31-choosing-a-page">3.1 Choosing a page</a></li>
+<li><a href="#32-dialogs-on-a-page">3.2 Dialogs on a page</a></li>
+<li><a href="#33-what-is-listed">3.3 What is listed</a></li>
+</ul>
+</li>
+<li><a href="#4-working-with-elements-design-mode">4. Working with elements (Design mode)</a><ul>
+<li><a href="#41-selecting-in-the-preview">4.1 Selecting in the preview</a></li>
+<li><a href="#42-selecting-in-the-element-list">4.2 Selecting in the element list</a></li>
+<li><a href="#43-moving-and-resizing">4.3 Moving and resizing</a></li>
+<li><a href="#44-the-inspector-element-tab">4.4 The inspector (Element tab)</a></li>
+<li><a href="#45-states-css-instead-of-textures">4.5 States (CSS instead of textures)</a></li>
+<li><a href="#46-layer-order-stacking">4.6 Layer order (stacking)</a></li>
+<li><a href="#47-lock">4.7 Lock</a></li>
+<li><a href="#48-context-menu-copypaste-html-tab">4.8 Context menu, copy/paste, HTML tab</a></li>
+<li><a href="#49-global-element-styles-global-styles-tab">4.9 Global element styles (Global styles tab)</a></li>
+</ul>
+</li>
+<li><a href="#5-theme-css-tab">5. Theme CSS tab</a><ul>
+<li><a href="#51-base-theme">5.1 Base theme</a></li>
+<li><a href="#52-theme-info">5.2 Theme info</a></li>
+<li><a href="#53-variables">5.3 Variables</a></li>
+<li><a href="#54-extra-css">5.4 Extra CSS</a></li>
+</ul>
+</li>
+<li><a href="#6-resources-tab">6. Resources tab</a><ul>
+<li><a href="#61-game-fonts">6.1 Game fonts</a></li>
+<li><a href="#62-sprites-game-graphics">6.2 Sprites (game graphics)</a></li>
+<li><a href="#63-your-files">6.3 Your files</a></li>
+</ul>
+</li>
+<li><a href="#7-own-elements-action-buttons-live-values-text-images-boxes">7. Own elements: action buttons, live values, text, images, boxes</a></li>
+<li><a href="#8-modes-history-view">8. Modes, history, view</a><ul>
+<li><a href="#81-design-and-test-mode">8.1 Design and Test mode</a></li>
+<li><a href="#82-history-undo-redo">8.2 History, undo, redo</a></li>
+<li><a href="#83-zoom-and-pan">8.3 Zoom and pan</a></li>
+<li><a href="#84-fullscreen">8.4 Fullscreen</a></li>
+</ul>
+</li>
+<li><a href="#9-projects-import-and-export">9. Projects, import and export</a><ul>
+<li><a href="#91-autosave">9.1 Autosave</a></li>
+<li><a href="#92-named-projects-projects-dialog">9.2 Named projects (Projects dialog)</a></li>
+<li><a href="#93-what-is-saved">9.3 What is saved</a></li>
+<li><a href="#94-import-theme">9.4 Import theme</a></li>
+<li><a href="#95-export-theme-zip">9.5 Export theme (.zip)</a></li>
+<li><a href="#96-installing-in-the-game">9.6 Installing in the game</a></li>
+</ul>
+</li>
+<li><a href="#10-the-plugins-own-pages">10. The plugin's own pages</a></li>
+<li><a href="#11-keyboard-and-mouse-shortcuts">11. Keyboard and mouse shortcuts</a><ul>
+<li><a href="#keyboard">Keyboard</a></li>
+<li><a href="#mouse-design-mode">Mouse (Design mode)</a></li>
+</ul>
+</li>
+<li><a href="#12-limits-and-tips">12. Limits and tips</a></li>
+</ul>
+</div>
+</aside></div></main><footer class="site-foot"><div class="in"><div><p><b>MXB-UI</b> is made by dmkrtz, developed together with Claude (Anthropic). Source-available (<a href="https://github.com/dmkrtz/mxb-ui/blob/main/LICENSE">licence</a>) &middot; <a href="https://github.com/dmkrtz/mxb-ui/blob/main/THIRD-PARTY-NOTICES.md">credits &amp; third-party notices</a>.</p><p>MX Bikes is a game by PiBoSo. MXB-UI is an independent plugin, not affiliated with PiBoSo. Graphics, fonts and texts of the original theme come from MX Bikes (ui.pkz) and are the property of PiBoSo.</p><p>Last updated 2026-12-11</p></div><div class="links"><a href="https://github.com/dmkrtz/mxb-ui">GitHub</a><a href="https://github.com/dmkrtz/mxb-ui/releases">Releases</a><a href="https://github.com/dmkrtz/mxb-ui/issues">Issues</a><a href="changelog.html">Changelog</a><a href="mxb-htmlui-docs.zip">All docs (ZIP)</a></div></div></footer></body></html>

@@ -1,0 +1,1503 @@
+[
+ {
+  "file": "07-home-main-menu-exit-confirm.json",
+  "label": "Main menu - exit_confirm",
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "exit_confirm"
+  ],
+  "modal": true
+ },
+ {
+  "file": "46-home-main-menu-idd-corruptedpaints.json",
+  "label": "Main menu - idd_corruptedpaints",
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "idd_corruptedpaints"
+  ],
+  "modal": true
+ },
+ {
+  "file": "48-home-main-menu-idd-error.json",
+  "label": "Main menu - idd_error",
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "idd_error"
+  ],
+  "modal": true
+ },
+ {
+  "file": "01-home-main-menu-main-menu.json",
+  "label": "Main menu - main_menu",
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "idd_mxbui_scene"
+  ]
+ },
+ {
+  "file": "140-home-main-menu-idd-mxbui-scene.json",
+  "label": "Main menu - idd_mxbui_scene",
+  "custom": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "idd_mxbui_scene"
+  ]
+ },
+ {
+  "file": "141-home-main-menu-idd-mxbui-window.json",
+  "label": "Main menu - idd_mxbui_window",
+  "custom": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "idd_mxbui_scene",
+   "idd_mxbui_window"
+  ]
+ },
+ {
+  "file": "142-home-main-menu-idd-mxbui-nowplaying.json",
+  "label": "Main menu - idd_mxbui_nowplaying",
+  "custom": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "idd_mxbui_scene",
+   "idd_mxbui_nowplaying"
+  ]
+ },
+ {
+  "file": "55-home-settings-idd-options-confirm.json",
+  "label": "Settings - IDD_options_confirm",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_misc_options",
+   "idd_options_confirm"
+  ],
+  "modal": true
+ },
+ {
+  "file": "43-home-settings-idd-calibration.json",
+  "label": "Settings - idd_calibration",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_input_options",
+   "idd_calibration"
+  ],
+  "modal": true
+ },
+ {
+  "file": "08-home-settings-idd-graphic-options.json",
+  "label": "Settings - idd_options",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_graphic_options"
+  ],
+  "under": true
+ },
+ {
+  "file": "08-home-settings-idd-graphic-options.json",
+  "label": "Settings - idd_graphic_options",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_graphic_options"
+  ]
+ },
+ {
+  "file": "10-home-settings-idd-input2-options.json",
+  "label": "Settings - idd_input2_options",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_input2_options"
+  ]
+ },
+ {
+  "file": "11-home-settings-idd-input3-options.json",
+  "label": "Settings - idd_input3_options",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_input3_options"
+  ]
+ },
+ {
+  "file": "09-home-settings-idd-input-options.json",
+  "label": "Settings - idd_input_options",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_input_options"
+  ]
+ },
+ {
+  "file": "12-home-settings-idd-misc-options.json",
+  "label": "Settings - idd_misc_options",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_misc_options"
+  ]
+ },
+ {
+  "file": "13-home-settings-idd-others-options.json",
+  "label": "Settings - idd_others_options",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_others_options"
+  ]
+ },
+ {
+  "file": "14-home-settings-idd-switch.json",
+  "label": "Settings - idd_switch",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_others_options",
+   "idd_switch"
+  ],
+  "modal": true
+ },
+ {
+  "file": "39-home-settings-idd-wait-control.json",
+  "label": "Settings - idd_wait_control",
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_input_options",
+   "idd_wait_control"
+  ],
+  "modal": true
+ },
+ {
+  "file": "138-home-settings-idd-mxbui-options.json",
+  "label": "Settings - idd_mxbui_options",
+  "custom": true,
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_mxbui_options"
+  ]
+ },
+ {
+  "file": "139-home-settings-idd-mxbui-plugins.json",
+  "label": "Settings - idd_mxbui_plugins",
+  "custom": true,
+  "dialogs": [
+   "idd_home",
+   "idd_options",
+   "idd_mxbui_plugins"
+  ]
+ },
+ {
+  "file": "59-home-profiles-idd-profiledeleteconfirm.json",
+  "label": "Profiles - idd_profiledeleteconfirm",
+  "dialogs": [
+   "idd_home",
+   "idd_profiles",
+   "idd_profiledeleteconfirm"
+  ],
+  "modal": true
+ },
+ {
+  "file": "40-home-profiles-idd-profilemodify.json",
+  "label": "Profiles - idd_profilemodify",
+  "dialogs": [
+   "idd_home",
+   "idd_profiles",
+   "idd_profilemodify"
+  ],
+  "modal": true
+ },
+ {
+  "file": "02-home-profiles-idd-profiles.json",
+  "label": "Profiles - idd_profiles",
+  "dialogs": [
+   "idd_home",
+   "idd_profiles"
+  ]
+ },
+ {
+  "file": "16-home-bike-choose-idd-bikechoose.json",
+  "label": "Bike selection - idd_bikechoose",
+  "dialogs": [
+   "idd_home",
+   "idd_bikechoose",
+   "idd_mxbui_scene"
+  ]
+ },
+ {
+  "file": "03-home-bike-choose-idd-bikechoose2.json",
+  "label": "Bike selection - idd_bikechoose2",
+  "dialogs": [
+   "idd_home",
+   "idd_bikechoose2",
+   "idd_mxbui_scene"
+  ]
+ },
+ {
+  "file": "41-home-best-laps-idd-bestbike.json",
+  "label": "Best laps - idd_bestlaps",
+  "dialogs": [
+   "idd_home",
+   "idd_bestlaps",
+   "idd_bestbike"
+  ],
+  "under": true
+ },
+ {
+  "file": "41-home-best-laps-idd-bestbike.json",
+  "label": "Best laps - idd_bestbike",
+  "dialogs": [
+   "idd_home",
+   "idd_bestlaps",
+   "idd_bestbike"
+  ]
+ },
+ {
+  "file": "05-home-best-laps-idd-bestoverall.json",
+  "label": "Best laps - idd_bestoverall",
+  "dialogs": [
+   "idd_home",
+   "idd_bestlaps",
+   "idd_bestoverall"
+  ]
+ },
+ {
+  "file": "45-home-view-replay-idd-confirm-replay-delete.json",
+  "label": "Replays - idd_confirm_replay_delete",
+  "dialogs": [
+   "idd_home",
+   "idd_viewreplays",
+   "idd_confirm_replay_delete"
+  ],
+  "modal": true
+ },
+ {
+  "file": "06-home-view-replay-idd-viewreplays.json",
+  "label": "Replays - idd_viewreplays",
+  "dialogs": [
+   "idd_home",
+   "idd_viewreplays"
+  ]
+ },
+ {
+  "file": "15-home-testing-setup-idd-testing-set.json",
+  "label": "Testing setup - idd_testing_setup",
+  "dialogs": [
+   "idd_home",
+   "idd_testing_setup",
+   "idd_track_image",
+   "idd_testing_set"
+  ],
+  "under": true
+ },
+ {
+  "file": "15-home-testing-setup-idd-testing-set.json",
+  "label": "Testing setup - idd_testing_set",
+  "dialogs": [
+   "idd_home",
+   "idd_testing_setup",
+   "idd_track_image",
+   "idd_testing_set"
+  ]
+ },
+ {
+  "file": "93-home-testing-setup-idd-track-info.json",
+  "label": "Testing setup - idd_track_info",
+  "dialogs": [
+   "idd_home",
+   "idd_testing_setup",
+   "idd_track_image",
+   "idd_testing_set",
+   "idd_track_info"
+  ]
+ },
+ {
+  "file": "18-pit-time-trial-idd-eventinfo.json",
+  "label": "Pit box - testing_pit",
+  "dialogs": [
+   "idd_home",
+   "testing_pit",
+   "idd_eventinfo"
+  ],
+  "under": true
+ },
+ {
+  "file": "18-pit-time-trial-idd-eventinfo.json",
+  "label": "Pit box - idd_eventinfo",
+  "dialogs": [
+   "idd_home",
+   "testing_pit",
+   "idd_eventinfo"
+  ]
+ },
+ {
+  "file": "112-modal-idd-export-save.json",
+  "label": "Pit box - idd_export_save",
+  "dialogs": [
+   "idd_home",
+   "testing_pit",
+   "idd_laps",
+   "idd_export_save"
+  ],
+  "modal": true
+ },
+ {
+  "file": "19-pit-time-trial-idd-laps.json",
+  "label": "Pit box - idd_laps",
+  "dialogs": [
+   "idd_home",
+   "testing_pit",
+   "idd_laps"
+  ]
+ },
+ {
+  "file": "92-pit-time-trial-idd-testingexit.json",
+  "label": "Pit box - idd_testingexit",
+  "dialogs": [
+   "idd_home",
+   "testing_pit",
+   "idd_laps",
+   "idd_testingexit"
+  ],
+  "modal": true
+ },
+ {
+  "file": "20-pit-time-trial-idd-track-info-pit.json",
+  "label": "Pit box - idd_track_info_pit",
+  "dialogs": [
+   "idd_home",
+   "testing_pit",
+   "idd_track_info_pit"
+  ]
+ },
+ {
+  "file": "21-pit-time-trial-idd-trainer.json",
+  "label": "Pit box - idd_trainer",
+  "dialogs": [
+   "idd_home",
+   "testing_pit",
+   "idd_trainer"
+  ]
+ },
+ {
+  "file": "113-modal-idd-trainer-add.json",
+  "label": "Pit box - idd_trainer_add",
+  "dialogs": [
+   "idd_home",
+   "testing_pit",
+   "idd_trainer",
+   "idd_trainer_add"
+  ],
+  "modal": true
+ },
+ {
+  "file": "95-pit-time-trial-idd-trainer-overwrite.json",
+  "label": "Pit box - idd_trainer_overwrite",
+  "dialogs": [
+   "idd_home",
+   "testing_pit",
+   "idd_laps",
+   "idd_trainer_overwrite"
+  ],
+  "modal": true
+ },
+ {
+  "file": "96-pit-time-trial-idd-trainer-save.json",
+  "label": "Pit box - idd_trainer_save",
+  "dialogs": [
+   "idd_home",
+   "testing_pit",
+   "idd_laps",
+   "idd_trainer_save"
+  ],
+  "modal": true
+ },
+ {
+  "file": "24-pit-setup-idd-garage-drivetrain.json",
+  "label": "Garage - idd_garage_drivetrain",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_drivetrain"
+  ]
+ },
+ {
+  "file": "22-pit-setup-idd-garage-general.json",
+  "label": "Garage - idd_garage_general",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general"
+  ]
+ },
+ {
+  "file": "25-pit-setup-idd-garage-others.json",
+  "label": "Garage - idd_garage_others",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_others"
+  ]
+ },
+ {
+  "file": "23-pit-setup-idd-garage-suspensions2.json",
+  "label": "Garage - idd_garage_suspensions2",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_suspensions2"
+  ]
+ },
+ {
+  "file": "26-pit-setup-idd-setup-notes.json",
+  "label": "Garage - idd_setup_notes",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_others",
+   "idd_setup_notes"
+  ],
+  "modal": true
+ },
+ {
+  "file": "68-replay-idd-replay-holeshot.json",
+  "label": "Replay viewer - idd_replay",
+  "dialogs": [
+   "idd_replay",
+   "idd_replay_telemetry",
+   "idd_replay_holeshot"
+  ],
+  "under": true
+ },
+ {
+  "file": "68-replay-idd-replay-holeshot.json",
+  "label": "Replay viewer - idd_replay_holeshot",
+  "dialogs": [
+   "idd_replay",
+   "idd_replay_telemetry",
+   "idd_replay_holeshot"
+  ]
+ },
+ {
+  "file": "28-replay-idd-replay-info.json",
+  "label": "Replay viewer - idd_replay_info",
+  "dialogs": [
+   "idd_replay",
+   "idd_replay_classification",
+   "idd_replay_telemetry",
+   "idd_replay_info"
+  ]
+ },
+ {
+  "file": "69-replay-idd-replay-name.json",
+  "label": "Replay viewer - idd_replay_name",
+  "dialogs": [
+   "idd_replay",
+   "idd_replay_classification",
+   "idd_replay_telemetry",
+   "idd_replay_name"
+  ]
+ },
+ {
+  "file": "70-replay-idd-replay-overwrite.json",
+  "label": "Replay viewer - idd_replay_overwrite",
+  "dialogs": [
+   "idd_replay",
+   "idd_replay_classification",
+   "idd_replay_telemetry",
+   "idd_replay_overwrite"
+  ],
+  "modal": true
+ },
+ {
+  "file": "111-modal-idd-replay-save.json",
+  "label": "Replay viewer - idd_replay_save",
+  "dialogs": [
+   "idd_replay",
+   "idd_replay_classification",
+   "idd_replay_telemetry",
+   "idd_replay_save"
+  ],
+  "modal": true
+ },
+ {
+  "file": "27-replay-idd-replay-telemetry.json",
+  "label": "Replay viewer - idd_replay_classification",
+  "dialogs": [
+   "idd_replay",
+   "idd_replay_classification",
+   "idd_replay_telemetry"
+  ],
+  "under": true
+ },
+ {
+  "file": "27-replay-idd-replay-telemetry.json",
+  "label": "Replay viewer - idd_replay_telemetry",
+  "dialogs": [
+   "idd_replay",
+   "idd_replay_classification",
+   "idd_replay_telemetry"
+  ]
+ },
+ {
+  "file": "71-replay-idd-replay-telemetry.json",
+  "label": "Replay viewer - idd_replay_straightrhythm",
+  "dialogs": [
+   "idd_replay_straightrhythm",
+   "idd_replay_straightrhythm_info",
+   "idd_replay_telemetry"
+  ],
+  "under": true
+ },
+ {
+  "file": "71-replay-idd-replay-telemetry.json",
+  "label": "Replay viewer - idd_replay_straightrhythm_info",
+  "dialogs": [
+   "idd_replay_straightrhythm",
+   "idd_replay_straightrhythm_info",
+   "idd_replay_telemetry"
+  ],
+  "under": true
+ },
+ {
+  "file": "71-replay-idd-replay-telemetry.json",
+  "label": "Replay viewer - idd_replay_telemetry",
+  "dialogs": [
+   "idd_replay_straightrhythm",
+   "idd_replay_straightrhythm_info",
+   "idd_replay_telemetry"
+  ]
+ },
+ {
+  "file": "29-mtrack-testing-hud.json",
+  "label": "Riding (HUD) - testing_hud",
+  "dialogs": [
+   "testing_hud"
+  ]
+ },
+ {
+  "file": "42-home-multisetup-idd-bikeserror.json",
+  "label": "Multiplayer - idd_bikeserror",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_world",
+   "idd_bikeserror"
+  ],
+  "modal": true
+ },
+ {
+  "file": "47-home-multisetup-idd-datamismatch.json",
+  "label": "Multiplayer - idd_datamismatch",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_world",
+   "idd_datamismatch"
+  ]
+ },
+ {
+  "file": "31-home-multisetup-idd-multi-lan.json",
+  "label": "Multiplayer - idd_server_browser",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_lan"
+  ],
+  "under": true
+ },
+ {
+  "file": "31-home-multisetup-idd-multi-lan.json",
+  "label": "Multiplayer - idd_multi_lan",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_lan"
+  ]
+ },
+ {
+  "file": "30-home-multisetup-idd-multi-world.json",
+  "label": "Multiplayer - idd_multi_world",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_world"
+  ]
+ },
+ {
+  "file": "56-home-multisetup-idd-password.json",
+  "label": "Multiplayer - idd_password",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_world",
+   "idd_password"
+  ],
+  "modal": true
+ },
+ {
+  "file": "72-home-multisetup-idd-serverinfo.json",
+  "label": "Multiplayer - idd_serverinfo",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_world",
+   "idd_serverinfo"
+  ],
+  "modal": true
+ },
+ {
+  "file": "73-home-multisetup-idd-serverinfo2.json",
+  "label": "Multiplayer - idd_serverinfo2",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_world",
+   "idd_serverinfo2"
+  ],
+  "modal": true
+ },
+ {
+  "file": "74-home-multisetup-idd-serverinfo3.json",
+  "label": "Multiplayer - idd_serverinfo3",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_world",
+   "idd_serverinfo3"
+  ],
+  "modal": true
+ },
+ {
+  "file": "98-home-multisetup-idd-serverinfo4.json",
+  "label": "Multiplayer - idd_serverinfo4",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_world",
+   "idd_serverinfo4"
+  ],
+  "modal": true
+ },
+ {
+  "file": "94-home-multisetup-idd-trackerror.json",
+  "label": "Multiplayer - idd_trackerror",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_world",
+   "idd_trackerror"
+  ],
+  "modal": true
+ },
+ {
+  "file": "97-home-multisetup-idd-worldconnection.json",
+  "label": "Multiplayer - idd_worldconnection",
+  "dialogs": [
+   "idd_home",
+   "idd_server_browser",
+   "idd_multi_world",
+   "idd_worldconnection"
+  ],
+  "modal": true
+ },
+ {
+  "file": "36-chat-pit-multi-pit-idd-chat.json",
+  "label": "Multiplayer pit - idd_chat",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_info",
+   "idd_chatswitch",
+   "idd_chat"
+  ]
+ },
+ {
+  "file": "35-chat-pit-multi-pit-idd-clients.json",
+  "label": "Multiplayer pit - idd_clients",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_info",
+   "idd_chatswitch",
+   "idd_chat",
+   "idd_clients"
+  ]
+ },
+ {
+  "file": "57-chat-pit-multi-pit-idd-poll.json",
+  "label": "Multiplayer pit - idd_poll",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_info",
+   "idd_chatswitch",
+   "idd_poll"
+  ]
+ },
+ {
+  "file": "60-chat-pit-multi-pit-idd-race-analysis.json",
+  "label": "Multiplayer pit - idd_race_results",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_results",
+   "idd_race_analysis",
+   "idd_chatswitch"
+  ],
+  "under": true
+ },
+ {
+  "file": "60-chat-pit-multi-pit-idd-race-analysis.json",
+  "label": "Multiplayer pit - idd_race_analysis",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_results",
+   "idd_race_analysis",
+   "idd_chatswitch"
+  ]
+ },
+ {
+  "file": "61-chat-pit-multi-pit-idd-race-classification.json",
+  "label": "Multiplayer pit - idd_race_classification",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_results",
+   "idd_chatswitch",
+   "idd_race_classification"
+  ]
+ },
+ {
+  "file": "62-chat-pit-multi-pit-idd-race-entries.json",
+  "label": "Multiplayer pit - idd_race_entries",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_results",
+   "idd_race_entries",
+   "idd_chatswitch"
+  ]
+ },
+ {
+  "file": "63-chat-pit-multi-pit-idd-race-ideallaptime.json",
+  "label": "Multiplayer pit - idd_race_ideallaptime",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_results",
+   "idd_race_ideallaptime",
+   "idd_chatswitch"
+  ]
+ },
+ {
+  "file": "34-chat-pit-multi-pit-idd-race-info.json",
+  "label": "Multiplayer pit - idd_multi_pit",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_info",
+   "idd_chatswitch"
+  ],
+  "under": true
+ },
+ {
+  "file": "34-chat-pit-multi-pit-idd-race-info.json",
+  "label": "Multiplayer pit - idd_race_info",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_info",
+   "idd_chatswitch"
+  ]
+ },
+ {
+  "file": "64-chat-pit-multi-pit-idd-race-info2.json",
+  "label": "Multiplayer pit - idd_race_info2",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_chatswitch",
+   "idd_race_info2"
+  ]
+ },
+ {
+  "file": "65-chat-pit-multi-pit-idd-race-penalties.json",
+  "label": "Multiplayer pit - idd_race_penalties",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_results",
+   "idd_chatswitch",
+   "idd_race_penalties"
+  ]
+ },
+ {
+  "file": "100-chat-pit-multi-pit-idd-race-practice.json",
+  "label": "Multiplayer pit - idd_race_practice",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_results",
+   "idd_race_practice",
+   "idd_chatswitch"
+  ]
+ },
+ {
+  "file": "67-chat-pit-multi-pit-idd-race-startinggrid.json",
+  "label": "Multiplayer pit - idd_race_startinggrid",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_results",
+   "idd_chatswitch",
+   "idd_race_startinggrid"
+  ]
+ },
+ {
+  "file": "66-chat-pit-multi-pit-idd-raceexit.json",
+  "label": "Multiplayer pit - idd_raceexit",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_info",
+   "idd_chatswitch",
+   "idd_raceexit"
+  ],
+  "modal": true
+ },
+ {
+  "file": "114-modal-idd-setupshare.json",
+  "label": "Multiplayer pit - idd_setupshare",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_race_info",
+   "idd_chatswitch",
+   "idd_chat",
+   "idd_clients",
+   "idd_setupshare"
+  ],
+  "modal": true
+ },
+ {
+  "file": "101-chat-pit-multi-pit-idd-track-info-pit.json",
+  "label": "Multiplayer pit - idd_track_info_pit",
+  "dialogs": [
+   "idd_home",
+   "idd_multi_pit",
+   "idd_track_info_pit",
+   "idd_chatswitch"
+  ]
+ },
+ {
+  "file": "116-mtrackm-chat-window.json",
+  "label": "Riding online (HUD) - Better chat: chat window (F5)",
+  "dialogs": [
+   "idd_multi_hud",
+   "idd_chat_history"
+  ],
+  "mxb": true
+ },
+ {
+  "file": "115-mtrackm-better-chat.json",
+  "label": "Riding online (HUD) - Better chat: messages",
+  "dialogs": [
+   "idd_multi_hud"
+  ],
+  "mxb": true
+ },
+ {
+  "file": "121-mtrackm-players.json",
+  "label": "Riding online (HUD) - Online players (TAB)",
+  "dialogs": [
+   "idd_multi_hud"
+  ],
+  "mxb": true
+ },
+ {
+  "file": "117-mtrackm-quick-chat.json",
+  "label": "Riding online (HUD) - Quick chat",
+  "dialogs": [
+   "idd_multi_hud"
+  ],
+  "mxb": true
+ },
+ {
+  "file": "118-mtrackm-quick-chat-group.json",
+  "label": "Riding online (HUD) - Quick chat: a group",
+  "dialogs": [
+   "idd_multi_hud"
+  ],
+  "mxb": true
+ },
+ {
+  "file": "119-mtrackm-quick-chat-cross.json",
+  "label": "Riding online (HUD) - Quick chat: design Center cross",
+  "dialogs": [
+   "idd_multi_hud"
+  ],
+  "mxb": true
+ },
+ {
+  "file": "120-mtrackm-quick-chat-floating.json",
+  "label": "Riding online (HUD) - Quick chat: design Floating",
+  "dialogs": [
+   "idd_multi_hud"
+  ],
+  "mxb": true
+ },
+ {
+  "file": "44-mtrackm-idd-chat-history.json",
+  "label": "Riding online (HUD) - idd_chat_history",
+  "dialogs": [
+   "idd_multi_hud",
+   "idd_chat_history"
+  ]
+ },
+ {
+  "file": "37-mtrackm-idd-multi-hud.json",
+  "label": "Riding online (HUD) - idd_multi_hud",
+  "dialogs": [
+   "idd_multi_hud"
+  ]
+ },
+ {
+  "file": "58-mtrackm-idd-poll-hud.json",
+  "label": "Riding online (HUD) - idd_poll_hud",
+  "dialogs": [
+   "idd_multi_hud",
+   "idd_poll_hud"
+  ]
+ },
+ {
+  "file": "38-mtrackm-test-panel.json",
+  "label": "Riding online (HUD) - test_panel",
+  "dialogs": [
+   "idd_multi_hud",
+   "test_panel"
+  ]
+ },
+ {
+  "file": "04-home-bike-info-idd-bikeinfo.json",
+  "label": "Bike selection - idd_bikeinfo",
+  "dialogs": [
+   "idd_home",
+   "idd_bikeinfo"
+  ]
+ },
+ {
+  "file": "54-setup-test-idd-garage-test.json",
+  "label": "Garage - idd_garage_test",
+  "dialogs": [
+   "idd_garage_test"
+  ]
+ },
+ {
+  "file": "17-connection-connection-dialog.json",
+  "label": "Loading - connection_dialog",
+  "dialogs": [
+   "connection_dialog"
+  ],
+  "modal": true
+ },
+ {
+  "file": "99-home-viewer-idd-viewer.json",
+  "label": "Main menu - idd_viewer",
+  "dialogs": [
+   "idd_home",
+   "idd_viewer",
+   "idd_mxbui_scene"
+  ]
+ },
+ {
+  "file": "33-home-multi-racesetup-idd-host-racesetup.json",
+  "label": "Multiplayer - idd_host_racesetup",
+  "dialogs": [
+   "idd_home",
+   "idd_race_setup",
+   "idd_track_image",
+   "idd_host_racesetup"
+  ]
+ },
+ {
+  "file": "32-home-hostsetup-idd-host-setup.json",
+  "label": "Multiplayer - idd_host_setup",
+  "dialogs": [
+   "idd_home",
+   "idd_host_setup"
+  ]
+ },
+ {
+  "file": "109-chat-pit-bike-info-idd-bikeinfo.json",
+  "label": "Multiplayer pit - idd_bikeinfo",
+  "dialogs": [
+   "idd_home",
+   "idd_bikeinfo",
+   "idd_chatswitch"
+  ]
+ },
+ {
+  "file": "49-chat-pit-setup-idd-export-overwrite.json",
+  "label": "Multiplayer pit - idd_export_overwrite",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch",
+   "idd_export_overwrite"
+  ],
+  "modal": true
+ },
+ {
+  "file": "50-chat-pit-setup-idd-garage-drivetrain2.json",
+  "label": "Multiplayer pit - idd_garage",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_chatswitch",
+   "idd_garage_drivetrain2"
+  ],
+  "under": true
+ },
+ {
+  "file": "50-chat-pit-setup-idd-garage-drivetrain2.json",
+  "label": "Multiplayer pit - idd_garage_drivetrain2",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_chatswitch",
+   "idd_garage_drivetrain2"
+  ]
+ },
+ {
+  "file": "104-chat-pit-setup-idd-garage-general.json",
+  "label": "Multiplayer pit - idd_garage_general",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch"
+  ]
+ },
+ {
+  "file": "51-chat-pit-setup-idd-garage-general2.json",
+  "label": "Multiplayer pit - idd_garage_general2",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_chatswitch",
+   "idd_garage_general2"
+  ]
+ },
+ {
+  "file": "52-chat-pit-setup-idd-garage-others2.json",
+  "label": "Multiplayer pit - idd_garage_others2",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_chatswitch",
+   "idd_garage_others2"
+  ]
+ },
+ {
+  "file": "53-chat-pit-setup-idd-garage-suspensions.json",
+  "label": "Multiplayer pit - idd_garage_suspensions",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_chatswitch",
+   "idd_garage_suspensions"
+  ]
+ },
+ {
+  "file": "103-chat-gate-choose-idd-gatechoose.json",
+  "label": "Multiplayer pit - idd_chatswitch",
+  "dialogs": [
+   "idd_gatechoose",
+   "idd_chatswitch"
+  ],
+  "under": true
+ },
+ {
+  "file": "103-chat-gate-choose-idd-gatechoose.json",
+  "label": "Multiplayer pit - idd_gatechoose",
+  "dialogs": [
+   "idd_gatechoose",
+   "idd_chatswitch"
+  ]
+ },
+ {
+  "file": "102-chat-pit-multi-racesetup-idd-host-racesetup.json",
+  "label": "Multiplayer pit - idd_race_setup",
+  "dialogs": [
+   "idd_home",
+   "idd_race_setup",
+   "idd_track_image",
+   "idd_host_racesetup",
+   "idd_chatswitch"
+  ],
+  "under": true
+ },
+ {
+  "file": "102-chat-pit-multi-racesetup-idd-host-racesetup.json",
+  "label": "Multiplayer pit - idd_track_image",
+  "dialogs": [
+   "idd_home",
+   "idd_race_setup",
+   "idd_track_image",
+   "idd_host_racesetup",
+   "idd_chatswitch"
+  ],
+  "under": true
+ },
+ {
+  "file": "102-chat-pit-multi-racesetup-idd-host-racesetup.json",
+  "label": "Multiplayer pit - idd_host_racesetup",
+  "dialogs": [
+   "idd_home",
+   "idd_race_setup",
+   "idd_track_image",
+   "idd_host_racesetup",
+   "idd_chatswitch"
+  ]
+ },
+ {
+  "file": "106-chat-pit-setup-idd-setup-copyfrom.json",
+  "label": "Multiplayer pit - idd_setup_copyfrom",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch",
+   "idd_setup_copyfrom"
+  ],
+  "modal": true
+ },
+ {
+  "file": "75-chat-pit-setup-idd-setup-defaultsaveconfirm.json",
+  "label": "Multiplayer pit - idd_setup_defaultsaveconfirm",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch",
+   "idd_setup_defaultsaveconfirm"
+  ],
+  "modal": true
+ },
+ {
+  "file": "76-chat-pit-setup-idd-setup-delete.json",
+  "label": "Multiplayer pit - idd_setup_delete",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch",
+   "idd_setup_delete"
+  ],
+  "modal": true
+ },
+ {
+  "file": "108-chat-pit-setup-idd-setup-export.json",
+  "label": "Multiplayer pit - idd_setup_export",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch",
+   "idd_setup_export"
+  ],
+  "modal": true
+ },
+ {
+  "file": "77-chat-pit-setup-idd-setup-export-overwrite.json",
+  "label": "Multiplayer pit - idd_setup_export_overwrite",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch",
+   "idd_setup_export_overwrite"
+  ],
+  "modal": true
+ },
+ {
+  "file": "78-chat-pit-setup-idd-setup-overwrite.json",
+  "label": "Multiplayer pit - idd_setup_overwrite",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch",
+   "idd_setup_overwrite"
+  ],
+  "modal": true
+ },
+ {
+  "file": "105-chat-pit-setup-idd-setup-save.json",
+  "label": "Multiplayer pit - idd_setup_save",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch",
+   "idd_setup_save"
+  ],
+  "modal": true
+ },
+ {
+  "file": "79-chat-pit-setup-idd-setup-saveconfirm.json",
+  "label": "Multiplayer pit - idd_setup_saveconfirm",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch",
+   "idd_setup_saveconfirm"
+  ],
+  "modal": true
+ },
+ {
+  "file": "107-chat-pit-setup-idd-setup-shared.json",
+  "label": "Multiplayer pit - idd_setup_shared",
+  "dialogs": [
+   "idd_home",
+   "idd_garage",
+   "idd_garage_general",
+   "idd_chatswitch",
+   "idd_setup_shared"
+  ],
+  "modal": true
+ },
+ {
+  "file": "110-pit-photo-idd-photo.json",
+  "label": "Pit box - idd_photo",
+  "dialogs": [
+   "idd_home",
+   "idd_photo"
+  ]
+ },
+ {
+  "file": "80-pit-straightrhythm-pit-idd-straightrhythm-eventinfo.json",
+  "label": "Straight Rhythm - idd_straightrhythm_testing_pit",
+  "dialogs": [
+   "idd_home",
+   "idd_straightrhythm_testing_pit",
+   "idd_straightrhythm_eventinfo"
+  ],
+  "under": true
+ },
+ {
+  "file": "80-pit-straightrhythm-pit-idd-straightrhythm-eventinfo.json",
+  "label": "Straight Rhythm - idd_straightrhythm_eventinfo",
+  "dialogs": [
+   "idd_home",
+   "idd_straightrhythm_testing_pit",
+   "idd_straightrhythm_eventinfo"
+  ]
+ },
+ {
+  "file": "81-pit-straightrhythm-pit-idd-straightrhythm-info.json",
+  "label": "Straight Rhythm - idd_straightrhythm_info",
+  "dialogs": [
+   "idd_home",
+   "idd_straightrhythm_testing_pit",
+   "idd_straightrhythm_info"
+  ]
+ },
+ {
+  "file": "82-pit-straightrhythm-pit-idd-straightrhythm-laps.json",
+  "label": "Straight Rhythm - idd_straightrhythm_laps",
+  "dialogs": [
+   "idd_home",
+   "idd_straightrhythm_testing_pit",
+   "idd_straightrhythm_laps"
+  ]
+ },
+ {
+  "file": "83-pit-straightrhythm-pit-idd-straightrhythm-pit.json",
+  "label": "Straight Rhythm - idd_straightrhythm_pit",
+  "dialogs": [
+   "idd_home",
+   "idd_straightrhythm_info",
+   "idd_straightrhythm_pit"
+  ]
+ },
+ {
+  "file": "84-pit-straightrhythm-pit-idd-straightrhythm-practiceclassification.json",
+  "label": "Straight Rhythm - idd_straightrhythm_practiceclassification",
+  "dialogs": [
+   "idd_home",
+   "idd_straightrhythm_testing_pit",
+   "idd_straightrhythm_results",
+   "idd_straightrhythm_practiceclassification"
+  ]
+ },
+ {
+  "file": "85-pit-straightrhythm-pit-idd-straightrhythm-practiceruns.json",
+  "label": "Straight Rhythm - idd_straightrhythm_practiceruns",
+  "dialogs": [
+   "idd_home",
+   "idd_straightrhythm_testing_pit",
+   "idd_straightrhythm_results",
+   "idd_straightrhythm_practiceruns"
+  ]
+ },
+ {
+  "file": "86-pit-straightrhythm-pit-idd-straightrhythm-raceruns.json",
+  "label": "Straight Rhythm - idd_straightrhythm_raceruns",
+  "dialogs": [
+   "idd_home",
+   "idd_straightrhythm_testing_pit",
+   "idd_straightrhythm_results",
+   "idd_straightrhythm_raceruns"
+  ]
+ },
+ {
+  "file": "87-pit-straightrhythm-pit-idd-straightrhythm-races.json",
+  "label": "Straight Rhythm - idd_straightrhythm_races",
+  "dialogs": [
+   "idd_home",
+   "idd_straightrhythm_testing_pit",
+   "idd_straightrhythm_results",
+   "idd_straightrhythm_races"
+  ]
+ },
+ {
+  "file": "88-pit-straightrhythm-pit-idd-straightrhythm-results.json",
+  "label": "Straight Rhythm - idd_straightrhythm_results",
+  "dialogs": [
+   "idd_home",
+   "idd_straightrhythm_testing_pit",
+   "idd_straightrhythm_results"
+  ]
+ },
+ {
+  "file": "89-pit-testingday-pit-idd-testingday-info.json",
+  "label": "Testing Day - idd_testingday_info",
+  "dialogs": [
+   "idd_home",
+   "idd_testingday_pit",
+   "idd_testingday_info"
+  ]
+ },
+ {
+  "file": "90-pit-testingday-pit-idd-testingday-pit.json",
+  "label": "Testing Day - idd_testingday_pit",
+  "dialogs": [
+   "idd_home",
+   "idd_testingday_pit"
+  ]
+ },
+ {
+  "file": "91-pit-testingday-pit-idd-testingday-results.json",
+  "label": "Testing Day - idd_testingday_results",
+  "dialogs": [
+   "idd_home",
+   "idd_testingday_pit",
+   "idd_testingday_results"
+  ]
+ },
+ {
+  "file": "143-home-main-menu-idd-mxbui-update.json",
+  "label": "Modals - idd_mxbui_update",
+  "custom": true,
+  "modal": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "idd_mxbui_update"
+  ]
+ },
+ {
+  "file": "144-home-main-menu-idd-mxbui-welcome.json",
+  "label": "Modals - idd_mxbui_welcome",
+  "custom": true,
+  "modal": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "idd_mxbui_welcome"
+  ]
+ },
+ {
+  "file": "145-home-main-menu-idd-mxbui-report.json",
+  "label": "Modals - idd_mxbui_report",
+  "custom": true,
+  "modal": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "idd_mxbui_report"
+  ]
+ },
+ {
+  "file": "146-home-main-menu-idd-mxbui-report-sent.json",
+  "label": "Modals - idd_mxbui_report_sent",
+  "custom": true,
+  "modal": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "idd_mxbui_report",
+   "idd_mxbui_report_sent"
+  ]
+ },
+ {
+  "file": "147-home-main-menu-mx-popup-message.json",
+  "label": "Modals - mx_popup_message",
+  "custom": true,
+  "modal": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "mx_popup_message"
+  ]
+ },
+ {
+  "file": "148-home-main-menu-mx-popup-question.json",
+  "label": "Modals - mx_popup_question",
+  "custom": true,
+  "modal": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "mx_popup_question"
+  ]
+ },
+ {
+  "file": "149-home-main-menu-mx-popup-three.json",
+  "label": "Modals - mx_popup_three",
+  "custom": true,
+  "modal": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "mx_popup_three"
+  ]
+ },
+ {
+  "file": "150-home-main-menu-mx-popup-form.json",
+  "label": "Modals - mx_popup_form",
+  "custom": true,
+  "modal": true,
+  "dialogs": [
+   "idd_home",
+   "main_menu",
+   "mx_popup_form"
+  ]
+ }
+]

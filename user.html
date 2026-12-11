@@ -1,0 +1,603 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>User Guide - MXB-UI</title><meta name="description" content="For players: installation, usage, settings, controller, updates"><link rel="stylesheet" href="style.css?v=afe8c034"></head><body><header class="site-head"><div class="in"><a class="brand" href="index.html"><span class="mark">MX</span>MXB-UI <span class="ver">v1.0.0</span></a><nav class="mainnav"><a href="user.html" class="on">Guide</a><a href="plugins.html">Plugin API</a><a href="tracktalk.html">TrackTalk</a><a href="themes.html">Themes</a><a href="changelog.html">Changelog</a></nav><div class="actions"><a class="btn ghost txt" href="editor/">UI Editor</a><a class="icon" href="https://github.com/dmkrtz/mxb-ui" title="Source on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><a class="btn primary" href="https://github.com/dmkrtz/mxb-ui/releases/latest/download/mxb-htmlui-latest.zip">Download</a></div><details class="menu"><summary aria-label="Menu">&#9776;</summary><div class="panel"><h4>Get started</h4><a href="user.html" class="on">User Guide</a><h4>Build</h4><a href="plugins.html">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html">UI Editor</a><a href="themes.html">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html">Game Analysis</a><a href="developer.html">Technical Reference</a><a href="changelog.html">Changelog</a><div class="row"><a class="btn" href="editor/">UI Editor</a><a class="btn" href="https://github.com/dmkrtz/mxb-ui"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a></div></div></details></div></header><main><div class="docs"><aside class="sidebar"><h4>Get started</h4><a href="user.html" class="on">User Guide</a><h4>Build</h4><a href="plugins.html">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html">UI Editor</a><a href="themes.html">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html">Game Analysis</a><a href="developer.html">Technical Reference</a><a href="changelog.html">Changelog</a></aside><article><div class="crumb">Docs / Get started</div><div class="doc-actions"><a class="btn" href="https://github.com/dmkrtz/mxb-ui/blob/main/documentation/MXBIKES-HTMLUI.md"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> View on GitHub</a><a class="btn" href="mxb-htmlui-user.md" download>Markdown</a></div><details class="toc-m"><summary>On this page</summary><div class="toc">
+<ul>
+<li><a href="#usage">Usage</a></li>
+<li><a href="#files-in-the-game-folder">Files in the game folder</a></li>
+<li><a href="#building-your-own-interface">Building your own interface</a></li>
+<li><a href="#architecture-technology-brief">Architecture / technology (brief)</a></li>
+<li><a href="#languages-texts">Languages / texts</a></li>
+<li><a href="#version-resilience-standalone-steam-future-updates-dedicated">Version resilience (standalone, Steam, future updates, dedicated)</a></li>
+<li><a href="#test-status-2026-12-04-steam-version-in-the-real-game-test-screen-with-real-key-presses">Test status (2026-12-04, Steam version in the real game, test screen with real key presses)</a></li>
+<li><a href="#test-status-2026-12-03-steam-version-in-the-real-game">Test status (2026-12-03, Steam version in the real game)</a></li>
+<li><a href="#building">Building</a></li>
+<li><a href="#game-pages-in-game">Game pages (in-game)</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#online-player-view-tab">Online player view (TAB)</a></li>
+<li><a href="#online-services-live-server-list-riders-avatars">Online Services (live server list, riders, avatars)</a></li>
+<li><a href="#mxb-tracktalk-proximity-voice-experimental">MXB TrackTalk - proximity voice (experimental)</a></li>
+<li><a href="#mxb-mods-in-the-main-menu">MXB-Mods in the main menu</a></li>
+<li><a href="#optional-modules">Optional modules</a></li>
+</ul>
+</div>
+</details><h1 id="mxb-ui-user-guide">MXB-UI – User Guide<a class="headerlink" href="#mxb-ui-user-guide" title="Permanent link">#</a></h1>
+<p><em>The MX Bikes UI total overhaul mod</em></p>
+<p>Replaces the entire menu UI in <strong>both the standalone and the Steam version</strong> (all pages under <code>home/*</code>: main menu, settings,
+testing, bike selection, profiles, best times, server browser ...) with an HTML/CSS/JS interface in the <strong>original look</strong>
+(layout, colors, sprites and font taken from the game files). All 12 control types are implemented.
+No hard-coded addresses: on every start the plugin locates the relevant places in the game via byte patterns (see the analysis, section 8),
+so it survives updates as long as PiBoSo does not fundamentally rework the affected UI functions. If a pattern does not match,
+the plugin stays passive and the game runs normally (the reason is written to the log).
+In the game, the buttons trigger <strong>the same engine path as a real mouse click</strong> – no mouse-click simulation,
+no screen coordinates. Switch between the classic UI and MXB-UI at any time with <strong>F9</strong>.
+Technical analysis: <a href="analysis.html"><code>MXBIKES-HTMLUI-ANALYSIS.md</code></a>. <strong>Building your own interfaces/themes/tools, and the protocol to the game: <a href="developer.html"><code>MXBIKES-HTMLUI-DEVELOPER.md</code></a>.</strong></p>
+<h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p>Install: close the game, open the download (<code>mxb-htmlui-latest.zip</code>) and copy its <code>plugins</code> folder into the MX Bikes
+  folder (next to <code>mxbikes.exe</code>, e.g. <code>C:\Program Files\MX Bikes</code> or <code>...\steamapps\common\MX Bikes</code>), allow replacing
+  files. That is all - updates come through the game afterwards. Remove: delete <code>plugins\mxb_htmlui.dlo</code> and the folder
+  <code>plugins\mxb_htmlui_data</code> (and <code>%LOCALAPPDATA%\MXBikesHtmlUI</code> for installed updates and settings of the interface).
+  The download is always the newest release (Preview); the game then follows the channel chosen in Settings &gt; Menus.</p>
+</li>
+<li>
+<p>First start after installing: a welcome dialog in the main menu explains MXB-UI and offers the first choices (theme,
+  menu background, update channel); "Let's ride" closes it for good (player's settings.ini <code>welcome=0</code>).</p>
+</li>
+<li>
+<p>Development: <code>Tools\mxb-ui\Deploy.ps1</code> (<code>-Check</code>, <code>-Uninstall</code>) installs the build into all installations found (standalone <code>C:\Program Files\MX Bikes</code>, Steam folder from the registry; to override: <code>Tools\mxb-ui\deploy.json</code> with <code>{"gameDirs": ["..."]}</code>). Close the game first.</p>
+</li>
+<li>
+<p>In the game: the main menu appears as HTML. <strong>F9</strong> switches to the original UI and back (key set in <code>htmlui.ini</code>).
+  Settings &gt; Menus &gt; "Classic interface" does the same (theme <code>modern</code> also has a "Classic UI" button in its own main menu).</p>
+</li>
+<li>
+<p><strong>Settings &gt; Menus</strong> (extra tab after the game's tabs): the plugin's own settings page, works with mouse, keyboard and gamepad:</p>
+</li>
+<li>
+<p><strong>Theme:</strong> table of all installed themes (folders with a <code>theme.css</code>, also ones added later) with a 16:9 preview and
+    the theme's details (description, author, version, game version it was made for). Apply / double-click: saved for
+    your Windows user in <code>&lt;game save path&gt;\mxb-ui\settings.ini</code> (normally <code>Documents\PiBoSo\MX Bikes\mxb-ui\settings.ini</code>),
+    the interface reloads at once. This choice overrides <code>theme=</code> in <code>htmlui.ini</code> (that is only the installation's default).</p>
+</li>
+<li>
+<p><strong>Interface:</strong> "Reload interface", "Classic interface" (like F9).</p>
+</li>
+<li>
+<p><strong>Updates:</strong> installed version, status in colour (green up to date, orange update available, red error) with the
+    time of the last check, a short note on what is new, "Check now", "Auto check: On/Off", and "Install <version> now"
+    while an update is offered (see below).</p>
+</li>
+<li>
+<p><strong>Controller:</strong> "On-screen keyboard: On/Off", "Layout: Auto (game language) / English (QWERTY) / Deutsch (QWERTZ)".
+  <code>settings.ini</code> keys: <code>theme</code>, <code>update_check</code> (<code>start</code>/<code>off</code>), <code>update_interval</code> (<code>30</code>/<code>1</code> minutes), <code>update_skip</code> (skipped version). The on-screen keyboard
+  settings are kept in the WebView's local storage, not in an INI file.</p>
+</li>
+<li>
+<p><strong>Settings &gt; Plugins</strong>: the settings of other plugins that support MXB-UI - a dropdown chooses the plugin, its pages
+  are listed on the left, its settings on the right, drawn with the game's controls in the active theme. The plugins
+  keep and save their settings themselves (each in <code>plugins\&lt;name&gt;_data\</code>). For plugin authors: the page For Developers: Plugin API (<a href="plugins.html"><code>MXBIKES-HTMLUI-PLUGINS.md</code></a>); section 13.</p>
+</li>
+<li>
+<p><strong>Plugin settings while riding</strong>: <code>F8</code> (setting <code>plugins_key</code> in <code>htmlui.ini</code>) or "Plugin settings" under the pause menu
+  opens the plugin settings as a small window over the game - move it by its title, change a HUD and see it live.</p>
+</li>
+<li>
+<p><strong>original-mxbui and dark</strong>: the Settings have a vertical tab list on the left, like the pit box (room for more tabs). <code>original</code> and <code>original-html</code> stay 1:1 like the game.</p>
+</li>
+<li>
+<p><strong>On-screen keyboard for the gamepad</strong> (couch mode without a keyboard): <strong>A</strong> on a text field opens a keyboard laid out
+  like on Xbox/PlayStation - letter grid QWERTY (English) or QWERTZ (German, with ä ö ü ß) and a symbol page.
+  D-pad/stick move, A type, B cancel, X delete, Y space, LB/RB cursor, LT Shift (twice = caps lock), RT symbols,
+  View/Share switch the layout, Start done. A dropdown opened with the gamepad shows its list first (D-pad, LT/RT = 10
+  entries, A picks, hint "Y: search"); <strong>Y</strong> - or up past the first entry - searches it with the keyboard.
+  Settings &gt; Menus &gt; Controller: keyboard on/off, layout Auto (game language) / English / Deutsch. Mouse and a real keyboard keep working.</p>
+</li>
+<li>
+<p><strong>PlayStation and other controllers</strong>: besides Xbox/XInput pads the menu also understands DualShock 4, DualSense
+  (cross = A, circle = B, square = X, triangle = Y, L1/R1, L2/R2, Share = View, Options = Start) and generic DirectInput
+  pads (buttons in the usual order A B X Y LB RB View Start, D-pad, left stick; no LT/RT).
+  The game itself reads controllers through DirectInput anyway - for riding, bind them in Settings &gt; Input as usual.</p>
+</li>
+<li>
+<p><strong>Version badge</strong> (Ctrl+V in the game, bottom right): in the HTML menus it replaces the game's version text with the
+  game version, the plugins and MXB-UI, e.g. <code>beta21g - MXBMRP3 1.36.1.1 - MXB-UI 0.9.7</code> - bottom right, growing to the
+  left and, when long, upwards in further lines; line height, colour and font of the bottom bar. Like the original it
+  lies under all other elements (readable in the main menu). Not changeable by themes or the editor. While riding the
+  game's own badge (game version only) shows as usual.</p>
+</li>
+<li>
+<p><strong>Steam overlay</strong> (Shift+Tab): the HTML layer steps aside while it is open.</p>
+</li>
+<li>
+<p><strong>Updates without restarting the game</strong>: at start MXB-UI checks in the background whether a newer version exists and
+  asks in the main menu ("Install and reload" / "Later" / "Skip this version"; own dialog <code>idd_mxbui_update</code>). With
+  "Auto check" on it also checks every 30 minutes (default) or every minute (to try it; the button cycles
+  30 min / 1 min / Off) while you are in the menus (never on a track, in the pit box or on a server), when you come back
+  to the main menu from a track or server (if the last check is older than 10 minutes, 1 with "1 min") and
+  when you open Settings &gt; Menus (older than 5 minutes) - a version released while the game runs is found without a
+  restart. Every version found is offered as a pop-up in the main menu, unless you chose "Later" (until the game is
+  closed) or "Skip" (saved in <code>settings.ini</code>). The pop-up takes no input in its first second and puts the focus on
+  "Later", so a key press meant for the menu never installs anything.
+  Settings &gt; Menus &gt; Updates shows the installed version, the status, "Check now", "Auto check: On/Off" and, while an
+  update is offered, "Install <version> now". An update is downloaded, checked (signed by the author - anything
+  else is refused), installed into <code>%LOCALAPPDATA%\MXBikesHtmlUI\versions\</code> and loaded at once, the game keeps running.
+  Never while riding. An update that needs a newer loader is not installed in the game; the page then points to the full
+  download. <code>update_url=off</code> in <code>htmlui.ini</code> turns checks off completely.</p>
+</li>
+<li>
+<p><strong>Keyboard and gamepad (couch mode)</strong> - the whole menu works without a mouse (the original UI cannot do this):</p>
+</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Keyboard</th>
+<th>Gamepad (XInput: Xbox and most PC pads)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>move to the next control in that direction</td>
+<td>arrows (Tab = down)</td>
+<td>d-pad (the left stick does not navigate, since 0.9.39)</td>
+</tr>
+<tr>
+<td>press, tick, open a dropdown, pick</td>
+<td>Enter / Space</td>
+<td>A</td>
+</tr>
+<tr>
+<td>back: from a page's content to its tabs, then close (main menu: "Quit?")</td>
+<td>Esc / Backspace</td>
+<td>B</td>
+</tr>
+<tr>
+<td>Settings &gt; Input: try your controls - the left stick and the triggers only move the input display there; LB/RB: a short tap switches the tab, holding tests the control (D-pad and buttons navigate)</td>
+<td>-</td>
+<td>stick, LT/RT, LB/RB</td>
+</tr>
+<tr>
+<td>switch the on-screen keyboard's layout (while it is open)</td>
+<td>-</td>
+<td>Select / View</td>
+</tr>
+<tr>
+<td>change a value: slider, arrow field, dropdown with arrows - first switch it to edit mode (ring turns green), then left/right change the value (LT/RT = 10 steps); A, B / Esc, up / down end it. A dropdown with arrows: A again opens its list; on pages with one column (nothing left/right in its row, e.g. Bike Selection) no edit mode is needed: left/right change the value at once and the first A opens the list</td>
+<td>Enter / Space, then left / right</td>
+<td>A, then left / right</td>
+</tr>
+<tr>
+<td>scroll: the plugin settings rows, a table, an open dropdown list (held: keeps scrolling)</td>
+<td>mouse wheel</td>
+<td>right stick</td>
+</tr>
+<tr>
+<td>table (theme list, server list, replays ...): go in (green ring), then up/down page the rows, A opens/applies the row, B or left/right leave it</td>
+<td>Enter / Space</td>
+<td>A</td>
+</tr>
+<tr>
+<td>cancel "assign a control" (Settings &gt; Input: every other button would become the binding)</td>
+<td>Esc</td>
+<td>Xbox (Guide) button</td>
+</tr>
+<tr>
+<td>previous / next row in a list</td>
+<td>up / down</td>
+<td>up / down</td>
+</tr>
+<tr>
+<td>previous / next tab</td>
+<td>PageUp / PageDown</td>
+<td>LB / RB</td>
+</tr>
+<tr>
+<td>page's main action (Done / Start / Continue)</td>
+<td>-</td>
+<td>Start</td>
+</tr>
+</tbody>
+</table></div>
+<p>The tab list and the page content are separate: up/down stay in the content, "left" from the leftmost control goes to
+  the tabs, "right" from the tabs goes back to where you were. A dropdown opens in place; typing searches in the value
+  field (Esc restores the old value). Left/right page a dropdown's value only when it has arrow buttons; a plain
+  dropdown (only ▼) changes through its list (A / Enter / click). In an open list, Y searches with the on-screen keyboard;
+  B on the keyboard closes only the keyboard - the typed filter stays and the pad pages through the filtered list, A
+  picks. After using the mouse, the keyboard/gamepad continues at the control clicked last (e.g. clicked the tab
+  "Simulation", then right = into its settings). On a slider, left/right move on to the next control like everywhere else - only
+after A / Enter (green ring) do they change its value. The first key press only shows where the focus is (yellow ring); moving the mouse hides it again. While the game waits
+  for a key or button to assign (Settings &gt; Input: "press a key ...") or calibrates, navigation is off and every key
+  and button goes to the game - key bindings work exactly as before. While riding the gamepad is not used for the menu.</p>
+<ul>
+<li>Mouse over an empty area (bike/rider): goes to the game as in the original (drag/rotate the camera); mouse over HTML elements: HTML only.</li>
+<li>
+<p>Logo and all game graphics/fonts: in <code>plugins\mxb_htmlui_data\web\img\</code> (vector fonts <code>img\fonts\*.otf</code>). The download
+  package brings them already converted. <code>Deploy.ps1</code> (development) always converts them from the installation's own
+  <code>ui.pkz</code> and traces the vector fonts.</p>
+</li>
+<li>
+<p>Pages that are not listed in <code>pages</code>, or whose elements fail the structure check, <strong>automatically show the original UI</strong>.
+  Enabled by default: menus, loading, pit box/garage, riding, replay, starting gate selection, multiplayer pit box with
+  chat and riding online (see below).</p>
+</li>
+<li>
+<p>Log: <code>%LOCALAPPDATA%\MXBikesHtmlUI\htmlui.log</code> (signature scan with all addresses found, page changes, clicks, state); if a second instance is running, it writes <code>htmlui-&lt;PID&gt;.log</code>.</p>
+</li>
+<li>Diagnostics: place an empty file <code>shot.req</code> in this folder -&gt; the plugin saves the game's OpenGL image as <code>gl-shot.bmp</code>.
+  Development: <code>reload.req</code> reloads the core in the running game; <code>mode.req</code> (content <code>html</code>/<code>native</code>, only with
+  <code>devtools=1</code> or in test mode) switches like F9.</li>
+</ul>
+<h2 id="files-in-the-game-folder">Files in the game folder<a class="headerlink" href="#files-in-the-game-folder" title="Permanent link">#</a></h2>
+<pre><code>C:\Program Files\MX Bikes\plugins\mxb_htmlui.dlo        Plugin (loader: loads the core, replaces it for updates)
+C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\mxbui_core.dll   the plugin itself (core)
+C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\version.txt    installed version
+Documents\PiBoSo\MX Bikes\mxb-ui\htmlui.ini      the configuration (keys, pages, start page ...) - written by the plugin at its first start, next to settings.ini (like MXBMRP3's folder); a newer version adds its new keys and pages once (written_by). One from an older version (plugin folder / %LOCALAPPDATA%) is taken over.
+C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\WebView2Loader.dll   Microsoft (NuGet Microsoft.Web.WebView2 1.0.4370.26, signed)
+C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\           (= https://mxbui.example/) index.html, base.css, app.js, widgets.js, uiglobal.js, fonts.js, i18n.js, sliders.js,
+                                                              nav.js, osk.js, badge.js, menus.js, menus-dialog.js, plugins.js, plugins-dialog.js, editor-bridge.js,
+                                                              lang\ (own texts), img\ (game graphics/fonts), preview\ (browser preview only)
+C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\themes\    Themes: &lt;name&gt;\theme.css, theme.json, preview.png, ui.html, dialogs\*.html (original, original-html, original-mxbui, dark-mxbui, example-variants, modern), index.json, README.md
+&lt;game save path&gt;\mxb-ui\settings.ini                          the player's choices (theme, update_check, update_skip)
+</code></pre>
+<p><code>htmlui.ini</code> (missing keys use the default in brackets): <code>toggle_key</code> (F9; F1..F24 or a letter, optionally <code>Ctrl+</code>, e.g. <code>Ctrl+F9</code>),
+<code>plugins_key</code> (F8; floating plugin window while riding, <code>off</code> = none), <code>start_html</code> (1; 0 = classic UI at start),
+<code>pages</code> (pages for MXB-UI, <code>*</code> = all – for development only; without the line only <code>home/main_menu</code>),
+<code>devtools</code> (0; 1 = right-click "Inspect", F12), <code>perf</code> (0; timing measurements in the log), <code>url</code> (an old host <code>mxbui.local</code> is changed to <code>mxbui.example</code>),
+<code>theme</code> (installation default, folder <code>web\themes\&lt;name&gt;\</code>, empty = original; the choice in Settings &gt; Menus overrides it),
+<code>update_url</code> (signed update description, default <code>https://github.com/dmkrtz/mxb-ui/releases/download/updates/update.json</code>, <code>off</code> = no update checks).</p>
+<p>Installed updates: <code>%LOCALAPPDATA%\MXBikesHtmlUI\versions\&lt;x.y.z&gt;\</code> (core + <code>web\</code>; the game graphics and your own themes
+are copied in from the installation), <code>versions\active.txt</code> names the one in use. Delete the folder to go back to the
+installed version.</p>
+<h2 id="building-your-own-interface">Building your own interface<a class="headerlink" href="#building-your-own-interface" title="Permanent link">#</a></h2>
+<p><strong>Theme = folder</strong> <code>web\themes\&lt;name&gt;\</code> with <code>theme.css</code> (appearance) and <code>dialogs\&lt;dialog&gt;.html</code> (structure, one file per dialog; missing ones are looked up along the <code>extends</code> chain in <code>theme.json</code>, finally in <code>original</code>).
+The 132 original dialogs are generated 1:1 by the translator <code>tools\mnu2html.py</code> from the menu files of standalone + Steam (values only where both are identical;
+otherwise the runtime value). Theme <code>original</code> = pixel-exact like the game; deviations only in other themes, e.g. <code>original-mxbui</code> from <code>tools\fixes-original-mxbui.json</code>. Placeholder <code>&lt;mx-TYPE item="NAME" style="--x;--y;--w;--h"&gt;</code> (pixels 1600x900);
+game elements without a placeholder appear at their game position, and differences between template and game end up in the log ("Template ...: game position differs by N px").
+Guide: <code>web\themes\README.md</code>. Separation of concerns:
+<code>widgets.js</code> only defines position, values and clicks, and attaches classes, <code>data-item</code>/<code>data-sprite</code> and the game values as CSS variables
+(<code>--text1/2/3</code>, <code>--back</code>, <code>--bg1/2/3</code> = <code>var(--sprite-&lt;name&gt;, original PNG)</code>, <code>--round</code>, <code>--frame1/2/3</code>). <code>base.css</code> = technical basics,
+<code>themes\original\theme.css</code> = complete original look (all values from the TGAs, sizes in <code>--u</code> = 1 px of the 1600x900 template).
+Lists are drawn by a canvas using the colors from <code>--list-*</code>; the scrollbar is HTML. Preview of a recorded page with a theme:
+<code>test\Render-Preview.ps1 -State live\set-3-state.json -Theme dark -Out screens\x.png</code>.</p>
+<p>Source: <code>web\</code> in the repository. Afterwards run <code>build.ps1</code> (always ships the current <code>htmlui.ini</code>, incl. <code>update_url</code>) and <code>Deploy.ps1</code>.
+Quick try-out without the game: open <code>web\index.html</code> in a browser (preview mode with sample data, <code>?exit</code> shows the quit dialog).</p>
+<p>On every change, the game sends the complete state:</p>
+<pre><code class="language-json">{ &quot;type&quot;:&quot;state&quot;, &quot;active&quot;:true, &quot;page&quot;:&quot;home/main_menu&quot;, &quot;guide&quot;:&quot;id_profiles&quot;, &quot;toggleKey&quot;:&quot;F9&quot;,
+  &quot;dialogs&quot;:[ { &quot;h&quot;:1052672, &quot;name&quot;:&quot;main_menu&quot;, &quot;visible&quot;:1, &quot;modal&quot;:0, &quot;blocked&quot;:0,
+               &quot;items&quot;:[ { &quot;type&quot;:1, &quot;name&quot;:&quot;id_testing&quot;, &quot;text&quot;:&quot;Testing&quot;, &quot;textid&quot;:&quot;Testing&quot;,
+                           &quot;hidden&quot;:0, &quot;disabled&quot;:0, &quot;rect&quot;:[0,0.2778,0.2125,0.3222] } ] } ] }
+</code></pre>
+<p>Back to the game (<code>window.chrome.webview.postMessage</code>): <code>click</code>, <code>act</code> (all 12 types), <code>esc</code>, <code>enter</code>, <code>native</code> and others –
+full description of all fields and actions: <a href="developer.html"><code>MXBIKES-HTMLUI-DEVELOPER.md</code></a>, sections 4 and 5.
+Before every action the plugin checks the same things as the original: dialog visible and not blocked, item present, visible, not disabled.
+Enabling more pages: add them to <code>pages</code> in <code>htmlui.ini</code> (for page names see the Technical Reference (<a href="developer.html"><code>MXBIKES-HTMLUI-DEVELOPER.md</code></a>), section 3).</p>
+<h2 id="architecture-technology-brief">Architecture / technology (brief)<a class="headerlink" href="#architecture-technology-brief" title="Permanent link">#</a></h2>
+<ul>
+<li>Two CALLs in the frame function are redirected (UI input, UI drawing); the original bytes are verified and written back on exit.</li>
+<li>
+<p>Rendering: Edge WebView2 in "Visual Hosting" mode, placed via DirectComposition as a transparent topmost layer on the game window.
+  The game's 3D image remains visible behind it. Mouse input arrives via a window subclass, keys via the window/WebView.</p>
+</li>
+<li>
+<p>In HTML mode the game keeps drawing; only the replaced dialogs, mouse cursor, tooltip and guide box are hidden for the draw call (the 3D bike in the main menu is drawn by the UI itself).</p>
+</li>
+<li>The game window is located at runtime (largest window of the game thread).</li>
+</ul>
+<h2 id="languages-texts">Languages / texts<a class="headerlink" href="#languages-texts" title="Permanent link">#</a></h2>
+<ul>
+<li>
+<p>Game texts come <strong>live from the game</strong>: the plugin reads the text table loaded by the game (active language from the
+  profile, <code>ui\&lt;language&gt;.str</code> or <code>ui.pkz</code>) and sends it to the HTML; if the language is changed in the game, the HTML follows automatically.
+  No language is hard-coded in the HTML; new language files from the game work without any changes.</p>
+</li>
+<li>
+<p>MXB-UI's own texts: <code>web\lang\&lt;language&gt;.json</code> (file name = name of the game's language file, e.g. <code>deutsch.json</code>),
+  default <code>english.json</code>. Order: own language -&gt; game text -&gt; own English default -&gt; ID.</p>
+</li>
+<li>
+<p>Usage: <code>&lt;span data-str="settings"&gt;&lt;/span&gt;</code>, <code>data-str-placeholder</code>, <code>data-str-title</code>; in JS <code>MXB.t("id")</code>.</p>
+</li>
+<li>Tested: language in the profile set to German -&gt; plugin sends <code>deutsch, 705 Texte</code>, settings show Eingabe/Grafik/Sonstiges/Zurueck/Fertig (German for Input/Graphics/Misc/Back/Done).</li>
+</ul>
+<h2 id="version-resilience-standalone-steam-future-updates-dedicated">Version resilience (standalone, Steam, future updates, dedicated)<a class="headerlink" href="#version-resilience-standalone-steam-future-updates-dedicated" title="Permanent link">#</a></h2>
+<ul>
+<li>Addresses, call sites, global data, dialog offsets, language table: via byte patterns at runtime (<code>src\sigs.h</code>).</li>
+<li>API command numbers: shift per build determined from the code (Steam +2) + read self-test.</li>
+<li>
+<p>Item structure fields (the only fixed offsets): verified per type against real data; if a type does not match, dialogs containing
+  this type automatically stay in the original UI. Pointers are checked with <code>VirtualQuery</code> before reading.</p>
+</li>
+<li>
+<p>Dedicated server (<code>-dedicated</code>): the plugin stays passive.</p>
+</li>
+<li>
+<p>If a required pattern is missing: plugin passive, game runs normally, reason in the log. After an update, check:
+  <code>test\offline_check.exe</code> (standalone file, Steam via a <code>test\memscan.exe</code> dump), then <code>test\Live-Test.ps1</code>.</p>
+</li>
+<li>
+<p>Limits: if PiBoSo fundamentally reworks the UI functions, a pattern has to be updated - but in that case the plugin prevents
+  misbehavior instead of reacting incorrectly.</p>
+</li>
+</ul>
+<h2 id="test-status-2026-12-04-steam-version-in-the-real-game-test-screen-with-real-key-presses">Test status (2026-12-04, Steam version in the real game, test screen with real key presses)<a class="headerlink" href="#test-status-2026-12-04-steam-version-in-the-real-game-test-screen-with-real-key-presses" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Update in the game: signed test update found, question, installed (0.35 s), core swapped while running (0.25 s), other plugins stay registered</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Development reload (<code>reload.req</code>) of a new build in the running game</td>
+<td>ok (0.06 s)</td>
+</tr>
+<tr>
+<td>On-screen keyboard: virtual Xbox pad, Profiles &gt; Nickname (text reaches the game, Start confirms); German layout, dropdown search (browser)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Menu with a virtual DualShock 4 (DirectInput, no XInput)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Controller: binding rows on Settings &gt; Input, test mode (Select), B to the tabs, tab "Plugins"</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Steam overlay (real Shift+Tab): layer hidden while open, back afterwards</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Version badge (real Ctrl+V): replaces the game's text on HTML pages, original while in the classic UI, wraps upwards</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Plugin versions in the badge: registration (MXBMRP3), <code>MXBUI_PLUGIN_INFO</code>, Windows version resource (test plugins)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Live test (<code>test\Live-Test.ps1</code>)</td>
+<td>9/9</td>
+</tr>
+<tr>
+<td><strong>Not tested:</strong> fallback to the previous core after a broken update (code in place), GitHub as update source, a real PS5 pad</td>
+<td>open</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="test-status-2026-12-03-steam-version-in-the-real-game">Test status (2026-12-03, Steam version in the real game)<a class="headerlink" href="#test-status-2026-12-03-steam-version-in-the-real-game" title="Permanent link">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signature scan standalone (file) / Steam (memory dump), incl. API shift 0 / +2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Main menu live test (<code>test\Live-Test.ps1</code>)</td>
+<td>9/9</td>
+</tr>
+<tr>
+<td>Simulator (<code>test\simhost.exe</code>)</td>
+<td>16/16</td>
+</tr>
+<tr>
+<td>Switch tab (settings Input/Graphics/Misc)</td>
+<td>ok, game shows the page</td>
+</tr>
+<tr>
+<td>Checkbox (3D Grass), slider arrow (Antialiasing 0-&gt;1), spin (Filtering Trilinear-&gt;Bilinear)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Open dropdown + select (Screen Ratio -&gt; 4:3), paging arrow (track Assen -&gt; Enduro, preview changes)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Type into input field + Enter (profile name), filter field in server browser (list filters)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>List: select row (server browser), sort header; rendering in original look (canvas, game font, scrollbar)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Radio with group (date format)</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Comparison original/HTML: settings, testing, bike selection, best times, server browser</td>
+<td>Images <code>Tools\mxb-ui\test\live\ref-*</code>, <code>html-*</code></td>
+</tr>
+<tr>
+<td><strong>Not tested:</strong> F9 on a real screen, fullscreen, standalone in-game, in-game menus (intentionally native)</td>
+<td>open</td>
+</tr>
+</tbody>
+</table></div>
+<p>Test tools: <code>test\Live-Explore.ps1 -Pages &lt;..&gt; -Open &lt;main-menu button&gt; -Steps &lt;ITEM | ITEM:B1 | ITEM:ROW0 | ITEM:HC0 | OPT:n | type:Text&gt;</code>
+(backs up and restores game and profile settings), state playback in the browser: <code>web\index.html?state=&lt;state.json&gt;</code>.
+Note: with a disconnected RDP session, WebView2 only produces new frames after an input - relevant only for screenshots.</p>
+<h2 id="building">Building<a class="headerlink" href="#building" title="Permanent link">#</a></h2>
+<p><code>Tools\mxb-ui\build.ps1</code> (MinGW g++ 16.2 from <code>Tools\mingw-winlibs</code>, statically linked) -&gt; <code>dist\plugins\</code>.
+Simulator: see the header of <code>test\simhost.cpp</code>; runs only in a desktop session (DWM), e.g. via a one-time scheduled task as the logged-on user.</p>
+<h2 id="game-pages-in-game">Game pages (in-game)<a class="headerlink" href="#game-pages-in-game" title="Permanent link">#</a></h2>
+<p>Enabled by default (<code>pages</code> in <code>htmlui.ini</code>): <code>home/*</code> (menus), <code>connection</code> (loading), <code>pit/*</code> (pit box <code>pit/time_trial</code>, garage <code>pit/setup</code>, settings <code>pit/settings</code>), <code>mtrack</code> (riding, dialog <code>testing_hud</code>; without controls there is no mouse cursor, all input goes to the game), <code>replay</code> (replay viewer), <code>gate_choose</code> (starting gate selection), <code>chat/*</code> (multiplayer pit box with chat), <code>mtrackm</code> (riding online). The first five were checked live on 2026-12-03 (Steam, testing mode). Not yet checked: game modes Straight Rhythm / Testday.</p>
+<ul>
+<li>2D content drawn by the game itself (key displays, gearbox diagram, tire wear, telemetry bars) is captured by the plugin during drawing (area/quad/text, patterns <code>fill_rect</code>/<code>poly_draw</code>/<code>text_draw</code>) and sent as <code>draw</code> relative to the element; the HTML renders it as SVG/text. Real 3D views and runtime textures (track map) remain native; their areas are also left out in all dialogs beneath them.</li>
+<li>Lists as in the original (<code>FUN_1401ff770</code>): flag <code>+0x128</code> = background only as tall as the rows; columns with type bit 1 have no background.</li>
+<li>Sliders without a thumb sprite (replay timeline) = progress bar (<code>.progress</code>).</li>
+<li>When the game gives focus to an input field (e.g. chat), the HTML field automatically receives the keyboard.</li>
+<li>Privacy: the contents of input fields are not written to the log (only their length); <code>state.json</code> is now only written with <code>devtools=1</code> or in test mode.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>The old menus stay, no HTML interface:</strong> look at <code>%LOCALAPPDATA%\MXBikesHtmlUI\htmlui.log</code>.</li>
+<li>
+<p><code>CAUSE: Windows compatibility mode ... is set for mxbikes.exe</code> - the game runs in a compatibility mode such as
+    "Windows 7" (the Holeshot launcher sets it, for example). The HTML interface cannot run in it (WebView2 refuses its display
+    layer). Turn it off: right-click <code>mxbikes.exe</code> &gt; Properties &gt; Compatibility, also under "Change settings for all
+    users". The game shows this as well: once per start, a message in its own error box in the main menu ("MXB-UI:
+    Windows compatibility mode is on"; Close, Esc or Enter).</p>
+</li>
+<li>
+<p><code>Signature scan INCOMPLETE</code> - a game version the plugin does not know yet; the game runs normally with its own UI.</p>
+</li>
+<li><code>WebView2Loader.dll missing</code> - copy the <code>plugins</code> folder from the download again.</li>
+<li>
+<p><strong><code>MXB-UI loading...</code> at the bottom left at game start:</strong> the interface is still loading (first start, slow PC);
+  it replaces the menu by itself. If the classic menu comes instead after about 20 s, look at the log.</p>
+</li>
+<li>
+<p><strong>Steam overlay or a notification under the menu:</strong> the overlay hides the HTML layer while it is open; Steam's corner
+  notifications cannot be detected and may stay under a shown HTML page.</p>
+</li>
+<li>
+<p><strong>Interface gone after Alt+Tab (borderless window):</strong> since 0.9.10 the plugin attaches its layer again whenever the
+  game window becomes active. If it still happens, send <code>htmlui.log</code> (lines "Game window activated" / "Layer attached
+  again") and your graphics card; as a workaround switch to windowed mode and back, or restart the game.</p>
+</li>
+</ul>
+<h2 id="online-player-view-tab">Online player view (TAB)<a class="headerlink" href="#online-player-view-tab" title="Permanent link">#</a></h2>
+<p>On a multiplayer track, <strong>Tab</strong> (keyboard, always) or <strong>holding Menu / Options</strong> (gamepad, 0.7 s; or the Xbox / PS button or
+View / Create, page "Players" - Steam opens its overlay with the Xbox / PS button unless "Guide button focuses Steam" is off) opens a list of every rider of the session: avatar,
+name and race number, bike, best lap, last lap, position and penalty - next to a map of the track with every rider's
+position - in the look of the theme's tables (the game's list colours and table font, mapped by the theme). Up / down
+(D-pad) chooses a rider, who is highlighted on the map. <strong>Enter</strong> (or the <strong>@</strong> button) closes the
+view and opens the game's own chat line with <code>@#&lt;race number&gt;</code> in front: type and send as usual - the game delivers
+it to that rider only (PiBoSo: "@#7 Hello"; <code>@Name</code> works too). (Chat commands like <code>!kick</code> work for regular players
+only when the server has polls enabled - then they start a poll.) With a gamepad, <strong>A</strong> opens the on-screen keyboard.
+Private messages (lines starting with <code>@</code>) are shown in their own colour with the addressed rider as a tag.
+Esc / B / Tab close it. Settings &gt; Plugins &gt; MXB-UI &gt; <strong>Players</strong>: keys, map, avatars, size.</p>
+<p>The data comes from the game's plugin interface (riders, classification, laps, track positions, centerline) and is
+turned into JSON and drawn <strong>only while the view is open</strong> - closed, it costs nothing. Needs loader 4 (MXB-UI 0.10.0:
+install once with the full installer; the self-update replaces only the core and says so). The map follows MXBMRP3's track map
+(thomas4f, MIT): centerline from the track segments, positions relative to start / finish.</p>
+<h2 id="online-services-live-server-list-riders-avatars">Online Services (live server list, riders, avatars)<a class="headerlink" href="#online-services-live-server-list-riders-avatars" title="Permanent link">#</a></h2>
+<p>On by default (public) - switch it off or to anonymous in Settings &gt; Plugins &gt; <strong>MXB-UI</strong> &gt; <strong>Online</strong> (also in the F8
+window). The welcome dialog says so. Two parts, each with its own switch:</p>
+<ul>
+<li>
+<p><strong>Share the server list:</strong> when you open the server browser, the list the game gets from the master server (name,
+  address, track, classes, players, event, weather, rules - only public server data) goes to
+  <a href="https://servers.mxb-mods.com">servers.mxb-mods.com</a>, at most every 2 minutes. While you are on a server, its current
+  number of players goes there too. Nothing is asked from any server: MXB-UI reads only what the game receives anyway.</p>
+</li>
+<li>
+<p><strong>Me as a player (Online Services):</strong> while you are on a multiplayer server, about once a minute (in the menus every
+  5 minutes): your Steam ID (the game GUID), your rider name and number, the server (address, name, track, session) and
+  the rider list of the event that every player sees in the game. In return MXB-UI gets the Steam IDs of the other MXB-UI
+  riders on your server who show themselves - their Steam avatars appear in the chat and the player view (the game itself
+  gives no other riders' IDs). MXB TrackTalk uses the room of your server from this service when it is on.</p>
+</li>
+<li>
+<p><strong>Public:</strong> your name and Steam avatar appear on servers.mxb-mods.com and for other MXB-UI riders.</p>
+</li>
+<li><strong>Anonymous:</strong> you only count as a player; no name, no ID is shown anywhere.</li>
+</ul>
+<p><strong>Privacy:</strong> nothing about your PC, no positions, no chat. The service keeps the presence only in memory: it ends 3
+minutes after the last message; public players keep only the time "last seen" for 24 hours. IP addresses are used only
+for rate limits, never stored or shown. <strong>Delete my data now</strong> (page Online) removes everything about you at once and
+switches Online Services off. Details and the interface: servers.mxb-mods.com.</p>
+<h2 id="mxb-tracktalk-proximity-voice-experimental">MXB TrackTalk - proximity voice (experimental)<a class="headerlink" href="#mxb-tracktalk-proximity-voice-experimental" title="Permanent link">#</a></h2>
+<p>A plugin of its own in the same download (<code>plugins\mxb_tracktalk.dlo</code> + <code>plugins\mxb_tracktalk_data\</code>; an MXB-UI update brings
+it along once - a player who deletes it does not get it back): talk to the riders
+near you on the same server - the closer, the louder, from their direction (3D sound). Settings &gt; Plugins &gt; <strong>MXB TrackTalk</strong>: on / off, volume, range, mute everyone, microphone (push to talk / voice activation / always on / off),
+push-to-talk key (default P), microphone volume, voice activation level. While riding a <strong>TrackTalk card</strong> shows
+state, range and push-to-talk (Auto / Always / Off; key I pins it, then + / - change the range) - with MXB-UI drawn in your
+theme, without it by the plugin itself (<code>htmlui.ini plugin_huds=0</code> lets the plugin draw it). It also runs <strong>without MXB-UI</strong> (settings then in
+<code>Documents\PiBoSo\MX Bikes\tracktalk\settings.ini</code>). The room is your server: with Online Services on it comes from MXB-UI;
+otherwise the plugin asks servers.mxb-mods.com itself with the server name, track, your Steam ID and race number - you are
+not listed anywhere for that (only counted as a voice user). Spectators do not talk. <strong>Volume per rider:</strong> TrackTalk settings &gt; page <strong>Riders</strong> (also in the F8 window while riding) - one slider per rider with TrackTalk on your server, saved by rider name (<code>tracktalk\rider_volume.txt</code>). While you type in the chat or use an MXB-UI view, TrackTalk ignores its keys (no talking when you type "p"; with MXB-UI). The card key works only on the track. In the server browser a green microphone with a number shows how many riders use TrackTalk on a server (with MXB-UI and "Share the server list" on). Without MXB-UI TrackTalk finds the server's address itself (the busiest destination of the game's network packets) and sends it with the room request, so servers with the same name are told apart. The sound goes directly from rider to rider (WebRTC, encrypted); the voice service (voice.mxb-mods.com)
+only introduces the riders of a server to each other. Riders without headphones may echo.</p>
+<p><strong>TrackTalk privacy:</strong></p>
+<ul>
+<li><strong>What is sent, and when:</strong> only while TrackTalk is on and you ride on a multiplayer server.</li>
+<li>
+<p>To servers.mxb-mods.com (only without Online Services, see above): the server name, the track, your Steam ID and race
+    number, to get the room.</p>
+</li>
+<li>
+<p>To voice.mxb-mods.com: your race number and rider name, and every few seconds a short status (TrackTalk version,
+    microphone on/off, talking yes/no, push to talk / voice activation, range, number of working links, riders in range).</p>
+</li>
+<li>
+<p>Never sent: your position, your PC, the chat, and never any sound.</p>
+</li>
+<li>
+<p><strong>Who sees it:</strong> the operator of the voice service has a password-protected status page. It shows which riders (Steam ID,
+  name, number) are in which server's room, and their status. This is for debugging only; there is no way to listen in.</p>
+</li>
+<li>
+<p><strong>Storage:</strong> the voice service keeps all of it only in memory. It is gone when you leave the server or the service
+  restarts, and its debug log keeps only the last 300 events (join / leave / link state). IP addresses are used only for
+  rate limits.</p>
+</li>
+<li>
+<p><strong>Sound:</strong> it is end-to-end encrypted (WebRTC, DTLS-SRTP), from rider to rider.</p>
+</li>
+<li>
+<p><strong>Your IP address:</strong> the sound goes directly between the riders (peer to peer). So the riders in your voice room can see
+  your internet IP address, as with most voice chats in games. If you do not want that, switch TrackTalk off. A relay
+  that hides the addresses may come later.
+  Addresses inside your home network (for example 192.168.x.x) never leave your PC: TrackTalk does not send them.</p>
+</li>
+<li>
+<p><strong>Your microphone:</strong> it is only opened while TrackTalk is on and you are on a server, or while its settings page shows
+  the level meter (that stays on your PC). "Listen only" never opens it.</p>
+</li>
+</ul>
+<h2 id="mxb-mods-in-the-main-menu">MXB-Mods in the main menu<a class="headerlink" href="#mxb-mods-in-the-main-menu" title="Permanent link">#</a></h2>
+<p>The main menu shows mods from <a href="https://mxb-mods.com">mxb-mods.com</a>: <strong>Trending</strong> (most viewed in the last 7 days), <strong>Popular</strong> (all time) and <strong>Newest</strong>, five each with picture, category, rating and views. Click a mod to open its page in the Steam overlay (you stay in the game; without Steam it opens in your browser); <strong>Browse mxb-mods.com</strong> opens the whole site. It is made of the game's own elements, so it takes the look of your theme. It hides while a dialog is open, during the idle camera and while the side menu is open, and shows three mods while "Now playing" is visible. Off: Settings &gt; Plugins &gt; MXB-UI &gt; <strong>Features</strong> &gt; MXB-Mods.</p>
+<p><strong>MXB-Mods browser:</strong> a click on a mod (or Browse) opens mxb-mods.com in a browser inside the game: a toolbar in your theme (Back, &lt; &gt;, Reload, Home, the page and its address, Open in browser) and the site below it. Log in there like in any browser - the login stays. Downloads go without a "Save as" straight into <code>Documents\PiBoSo\MX Bikes\downloads</code> and show in a strip under the browser (progress, Cancel, Show in the folder). The browser opens only mxb-mods.com, the login pages of Discord / Google / Steam and the file hosts the download buttons lead to (MediaFire, Google Drive, MEGA, Dropbox, OneDrive, GitHub); other links open in your normal browser, pop-ups of those sites are dropped. Esc or Back closes it.</p>
+<p><strong>Privacy:</strong> MXB-UI asks mxb-mods.com for these lists (at most every 5 minutes, nothing about you is sent); the pictures load from mxb-mods.com.</p>
+<h2 id="optional-modules">Optional modules<a class="headerlink" href="#optional-modules" title="Permanent link">#</a></h2>
+<p>MXB-UI brings the 3D-menu features of the old UI as optional modules - all of them are <strong>on</strong> for a new player (or one
+who never changed them), switch off what you do not need: Settings &gt; Plugins &gt; <strong>MXB-UI</strong> &gt; Features. A player who never
+chose a theme gets MXB-UI's own theme (original-mxbui), saved once as the choice; a chosen theme stays.</p>
+<ul>
+<li>
+<p><strong>Camera:</strong> every 3D menu (main menu, bike selection, viewer) has its own view, the camera glides between them
+  (also across the game's two camera sets, without a jump). Smart camera in the bike selection: opening / changing a
+  field swings to its part (helmet, goggles, gloves, boots, protection, jersey back, bike, number plate, tyres);
+  helmet and goggles are circled slowly; after a few idle seconds back to the own view. Main menu: after N idle
+  seconds the menu fades out and the camera circles the bike with close-ups (any input ends it). Start intro: the game
+  starts black and the camera flies in. Profile editing: the camera looks at the jersey's back.</p>
+</li>
+<li>
+<p><strong>Sun and background:</strong> height, direction and strength of the sun, menu background colour (the track keeps its own).</p>
+</li>
+<li><strong>Rider:</strong> the rider walks out of / into the picture; hide him in the menus (except the bike selection).</li>
+</ul>
+<p>In a 3D menu press <strong>F8</strong>: the settings open over the scene, every change shows at once. Hotkeys as in the old UI:
+Ctrl+Shift + arrows / + / - / Page Up / Page Down / wheel / R (camera), Ctrl+Alt + arrows / + / - (sun).</p></article><aside class="onpage"><h4>On this page</h4><div class="toc">
+<ul>
+<li><a href="#usage">Usage</a></li>
+<li><a href="#files-in-the-game-folder">Files in the game folder</a></li>
+<li><a href="#building-your-own-interface">Building your own interface</a></li>
+<li><a href="#architecture-technology-brief">Architecture / technology (brief)</a></li>
+<li><a href="#languages-texts">Languages / texts</a></li>
+<li><a href="#version-resilience-standalone-steam-future-updates-dedicated">Version resilience (standalone, Steam, future updates, dedicated)</a></li>
+<li><a href="#test-status-2026-12-04-steam-version-in-the-real-game-test-screen-with-real-key-presses">Test status (2026-12-04, Steam version in the real game, test screen with real key presses)</a></li>
+<li><a href="#test-status-2026-12-03-steam-version-in-the-real-game">Test status (2026-12-03, Steam version in the real game)</a></li>
+<li><a href="#building">Building</a></li>
+<li><a href="#game-pages-in-game">Game pages (in-game)</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#online-player-view-tab">Online player view (TAB)</a></li>
+<li><a href="#online-services-live-server-list-riders-avatars">Online Services (live server list, riders, avatars)</a></li>
+<li><a href="#mxb-tracktalk-proximity-voice-experimental">MXB TrackTalk - proximity voice (experimental)</a></li>
+<li><a href="#mxb-mods-in-the-main-menu">MXB-Mods in the main menu</a></li>
+<li><a href="#optional-modules">Optional modules</a></li>
+</ul>
+</div>
+</aside></div></main><footer class="site-foot"><div class="in"><div><p><b>MXB-UI</b> is made by dmkrtz, developed together with Claude (Anthropic). Source-available (<a href="https://github.com/dmkrtz/mxb-ui/blob/main/LICENSE">licence</a>) &middot; <a href="https://github.com/dmkrtz/mxb-ui/blob/main/THIRD-PARTY-NOTICES.md">credits &amp; third-party notices</a>.</p><p>MX Bikes is a game by PiBoSo. MXB-UI is an independent plugin, not affiliated with PiBoSo. Graphics, fonts and texts of the original theme come from MX Bikes (ui.pkz) and are the property of PiBoSo.</p><p>Last updated 2026-12-11</p></div><div class="links"><a href="https://github.com/dmkrtz/mxb-ui">GitHub</a><a href="https://github.com/dmkrtz/mxb-ui/releases">Releases</a><a href="https://github.com/dmkrtz/mxb-ui/issues">Issues</a><a href="changelog.html">Changelog</a><a href="mxb-htmlui-docs.zip">All docs (ZIP)</a></div></div></footer></body></html>

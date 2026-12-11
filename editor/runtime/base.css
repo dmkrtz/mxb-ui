@@ -1,0 +1,657 @@
+/* MXB-UI - MECHANICS (layout, sizes, mouse behaviour).
+ *
+ * NO colors, radii or fonts here. The look is the job of a theme: themes/<name>.css
+ * (instructions: themes/README.md). Only change this file if the behaviour should change.
+ */
+
+/* Unit for themes: 1 --u = 1 pixel of the original template (1600 x 900). At 1920 x 1080, 1 --u = 1.2 px. */
+:root { --u: calc(min(100vw, 100vh * 16 / 9) / 1600); }
+/* Icon "settings-gear" (own: not in the game's ui.pkz), 56 x 32 like the replay page's buttons: 1 = normal, 2 = mouse over, 3 = pressed.
+ * Any theme can replace --sprite-settings-gear1/2/3 (colour, gradient, image) - the music "Now playing" uses it for its Settings button. */
+:root {
+  --sprite-settings-gear1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23bebebe'/%3E%3Cpath fill='%23505050' fill-rule='evenodd' d='M36.43 14.32 L39.42 14.65 L39.42 17.35 L36.43 17.68 L35.15 20.78 L37.03 23.12 L35.12 25.03 L32.78 23.15 L29.68 24.43 L29.35 27.42 L26.65 27.42 L26.32 24.43 L23.22 23.15 L20.88 25.03 L18.97 23.12 L20.85 20.78 L19.57 17.68 L16.58 17.35 L16.58 14.65 L19.57 14.32 L20.85 11.22 L18.97 8.88 L20.88 6.97 L23.22 8.85 L26.32 7.57 L26.65 4.58 L29.35 4.58 L29.68 7.57 L32.78 8.85 L35.12 6.97 L37.03 8.88 L35.15 11.22ZM24.40 16.00 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  --sprite-settings-gear2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23e6e6e6'/%3E%3Cpath fill='%23505050' fill-rule='evenodd' d='M36.43 14.32 L39.42 14.65 L39.42 17.35 L36.43 17.68 L35.15 20.78 L37.03 23.12 L35.12 25.03 L32.78 23.15 L29.68 24.43 L29.35 27.42 L26.65 27.42 L26.32 24.43 L23.22 23.15 L20.88 25.03 L18.97 23.12 L20.85 20.78 L19.57 17.68 L16.58 17.35 L16.58 14.65 L19.57 14.32 L20.85 11.22 L18.97 8.88 L20.88 6.97 L23.22 8.85 L26.32 7.57 L26.65 4.58 L29.35 4.58 L29.68 7.57 L32.78 8.85 L35.12 6.97 L37.03 8.88 L35.15 11.22ZM24.40 16.00 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  --sprite-settings-gear3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23f02828'/%3E%3Cpath fill='%23e6e6e6' fill-rule='evenodd' d='M36.43 14.32 L39.42 14.65 L39.42 17.35 L36.43 17.68 L35.15 20.78 L37.03 23.12 L35.12 25.03 L32.78 23.15 L29.68 24.43 L29.35 27.42 L26.65 27.42 L26.32 24.43 L23.22 23.15 L20.88 25.03 L18.97 23.12 L20.85 20.78 L19.57 17.68 L16.58 17.35 L16.58 14.65 L19.57 14.32 L20.85 11.22 L18.97 8.88 L20.88 6.97 L23.22 8.85 L26.32 7.57 L26.65 4.58 L29.35 4.58 L29.68 7.57 L32.78 8.85 L35.12 6.97 L37.03 8.88 L35.15 11.22ZM24.40 16.00 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  /* "pause" (own as well: the game's play button is play/pause in one) - the Now playing toggle while a song plays */
+  --sprite-pause1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23bebebe'/%3E%3Cpath fill='%23505050' d='M20 5h5v22h-5zM31 5h5v22h-5z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  --sprite-pause2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23e6e6e6'/%3E%3Cpath fill='%23505050' d='M20 5h5v22h-5zM31 5h5v22h-5z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  --sprite-pause3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23f02828'/%3E%3Cpath fill='%23e6e6e6' d='M20 5h5v22h-5zM31 5h5v22h-5z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: transparent;              /* the game's 3D image stays visible */
+  user-select: none; cursor: none;      /* custom mouse pointer, see #cursor */
+}
+
+/* 16:9 stage, centered (like the native UI) */
+#stage {
+  position: absolute;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  left: round(down, calc((100vw - min(100vw, calc(100vh * 16 / 9))) / 2), 1px);   /* whole pixels so that the */
+  top: round(down, calc((100vh - min(100vh, calc(100vw * 9 / 16))) / 2), 1px);    /* element edges stay sharp */
+  font-size: calc(min(100vw, calc(100vh * 16 / 9)) / 100);   /* 1em = 1 % of the stage width */
+}
+/* UI editor: the iframe is (1600 + 2 m) x (900 + 2 m); the stage is exactly 1600 x 900 in its middle, 1 --u = 1 px. The margin m
+ * (editor.js MARGIN = 15) lets selection outlines and handles of elements at the picture's edge show instead of being cut off. */
+body.mx-edframe { --u: 1px; background: none !important; }   /* (class mx-edframe stays in Design AND Test mode - mx-editor is only Design: the picture must not jump) */
+body.mx-edframe #stage { width: 1600px; height: 900px; left: 15px; top: 15px; font-size: 16px; }
+body.mx-edframe:not(.home-bg) #stage { background: linear-gradient(#6d7480, #3b3f46); }
+.screen { position: absolute; inset: 0; }
+#cursor { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 2147483647;   /* above everything: dropdown lists (1000), overlay (2000), on-screen keyboard */
+  transform: translate(-50%, -50%); display: none; }
+body.preview { cursor: auto; }
+body.passive #cursor { display: none !important; }
+body.hw-cursor #cursor { display: none !important; }   /* the plugin shows the same pointer as the real (hardware) pointer - app.js */
+#cursor.sprite { transform: none; }   /* pointer graphic from ui.ui: tip top-left = mouse position */
+#cursor::before, #cursor::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+/* MXB-UI's own mouse pointer (white arrow, dark outline, soft shadow - tip at the top left): a theme uses it with
+   --pointer-image: var(--mx-pointer-modern) (original-mxbui, dark). Theme variables of the pointer: --pointer-image (picture,
+   default: the game's pointer from ui.ui), --pointer-image-shadow (picture or none), --pointer-image-w / -h (size) */
+:root { --mx-pointer-modern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24' width='16' height='24'%3E%3Cpolygon points='2.5,3 2.5,20 7,16 10,23 12.5,22 9.5,15 15,15' fill='%23000' fill-opacity='.35'/%3E%3Cpolygon points='1,1 1,18 5.5,14 8.5,21 11,20 8,13 13.5,13' fill='%23fff' stroke='%230d0f14' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") left top / contain no-repeat; }   /* (contain: never distorted, tip stays top left) */
+/* Tooltip, hint box (uiglobal.js): position in px, look in the theme (.mx-tooltip, .mx-guide, .mx-guide-arrow) */
+#mx-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2000; }   /* mouse pointer, tooltip, guide: above everything, also open dropdown lists (1000) */
+.mx-tooltip, .mx-guide, .mx-guide-arrow { position: absolute; }
+.mx-tooltip .row, .mx-guide .row { position: absolute; white-space: pre; }   /* display only (e.g. while riding): no mouse pointer */
+body.preview button { cursor: pointer; }
+/* image elements of own dialogs (theme preview): cover the 16:9 box; without an image a placeholder */
+.w-bitmap.w-image { background-color: rgba(0, 0, 0, .18); background-size: cover; background-position: center; background-repeat: no-repeat; }
+.w-bitmap.w-image.empty::after { content: "No preview"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: rgba(255, 255, 255, .7); font: italic calc(18 * var(--u, 1px)) sans-serif; }
+/* Modal chassis: --modal-* (the editor's Global styles > Modals); the older --pop-* names still work. --m-* = the resolved value
+ * on each dialog (so a per-dialog value in a theme, .mx-popup[data-name=...] { --modal-min-w: 450 }, is honoured). */
+.g-dlg {
+  --m-min-w: var(--modal-min-w, var(--pop-min-w));
+  --m-min-h: var(--modal-min-h, var(--pop-min-h));
+  --m-max-w: var(--modal-max-w, var(--pop-max-w));
+  --m-pad: var(--modal-pad, var(--pop-pad));
+  --m-gap: var(--modal-gap, var(--pop-gap));
+  --m-line-gap: var(--modal-line-gap, var(--pop-line-gap));
+  --m-col-gap: var(--modal-col-gap, var(--pop-col-gap));
+  --m-back: var(--modal-back, var(--pop-back));
+  --m-round: var(--modal-round, var(--pop-round));
+  --m-border: var(--modal-border, var(--pop-border));
+  --m-shadow: var(--modal-shadow, var(--pop-shadow));
+  --m-title-color: var(--modal-title-color, var(--pop-title-color));
+  --m-text-color: var(--modal-text-color, var(--pop-text-color));
+  --m-bar-back: var(--modal-bar-back, var(--pop-bar-back));
+  --m-bar-round: var(--modal-bar-round, var(--pop-bar-round));
+  --m-single-back: var(--modal-single-back, var(--pop-single-back));
+  --m-button-w: var(--modal-button-w, var(--pop-button-w));
+  --m-button-h: var(--modal-button-h, var(--pop-button-h));
+  --m-button-gap: var(--modal-button-gap, var(--pop-button-gap));
+  --m-button-align: var(--modal-button-align, var(--pop-button-align));
+}
+/* The plugin window (menus and riding; not editable: built from code, filled through the API) and the widgets (Now playing) use
+ * the chassis of the modals: surface, radius, border, shadow. Own dialogs set chassis: true. Docked = slides in from the right;
+ * undocked = the title is the drag handle, the corner resizes. */
+.g-dlg.mx-chassis .w-bitmap.panel { opacity: 1 !important;
+  background: var(--m-back, var(--panel-back)); border-radius: var(--m-round, var(--panel-round, 0)); box-shadow: var(--m-shadow, none); border: var(--m-border, 0); }
+/* modals with the game's layout (calibration, widgets.js MODAL_DIALOGS): the text and button bar of every modal */
+.g-dlg.mx-modal .w-text { --text: var(--m-text-color); }
+.g-dlg.mx-modal > .w-dark:not(.full) { background: var(--m-bar-back, var(--back)); border-radius: var(--m-bar-round, 0); }
+.g-dlg[data-name="idd_mxbui_window" i].mx-docked { animation: mx-side-in .28s cubic-bezier(.2, .8, .2, 1); }
+.g-dlg[data-name="idd_mxbui_window" i]:not(.mx-docked) [data-item="mxf_title" i] { cursor: move; }
+.g-dlg[data-name="idd_mxbui_window" i] [data-item="mxf_grip" i] { cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, .45) 50%, rgba(0, 0, 0, .45) 60%, transparent 60%, transparent 70%, rgba(0, 0, 0, .45) 70%, rgba(0, 0, 0, .45) 80%, transparent 80%); }
+@keyframes mx-side-in { from { transform: translateX(100%); opacity: .2; } to { transform: none; opacity: 1; } }
+body.mx-idle #stage { visibility: hidden; }   /* frozen by the plugin (riding): nothing old shows up when it wakes */
+#devbar { position: fixed; right: 8px; bottom: 8px; font: 12px monospace; color: #fff; background: #000c; padding: 6px 8px; border-radius: 6px; max-width: 45vw; }
+
+/* ---------------- Game dialogs (widgets.js) ----------------
+ * Structure:  #generic > .g-dlg[data-name="<dialog>"] > .g-item.w-<type>[data-item="<ID>"][data-sprite="<sprite>"]
+ * Every .g-item sits absolutely at the original position (left/top/width/height in % of the stage). */
+#generic { position: absolute; inset: 0; pointer-events: none; }
+/* "Report a problem" above everything - the player view, the quick chat, the chat feed (owner 2026-12-09: "always on top") */
+#generic .g-dlg[data-name^="idd_mxbui_report" i] { z-index: 1000 !important; }
+.g-dlg { position: absolute; inset: 0; pointer-events: none; }              /* layers let the mouse pass through ... */
+.g-item { position: absolute; pointer-events: auto; }                       /* ... only elements accept the mouse */
+.g-item.native, .w-bitmap, .w-text { pointer-events: none; }
+.w-button, .w-tab, .w-check { margin: 0; padding: 0; border: 0; font: inherit; color: inherit; background: none; overflow: hidden; cursor: none; }
+body.preview .w-button, body.preview .w-tab, body.preview .w-check { cursor: pointer; }
+.w-text { overflow: hidden; }
+/* "Menus" (menus.js): while the plugin page is open, the game's active tab looks inactive and the page lies above */
+body.mx-menus-open .g-dlg[data-name="idd_options" i] .w-tab.active:not(.mx-own-tab) { background: var(--bg1) !important; --text: var(--text1) !important; }
+body.mx-menus-open .g-dlg[data-name="idd_options" i] .w-tab.active:not(.mx-own-tab):not(.nav-focus) { box-shadow: none !important; }
+/* ... but the keyboard / pad ring stays on it (owner 2026-12-08: "Menus" open, up to "Graphics" - no ring) */
+body.mx-menus-open .g-dlg[data-name="idd_options" i] .w-tab.active.nav-focus:not(.mx-own-tab) { box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--nav-ring, #ffcc33), inset 0 0 calc(10 * var(--u)) var(--nav-ring-glow, rgba(255, 204, 51, .6)) !important; }
+/* Browser preview / UI editor: photo of the game's main menu scene behind the home pages (in the game the real 3D scene is there) */
+/* preview / editor: the game's 3D scene behind the menus (recorded in the game at 1920 x 1080, scene only): the main menu's view
+   (also viewer and the other main-menu pages) and the bike selection's own camera */
+body.preview.home-bg #stage { background: #2a2c31 url("preview/menu-bg.jpg?v=20261209193142") center / cover no-repeat; }
+body.preview.home-bg.bikes-bg #stage { background-image: url("preview/bikes-bg.jpg?v=20261209193142"); }
+body.preview.pit-bg #stage { background: #2a2c31 url("preview/pit-bg.jpg?v=20261209193142") center / cover no-repeat; }    /* (pictures of the game at Assen) */
+body.preview.gate-bg #stage { background: #2a2c31 url("preview/gate-bg.jpg?v=20261209193142") center / cover no-repeat; }
+/* Keyboard / gamepad focus (nav.js): ring around the focused control, highlighted option in an open dropdown */
+/* slider in edit mode (gamepad/keyboard: A / Enter on a slider) - the ring turns green */
+.nav-focus.nav-edit { --nav-ring: var(--nav-edit-ring, #3ddc5b); --nav-ring-glow: var(--nav-edit-glow, rgba(61, 220, 91, .6)); }
+.nav-focus { outline: calc(2 * var(--u)) solid var(--nav-ring, #ffcc33); outline-offset: calc(1 * var(--u)); box-shadow: 0 0 calc(8 * var(--u)) var(--nav-ring-glow, rgba(255, 204, 51, .6)); z-index: 5; }
+/* tabs: the ring inside the tab (on its edge, with its rounding) - an outline outside ran into the neighbouring tab and the edge of the bar */
+.w-tab.nav-focus { outline: none; box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--nav-ring, #ffcc33), inset 0 0 calc(10 * var(--u)) var(--nav-ring-glow, rgba(255, 204, 51, .6)); z-index: 5; }
+.w-button.nav-focus { background: var(--bg2); box-shadow: inset 0 0 0 var(--frame-width, 0) var(--frame2), 0 0 calc(8 * var(--u)) var(--nav-ring-glow, rgba(255, 204, 51, .6)); --text: var(--text2); }
+.drop .opt.nav-opt { outline: calc(2 * var(--u)) solid var(--nav-ring, #ffcc33); outline-offset: calc(-2 * var(--u)); }
+/* Slider value input (theme switch --slider-input: value): the value text becomes clickable, an input covers it while typing */
+.w-text.value-input { pointer-events: auto; }
+/* one element: [fixed prefix][number field][fixed unit] - only the number is typed; font/colors come from the theme */
+.w-text .value-edit { position: absolute; left: 0; top: 0; height: 100%; box-sizing: border-box; display: inline-flex; align-items: center; white-space: pre; }
+.w-text .value-edit input { border: 0; outline: none; background: transparent; color: inherit; font: inherit; margin: 0; padding: 0; min-width: 1ch; text-align: right; }
+.w-text .value-edit .pre, .w-text .value-edit .unit { pointer-events: none; }
+.w-text.editing .lbl { visibility: hidden; }
+
+/* Placeholders from the dialog templates (themes/<theme>/dialogs/*.html): <mx-TYPE item="NAME" style="--x; --y; --w; --h">
+ * Position in pixels of the 1600 x 900 template. If you prefer building with Flexbox/Grid: set position: static (or relative),
+ * then normal widths/heights apply. Placeholders without a matching game element stay invisible. */
+/* Like the engine: every edge rounded to whole pixels individually (measured on the original) - otherwise soft,
+ * semi-transparent edge pixels appear. Width/height = rounded right/bottom edge minus rounded left/top edge. */
+.tpl [item] {
+  display: block; position: absolute; pointer-events: none;
+  --l: round(calc(var(--x) * var(--u)), 1px);
+  --t: round(calc(var(--y) * var(--u)), 1px);
+  left: var(--l); top: var(--t);
+  width: calc(round(calc((var(--x) + var(--w)) * var(--u)), 1px) - var(--l));
+  height: calc(round(calc((var(--y) + var(--h)) * var(--u)), 1px) - var(--t));
+}
+.tpl [item]:not(.bound) { display: none; }
+/* Custom content in the placeholder replaces the label; custom elements with a game action are clickable (widgets.js) */
+.custom-content > .lbl { display: none; }
+/* Own elements with free position (the editor writes mx-free + --x/--y/--w/--h in template pixels) */
+.tpl [mx-free] { position: absolute; box-sizing: border-box; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
+img[mx-free] { object-fit: contain; }
+.mx-content { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+[mx-act] { pointer-events: auto; cursor: none; }
+body.preview [mx-act] { cursor: pointer; }
+[mx-act][data-mx-state="missing"] { display: none; }
+.g-item.fill { left: 0; top: 0; width: 100%; height: 100%; }     /* content fills its placeholder */
+/* Label: game font as a mask (class .bmp) or a normal font. Color = --text (set by the theme per state). */
+.lbl { position: absolute; white-space: pre; pointer-events: none; color: var(--text, var(--text1)); }
+/* text top / middle / bottom in its element (themes: --text-valign / --button-valign; widgets.js setValign): the box is trimmed to the
+   capital letters and the baseline, so plain CSS positioning puts the letters themselves there - for any font */
+.lbl.va-top, .lbl.va-center, .lbl.va-bottom { text-box: trim-both cap alphabetic; line-height: normal !important; }
+.lbl.va-center { top: 50% !important; translate: 0 -50%; }
+.lbl.va-top { top: var(--text-edge, 18%) !important; }
+.lbl.va-bottom { top: auto !important; bottom: var(--text-edge, 18%); }
+.lbl.bmp { background: var(--text, var(--text1)); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+
+/* Sub-elements */
+/* Inner parts: like in the engine, squares of element height, one after another (Flexbox). Order via style.order from the
+   layout attributes (arrows, opener ...). */
+.sub-btn { position: absolute; }                                           /* arrow buttons (scrollbar: absolute) */
+.w-spin, .w-slider, .w-pull { display: flex; }
+.w-slider.vertical { flex-direction: column; }
+.w-spin > .sub-btn, .w-slider > .sub-btn, .w-pull > .sub-btn, .w-pull > .arrow { position: relative; flex: 0 0 auto; height: 100%; aspect-ratio: 1; }
+/* Square arrow buttons get their width from the game's (unrounded) element height --hpx, rounded the same way in every row.
+ * With aspect-ratio alone they followed the pixel-rounded row height (e.g. 12 or 13 px at 1008 px width) and the
+ * contents of neighbouring rows shifted against each other. */
+.w-spin > .sub-btn, .w-slider:not(.vertical) > .sub-btn, .w-pull > .sub-btn, .w-pull > .arrow { aspect-ratio: auto; width: var(--hpx); width: round(nearest, var(--hpx), 1px); }
+.w-slider.vertical > .sub-btn { width: 100%; height: auto; }
+.off .sub-btn, .off .track { pointer-events: none; }
+.w-check .box { position: absolute; }
+/* Spin text covers the whole element: text-pos counts from the left element edge like in the original (the arrows
+   are already included in the .mnu value, e.g. text-pos="45 0" with two 20-wide arrows on the left) */
+.w-spin .spin-text { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.w-spin[data-arrows="right"] { justify-content: flex-end; }
+.w-spin[data-arrows="split"] { justify-content: space-between; }
+.w-slider .track { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; }
+.w-slider .knob { position: absolute; background-clip: content-box; }      /* background only inside the padding -> gap to the track */
+.w-slider .ticks { position: absolute; inset: 0; pointer-events: none; }
+.w-slider .ticks i { position: absolute; top: 0; bottom: 0; }
+.w-slider.vertical .ticks i { left: 0; right: 0; top: auto; bottom: auto; }
+/* History (e.g. chat): list of lines instead of a text field */
+.w-edit.log textarea, .w-edit.log input { display: none; }
+.w-edit .log-lines { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+.w-edit.log-fit { overflow: visible; }
+.w-edit.log-fit .log-lines { overflow: visible; inset: auto 0; top: 50%; transform: translateY(-50%); }   /* (the loading screen tip: the whole text, centred on its box) */
+/* better chat (betterchat.js; settings on the page "Chat" of the plugin window -> --bc-* variables, body.bc-cut):
+   "<avatar> <name>: <message>" - click a name = Steam profile; the top feed replaces the game's cut chat lines */
+.bc-msg { display: inline; }
+.bc-av { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .35em 0 0; vertical-align: -0.22em; border-radius: 3px; object-fit: cover; background: rgba(255,255,255,.15); }
+.bc-av-none { text-align: center; line-height: 1.15em; font-size: .9em; width: 1.3em; height: 1.3em; line-height: 1.3em; color: #fff; background: rgba(255,255,255,.28); }
+.bc-name { color: inherit; text-decoration: none; cursor: pointer; pointer-events: auto;
+  font-size: calc(var(--bc-name-size, 1) * 1em); font-weight: var(--bc-name-weight, inherit); font-style: var(--bc-name-style, normal); }
+/* text per part (page Chat > Text): the message, server messages */
+.bc-text { font-size: calc(var(--bc-msg-size, 1) * 1em); font-weight: var(--bc-msg-weight, inherit); font-style: var(--bc-msg-style, normal); }
+.bc-sys { font-size: calc(var(--bc-sys-size, 1) * 1em); font-weight: var(--bc-sys-weight, inherit) !important; font-style: var(--bc-sys-style, normal); }
+.bc-name:hover { text-decoration: underline; }
+.bc-steam, .bc-num { color: inherit; }
+/* server lines (not a rider's message): normal / kick, ban, eject, disqualification, penalty / a session starts */
+.bc-sys { color: var(--bc-sys, #ffd23f) !important; }
+.bc-sys.bc-bad { color: var(--bc-bad, #ff5a4e) !important; }
+.bc-sys.bc-good { color: var(--bc-good, #5be37a) !important; }
+/* the feed: at the top of the riding HUD (#bc-hud, replaces ID_CHAT1..3) and in the settings preview */
+.g-dlg.bc-hud-on .g-item[data-item^="ID_CHAT" i] { visibility: hidden; }
+.bc-feed { display: flex; flex-direction: column; gap: calc(var(--u) * var(--bc-gap, 6)); font-weight: 400; font-synthesis: none; color: #fff; font-family: var(--bc-family, Arial, Helvetica, sans-serif);
+  font-size: calc(var(--bc-font, calc(var(--u) * 20)) * var(--bc-scale, 1)); }
+#bc-hud { position: absolute; left: calc(var(--u) * var(--bc-mx, 16)); top: calc(var(--u) * var(--bc-my, 16)); width: calc(var(--u) * var(--bc-width, 760)); max-width: calc(100% - 2 * var(--u) * var(--bc-mx, 16)); z-index: 5; pointer-events: none; }
+/* position (page "Chat"): corner of the screen + distance from the edges; centre: in the middle, lines centred; right: lines right-aligned */
+body.bc-pos-tc #bc-hud { left: 50%; transform: translateX(-50%); align-items: center; max-width: 96%; }
+body.bc-pos-tc #bc-hud .bc-hline { align-self: center; }
+body.bc-pos-tr #bc-hud, body.bc-pos-br #bc-hud { left: auto; right: calc(var(--u) * var(--bc-mx, 16)); }
+body.bc-pos-tr #bc-hud .bc-hline, body.bc-pos-br #bc-hud .bc-hline { align-self: flex-end; }
+body.bc-pos-bl #bc-hud, body.bc-pos-br #bc-hud { top: auto; bottom: calc(var(--u) * var(--bc-my, 16)); }
+#bc-hud[hidden] { display: none; }
+/* the same space all around (--bc-pad), the avatar exactly one line high: the same space above, left and below it as around the text */
+.bc-feed .bc-hline { align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: calc(var(--u) * var(--bc-pad, 6)); background: rgba(0, 0, 0, var(--bc-back-a, .45));
+  border-radius: calc(var(--u) * var(--bc-radius, 4)); white-space: pre-wrap; overflow-wrap: anywhere; line-height: var(--bc-lh, 1.3); text-shadow: 0 1px 1px rgba(0, 0, 0, .45); }   /* (a light shadow: a heavy one smeared the text - owner 2026-12-08) */
+.bc-feed .bc-msg { display: flex; align-items: flex-start; gap: max(.25em, calc(var(--u) * var(--bc-pad, 6))); }
+.bc-feed .bc-av { flex: none; width: calc(var(--bc-lh, 1.3) * 1em); height: calc(var(--bc-lh, 1.3) * 1em); line-height: calc(var(--bc-lh, 1.3) * 1em); margin: 0; font-size: inherit; }
+.bc-feed .bc-body { min-width: 0; }
+/* shape (page "Chat"): square / rounded (radius setting) / pill with round avatars */
+body.bc-shape-square .bc-feed .bc-hline, body.bc-shape-square .bc-av { border-radius: 0; }
+body.bc-shape-pill .bc-feed .bc-hline { border-radius: calc(var(--u) * var(--bc-pad, 6) + var(--bc-lh, 1.3) * .5em); padding-right: calc(var(--u) * var(--bc-pad, 6) + .35em); }
+body.bc-shape-pill .bc-av { border-radius: 50%; }
+body.bc-shape-pill .bc-feed .bc-hline:not(:has(.bc-av)) { padding-left: calc(var(--u) * var(--bc-pad, 6) + .35em); }   /* (server lines: away from the round end) */
+body.bc-cut .bc-feed .bc-hline { white-space: nowrap; overflow: hidden; }
+/* the chat window (F5 / the pit's chat) */
+.w-edit.bc-chatlog .bc-msg { display: flex; align-items: flex-start; gap: .35em; }
+.w-edit.bc-chatlog .bc-av { flex: none; width: calc(var(--bc-lh, 1.3) * 1em); height: calc(var(--bc-lh, 1.3) * 1em); line-height: calc(var(--bc-lh, 1.3) * 1em); margin: 0; vertical-align: top; }
+.w-edit.bc-chatlog .bc-body { min-width: 0; }
+.w-edit.bc-chatlog .log-lines { font-family: var(--bc-family, inherit) !important; font-synthesis: none; }   /* (never a computed bold of the already heavy game font) */   /* the font chosen on the page Chat (default: the game's chat font) */
+body.bc-enabled .w-edit.bc-chatlog .log-lines .line { padding: calc(var(--u) * var(--bc-gap, 6) / 2) 0; line-height: var(--bc-lh, 1.3); font-size: calc(1em * var(--bc-scale, 1)); }
+body.bc-enabled.bc-cut .w-edit.bc-chatlog .log-lines .line { white-space: nowrap; overflow: hidden; }
+.bc-gear { position: absolute; top: calc(var(--u) * 1); right: calc(var(--u) * 3); width: calc(var(--u) * 14); height: calc(var(--u) * 14); padding: 0; border: 0;
+  background: none; color: #fff; opacity: .55; cursor: pointer; pointer-events: auto; z-index: 3; display: flex; align-items: center; justify-content: center; }
+.w-edit.bc-chatlog:not(.bc-movable) .log-lines { padding-right: calc(var(--u) * 18); }   /* (the pit chat: the gear sits in the top right corner, the lines start at the top) */
+.bc-gear:hover { opacity: 1; }
+.bc-gear svg { width: 100%; height: 100%; }
+/* background over the whole width (the game's chat lines: black 50 % across the screen, text 5 px from the left) */
+body.bc-full #bc-hud .bc-hline, body.bc-full .bc-preview .bc-hline { align-self: stretch; padding-left: calc(var(--u) * max(var(--bc-pad, 6), 5)); padding-right: calc(var(--u) * max(var(--bc-pad, 6), 5)); }
+body.bc-full .bc-preview .bc-feed { width: 100%; }
+body.bc-full #bc-hud { max-width: none; }
+/* classic design (themes original / original-html, or chosen): its look comes from its start values (no background, no inner space, 20 px
+   per line, at x 5 / y 0 - all still changeable on the page "Chat"); only the text shadow is the game's (none) */
+body.bc-design-classic .bc-feed .bc-hline { text-shadow: none; }
+/* the chat window (F5): moved / resized by the player (stage units, betterchat.js keeps it inside the visible window) */
+body.bc-log-moved .g-dlg[data-name="idd_chat_history" i] .bound:has(> .g-item[data-item="ID_EDIT"]) {   /* (the item sits in a wrapper at its rectangle) */
+  left: calc(var(--u) * var(--bc-logx)) !important; top: calc(var(--u) * var(--bc-logy)) !important;
+  width: calc(var(--u) * var(--bc-logw)) !important; height: calc(var(--u) * var(--bc-logh)) !important; right: auto !important; bottom: auto !important; }
+/* the chat window: a slim header (move bar + gear) above the lines - nothing lies over the text */
+.w-edit.bc-chatlog.bc-movable .log-lines { top: calc(var(--u) * 16); }
+.bc-grip { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--u) * 16); cursor: move; pointer-events: auto; z-index: 2;
+  background: rgba(255, 255, 255, .05); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.bc-grip::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 34); height: calc(var(--u) * 4); transform: translate(-50%, -50%);
+  border-radius: calc(var(--u) * 2); background: rgba(255, 255, 255, .35); }
+.bc-resize { position: absolute; right: 0; bottom: 0; width: calc(var(--u) * 14); height: calc(var(--u) * 14); cursor: nwse-resize; pointer-events: auto; z-index: 2; opacity: .45;
+  background: linear-gradient(135deg, transparent 55%, rgba(255,255,255,.8) 55%, rgba(255,255,255,.8) 62%, transparent 62%, transparent 75%, rgba(255,255,255,.8) 75%, rgba(255,255,255,.8) 82%, transparent 82%); }
+.bc-grip:hover, .bc-resize:hover, body.bc-dragging .bc-grip, body.bc-dragging .bc-resize { opacity: 1; }
+body.bc-dragging, body.bc-dragging * { user-select: none !important; }
+/* controller button icons (padicons.js): Xbox - coloured round buttons; PlayStation - the four shapes in their colours */
+.pad-ic { display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.2em; min-width: 1.25em; height: 1.25em; padding: 0 .2em; box-sizing: border-box;
+  border-radius: .62em; font: 700 .8em/1 Arial, Helvetica, sans-serif; color: #fff; background: #3a3d44; text-shadow: none; letter-spacing: 0; text-transform: none; }
+.pad-ic.pad-lb, .pad-ic.pad-rb, .pad-ic.pad-lt, .pad-ic.pad-rt, .pad-ic.pad-view, .pad-ic.pad-menu { border-radius: .3em; padding: 0 .35em; font-size: .7em; }
+img.pad-ic.pad-img { width: 1.6em; height: 1.6em; min-width: 0; padding: 0; margin: -.3em 0; background: none; border-radius: 0; vertical-align: middle; object-fit: contain; }
+/* controller prompts on the menus while the gamepad is used (padicons.js prompts): B on back, Start on the main button, LB / RB at the tabs */
+.pad-prompt { position: absolute; top: 50%; z-index: 3; pointer-events: none; line-height: 0; transform: translateY(-50%); }
+.pad-prompt { display: flex; gap: calc(var(--u) * 2); }
+.pad-prompt img.pad-ic.pad-img { width: var(--prompt-size); height: var(--prompt-size); margin: 0; vertical-align: top; }
+.pad-prompt.pp-btn { left: calc(var(--u) * 4); }   /* (padicons.js puts it beside the text) */
+.pad-prompt.pp-tab-l { right: 100%; margin-right: calc(var(--u) * 3); }
+.pad-prompt.pp-tab-r { left: 100%; margin-left: calc(var(--u) * 3); }
+.g-item.w-tab:has(> .pad-prompt), .g-item.w-button:has(> .pad-prompt) { overflow: visible; }
+/* keyboard key caps (padicons.js key(): prompts while the keyboard navigates, hints) - theme: --key-back / --key-text / --key-border */
+kbd.pad-ic.pad-key { min-width: 1.6em; height: 1.45em; padding: 0 .38em; border-radius: .28em; font: 700 .72em/1 Arial, Helvetica, sans-serif;
+  color: var(--key-text, #fff); background: var(--key-back, #3a3d44); box-shadow: inset 0 -.12em 0 rgba(0, 0, 0, .45), 0 0 0 1px var(--key-border, rgba(255, 255, 255, .25)); vertical-align: middle; }
+.pad-prompt kbd.pad-ic.pad-key { height: calc(var(--u) * 24); min-width: calc(var(--u) * 30); font-size: calc(var(--u) * 13); line-height: 1; }
+.pad-prompt.pp-tab-r kbd.pad-ic.pad-key { height: calc(var(--u) * 24); }
+#mx-players .pv-foot kbd.pad-key { border: 0; font-size: .85em; line-height: 1; padding: 0 .38em; }
+/* ONE size for every input prompt in the plugin (menu prompts, hints of the player view / quick chat / on-screen keyboard, key caps) -
+   theme variable --prompt-size. White icons (D-pad, shoulder buttons, View / Menu, keys - .pad-mono) get a dark outline so they show on
+   light and dark surfaces alike; on the light panel of the player view they are drawn dark instead (theme: --pad-mono-filter) */
+:root { --prompt-size: calc(var(--u) * 26); }
+.pad-mono { filter: var(--pad-mono-filter, drop-shadow(0 0 calc(var(--u) * 1.2) rgba(0, 0, 0, .9))); }
+#mx-players:not(.pv-dark) { --pad-mono-filter: brightness(.3); }
+/* a hint: button icon(s) and text on one line, centred on each other (quick chat footer, on-screen keyboard) */
+.pad-hint { display: inline-flex; align-items: center; gap: .15em; margin-right: .9em; white-space: nowrap; line-height: 1; vertical-align: middle; }
+.pad-hint:last-child { margin-right: 0; }
+.pad-hint img.pad-ic.pad-img { width: var(--prompt-size); height: var(--prompt-size); margin: calc(var(--prompt-size) * -.15) 0; transform: translateY(-.09em); }   /* (to the middle of the capital letters, not of the line box) */
+#mx-qchat .qc-foot, .osk-help { display: flex; flex-wrap: wrap; align-items: center; row-gap: .3em; }
+#osk .osk-help { justify-content: center; }   /* Kenney Input Prompts (CC0) */
+.qc-mark { display: flex; align-items: center; justify-content: center; }
+.qc-mark img.pad-ic, .qc-mark img.pad-ic.pad-img { display: block; width: 100%; height: 100%; margin: 0; transform: none; }   /* (not the inline-icon margins) */
+svg.pad-ic.pad-dpad { background: none; width: 1.25em; padding: 0; }
+svg.pad-dpad path { fill: none; } svg.pad-dpad path.x { fill: rgba(255,255,255,.38); } svg.pad-dpad path.lit { fill: #fff; }
+/* quick chat (quickchat.js), in the look of the theme like a default add-on (owner 2026-12-08): the chassis of its modals (--m-back /
+   --panel-back, --m-round, --m-shadow, --m-border), the title like its list heads, the rows like its lists (--list-back / --list-text /
+   --list-text-selected - the game's list colours, MXB.listColors), the game's table font (MXB.tableFont). Theme / editor variables still
+   win: --qc-back, --qc-head-back, --qc-accent, --qc-text, --qc-sel, --qc-sent */
+#mx-qchat { position: absolute; left: calc(var(--u) * 24); top: calc(var(--u) * 300); width: calc(var(--u) * 340); box-sizing: border-box; z-index: 40; overflow: hidden;
+  display: flex; flex-direction: column; gap: calc(var(--u) * 8); padding: calc(var(--u) * 10);
+  color: var(--qc-text, var(--m-text-color, var(--scheme-text, #282828))); font-family: var(--qc-font, Arial, Helvetica, sans-serif); font-weight: var(--qc-weight, 700);
+  font-size: calc(var(--u) * 17 * var(--bc-qc-size, 1));
+  background: var(--qc-back, var(--m-back, var(--panel-back, rgba(190, 180, 170, .941)))); border-radius: var(--m-round, var(--panel-round, 0));
+  box-shadow: var(--m-shadow, 0 calc(var(--u) * 6) calc(var(--u) * 24) rgba(0, 0, 0, .35)); border: var(--m-border, 0);
+  animation: qc-in .2s cubic-bezier(.2, .8, .2, 1); }
+#mx-qchat[hidden] { display: none; }
+#mx-qchat:not(.qc-dark) { --pad-mono-filter: brightness(.3); }   /* white icons (keys, footer) dark on the light panel */
+#mx-qchat:not(.qc-dark) .qc-mark .pad-mono:not(.pad-keyimg) { filter: drop-shadow(0 0 calc(var(--u) * 1.3) rgba(0, 0, 0, .9)); }   /* D-pad: an outline - the lit direction stays red */
+@keyframes qc-in { from { transform: translateX(calc(var(--u) * -40)); opacity: 0; } to { transform: none; opacity: 1; } }
+#mx-qchat .qc-head { display: flex; align-items: center; height: calc(var(--u) * 28); padding: 0 calc(var(--u) * 10); font-size: .82em; text-transform: uppercase; letter-spacing: .03em;
+  background: var(--qc-head-back, var(--list-head-back, #b4b4b4)); color: var(--qc-accent, var(--list-head-text, #000)); margin-bottom: calc(var(--u) * -8); }
+#mx-qchat .qc-rows { padding: calc(var(--u) * 4) 0; background: var(--list-back, #dcdcdc); }
+#mx-qchat .qc-row { position: relative; display: flex; align-items: center; gap: calc(var(--u) * 12); height: calc(var(--u) * 38); padding: 0 calc(var(--u) * 12);
+  color: var(--list-text, #505050); transition: color var(--state-speed, .08s), background var(--state-speed, .08s); }
+#mx-qchat .qc-row.hit { color: var(--qc-sel, var(--list-text-selected, #2828f0)); background: color-mix(in srgb, var(--qc-sel, var(--list-text-selected, #2828f0)) 14%, transparent); }
+/* sent: the row in green (--qc-sent), then the window fades out (.qc-out) */
+#mx-qchat .qc-row.sent { color: #fff; background: var(--qc-sent, #2e9a4a); }
+#mx-qchat.qc-out { opacity: 0; transition: opacity .3s ease; }
+#mx-qchat .qc-row.empty { opacity: .35; }
+#mx-qchat .qc-mark { flex: none; width: var(--prompt-size); height: var(--prompt-size); }
+#mx-qchat .qc-key kbd.pad-key, #mx-qchat .qc-key img { width: 100%; height: 100%; }
+#mx-qchat .qc-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mx-qchat .qc-rows.swap .qc-row { animation: qc-row .22s both; }
+#mx-qchat .qc-rows.swap .qc-row:nth-child(2) { animation-delay: .03s; } #mx-qchat .qc-rows.swap .qc-row:nth-child(3) { animation-delay: .06s; }
+#mx-qchat .qc-rows.swap .qc-row:nth-child(4) { animation-delay: .09s; }
+@keyframes qc-row { from { opacity: 0; transform: translateX(calc(var(--u) * -10)); } to { opacity: 1; transform: none; } }
+#mx-qchat .qc-foot { display: flex; flex-wrap: wrap; align-items: center; row-gap: .3em; font-size: .78em; }
+#mx-qchat .qc-foot:empty, #mx-qchat .qc-type-row:empty { display: none; }
+#mx-qchat .qc-foot.sent { color: var(--qc-sent-text, #2e9a4a); }
+#mx-qchat .qc-center { display: none; }
+/* design "Center cross" (qcstyle 1): the four messages where the D-pad points, around a real D-pad in the middle (the pressed direction lit),
+   each on a dark pill like the chat lines (as transparent as they are); title above, hints below; centred on the screen */
+#mx-qchat.qc-style-cross { background: none; box-shadow: none; border: 0; border-radius: 0; padding: 0; gap: calc(var(--u) * 6); color: #fff;
+  width: calc(var(--u) * 600); left: 50%; top: calc(var(--u) * 300); transform: translateX(-50%); --pad-mono-filter: none; animation: qc-in-c .2s cubic-bezier(.2, .8, .2, 1); }
+@keyframes qc-in-c { from { opacity: 0; transform: translateX(-50%) scale(.94); } to { opacity: 1; transform: translateX(-50%); } }
+#mx-qchat.qc-style-cross .qc-head { background: none; color: #fff; justify-content: center; margin: 0; height: auto; text-shadow: 0 1px 3px #000; letter-spacing: .08em; }
+#mx-qchat.qc-style-cross .qc-rows { background: none; padding: 0; display: grid; grid-template-columns: 1fr calc(var(--u) * 64) 1fr; grid-template-rows: auto auto auto;
+  grid-template-areas: ". up ." "left mid right" ". down ."; gap: calc(var(--u) * 6); align-items: center; }
+#mx-qchat.qc-style-cross .qc-center { display: flex; grid-area: mid; justify-self: center; align-items: center; justify-content: center; width: calc(var(--u) * 58); height: calc(var(--u) * 58);
+  border-radius: 50%; background: rgba(0, 0, 0, var(--bc-back-a, .45)); }
+#mx-qchat.qc-style-cross .qc-center .qc-mark { width: calc(var(--u) * 42); height: calc(var(--u) * 42); }
+#mx-qchat.qc-style-cross.qc-kbd .qc-center { visibility: hidden; }   /* (keyboard: the arrow keys stand at the messages) */
+#mx-qchat.qc-style-cross:not(.qc-kbd) .qc-row .qc-mark { display: none; }   /* (pad: the D-pad in the middle says it) */
+#mx-qchat.qc-style-cross .qc-row { background: rgba(0, 0, 0, var(--bc-back-a, .45)); color: #fff; height: calc(var(--u) * 36); border-radius: calc(var(--u) * 18); padding: 0 calc(var(--u) * 16); }
+#mx-qchat.qc-style-cross .qc-row[data-i="0"] { grid-area: up; justify-self: center; } #mx-qchat.qc-style-cross .qc-row[data-i="1"] { grid-area: left; justify-self: end; flex-direction: row-reverse; }
+#mx-qchat.qc-style-cross .qc-row[data-i="2"] { grid-area: right; justify-self: start; } #mx-qchat.qc-style-cross .qc-row[data-i="3"] { grid-area: down; justify-self: center; }
+#mx-qchat.qc-style-cross .qc-row.hit { background: var(--qc-sel, var(--state-3, #b42d2d)); color: #fff; }
+#mx-qchat.qc-style-cross .qc-row.sent { background: var(--qc-sent, #2e9a4a); color: #fff; }
+#mx-qchat.qc-style-cross .qc-mark .pad-mono { filter: none; }
+#mx-qchat.qc-style-cross .qc-foot { justify-content: center; color: #fff; text-shadow: 0 1px 3px #000; }
+#mx-qchat.qc-style-cross .qc-rows.swap .qc-row { animation: qc-pop .2s both; }
+@keyframes qc-pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+/* design "Floating" (qcstyle 2): the theme's buttons (--state-1 / --state-3, its rounding) on a veil as transparent as the chat lines */
+#mx-qchat.qc-style-float { background: rgba(0, 0, 0, var(--bc-back-a, .45)); box-shadow: none; border: 0; border-radius: var(--m-round, calc(var(--u) * 6));
+  color: #fff; padding: calc(var(--u) * 12); gap: calc(var(--u) * 8); --pad-mono-filter: none; }
+#mx-qchat.qc-style-float .qc-head { background: none; color: #fff; margin: 0; height: auto; font-size: 1.05em; padding: 0 calc(var(--u) * 2); }
+#mx-qchat.qc-style-float .qc-rows { background: none; padding: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 6); }
+#mx-qchat.qc-style-float .qc-row { background: color-mix(in srgb, var(--state-1, #3c3c3c) 80%, transparent); color: var(--state-icon, #fff); height: calc(var(--u) * 36);
+  border-radius: var(--state-round, calc(var(--u) * 3)); }
+#mx-qchat.qc-style-float .qc-row.hit { background: var(--qc-sel, var(--state-3, #b42d2d)); color: #fff; }
+#mx-qchat.qc-style-float .qc-row.sent { background: var(--qc-sent, #2e9a4a); color: #fff; }
+#mx-qchat.qc-style-float .qc-mark .pad-mono { filter: none; }
+#mx-qchat.qc-style-float .qc-foot { color: #fff; }
+#mx-qchat .qc-type { display: block; width: calc(100% - var(--u) * 32); box-sizing: border-box; margin: 0 calc(var(--u) * 16) calc(var(--u) * 8); padding: calc(var(--u) * 5) calc(var(--u) * 8);
+  font: inherit; font-weight: 400; color: #fff; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.35); border-radius: calc(var(--u) * 3); outline: none; }
+.qc-mark path { fill: none; } .qc-mark path.x { fill: currentColor; opacity: .38; } .qc-mark path.lit { fill: currentColor; }
+.qc-mark { display: flex; align-items: center; justify-content: center; }
+.qc-mark img.pad-ic, .qc-mark img.pad-ic.pad-img { display: block; width: 100%; height: 100%; margin: 0; transform: none; }   /* (not the inline-icon margins) */
+/* the overview on the page "Chat": the four groups as a cross around the D-pad, in the theme's list colours (owner 2026-12-08: the four
+   fixed colours fitted no theme, the side fields were tall and half empty) */
+.qc-ov { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: 1fr 1fr 1fr;
+  grid-template-areas: ". up ." "left pad right" ". down ."; gap: calc(var(--u) * 6); padding: calc(var(--u) * 4); align-items: center;
+  font-family: var(--qc-font, Arial, Helvetica, sans-serif); color: var(--scheme-text, var(--list-text, #282828)); font-size: calc(var(--u) * 13); font-weight: 700; }
+.qc-ov-f { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 1); padding: 0 0 calc(var(--u) * 4);
+  background: var(--scheme-back, var(--list-back, #dcdcdc)); border-radius: var(--m-round, var(--panel-round, 0)); overflow: hidden; min-width: 0; }   /* (dark themes: --scheme-back / --scheme-text) */
+.qc-ov-up { grid-area: up; } .qc-ov-down { grid-area: down; } .qc-ov-left { grid-area: left; } .qc-ov-right { grid-area: right; }
+.qc-ov-up, .qc-ov-down, .qc-ov-left, .qc-ov-right { width: calc(var(--u) * 260); max-width: 100%; }
+.qc-ov-left { justify-self: end; } .qc-ov-right { justify-self: start; }
+.qc-ov-pad .pad-mono { filter: drop-shadow(0 0 calc(var(--u) * 2) rgba(0, 0, 0, .8)); }
+.qc-ov-title { align-self: stretch; padding: calc(var(--u) * 3) calc(var(--u) * 8); margin-bottom: calc(var(--u) * 3); font-size: .8em; text-transform: uppercase;
+  letter-spacing: .05em; background: var(--dk-heading, var(--list-head-back, #b4b4b4)); color: var(--dk-text, var(--list-head-text, #000)); }
+.qc-ov-m { display: flex; align-items: center; gap: calc(var(--u) * 6); padding: 0 calc(var(--u) * 8); white-space: nowrap; overflow: hidden; }
+.qc-ov-m span { overflow: hidden; text-overflow: ellipsis; }
+.qc-ov-m .qc-mark { flex: none; width: calc(var(--u) * 16); height: calc(var(--u) * 16); }
+.qc-ov .pad-mono:not(.pad-keyimg) { filter: drop-shadow(0 0 calc(var(--u) * 1.2) rgba(0, 0, 0, .9)); }   /* (white D-pad marks on the light list) */
+.qc-ov-pad { grid-area: pad; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 56); height: calc(var(--u) * 56); }
+.qc-ov-pad .qc-mark { width: 100%; height: 100%; }
+/* live preview on the page "Chat" (a sky-like background, like the feed over the track) */
+.bc-preview { position: absolute; inset: 0; padding: calc(var(--u) * 10); overflow: hidden; border-radius: calc(var(--u) * 4); background: linear-gradient(#8fa3b8, #5a6470 70%, #6b5a46); }
+.bc-preview .bc-feed { width: min(100%, calc(var(--u) * var(--bc-width, 760))); }
+.w-edit .log-lines .line { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }   /* long lines wrap (the game cuts them) */
+.w-edit.ride-mirror input, .w-edit.ride-mirror textarea { pointer-events: none; }   /* riding: the game types, the field only shows it */
+/* Better chat: the chat input on the track is the last bubble of the feed (betterchat.js) - the game's line across the screen is hidden
+   (owner 2026-12-09: "our input does not fit Better Chat") */
+.g-dlg.bc-hud-on .g-item[data-item="ID_EDIT" i] { visibility: hidden !important; }
+.bc-feed .bc-hline.bc-input { box-shadow: inset 0 0 0 calc(var(--u) * 2) rgba(255, 255, 255, .35); }
+.bc-feed .bc-input .bc-caret { display: inline-block; width: .08em; height: 1em; margin-left: .06em; vertical-align: -.12em; background: currentColor; animation: bc-caret 1s steps(1) infinite; }
+.bc-feed .bc-input .bc-say { opacity: .6; margin-right: .4em; }
+.bc-feed .bc-input.bc-whisper .bc-say { opacity: 1; color: var(--bc-whisper, #c9a2ff); }   /* (a private message: its own colour - theme / editor: --bc-whisper) */
+@keyframes bc-caret { 50% { opacity: 0; } }
+.w-edit input, .w-edit textarea { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; outline: 0; margin: 0; padding: 0; resize: none; cursor: none; }
+/* browser preview / UI editor: no game pointer is drawn there - show the normal text cursor over input fields */
+body.preview .w-edit input, body.preview .w-edit textarea, body.preview .w-text .value-edit input { cursor: text; }
+body.preview .w-text.value-input { cursor: text; }
+
+/* List: rows in the canvas, scrollbar as HTML */
+.w-list canvas { position: absolute; left: 0; top: 0; }
+.w-list .scrollbar { position: absolute; }
+.w-list .scrollbar .up { left: 0; right: 0; top: 0; }
+.w-list .scrollbar .down { left: 0; right: 0; bottom: 0; }
+.w-list .scrollbar .track { position: absolute; left: 0; right: 0; }
+.w-list .scrollbar .knob { position: absolute; left: 0; right: 0; background-clip: content-box; }
+.w-list .scrollbar.inactive .knob { display: none; }
+
+/* Dropdown */
+.w-pull .value { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; }
+
+.drop { position: absolute; z-index: 1000; max-height: calc(var(--row) * var(--vis)); overflow-y: auto; }
+.drop .opt { position: relative; height: var(--row); white-space: nowrap; overflow: hidden; }   /* label .lbl like in the value field */
+.drop .opts { position: relative; }   /* rows are placed absolutely in it (only the rows in view exist) */
+.w-pull .value .inline-search { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; outline: 0; background: transparent; color: inherit;
+  font: inherit; font-size: calc(var(--hpx, 20px) * .62); padding: 0 .3em; }   /* the value field itself is the search field (searchable lists) */
+.w-pull.searching .value > .lbl { visibility: hidden; }
+
+/* Input monitor under Force Feedback (ID_CONTROLS): steering, 4 bars, rider position */
+.w-monitor { display: flex; overflow: visible; }
+.w-monitor .mon-bars { flex: 0 0 100%; display: flex; flex-direction: column; }
+.w-monitor .mon-lean { position: relative; }
+.w-monitor .mon-lean i { position: absolute; top: 0; bottom: 0; }
+.w-monitor .mon-v { flex: 1; display: flex; }
+.w-monitor .mon-bar { position: relative; flex: 1; }
+.w-monitor .mon-bar i { position: absolute; left: 0; right: 0; bottom: 0; }
+.w-monitor .mon-pad { position: relative; flex: 0 0 auto; aspect-ratio: 1; height: 100%; }
+.w-monitor .mon-pad i { position: absolute; }
+
+/* drawn by the game itself (draw): SVG for fills/lines, texts on top; may extend beyond the element */
+.w-bitmap.custom { overflow: visible; }
+.w-bitmap.custom .draw-stage { position: absolute; pointer-events: none; }   /* drawing layer in stage size (widgets.js) */
+.w-bitmap.custom svg.draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.w-bitmap.custom .draw-text { position: absolute; inset: 0; }
+.w-bitmap.custom .frame { position: absolute; }   /* frame: the border is set by the theme */
+.w-bitmap.custom .txt { position: absolute; white-space: nowrap; line-height: 1; font-size: calc(var(--size) * var(--hpx)); }
+.w-unknown { border: 1px dashed #ff5252; color: #ff8a80; font-size: .8em; display: flex; align-items: center; justify-content: center; }
+
+/* controller test mode (Select / View): the menu ignores the gamepad, a hint at the top */
+#pad-hint { position: fixed; left: 50%; top: 1.2vh; transform: translateX(-50%); z-index: 2100; padding: .5em 1.2em; border-radius: 6px; background: var(--pad-banner-back, rgba(0,0,0,.78)); color: var(--pad-banner-text, #fff); font: 600 max(14px, 1.8vh) sans-serif; pointer-events: none; max-width: 90vw; text-align: center; }
+#pad-hint[hidden] { display: none; }
+
+/* on-screen keyboard (osk.js): console style, at the bottom of the stage over everything */
+#osk { position: absolute; left: 50%; bottom: calc(24 * var(--u)); transform: translateX(-50%); width: calc(980 * var(--u)); z-index: 2200;
+  padding: calc(14 * var(--u)); border-radius: calc(10 * var(--u)); background: rgba(24, 24, 24, .96); box-shadow: 0 calc(6 * var(--u)) calc(30 * var(--u)) rgba(0,0,0,.6);
+  color: #f0f0f0; font: calc(22 * var(--u)) var(--osk-font, "MXB-main", Arial, sans-serif); user-select: none; }
+#osk .osk-title { font-size: calc(16 * var(--u)); opacity: .7; min-height: calc(4 * var(--u)); }
+#osk .osk-text { background: #f0f0f0; color: #000; border-radius: calc(4 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); margin: calc(6 * var(--u)) 0 calc(10 * var(--u));
+  min-height: calc(30 * var(--u)); white-space: pre; overflow: hidden; }
+#osk .osk-caret { display: inline-block; width: calc(2 * var(--u)); height: calc(24 * var(--u)); background: #000; vertical-align: middle; animation: osk-blink 1s steps(1) infinite; }
+@keyframes osk-blink { 50% { opacity: 0; } }
+#osk .osk-row { display: flex; gap: calc(6 * var(--u)); margin-bottom: calc(6 * var(--u)); }
+#osk .osk-key { flex: 1 1 0; text-align: center; padding: calc(9 * var(--u)) 0; border-radius: calc(6 * var(--u)); background: #4a4a4a; cursor: pointer; white-space: nowrap; overflow: hidden; }
+#osk .osk-key:hover { background: #5c5c5c; }
+#osk .osk-key:not(.osk-char) { background: #363636; font-size: calc(17 * var(--u)); }
+#osk .osk-done { background: #2d6e2d !important; }
+#osk .osk-on { background: #6b5a1e !important; }
+#osk .osk-lock { text-decoration: underline; }
+#osk .osk-focus { outline: calc(3 * var(--u)) solid var(--nav-ring, #ffcc33); outline-offset: calc(1 * var(--u)); background: #707070; }
+#osk .osk-help { margin-top: calc(6 * var(--u)); font: calc(14 * var(--u)) Arial, sans-serif; opacity: .65; text-align: center; }
+
+/* dropdown opened with the gamepad: how to search */
+.w-pull .pull-hint { position: absolute; right: calc(4 * var(--u)); top: 50%; transform: translateY(-50%); padding: 0 calc(6 * var(--u)); border-radius: calc(3 * var(--u)); font: calc(12 * var(--u)) Arial, sans-serif; line-height: 1.5; color: #fff; background: rgba(0,0,0,.7); pointer-events: none; z-index: 3; }
+
+
+/* ---- Optional modules (modules.js): the idle showcase fades the menu out; the cursor can be hidden */
+#stage { transition: opacity .4s ease; }
+body.mx-showcase #stage { opacity: 0; transition: opacity .8s ease; }
+/* modules.js: help line in the viewer (camera module) - only while the game shows the viewer's interface */
+/* "Now playing": a song without a cover keeps an empty slot (no "No preview" text) */
+.g-dlg[data-name="idd_mxbui_nowplaying" i] .w-bitmap.w-image.empty::after { content: ""; }
+.g-dlg[data-name="idd_mxbui_welcome" i] .w-bitmap.w-image[data-item^="mx_wel_ico" i] { background-color: transparent; background-size: contain; }   /* (the feature icons: no picture frame) */
+#mx-modhint { position: fixed; left: 50%; bottom: 5.5%; transform: translateX(-50%); z-index: 2500; pointer-events: none; display: none;
+  padding: .45em 1.1em; background: rgba(0, 0, 0, .62); color: #eee; font: italic bold calc(14 * var(--u, 1px)) sans-serif;
+  text-align: center; border-radius: 4px; white-space: pre; }
+#mx-modhint .head { color: #fff; margin-bottom: .2em; }
+body.mx-viewer-ui #mx-modhint:not([hidden]) { display: block; }
+body.mx-cursor-hidden #cursor { display: none; }
+
+/* ---- Popups (widgets.js renderPopup): every small dialog - the game's exit / error / question / "press a key" popups
+ * and the plugin's own (update question ...) - is laid out by the theme's popup template (themes/<theme>/popup.html,
+ * areas mx-slot="box|title|text|buttons") instead of the game positions. Defaults = the game's popup; a theme changes
+ * all popups at once with the --modal-* variables (themes/README.md, "Popups"; the older --pop-* names work too) or its own popup.html / CSS rules.
+ * Sizes in template pixels (1 = 1 --u). */
+.g-dlg.pop-mode { display: flex; align-items: center; justify-content: center; }
+.pop-mode .pop-item { position: relative; }
+.pop-outside { position: absolute; inset: 0; pointer-events: none; z-index: 0; }   /* dimming, page title, logo ...: game positions */
+.pop-box { position: relative; z-index: 1; box-sizing: border-box; display: flex; flex-direction: column;
+  width: var(--m-w); min-height: var(--m-h);
+  padding: calc(var(--m-pad, 10) * var(--u)); gap: calc(var(--m-gap, 10) * var(--u));
+  background: var(--m-back, var(--panel-back, rgba(190, 180, 170, .941))); border-radius: var(--m-round, var(--panel-round, 0));
+  box-shadow: var(--m-shadow, none); border: var(--m-border, 0); }
+.pop-title, .pop-text { display: flex; flex-direction: column; gap: calc(var(--m-line-gap, 5) * var(--u)); }
+.pop-title:empty, .pop-text:empty { display: none; }
+.pop-title { --text: var(--m-title-color); }                         /* unset: the game's colour */
+.pop-text { --text: var(--m-text-color); }
+.pop-mode .w-text.pop-item { display: flex; flex-direction: column; gap: calc(var(--m-line-gap, 5) * var(--u)); width: 100%; overflow: visible; }
+.pop-line { position: relative; width: 100%; flex: 0 0 auto; }
+.pop-mode .w-bitmap.w-image.pop-item { align-self: center; }   /* a picture in a popup (popup.js image, e.g. the welcome dialog's theme preview): centred */
+.pop-buttons { margin-top: auto; display: flex; justify-content: space-between; gap: calc(var(--m-button-gap, 10) * var(--u));
+  background: var(--m-bar-back, var(--back, transparent)); border-radius: var(--m-bar-round, 0); }
+.pop-buttons.single { justify-content: center; background: var(--m-single-back, none); }
+.pop-buttons > .w-button { flex: 0 0 auto; }
+.pop-row { display: flex; align-items: center; gap: calc(var(--m-col-gap, 10) * var(--u)); flex: 0 0 auto; }   /* form row: label + field(s) */
+.pop-row > .pop-item { flex: 0 0 auto; }
+/* a section of a popup (popup.js "heading"): more space above it - themes: --modal-section-gap (template pixels) */
+.pop-mode .pop-section { margin-top: calc(var(--modal-section-gap, 12) * var(--u)); }
+.pop-mode .pop-row.pop-checks + .pop-row.pop-checks { margin-top: calc(var(--modal-check-gap, 6) * var(--u)); }   /* rows of check boxes */
+.pop-mode.pop-sectioned .pop-buttons { margin-top: calc(var(--modal-section-gap, 12) * var(--u)); }   /* (own popups with sections only) */
+.pop-mode .w-text.pop-label, .pop-mode .w-text.pop-field { gap: 0; }
+/* a checkbox / radio stretched to the modal's width: its box was 10 % of the item (58 px at 580 px) and ran into the label, which keeps
+   its fixed offset - the box stays square at the item's height, as in the settings (owner 2026-12-08: "Common" in Save Setup) */
+.pop-mode .w-check.pop-item > .box { width: auto !important; aspect-ratio: 1 / 1; }
+/* online player view (players.js, TAB on a multiplayer track): the chassis of the theme's modals (--m-back / --panel-back, --m-round,
+   --m-shadow, --m-border), the chosen row like the theme's pressed buttons (--state-3), the list head like its lists (--list-head-back).
+   Theme / editor variables: --pv-back, --pv-text, --pv-head-back, --pv-sel, --pv-sel-text, --pv-line, --pv-map-back */
+#mx-players { position: absolute; left: 50%; top: calc(var(--u) * 110); width: calc(var(--u) * 1360); transform: translateX(-50%) scale(var(--pv-scale, 1)); transform-origin: 50% 0;
+  box-sizing: border-box; z-index: 45; display: flex; flex-direction: column; gap: calc(var(--u) * 10); padding: calc(var(--u) * 14) calc(var(--u) * 18) calc(var(--u) * 10);
+  color: var(--pv-text, var(--m-text-color, var(--scheme-text, #282828))); font-family: var(--pv-font, Arial, Helvetica, sans-serif); font-weight: var(--pv-weight, 700); font-size: calc(var(--u) * 17);
+  background: var(--pv-back, var(--m-back, var(--panel-back, rgba(190, 180, 170, .941)))); border-radius: var(--m-round, var(--panel-round, 0));
+  box-shadow: var(--m-shadow, 0 calc(var(--u) * 6) calc(var(--u) * 30) rgba(0, 0, 0, .35)); border: var(--m-border, 0);
+  animation: pv-in .18s cubic-bezier(.2, .8, .2, 1); }
+#mx-players[hidden] { display: none; }
+@keyframes pv-in { from { opacity: 0; margin-top: calc(var(--u) * -14); } to { opacity: 1; margin-top: 0; } }
+#mx-players .pv-head { display: flex; align-items: baseline; gap: calc(var(--u) * 16); }
+#mx-players .pv-title { font-size: 1.35em; text-transform: uppercase; letter-spacing: .02em; }
+#mx-players .pv-sub { opacity: .75; }
+#mx-players .pv-count { margin-left: auto; opacity: .7; font-size: .9em; }
+#mx-players .pv-body { display: flex; gap: calc(var(--u) * 14); height: calc(var(--u) * 520); }
+#mx-players.no-map .pv-map { display: none; }
+/* the table: like the theme's lists (.w-list --list-back / --list-head-back / --list-text / --list-text-selected / --list-text-hover) */
+#mx-players .pv-list { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background: var(--list-back, #dcdcdc); }
+#mx-players .pv-rows { flex: 1; overflow-y: auto; scrollbar-width: thin; }
+#mx-players .pv-row { display: flex; align-items: center; gap: calc(var(--u) * 10); height: calc(var(--u) * 44); padding: 0 calc(var(--u) * 10); color: var(--list-text, #505050); cursor: default; }
+#mx-players .pv-row:not(.pv-th):hover { color: var(--list-text-hover, #000); }
+#mx-players .pv-row.sel, #mx-players .pv-row.sel:hover { color: var(--list-text-selected, #2828f0); background: color-mix(in srgb, var(--list-text-selected, #2828f0) 12%, transparent); }
+/* the two head rows (table, map): one look - same height, padding, font size (--pv-head-h) */
+#mx-players { --pv-head-h: calc(var(--u) * 28); }
+#mx-players .pv-th, #mx-players .pv-map-title { box-sizing: border-box; flex: none; height: var(--pv-head-h); display: flex; align-items: center; font-size: .78em; line-height: 1;
+  text-transform: uppercase; letter-spacing: .03em; background: var(--list-head-back, #b4b4b4); color: var(--list-head-text, #000); }
+#mx-players .pv-pos { flex: 0 0 calc(var(--u) * 44); text-align: center; font-size: 1.05em; }
+#mx-players .pv-th .pv-pos { font-size: 1em; }
+#mx-players .pv-rider { flex: 1 1 calc(var(--u) * 300); min-width: 0; display: flex; align-items: center; gap: calc(var(--u) * 10); }
+#mx-players .pv-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#mx-players .pv-name b { font-weight: inherit; }
+#mx-players .pv-num { opacity: .7; }
+#mx-players .pv-col { flex: none; width: calc(var(--u) * 10); height: calc(var(--u) * 10); margin-right: calc(var(--u) * -2); border-radius: 50%; background: var(--c); box-shadow: 0 0 0 calc(var(--u) * 1.5) rgba(0, 0, 0, .45); }   /* = the dot on the map */
+#mx-players .pv-steam { margin-left: .5em; opacity: .65; font-size: .85em; }
+#mx-players .pv-av { flex: none; width: calc(var(--u) * 32); height: calc(var(--u) * 32); border-radius: 50%; object-fit: cover; }
+#mx-players .pv-av-none { display: inline-flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .25); color: #fff; font-size: .85em; }
+#mx-players.no-av .pv-av { display: none; }
+#mx-players .pv-bike { flex: 0 1 calc(var(--u) * 210); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#mx-players .pv-t { flex: 0 0 calc(var(--u) * 108); text-align: right; font-variant-numeric: tabular-nums; }
+#mx-players .pv-pen { flex: 0 0 calc(var(--u) * 84); text-align: right; opacity: .5; }
+#mx-players .pv-th .pv-pen { opacity: 1; }   /* (the head is not greyed out like an empty penalty) */
+#mx-players .pv-pen.on { opacity: 1; color: var(--pv-pen, #d33); }
+#mx-players .pv-dmc { flex: 0 0 calc(var(--u) * 40); text-align: center; }
+#mx-players .pv-dmb { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--u) * 30); height: calc(var(--u) * 30);
+  border-radius: var(--state-round, calc(var(--u) * 3)); background: var(--state-1, rgba(0, 0, 0, .18)); color: var(--state-icon, #fff); cursor: pointer; }
+#mx-players .pv-dmb:hover { background: var(--state-2, #646464); }
+#mx-players .pv-row.sel .pv-dmb { background: var(--state-3, #b42d2d); }
+#mx-players .pv-empty { padding: calc(var(--u) * 20); opacity: .6; text-align: center; color: var(--list-text, #505050); }
+#mx-players .pv-map { position: relative; flex: 0 0 calc(var(--u) * 470); display: flex; flex-direction: column; background: var(--pv-map-back, var(--list-back, #dcdcdc)); overflow: hidden; }
+#mx-players .pv-map-title { padding: 0 calc(var(--u) * 10); }
+#mx-players .pv-track { flex: 1; width: 100%; min-height: 0; }
+#mx-players .pv-nomap { flex: 1; display: flex; align-items: center; justify-content: center; opacity: .6; color: var(--list-text, #505050); }
+.pv-track path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.pv-track .pv-track-edge { stroke: var(--list-text, #505050); opacity: .55; }
+.pv-track .pv-track-line { stroke: var(--pv-line, #fff); }
+.pv-track .pv-sf { fill: #fff; stroke: #000; stroke-width: calc(var(--k) * .5); }
+.pv-dot .pv-dot-ring { fill: rgba(0, 0, 0, .55); }
+.pv-dot .pv-dot-fill { stroke: none; }
+.pv-dot.crash { opacity: .45; }
+.pv-dot.sel .pv-dot-ring { fill: var(--list-text-selected, var(--state-3, #b42d2d)); stroke: #fff; stroke-width: calc(var(--k) * .5); }
+.pv-dot .pv-dot-num { fill: #fff; text-anchor: middle; paint-order: stroke; stroke: rgba(0, 0, 0, .8); stroke-width: calc(var(--k) * .9); }
+#mx-players .pv-dm { display: flex; align-items: center; gap: calc(var(--u) * 12); }
+#mx-players .pv-dm-to { flex: none; }
+#mx-players .pv-dm-how { flex: 1; min-width: 0; opacity: .75; font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mx-players .pv-dm:not(.osk) .pv-dm-input { display: none; }
+#mx-players .pv-dm-how.pv-flash { opacity: 1; color: var(--list-text-selected, inherit); }
+#mx-players .pv-dm.osk .pv-dm-how { display: none; }
+#mx-players .pv-dm-input { flex: 1; min-width: 0; box-sizing: border-box; padding: calc(var(--u) * 7) calc(var(--u) * 10); font: inherit;
+  color: var(--field-text, inherit); background: var(--dk-field, rgba(255, 255, 255, .55)); border: 1px solid rgba(0, 0, 0, .25); border-radius: var(--state-round, calc(var(--u) * 3)); outline: none; }
+#mx-players .pv-sent { color: var(--qc-sent-text, #2e9a4a); }
+#mx-players .pv-foot { display: flex; align-items: center; font-size: .8em; opacity: .85; }
+#mx-players .pv-foot kbd { display: inline-block; padding: 0 .35em; border: 1px solid currentColor; border-radius: .25em; font: inherit; font-size: .9em; line-height: 1.3; }
+#mx-players .pv-tab { margin-left: auto; }
+/* private messages in the chat (betterchat.js): own colour, the addressed rider as a tag */
+.bc-pm, .bc-hline.bc-pm { --bc-pm: var(--bc-pm-color, #c9a0ff); }
+.bc-pm .bc-text, .line.bc-pm, .bc-hline.bc-pm .bc-text { color: var(--bc-pm) !important; font-style: italic; }
+.bc-to { display: inline-block; margin-right: .35em; padding: 0 .4em; border-radius: .3em; background: var(--bc-pm, #c9a0ff); color: #1b1030; font-style: normal; font-size: .85em; line-height: 1.35; }
+.bc-to::before { content: "\2192\00a0"; }
+
+/* Italic game fonts reach out of their own box (the slant): a text with overflow: hidden (ellipsis) cut the first and the last letter.
+   Room for the overhang on both sides, taken back by the margin - the text stays where it was (like the main menu's labels) */
+#mx-qchat .qc-text, #mx-players .pv-name, #mx-players .pv-bike, #mx-players .pv-dm-how, #mx-players .pv-sub, #mx-players .pv-title {
+  padding: .25em .3em; margin: -.25em -.3em; }   /* (also the descenders of g / p / y below and the accents above) */
+
+/* Settings > Menus: A / B (Cross / Circle) of the icon set in use inside the "Button icons" button (menus.js) */
+.g-item[data-item="mx_pad_icons" i] .mx-btn-faces { position: absolute; right: calc(10 * var(--u)); top: 0; bottom: 0; display: flex; align-items: center; gap: calc(4 * var(--u)); pointer-events: none; }
+.g-item[data-item="mx_pad_icons" i] .mx-btn-faces img.pad-ic.pad-img { width: var(--prompt-size); height: var(--prompt-size); margin: 0; }
+
+/* the dimming behind dialogs covers the whole screen, also outside the 16:9 stage (3:2 / 4:3 / ultrawide screens - owner 2026-12-08:
+   light strips above and below the dimmed stage): its colour continues as a shadow up to every edge */
+.w-dark.screen { box-shadow: 0 0 0 100vmax var(--back, rgba(0, 0, 0, .5)); }
+
+/* the player view with the pause menu of a multiplayer track (players.js pauseMode): below the pause menu, no key hints - the pause
+   menu keeps the keys / the pad (owner 2026-12-08: instead of holding Menu / Options) */
+#mx-players.pv-pause { top: calc(var(--u) * var(--pv-top, 415)); transform: translateX(-50%) scale(.9); }
+#mx-players.pv-pause .pv-body { height: calc(var(--u) * var(--pv-body-h, 400)); }
+#mx-players.pv-pause .pv-foot, #mx-players.pv-pause .pv-dm { display: none; }
+
+/* a dialog that just appeared (widgets.js fresh()): no transitions in its first frames - it shows complete at once */
+.mx-fresh, .mx-fresh * { transition: none !important; }
+
+
+/* holding Esc / Menu-Options for the player view (players.js holdUI): bottom centre, a circle that fills - themes: --pvh-* */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+#mx-pvhold { position: fixed; left: 50%; bottom: calc(var(--u) * 70); transform: translateX(-50%); z-index: 1900; pointer-events: none;
+  display: flex; align-items: center; gap: calc(var(--u) * 10); padding: calc(var(--u) * 8) calc(var(--u) * 16) calc(var(--u) * 8) calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 24); background: var(--pvh-back, rgba(0, 0, 0, .6)); color: var(--pvh-text, #fff);
+  font: 600 calc(var(--u) * 18) var(--ui-font, "Segoe UI", Arial, sans-serif); }
+#mx-pvhold[hidden] { display: none; }
+#mx-pvhold .pvh-ring { position: relative; width: calc(var(--u) * 26); height: calc(var(--u) * 26); border-radius: 50%;
+  background: var(--pvh-track, rgba(255, 255, 255, .25)); }
+#mx-pvhold .pvh-fill { position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--pvh-fill, var(--accent, #ffffff)) calc(var(--p) * 360deg), transparent 0);
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%); mask: radial-gradient(circle, transparent 52%, #000 54%); }
+/* holding: the pause menu of the track (test_panel) and the player list under it stay hidden while the key is held */
+body.pv-holding .g-dlg[data-name="test_panel" i], body.pv-holding .g-dlg[data-name^="mxb_pause" i], body.pv-holding #mx-players.pv-pause { visibility: hidden; }
+/* the pointer waits for a real mouse movement after keyboard / pad input (app.js pointerIdle) */
+body.mx-cursor-idle #cursor { visibility: hidden; }

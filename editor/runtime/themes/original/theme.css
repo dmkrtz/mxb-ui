@@ -1,0 +1,205 @@
+/* ===================================================================================================
+ * Theme "original" - the look of MX Bikes, rebuilt in CSS.
+ *
+ * All values are measured from the original graphics (ui.pkz, *.tga). Sizes in --u:
+ * 1 --u = 1 pixel of the original 1600 x 900 template (1.2 px at Full HD).
+ * Building your own theme: instructions in themes/README.md. The easiest way is to write
+ *     @import url("../original/theme.css?v=20261209193142");
+ * at the top of your own file and then only override what should look different.
+ * =================================================================================================== */
+
+:root {
+  /* ---- Font ------------------------------------------------------------------------------------- */
+  --game-font: on;                 /* on = original bitmap font (main.fnt), off = --ui-font for everything */
+  /* --ui-font: "Segoe UI", sans-serif;   replaces Arial (and with --game-font: off also the game font) */
+
+  /* ---- Base colors ------------------------------------------------------------------------------ */
+  --panel-back: rgba(190, 180, 170, .941);   /* gray dialog surfaces (dialogXXXxYYY.tga) */
+  --panel-round: calc(10 * var(--u));
+  --disabled-opacity: .45;
+  --frame-width: calc(2 * var(--u));         /* frame of the black buttons on hover */
+
+  /* ---- Sprites ----------------------------------------------------------------------------------
+   * The game names a sprite for every surface. Each sprite has up to three variables:
+   *   --sprite-<name>   background         (if missing, the original image img/ui/<name>.png is shown)
+   *   --round-<name>    corner radius      (if missing: square)
+   *   --frame-<name>    frame color        (if missing: no frame)
+   * Sprites ending in 1/2/3 are the states normal / mouse over / pressed.            */
+
+  /* Buttons in dialogs (button.tga 200x30, radius 5.75) */
+  --sprite-button1: #3c3c3c;   --sprite-button2: #646464;   --sprite-button3: #b42d2d;
+  --round-button1: calc(5.75 * var(--u));
+  --round-button2: calc(5.75 * var(--u));
+  --sprite-w_button1: #3c3c3c; --sprite-w_button2: #646464; --sprite-w_button3: #b42d2d;
+  --round-w_button1: calc(5.75 * var(--u));
+  --round-w_button2: calc(5.75 * var(--u));
+  --sprite-r_button1: #bebebe; --sprite-r_button2: #e6e6e6; --sprite-r_button3: #f02828;
+  --round-r_button1: calc(5.75 * var(--u));
+  --round-r_button2: calc(5.75 * var(--u));
+  --sprite-b_button2: #646464; --sprite-b_button3: #b42d2d;
+
+  /* Main menu bars, Back/Done */
+  --sprite-main2: #646464;     --sprite-main3: #b42d2d;
+  --sprite-mainexit2: #8c2323; --sprite-mainexit3: #b42d2d;
+  --sprite-back1: #8c2323;     --sprite-back2: #b42d2d;
+  --sprite-done1: #238c23;     --sprite-done2: #2db42d;
+
+  /* Tabs (1 = normal, 2 = active) */
+  --sprite-tabh1: rgba(148, 140, 132, .94); --sprite-tabh2: rgba(190, 180, 170, .94);
+  --sprite-tabv1: rgba(148, 140, 132, .94); --sprite-tabv2: rgba(190, 180, 170, .94);
+
+  /* Black buttons (heading bars), with a frame on hover */
+  --sprite-black1: #000; --sprite-black2: #000; --sprite-black3: #000;
+  --frame-black2: #e6e6e6; --frame-black3: #f02828;
+
+  /* Slider: knob = slider_box (sprite1, dark square), track = slider (sprite2, light bar) */
+  --sprite-slider_box: #505050; --round-slider_box: calc(3 * var(--u));
+  --sprite-slider: #f0f0f0;     --round-slider: calc(3.75 * var(--u));
+  /* Scrollbar: track = scroll (light bar), knob = scroll_box (dark square) - rounded like the slider */
+  --sprite-scroll: #f0f0f0;     --round-scroll: calc(3 * var(--u));
+  --sprite-scroll_box: #505050; --round-scroll_box: calc(3 * var(--u));
+
+  /* Boxes: c_box = checkbox field, r_box = frame with triangle */
+  --sprite-c_box: #000;
+  --sprite-r_box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' preserveAspectRatio='none'%3E%3Cpath fill='%23505050' fill-rule='evenodd' d='M0 0H32V32H0ZM3 3V29H29V3ZM16 15L28.5 28H3.5Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* ---- Surfaces ------------------------------------------------------------------------------------ */
+.w-dark { background: var(--back); }                         /* dimming behind dialogs (color from the game) */
+.w-text { background: var(--back, transparent); }            /* text, possibly with background from the game */
+.w-bitmap { background: var(--bg1); }                        /* images and flat sprites */
+.w-bitmap.native { background: none; }                       /* surfaces the game draws itself (3D, paint) */
+.w-bitmap.panel { background: var(--panel-back); border-radius: var(--panel-round); }
+/* Dialogs with tabs: the surface has a sharp corner where the tabs attach */
+.w-bitmap.panel[data-sprite="dialog1380x670t"] { border-top-left-radius: 0; }
+.w-bitmap.panel[data-sprite="dialog1580x700t"],
+.w-bitmap.panel[data-sprite="dialog820x570t"] { border-bottom-left-radius: 0; }
+
+/* Content drawn by the game (key displays on Input 2/3, gearbox diagram, tyre wear):
+ * .fill = surface, .frame = frame, .line = line, .txt = label; --fill is the color from the game in each case.
+ * .w-bitmap.custom.active = something is currently drawn (e.g. key pressed). */
+.w-bitmap.custom .fill, .w-bitmap.custom .line { fill: var(--fill); }
+.w-bitmap.custom .fill { shape-rendering: crispEdges; }   /* surfaces pixel-exact like the engine, no light seams */
+.w-bitmap.custom .frame { border: 1px solid var(--fill); }   /* frame, 1 px in the original */
+.w-bitmap.custom .txt { color: var(--fill); font-family: var(--ui-font, Arial, sans-serif); font-weight: 700; }
+
+/* ---- Buttons ------------------------------------------------------------------------------------- */
+.w-button { background: var(--bg1); border-radius: var(--round); box-shadow: inset 0 0 0 var(--frame-width) var(--frame1); --text: var(--text1); }
+.w-button:hover:not([disabled]),
+.w-button.focus { background: var(--bg2); box-shadow: inset 0 0 0 var(--frame-width) var(--frame2); --text: var(--text2); }
+.w-button:active:not([disabled]),
+.w-button.on { background: var(--bg3); box-shadow: inset 0 0 0 var(--frame-width) var(--frame3); --text: var(--text3); }
+.w-button[disabled] { filter: brightness(.5); }   /* disabled: the original draws button and text at half brightness (measured 60 -> 30) */
+
+/* Arrow buttons (spin, slider, dropdown, scrollbar) - images from the game */
+.sub-btn { background: var(--bg1); border-radius: var(--round); }
+.sub-btn:hover { background: var(--bg2); }
+.sub-btn:active, .sub-btn.pressed { background: var(--bg3); }   /* .pressed: left/right with keyboard/gamepad */
+.off .sub-btn { opacity: var(--disabled-opacity); }
+/* Spin disabled (e.g. Bits/Refresh rate in windowed mode): in the original only the text is faded (measured approx. 1/3 opacity), arrows normal */
+.w-spin.off .sub-btn { opacity: 1; }
+.w-spin.off .spin-text { opacity: .33; }
+
+/* ---- Tabs ---------------------------------------------------------------------------------------- */
+.w-tab { background: var(--bg1); --text: var(--text1); }
+.w-tab.active { background: var(--bg2); --text: var(--text3); }
+.w-tab:hover:not(.active):not([disabled]) { filter: brightness(1.08); }
+
+/* ---- Checkbox / Radio ---------------------------------------------------------------------------- */
+.w-check .box { background: var(--bg1); border-radius: var(--round); }
+.w-check.checked .box { background: var(--bg2); }
+.w-check:hover:not([disabled]) .box { filter: brightness(1.15); }
+.w-check[disabled] { opacity: var(--disabled-opacity); }
+
+/* ---- Slider -------------------------------------------------------------------------------------- */
+.w-slider .track { background: var(--bg1); border-radius: var(--round); }
+.w-slider .knob {
+  --gap: calc(1.9 * var(--u));                                 /* gap between knob and track (slider_box.tga: 3 of 32 px) */
+  background: var(--bg1);
+  background-clip: content-box;                                /* after "background:", otherwise the shorthand resets it */
+  padding: var(--gap);
+  border-radius: calc(var(--round) + var(--gap));              /* outer = inner + gap, so the curve stays the same */
+}
+/* disabled: unchanged in the original (measured: track, knob and arrows as when active) */
+.w-slider.off .sub-btn { opacity: 1; }
+/* Progress slider without knob (e.g. replay timeline): light bar up to the position, like in the original */
+.w-slider.progress .knob { background: #e6e6e6; padding: 0; border-radius: 0; min-width: 0; min-height: 0; box-shadow: inset -2px 0 0 #b5b5b5; }
+.w-slider.progress .knob:hover { filter: none; }
+/* Stepped slider: separator lines between the fields - none in the original, so off (custom themes: display: block) */
+.w-slider .ticks { display: none; }
+.w-slider .ticks i { width: 2px; margin-left: -1px; background: rgba(0, 0, 0, .45); }
+.w-slider.vertical .ticks i { height: 2px; width: auto; margin: -1px 0 0; }
+
+/* ---- Input field --------------------------------------------------------------------------------- */
+.w-edit input, .w-edit textarea { background: var(--back); color: var(--text1); }
+.w-edit input:focus, .w-edit textarea:focus { color: var(--text2); caret-color: var(--text2); }   /* like in the original: only active text color + caret */
+
+/* History (chat): background and line colors come from the game (--back, per line --line) */
+.w-edit .log-lines { background: var(--back); padding: 0 calc(3 * var(--u)); font-weight: 700; line-height: 1.25; }
+.w-edit .log-lines .line { color: var(--line); }
+
+/* ---- Lists (e.g. server list) ---------------------------------------------------------------------
+ * The rows are drawn by a canvas; it reads these variables. --back, --text1/2/3 etc. are the game's colors. */
+.w-list {
+  --list-back: var(--back);                      /* row background */
+  --list-head-back: var(--head-back);            /* header row */
+  --list-head-text: var(--head-text1);
+  --list-head-text-hover: var(--head-text2);
+  --list-text: var(--text1);                     /* row text */
+  --list-text-selected: var(--text2);            /* selected row */
+  --list-text-hover: var(--text3);               /* row under the mouse */
+}
+.w-list.off { opacity: .6; }
+/* Scrollbar: like a vertical slider */
+.w-list .scrollbar .track { background: var(--bg1); border-radius: var(--round); }
+.w-list .scrollbar .knob {                       /* original: fixed small knob (sb.knob, 20 x 20), border like scroll_box.tga */
+  --gap: calc(1.9 * var(--u));
+  background: var(--bg1); background-clip: content-box; padding: var(--gap);
+  border-radius: calc(var(--round) + var(--gap));
+}
+.w-list .scrollbar.inactive { display: none; }   /* all rows visible: the original shows no scrollbar, list full width */
+
+/* ---- Dropdown ------------------------------------------------------------------------------------ */
+.w-pull { font-family: var(--ui-font, Arial, sans-serif); font-weight: 700; }
+.w-pull .value { background: var(--back); }
+.w-pull .arrow { background: var(--bg1); }                       /* opener sprite (original: switch1/switch2 or r_switch1/2) */
+.w-pull:hover:not(.off) .arrow { background: var(--bg2); }
+.w-pull.off { opacity: var(--disabled-opacity); }
+.drop { background: var(--drop-back); color: var(--drop-text1); font-family: var(--ui-font, Arial, sans-serif); font-weight: 700;
+        scrollbar-width: thin; }
+.drop .opt { --text: var(--drop-text1); }
+.drop .opt:hover, .drop .opt.sel { --text: var(--drop-text2); }
+.w-pull.open .arrow { background: var(--bg2); }   /* list open: ▼ in active state (original: red) */
+.drop .filter { padding: 0 .3em; }
+
+/* ---- Input monitor (Force Feedback) - colors like in the game -------------------------------------- */
+.w-monitor { gap: 6%; }
+.w-monitor .mon-bars { gap: 6%; }
+.w-monitor .mon-v { gap: 8%; }
+.w-monitor .mon-lean, .w-monitor .mon-bar, .w-monitor .mon-pad { border: 1px solid #000; background: rgba(255, 255, 255, .15); }
+.w-monitor .mon-lean { height: 16%; }
+.w-monitor .mon-lean i { background: #ffff00; }                                  /* steering (game code 0xff00ffff = yellow) */
+.w-monitor .mon-lean::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #000; }
+.w-monitor .mon-bar.throttle i { background: #00ff00; }                          /* throttle */
+.w-monitor .mon-bar.brake i, .w-monitor .mon-bar.rearbrake i { background: #ff0000; }   /* brake, rear brake */
+.w-monitor .mon-bar.clutch i { background: #0000ff; }                            /* clutch */
+.w-monitor .mon-pad::before, .w-monitor .mon-pad::after { content: ""; position: absolute; background: rgba(0, 0, 0, .35); }
+.w-monitor .mon-pad::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.w-monitor .mon-pad::after { top: 50%; left: 0; right: 0; height: 1px; }
+.w-monitor .mon-pad i { width: 10%; height: 10%; margin: -5% 0 0 -5%; background: #00ffff; border: 1px solid #000; }   /* rider position */
+
+/* ---- Mouse pointer (in game) and preview in the browser ------------------------------------------ */
+/* Mouse pointer like in the original (ui.ui "pointer": pointer.tga + pointer_shadow.tga, 36 x 36, shadow slightly offset) */
+/* a theme can draw its own pointer: --pointer-image / --pointer-image-shadow / --pointer-image-w / --pointer-image-h (web/base.css) */
+#cursor { width: var(--pointer-image-w, var(--pointer-w, 18px)); height: var(--pointer-image-h, var(--pointer-h, 18px)); }
+#cursor::before { background: var(--pointer-image-shadow, var(--pointer-shadow)); transform: translate(var(--pointer-shadow-x, 0), var(--pointer-shadow-y, 0)); }
+#cursor::after { background: var(--pointer-image, var(--pointer)); }
+
+/* Tooltip and hint box (ui.ui "tooltip"/"guide"): colors --back, --border, --color come from themes/<theme>/ui.html */
+.mx-tooltip, .mx-guide { background: var(--back); border: 1px solid var(--border); --text: var(--color); }
+.mx-guide-arrow { background: var(--arrow); }
+body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11); }
+
+/* Better chat (module, betterchat.js): this theme shows the chat like the game - plain lines at the game's place ("classic").
+   original-mxbui sets "modern". The player can still choose another design (Settings > Plugins > Chat > Design). */
+:root { --bc-design: classic; }
