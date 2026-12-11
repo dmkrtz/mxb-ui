@@ -16,6 +16,7 @@ download package contains copies converted from the game for the default look (t
 | "Input Prompts" controller and keyboard icons | `web/pad/` | Kenney (www.kenney.nl) | CC0 (`web/pad/LICENSE-kenney-input-prompts.txt`) |
 | PlayStation button icon | `web/pad/ps/guide.svg` | SVG Repo (www.svgrepo.com) | MIT (`web/pad/LICENSE-svgrepo-playstation.txt`) |
 | Track map of the online player view (approach) | `web/players.js` | thomas4f – MXBMRP3 (github.com/thomas4f/mxbmrp3) | MIT |
+| MinGW-w64 runtime (libgcc, libstdc++, winpthreads), linked into the plugin files | the built `.dlo` / `.dll` | the GCC project, the MinGW-w64 project | GPL 3 with the GCC Runtime Library Exception (libgcc, libstdc++); MIT (winpthreads) |
 | Microsoft Edge WebView2 Runtime | installed with Windows / Edge (not shipped) | Microsoft | Microsoft software licence |
 
 MXB TrackTalk (submodule `voice/`) lists its own third-party parts in `voice/THIRD-PARTY-NOTICES.md`.

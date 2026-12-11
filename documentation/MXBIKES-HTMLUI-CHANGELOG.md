@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.37 - 2026-12-11
+- MXB TrackTalk 1.0.10: push to talk only while the game window is in front - a key held in another program no longer opens the microphone. The status sent to the voice service no longer lists the riders in your range (it was only shown to its operator; proximity is decided on your PC). The About text and the docs say what the voice service keeps (a short status per rider, in memory).
+- MXB Runtime Fixes 1.0.1: the two crash fixes inside the physics (rider position, thin fence) are in a new section "Possible gameplay changes (might cause online bans - use wisely)" and are off by default - also switched off once in existing settings.
+- Licences: the third-party notices, the WebView2 licence and notice, and the licences of MXB Runtime Fixes ship in the plugin's `licenses` folder; the MinGW-w64 runtime is credited.
+
 ### 1.0.36 - 2026-12-11
 - Security: the local Spotify sign-in page (127.0.0.1:8765) takes only the answer to a sign-in MXB-UI started, and shows no text from the address unescaped - a web page in your browser could put its own text (and script) into that page.
 
