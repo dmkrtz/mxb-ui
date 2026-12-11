@@ -1116,6 +1116,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("steamprofile\t", 0) == 0) betterchat::OpenProfile(s.substr(13));
             else if (s.rfind("mxbmods\t", 0) == 0) mxbmods::FromPage(s.substr(8));
             else if (s.rfind("crash\t", 0) == 0) CrashAnswer(s.substr(6));
+            else if (s == "useract") modhost::input(true);   // (the page: navigation with the controller / keyboard - no idle showcase meanwhile)
             else if (s == "notice\tok\trestart") SetEnvironmentVariableW(L"MXBUI_RESTART_ACK", L"1");   // (the restart notice: OK - not again in this game session)
             else if (s.rfind("modsweb\t", 0) == 0) modsweb::FromPage(s.substr(8));   // the MXB-Mods browser (modsweb.js)
             else if (s == "esc" && modsweb::s_open) modsweb::Close();   // (B / back on the page while the browser is open: close it, not the game's menu)   // MXB-Mods widget: a feed / open a mod's page   // better chat: click on a name
@@ -1528,6 +1529,8 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             if (m == WM_MOUSEWHEEL && ctrl && shift && modhost::hotkey(0, true, true, false, (short)HIWORD(w) / 120)) return 0;
             bool real = m != WM_MOUSEMOVE;
             if (m == WM_MOUSEMOVE) { POINT q = {(short)LOWORD(l), (short)HIWORD(l)}; if (abs(q.x - from.x) + abs(q.y - from.y) > 12) { real = from.x >= 0; from = q; } }
+            // (the mouse passing over the game while another window is in front is no activity: the idle showcase stays / starts)
+            if (m == WM_MOUSEMOVE && real) { DWORD fp = 0; HWND fg = GetForegroundWindow(); if (fg) GetWindowThreadProcessId(fg, &fp); if (fp != GetCurrentProcessId()) real = false; }
             if (real && modhost::input(true)) { if (m != WM_MOUSEMOVE) swallowUps = 8; return 0; }
         }
     }

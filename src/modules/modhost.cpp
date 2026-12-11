@@ -143,10 +143,13 @@ static int indexOf(const int* a, int n, int v) { for (int i = 0; i < n; i++) if 
 // ---- module "Online Services" (config.ini [online]; src/online.h sends): on (public) by default like the other modules - can be switched off
 static std::string g_onlineStatus = "Off";
 static std::atomic<bool> g_onlineDelete{false};
-bool modhost::onlineOn() { return !g_cfgIni.empty() && GetPrivateProfileIntA("online", "enabled", 1, g_cfgIni.c_str()) != 0; }   // (on unless switched off)
-void modhost::setOnlineOn(bool on) { if (g_cfgIni.empty()) return; WritePrivateProfileStringA("online", "enabled", on ? "1" : "0", g_cfgIni.c_str()); logf("module online %s", on ? "on" : "off"); g_dirty = true; }
-void modhost::setOnlineVisibility(bool pub) { if (!g_cfgIni.empty()) { WritePrivateProfileStringA("online", "visibility", pub ? "1" : "0", g_cfgIni.c_str()); g_dirty = true; } }
-int modhost::onlineVisibility() { return g_cfgIni.empty() ? 1 : (GetPrivateProfileIntA("online", "visibility", 1, g_cfgIni.c_str()) ? 1 : 0); }   // (public unless changed)
+// (the online switches kept in memory - asked every frame and by MXB TrackTalk ten times a second: config.ini was read each time)
+static std::atomic<int> g_onOnline{-1}, g_onVis{-1}, g_onList{-1};
+static int iniBit(std::atomic<int>& c, const char* key, int def) { int v = c.load(); if (v < 0) { v = g_cfgIni.empty() ? def : (GetPrivateProfileIntA("online", key, def, g_cfgIni.c_str()) != 0 ? 1 : 0); c = v; } return v; }
+bool modhost::onlineOn() { return !g_cfgIni.empty() && iniBit(g_onOnline, "enabled", 1) != 0; }   // (on unless switched off)
+void modhost::setOnlineOn(bool on) { if (g_cfgIni.empty()) return; WritePrivateProfileStringA("online", "enabled", on ? "1" : "0", g_cfgIni.c_str()); g_onOnline = on ? 1 : 0; logf("module online %s", on ? "on" : "off"); g_dirty = true; }
+void modhost::setOnlineVisibility(bool pub) { if (!g_cfgIni.empty()) { WritePrivateProfileStringA("online", "visibility", pub ? "1" : "0", g_cfgIni.c_str()); g_onVis = pub ? 1 : 0; g_dirty = true; } }
+int modhost::onlineVisibility() { return g_cfgIni.empty() ? 1 : iniBit(g_onVis, "visibility", 1); }   // (public unless changed)
 std::string modhost::onlineInstallId() {
     if (g_cfgIni.empty()) return "";
     char b[64] = {};
@@ -162,7 +165,7 @@ std::string modhost::onlineInstallId() {
 }
 bool modhost::onlineTakeDelete() { return g_onlineDelete.exchange(false); }
 static std::string g_onlineListStatus = "not yet";
-bool modhost::onlineListOn() { return !g_cfgIni.empty() && GetPrivateProfileIntA("online", "serverlist", 1, g_cfgIni.c_str()) != 0; }
+bool modhost::onlineListOn() { return !g_cfgIni.empty() && iniBit(g_onList, "serverlist", 1) != 0; }
 void modhost::onlineListStatus(const std::string& t) { if (t != g_onlineListStatus) { g_onlineListStatus = t; g_dirty = true; } }
 std::string modhost::onlineLanAddr() { if (g_cfgIni.empty()) return ""; char b[64] = {}; GetPrivateProfileStringA("online", "lan_addr", "", b, sizeof b, g_cfgIni.c_str()); return b; }
 void modhost::onlineStatus(const std::string& t) { if (t != g_onlineStatus) { g_onlineStatus = t; g_dirty = true; } }
@@ -633,7 +636,9 @@ bool chatOn() { return scenecore::module("chat"); }
 bool modsOn() { return scenecore::module("mods"); }
 int crashReports() { const int v = g_cfgIni.empty() ? 0 : GetPrivateProfileIntA("crash", "reports", 0, g_cfgIni.c_str()); return v == 1 || v == 2 ? v : 0; }   // 0 ask, 1 send, 2 off
 void setCrashReports(int v) { if (!g_cfgIni.empty()) WritePrivateProfileStringA("crash", "reports", std::to_string(v == 1 || v == 2 ? v : 0).c_str(), g_cfgIni.c_str()); g_dirty = true; }
-int modsStyle() { return g_cfgIni.empty() ? 0 : (GetPrivateProfileIntA("mods", "style", 0, g_cfgIni.c_str()) == 1 ? 1 : 0); }   // 0 like the main menu, 1 a window
+// (kept in memory: mxbmods.h asks every frame - it read config.ini hundreds of times a second)
+static int g_modsStyle = -1;
+int modsStyle() { if (g_modsStyle < 0) g_modsStyle = g_cfgIni.empty() ? 0 : (GetPrivateProfileIntA("mods", "style", 0, g_cfgIni.c_str()) == 1 ? 1 : 0); return g_modsStyle; }   // 0 like the main menu, 1 a window
 // welcome dialog (htmlui.cpp): the menu background - own one installed / index of the colour (kBgCode)
 bool customBackground() { return scenecore::customMenuBackground(); }
 int backgroundIndex() { const std::string b = scenecore::background(); for (int i = 0; i < 5; i++) if (!_stricmp(kBgCode[i], b.c_str())) return i; return 0; }
@@ -789,12 +794,12 @@ void event(const char* ev) {
     }
     if (type == "set" && id == "mod_chat") { setModule("chat", v != 0); g_chatVer++; g_dirty = true; return; }   // (no hooks needed)
     if (type == "set" && id == "online_on") { setOnlineOn(v != 0); return; }
-    if (type == "set" && id == "online_list") { WritePrivateProfileStringA("online", "serverlist", v != 0 ? "1" : "0", g_cfgIni.c_str()); logf("server list sharing %s", v != 0 ? "on" : "off"); g_dirty = true; return; }
-    if (type == "set" && id == "online_vis") { WritePrivateProfileStringA("online", "visibility", v != 0 ? "1" : "0", g_cfgIni.c_str()); g_dirty = true; return; }
+    if (type == "set" && id == "online_list") { WritePrivateProfileStringA("online", "serverlist", v != 0 ? "1" : "0", g_cfgIni.c_str()); g_onList = v != 0 ? 1 : 0; logf("server list sharing %s", v != 0 ? "on" : "off"); g_dirty = true; return; }
+    if (type == "set" && id == "online_vis") { WritePrivateProfileStringA("online", "visibility", v != 0 ? "1" : "0", g_cfgIni.c_str()); g_onVis = v != 0 ? 1 : 0; g_dirty = true; return; }
     if (type == "press" && id == "online_delete") { g_onlineDelete = true; setOnlineOn(false); onlineStatus("Deleting ..."); return; }   // (switched off too - else the next heartbeat sends again)
     if (type == "set" && id == "mod_mods") { setModule("mods", v != 0); g_dirty = true; return; }   // (no hooks needed; the core tells the page)
     if (type == "set" && id == "crash_reports") { setCrashReports((int)v); return; }
-    if (type == "set" && id == "mods_style") { WritePrivateProfileStringA("mods", "style", v != 0 ? "1" : "0", g_cfgIni.c_str()); g_dirty = true; return; }   // (mxbmods.h tells the page)
+    if (type == "set" && id == "mods_style") { WritePrivateProfileStringA("mods", "style", v != 0 ? "1" : "0", g_cfgIni.c_str()); g_modsStyle = v != 0 ? 1 : 0; g_dirty = true; return; }   // (mxbmods.h tells the page)
     if (type == "set" && id == "mod_music") { setModule("music", v != 0); music::setOn(v != 0); g_dirty = true; return; }   // (no hooks needed)
     if (type == "set" && id.rfind("mod_", 0) == 0) {
         const bool on = v != 0;

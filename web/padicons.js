@@ -241,7 +241,17 @@
       if (main && main !== back) onButton(main, "menu");
       var info = find(INFO); if (info) onButton(info, "y");   // server browser: Y / Triangle = Info (nav.js)
     }
-    var tabs = Array.prototype.filter.call(document.querySelectorAll("#generic .g-item.w-tab"), usable);
+    // the MXB-Mods widget's Trending / Popular / Newest: LB / RB (PgUp / PgDn) switch them - the prompts inside the first and the last tab
+    // (beside the last one they sat hidden behind "Browse mxb-mods.com"); the page's own tabs as below
+    var isMods = function (t) { var d = t.closest(".g-dlg"); return !!(d && /^idd_mxbui_mods/i.test(d.dataset.name || "")); };
+    var all = Array.prototype.filter.call(document.querySelectorAll("#generic .g-item.w-tab"), usable);
+    var modTabs = all.filter(isMods), tabs = all.filter(function (t) { return !isMods(t); });
+    if (modTabs.length > 1 && !tabs.length) {
+      modTabs.sort(function (a, b) { return a.getBoundingClientRect().left - b.getBoundingClientRect().left; });
+      var mPrev = kbd ? key("PgUp") : icon("lb"), mNext = kbd ? key("PgDn") : icon("rb");
+      var sp = put(modTabs[0], mPrev, "pp-btn"); if (sp) onButtonPlace(modTabs[0], sp);
+      var sn = put(modTabs[modTabs.length - 1], mNext, "pp-btn"); if (sn) onButtonPlace(modTabs[modTabs.length - 1], sn);
+    }
     if (tabs.length > 1) {
       var r0 = tabs.map(function (t) { return t.getBoundingClientRect(); });
       var lefts = r0.map(function (r) { return r.left; }), tops = r0.map(function (r) { return r.top; });
