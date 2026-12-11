@@ -69,6 +69,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.9 - 2026-12-11
+- After an update installed while the game runs, MXB TrackTalk is part of MXB-UI again at once: its card in your theme (mouse works), the voice range in the TAB view, the room from Online Services. Before, the old MXB-UI (stopped, still loaded) answered TrackTalk until the game was restarted. MXB TrackTalk 1.0.5 finds the running MXB-UI.
+- MXB TrackTalk 1.0.5: Hear yourself plays exactly what is sent (closed voice activation = silence) and nobody else hears you while it is on.
+- MXB TrackTalk: in the voice list your row says Muted (red) when you muted your microphone; ready and not talking shows a grey microphone, talking a green one.
+- MXB TrackTalk: noise filter Strong also makes the voice activation stricter - a clap and its echo do not open it.
+
 ### 1.0.8 - 2026-12-11
 - MXB TrackTalk 1.0.4: Ctrl+M mutes / unmutes your microphone at once - everywhere in the game (pause menu, pits, quick chat). The card shows MIC OFF, the others see your microphone as off. The key can be changed (also Ctrl / Shift / Alt combinations or a controller button): F8 > MXB TrackTalk > Talking.
 - MXB TrackTalk: Hear yourself (test) on the Talking page - you hear what the others would hear, with your filters and voice activation. New filters: Noise filter Off / Normal / Strong (Strong: only the voice band goes out), Echo cancellation, Automatic gain.

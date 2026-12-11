@@ -714,6 +714,9 @@ body.mx-hudonly .g-dlg[data-name="idd_mxbui_pluginhud" i] [hidden] { visibility:
 #mx-voicelist .vl-ico svg { width: 100%; height: 100%; }
 #mx-voicelist .vl-mic { color: #7cd63c; }
 #mx-voicelist .vl-micoff { color: #e6463c; }
+#mx-voicelist .vl-micidle { color: rgba(235, 235, 235, .55); }   /* (you: ready, not talking - grey; muted is red with "Muted") */
+#mx-voicelist .vl-muted .vl-pill { background: rgba(150, 28, 24, .78); }
+#mx-voicelist .vl-muted .vl-micoff { color: #ffb4ac; }
 #mx-voicelist .vl-noconn { color: #9a9a9a; }
 #mx-voicelist .vl-nolink { color: #e8a23a; }   /* in voice, but no WebRTC link (yet) */
 body.mx-hudonly #mx-voicelist, body.mx-hudonly #mx-voicelist * { visibility: visible !important; }
