@@ -7,7 +7,8 @@ void init(const std::string& configIni, int port, const std::string& key);
 std::string redirectUri();
 void setClientId(const std::string& id);
 bool login();
-std::string callback(const std::string& code, const std::string& state, const std::string& error);
+// signedIn: true only when this answer completed a sign-in MXB-UI started (the caller acts on nothing else)
+std::string callback(const std::string& code, const std::string& state, const std::string& error, bool* signedIn = nullptr);
 void logout();
 int api(const std::string& method, const std::string& path, const std::string& body, std::string& out);
 bool rememberPlayback();
