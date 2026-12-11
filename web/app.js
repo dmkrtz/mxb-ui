@@ -201,7 +201,8 @@
     var own = window.MXBMenus ? window.MXBMenus.dialogs(st) : [];   // own dialogs of the plugin (rendered like the game's)
     if (window.MXBSceneButton) own = own.concat(window.MXBSceneButton.dialogs(st));   // the "Scene" button of the 3D menus
     if (window.MXBMods) own = own.concat(window.MXBMods.dialogs(st));
-    if (window.MXBNotice) own = own.concat(window.MXBNotice.dialogs(st));   // a notice of the plugin (notice.js: "Restart MX Bikes")   // the MXB-Mods widget of the main menu (mxbmods.js, mods-dialog.js)
+    if (window.MXBNotice) own = own.concat(window.MXBNotice.dialogs(st));
+    if (window.MXBCrash) own = own.concat(window.MXBCrash.dialogs(st));   // after a crash with MXB-UI / TrackTalk: send a report? (crashprompt.js)   // a notice of the plugin (notice.js: "Restart MX Bikes")   // the MXB-Mods widget of the main menu (mxbmods.js, mods-dialog.js)
     if (window.MXBMusic) own = own.concat(window.MXBMusic.dialogs());   // music: "Now playing" (bottom right)
     if (window.MXBWelcome) own = own.concat(window.MXBWelcome.dialogs(st));   // welcome dialog of a new installation (welcome.js)
     if (window.MXBReport) own = own.concat(window.MXBReport.dialogs());   // "Report a problem": the theme's popups, on top of everything
@@ -494,7 +495,7 @@
 
   if (window.MXBNav) window.MXBNav.init({ send: function (m) { send(m); } });
   if (window.MXBMenus) window.MXBMenus.init(function (m) { send(m); }, function () { if (state) render(state); });
-  if (window.MXBMusic) window.MXBMusic.init(function () { if (state) render(state); }); if (window.MXBPluginHud) window.MXBPluginHud.init(function () { if (state) render(state); }); if (window.MXBMods) window.MXBMods.init(function () { if (state) render(state); }); if (window.MXBModsWeb) window.MXBModsWeb.init(function () { if (state) render(state); }); if (window.MXBNotice) window.MXBNotice.init(function () { if (state) render(state); });   // (plugin status cards)
+  if (window.MXBMusic) window.MXBMusic.init(function () { if (state) render(state); }); if (window.MXBPluginHud) window.MXBPluginHud.init(function () { if (state) render(state); }); if (window.MXBMods) window.MXBMods.init(function () { if (state) render(state); }); if (window.MXBModsWeb) window.MXBModsWeb.init(function () { if (state) render(state); }); if (window.MXBNotice) window.MXBNotice.init(function () { if (state) render(state); }); if (window.MXBCrash) window.MXBCrash.init(function () { if (state) render(state); });   // (plugin status cards)
   if (window.MXBSceneButton) window.MXBSceneButton.init(function () { if (state) render(state); });
   function startPreview() {
     window.MXB_PREVIEW = { render: render, state: function () { return state; } };   // for the editor's test mode
@@ -544,7 +545,8 @@
         }
         else if (window.MXBMods && window.MXBMods.msg(m)) {}   // MXB-Mods widget (mxbmods.js)
       else if (window.MXBModsWeb && window.MXBModsWeb.msg(m)) {}   // the MXB-Mods browser (modsweb.js)
-      else if (window.MXBNotice && window.MXBNotice.msg(m)) {}   // a notice (notice.js)
+      else if (window.MXBNotice && window.MXBNotice.msg(m)) {}
+      else if (window.MXBCrash && window.MXBCrash.msg(m)) {}   // a notice (notice.js)
       else if (window.MXBPluginHud && window.MXBPluginHud.msg(m)) {}   // other plugins' live status cards (pluginhud.js)
         else if (window.MXBModules && window.MXBModules.msg(m)) {}   // optional modules: curtain, vignette, showcase (modules.js)
         else if (m.type === "welcome" && window.MXBWelcome) window.MXBWelcome.msg(m);   // welcome dialog (welcome.js)

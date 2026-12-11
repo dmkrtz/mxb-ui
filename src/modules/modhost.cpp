@@ -485,7 +485,9 @@ static std::string build() {
          toggle("mod_music", "Music", module("music"), "Your own music files, YouTube or Spotify in the menus (page Music)") + "," +
          toggle("mod_chat", "Better chat", module("chat"), "Chat designs, coloured server messages, quick chat; Steam avatars and names of MXB-UI riders (Online Services) - click one for the Steam profile") + "," +
          toggle("mod_mods", "MXB-Mods", module("mods"), "Trending, popular and new mods from mxb-mods.com in the main menu (page MXB-Mods: its look)") + "," +
-         toggle("online_on", "Online Services", modhost::onlineOn(), "Live server list with the riders and the Steam avatars of MXB-UI riders (page Online)") + "]}";
+         toggle("online_on", "Online Services", modhost::onlineOn(), "Live server list with the riders and the Steam avatars of MXB-UI riders (page Online)") + "," +
+         choice("crash_reports", "Crash reports", modhost::crashReports(), {"Ask after a crash", "Send automatically", "Off"}, true,
+                "Only crashes in which MXB-UI or MXB TrackTalk took part: an anonymous report (where it crashed, versions, the plugin's log - no names, no IP addresses) becomes a public issue on GitHub (dmkrtz/mxb-ui, label report: crash)") + "]}";
     return j + "]}";
 }
 
@@ -628,6 +630,8 @@ bool hotkey(int vk, bool ctrl, bool shift, bool alt, int wheel) {   // (overlay.
 }
 bool chatOn() { return scenecore::module("chat"); }
 bool modsOn() { return scenecore::module("mods"); }
+int crashReports() { const int v = g_cfgIni.empty() ? 0 : GetPrivateProfileIntA("crash", "reports", 0, g_cfgIni.c_str()); return v == 1 || v == 2 ? v : 0; }   // 0 ask, 1 send, 2 off
+void setCrashReports(int v) { if (!g_cfgIni.empty()) WritePrivateProfileStringA("crash", "reports", std::to_string(v == 1 || v == 2 ? v : 0).c_str(), g_cfgIni.c_str()); g_dirty = true; }
 int modsStyle() { return g_cfgIni.empty() ? 0 : (GetPrivateProfileIntA("mods", "style", 0, g_cfgIni.c_str()) == 1 ? 1 : 0); }   // 0 like the main menu, 1 a window
 // welcome dialog (htmlui.cpp): the menu background - own one installed / index of the colour (kBgCode)
 bool customBackground() { return scenecore::customMenuBackground(); }
@@ -788,6 +792,7 @@ void event(const char* ev) {
     if (type == "set" && id == "online_vis") { WritePrivateProfileStringA("online", "visibility", v != 0 ? "1" : "0", g_cfgIni.c_str()); g_dirty = true; return; }
     if (type == "press" && id == "online_delete") { g_onlineDelete = true; setOnlineOn(false); onlineStatus("Deleting ..."); return; }   // (switched off too - else the next heartbeat sends again)
     if (type == "set" && id == "mod_mods") { setModule("mods", v != 0); g_dirty = true; return; }   // (no hooks needed; the core tells the page)
+    if (type == "set" && id == "crash_reports") { setCrashReports((int)v); return; }
     if (type == "set" && id == "mods_style") { WritePrivateProfileStringA("mods", "style", v != 0 ? "1" : "0", g_cfgIni.c_str()); g_dirty = true; return; }   // (mxbmods.h tells the page)
     if (type == "set" && id == "mod_music") { setModule("music", v != 0); music::setOn(v != 0); g_dirty = true; return; }   // (no hooks needed)
     if (type == "set" && id.rfind("mod_", 0) == 0) {

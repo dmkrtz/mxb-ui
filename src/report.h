@@ -24,12 +24,14 @@ static const char* const kCats[] = { "display", "input", "sound", "chat", "playe
 
 struct Job {
     bool send = false;           // false: preview only
+    bool quiet = false;          // a crash report sent by itself: the result only to the log (crash.h)
     std::string category, text, page, dialogs, game, edition, theme, windows;
     std::vector<std::string> names;   // replaced by <name>
     std::wstring logFile, url;
 };
 static std::atomic<int> s_state{0};   // 0 idle, 1 busy, 2 result ready
 static std::string s_resultJson;      // the message for the page (built by the worker)
+static std::atomic<bool> s_quiet{false};   // the result of a quiet job: not to the page
 
 // ---- anonymizing
 static std::string Lower(std::string s) { for (auto& c : s) c = (char)tolower((unsigned char)c); return s; }
@@ -132,7 +134,7 @@ static DWORD WINAPI Worker(void* p) {
         msg = std::string("{\"type\":\"report\",\"sent\":") + (ok ? "true" : "false") + ",\"id\":"; JsonEsc(msg, id); msg += ",\"error\":"; JsonEsc(msg, err);
         msg += ",\"bytes\":" + std::to_string(body.size()) + "}";
     }
-    s_resultJson = msg;
+    s_resultJson = msg; s_quiet = j->quiet;
     delete j;
     s_state = 2;
     return 0;
@@ -146,9 +148,9 @@ static void Start(Job* j) {
 // game thread, every frame: hand a finished result to the page
 static void Frame() {
     if (s_state != 2) return;
-    const std::string m = s_resultJson; s_state = 0;
-    PostJs(U2W(m).c_str());
-    Log("report: %s", m.find("\"preview\"") != std::string::npos ? "preview built" : m.find("\"sent\":true") != std::string::npos ? "sent" : "sending failed");
+    const std::string m = s_resultJson; const bool quiet = s_quiet; s_state = 0;
+    if (!quiet) PostJs(U2W(m).c_str());
+    Log("report%s: %s", quiet ? " (crash)" : "", m.find("\"preview\"") != std::string::npos ? "preview built" : m.find("\"sent\":true") != std::string::npos ? "sent" : "sending failed");
 }
 
 }  // namespace report
