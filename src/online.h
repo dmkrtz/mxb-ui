@@ -263,7 +263,12 @@ static void Frame() {
     { static int sentMe = -2; if (s_meNum != sentMe) { sentMe = s_meNum; wchar_t t[64]; swprintf(t, 64, L"{\"type\":\"players\",\"me\":%d}", s_meNum); PostJs(t); } }   // (the TAB view marks you)
     const ULONGLONG now = GetTickCount64();
     if (now < s_pauseUntil || s_busy) return;
-    if (now - s_lastSend < 15000) return;   // (the service takes 4 per minute)
+    // (the service takes 4 per minute: one every 15 s - except right after the server became known: then at once, if fewer than 4
+    // went out in the last minute - so the voice room token comes seconds after joining, not up to 15 s later)
+    static ULONGLONG sends[4] = {}; static std::string srvWas;
+    const bool srvNew = !s_srv.empty() && racedata::g_have && s_srv != srvWas;
+    int lastMinute = 0; for (ULONGLONG t : sends) if (t && now - t < 60000) lastMinute++;
+    if (now - s_lastSend < 15000 && !(srvNew && lastMinute < 4 && now - s_lastSend >= 2000)) return;
     static ULONGLONG nextBuild = 0; if (now < nextBuild) return; nextBuild = now + 1000;   // (the body once a second at most)
     std::string sig, guid; std::string body = Body(sig, guid);
     const bool srvNow = !s_srv.empty() && racedata::g_have;
@@ -279,6 +284,8 @@ static void Frame() {
     else { std::lock_guard<std::mutex> g(betterchat::g_apiMx); betterchat::g_apiSids.clear(); }
     if (Send(hb)) {
         s_lastSig = sig; s_lastSend = now; s_signedOn = true; s_sentGuid = guid; timingSent = racedata::g_timingAt;
+        { int o = 0; for (int i = 1; i < 4; i++) if (sends[i] < sends[o]) o = i; sends[o] = now; }   // (the oldest of the last four)
+        if (srvNow) srvWas = s_srv;
     }
 }
 // for the proximity voice plugin (exported by the core as MXBUI_VoiceInfo): {"token":"...","exp":<unix>} while the module is
