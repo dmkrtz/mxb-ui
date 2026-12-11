@@ -468,7 +468,7 @@ std::string stateJson() {
     if (!connectLocked(0)) return "{\"running\":true,\"s\":{\"ready\":false}}";
     std::string s = evalLocked("JSON.stringify(window.__mxb ? __mxb.state() : { ready: false, yt: location.hostname.endsWith('youtube.com') && !location.hostname.startsWith('consent.') })");
     // a YouTube page without our controller (it did not get the script added for new pages): set it in now
-    if (s.find("\"yt\":true") != std::string::npos && !g_lastJs.empty()) { evalLocked(g_lastJs + ";1"); logf("youtube: controller set into the page"); }
+    if (!g_login && s.find("\"yt\":true") != std::string::npos && !g_lastJs.empty()) { evalLocked(g_lastJs + ";1"); logf("youtube: controller set into the page"); }
     return std::string("{\"running\":true,\"s\":") + (s.empty() || s[0] != '{' ? "{\"ready\":false}" : s) + "}";
 }
 // YouTube sign-in (Premium: no ads): Google's sign-in page in that Edge, shown; the user signs in.
@@ -481,6 +481,9 @@ bool login() {
     std::string out;
     evalLocked("window.__mxb && __mxb.pause(), 1");
     g_active = false;
+    // our player script stays off Google's sign-in page: removed before it is opened (added again by the next play)
+    if (!g_scriptId.empty()) { cdpLocked("Page.removeScriptToEvaluateOnNewDocument", "{\"identifier\":" + jsonQuote(g_scriptId) + "}", out); g_scriptId.clear(); }
+    out.clear();
     return cdpLocked("Page.navigate", "{\"url\":\"https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com%2F\"}", out);
 }
 // Signed in to YouTube in that Edge? (its login cookie)

@@ -17,7 +17,10 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
 * Install: close the game, open the download (`mxb-htmlui-latest.zip`) and copy its `plugins` folder into the MX Bikes
   folder (next to `mxbikes.exe`, e.g. `C:\Program Files\MX Bikes` or `...\steamapps\common\MX Bikes`), allow replacing
   files. That is all - updates come through the game afterwards. Remove: delete `plugins\mxb_htmlui.dlo` and the folder
-  `plugins\mxb_htmlui_data` (and `%LOCALAPPDATA%\MXBikesHtmlUI` for installed updates and settings of the interface).
+  `plugins\mxb_htmlui_data` (and `%LOCALAPPDATA%\MXBikesHtmlUI` for installed updates and settings of the interface,
+  and `mxb-ui` in the game's profile folder, `Documents\PiBoSo\MX Bikes\mxb-ui`, for your settings, music and downloads).
+  MXB TrackTalk (`mxb_tracktalk.dlo`, `mxb_tracktalk_data`) and MXB Runtime Fixes (`mxb_fixes.dlo`, `mxb_fixes`) come
+  with MXB-UI and are removed the same way.
   The download is always the newest release (Preview); the game then follows the channel chosen in Settings > Menus.
 * First start after installing: a welcome dialog in the main menu explains MXB-UI and offers the first choices (theme,
   menu background, update channel); "Let's ride" closes it for good (player's settings.ini `welcome=0`).
@@ -291,15 +294,17 @@ window). The welcome dialog says so. Two parts, each with its own switch:
   address, track, classes, players, event, weather, rules - only public server data) goes to
   [servers.mxb-mods.com](https://servers.mxb-mods.com), at most every 2 minutes. While you are on a server, its current
   number of players goes there too. Nothing is asked from any server: MXB-UI reads only what the game receives anyway.
-* **Me as a player (Online Services):** while you are on a multiplayer server, about once a minute (in the menus every
-  5 minutes): your Steam ID (the game GUID), your rider name and number, the server (address, name, track, session) and
-  the rider list of the event that every player sees in the game. In return MXB-UI gets the Steam IDs of the other MXB-UI
+* **Me as a player (Online Services):** while you are on a multiplayer server about once a minute - every 15 s while
+  lap times change - and in the menus every 5 minutes: your Steam ID (the game GUID), your rider name and number, the
+  server (address, name, track, session) and the event's rider list and timing that every player sees in the game: each
+  rider's name, number, bike, category, race position, laps, last and best lap time, gaps and status. In return MXB-UI gets the Steam IDs of the other MXB-UI
   riders on your server who show themselves - their Steam avatars appear in the chat and the player view (the game itself
   gives no other riders' IDs). MXB TrackTalk uses the room of your server from this service when it is on.
   * **Public:** your name and Steam avatar appear on servers.mxb-mods.com and for other MXB-UI riders.
-  * **Anonymous:** you only count as a player; no name, no ID is shown anywhere.
+  * **Anonymous:** you only count as a player; no name, no ID is shown anywhere (your Steam ID is still sent, so you
+    are counted once, but the service shows it nowhere).
 
-**Privacy:** nothing about your PC, no positions, no chat. The service keeps the presence only in memory: it ends 3
+**Privacy:** nothing about your PC, no positions on the track (map coordinates), no chat. The service keeps the presence only in memory: it ends 3
 minutes after the last message; public players keep only the time "last seen" for 24 hours. IP addresses are used only
 for rate limits, never stored or shown. **Delete my data now** (page Online) removes everything about you at once and
 switches Online Services off. Details and the interface: servers.mxb-mods.com.

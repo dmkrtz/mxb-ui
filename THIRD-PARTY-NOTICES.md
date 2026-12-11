@@ -17,7 +17,7 @@ from the player's own copy of the game (`ui.pkz`), on the player's PC (they rema
 | PlayStation button icon | `web/pad/ps/guide.svg` | SVG Repo (www.svgrepo.com) | MIT (`web/pad/LICENSE-svgrepo-playstation.txt`) |
 | Track map of the online player view (approach) | `web/players.js` | thomas4f – MXBMRP3 (github.com/thomas4f/mxbmrp3) | MIT |
 | libdeflate 1.26 (decompressor: reads the player's `ui.pkz`) | `fixes/third_party/libdeflate/` | Eric Biggers | MIT (`fixes/third_party/libdeflate/COPYING`) |
-| MinGW-w64 runtime (libgcc, libstdc++, winpthreads), linked into the plugin files | the built `.dlo` / `.dll` | the GCC project, the MinGW-w64 project | GPL 3 with the GCC Runtime Library Exception (libgcc, libstdc++); MIT (winpthreads) |
+| MinGW-w64 runtime (libgcc, libstdc++, winpthreads), linked into the plugin files | the built `.dlo` / `.dll` | the GCC project, the MinGW-w64 project | GPL 3 with the GCC Runtime Library Exception (libgcc, libstdc++); MIT + BSD notices (winpthreads) - texts shipped in `licenses` (`fixes/third_party/mingw-runtime/`) |
 | Microsoft Edge WebView2 Runtime | installed with Windows / Edge (not shipped) | Microsoft | Microsoft software licence |
 
 MXB TrackTalk (submodule `voice/`) lists its own third-party parts in `voice/THIRD-PARTY-NOTICES.md`.

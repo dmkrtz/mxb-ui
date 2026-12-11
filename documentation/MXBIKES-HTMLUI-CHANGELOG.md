@@ -69,6 +69,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.41 - 2026-12-11
+- Security: the local Spotify sign-in address no longer does anything for an answer that is not the sign-in MXB-UI started (it used to restart the Spotify player and reload the playlists even then).
+- YouTube sign-in: MXB-UI's player script is removed before Google's sign-in page opens and is never put into it.
+- Docs and the Online page say exactly what Online Services send: every 15 s while lap times change, the event's timing (positions, laps, lap times, gaps); with Anonymous your Steam ID is still sent but shown nowhere. The removal steps name every folder.
+- MXB TrackTalk 1.0.13: a key pressed in another program is no longer written to the log; all settings in a new settings.ini; a missing Stable release is logged as such; the import-table watch on sendto is documented; licence texts of Inter and the MinGW-w64 runtime.
+- MXB Runtime Fixes 1.0.2: loads.log is trimmed; licence texts of the MinGW-w64 runtime; docs corrected.
+- The licences folder has the MinGW-w64 runtime's licence texts.
+
 ### 1.0.40 - 2026-12-11
 - MXB TrackTalk 1.0.12: the voice service shows its operator your race number, name and Steam ID again (memory only, while you are connected), so abuse can be reported - besides the settings and connection quality since 1.0.11. The About text and the docs say so.
 

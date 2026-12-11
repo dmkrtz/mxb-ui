@@ -85,6 +85,8 @@ if (Test-Path -LiteralPath (Join-Path $root 'fixes\THIRD-PARTY-NOTICES.md')) {
     Copy-Item (Join-Path $root 'fixes\third_party\libdeflate\COPYING') (Join-Path $fxl 'libdeflate-LICENSE.txt') -Force
 }
 Copy-Item (Join-Path $root 'fixes\third_party\libdeflate\COPYING') (Join-Path $assets 'licenses\libdeflate-LICENSE.txt') -Force   # (in the core: reads ui.pkz)
+# the MinGW-w64 runtime linked into every plugin file (winpthreads: MIT + BSD notices; libgcc / libstdc++: GCC Runtime Library Exception)
+foreach ($d in @((Join-Path $assets 'licenses'), $fxl)) { if (Test-Path -LiteralPath $d) { Copy-Item (Join-Path $root 'fixes\third_party\mingw-runtime\*.txt') $d -Force } }
 Remove-Item (Join-Path $assets 'web') -Recurse -Force -ErrorAction SilentlyContinue   # no leftovers
 python (Join-Path $root 'tools\theme_index.py') | Out-Null
 & $node (Join-Path $root 'tools\make_sounds.js') | Out-Null   # web\sounds\mxbui_*.wav (theme sounds "modern", played by the game)

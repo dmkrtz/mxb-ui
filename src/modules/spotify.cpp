@@ -250,7 +250,8 @@ bool login() {
 }
 
 // The browser comes back with ?code=&state= : exchanged for tokens. Returns a page for the browser.
-std::string callback(const std::string& code, const std::string& state, const std::string& error) {
+std::string callback(const std::string& code, const std::string& state, const std::string& error, bool* signedIn) {
+    if (signedIn) *signedIn = false;
     // (the text is HTML-escaped: it can come from the address the browser was sent to - never markup from outside)
     auto esc = [](const std::string& s) {
         std::string o;
@@ -282,6 +283,7 @@ std::string callback(const std::string& code, const std::string& state, const st
     std::lock_guard<std::mutex> lk(g_mx);
     if (st == 200 && takeTokens(ans)) {
         logf("spotify: signed in");
+        if (signedIn) *signedIn = true;
         return page("Spotify connected &#10004;", "You can close this tab and go back to MX Bikes.");
     }
     logf("spotify: sign-in failed (%d) %s", st, g_error.c_str());

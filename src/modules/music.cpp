@@ -461,9 +461,13 @@ const char* kPlayerPage = R"HTML(<!doctype html>
 bool serve(const musicsrv::Request& r, std::string& type, std::string& body) {
     if (r.path == "/api/spotify/callback") {
         type = "text/html; charset=utf-8";
-        body = spotify::callback(r.param("code"), r.param("state"), r.param("error"));
-        spotify::stopWebPlayer();   // (a running player still has the old sign-in: it starts afresh when played)
-        loadSpotifyLists(); dirty();
+        bool ok = false;
+        body = spotify::callback(r.param("code"), r.param("state"), r.param("error"), &ok);
+        // only after a sign-in MXB-UI started: any web page can call this address, and it must change nothing then
+        if (ok) {
+            spotify::stopWebPlayer();   // (a running player still has the old sign-in: it starts afresh when played)
+            loadSpotifyLists(); dirty();
+        }
         return true;
     }
     if (r.path == "/spotify-player.html") { type = "text/html; charset=utf-8"; body = kPlayerPage; return true; }
