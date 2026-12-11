@@ -376,6 +376,14 @@ static void LoadConfig() {
         if (at != std::wstring::npos) g_cfg.url.replace(at, 10, L"theme=dark-mxbui");
         Log("theme: dark is now called dark-mxbui");
     }
+    if (theme == L"modern" || theme == L"example-variants") {   // removed in 1.0.1: the player gets MXB-UI's own theme
+        const std::wstring was = theme;
+        theme = L"original-mxbui";
+        if (!g_userIni.empty()) WritePrivateProfileStringW(L"htmlui", L"theme", theme.c_str(), g_userIni.c_str());
+        size_t at = g_cfg.url.find(L"theme=" + was);
+        if (at != std::wstring::npos) g_cfg.url.replace(at, 6 + was.size(), L"theme=original-mxbui");
+        Log("theme: %ls was removed - original-mxbui", was.c_str());
+    }
     g_theme = theme.empty() ? L"original" : theme;
     g_htmlMode = g_cfg.startHtml;
     Log("config: toggle=%s%d start_html=%d devtools=%d pages=%s", g_cfg.toggleCtrl ? "Ctrl+" : "",

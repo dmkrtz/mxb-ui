@@ -464,6 +464,9 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 /* Better chat (module, betterchat.js): the modern chat - messages with their own background, position and shape (page "Chat") */
 :root { --bc-design: modern; }
 
+/* Options > Input: the binding buttons left-aligned (the game centres them) - text and controller / key icons start on the same line */
+:root { --binding-align: left; }
+
 /* ---- Mouse pointer and menu sounds: MXB-UI's own (the modern pointer and sounds of the old UI) ---- */
 :root {
   --pointer-image: var(--mx-pointer-modern); --pointer-image-shadow: none;   /* (the shadow is part of the picture) */

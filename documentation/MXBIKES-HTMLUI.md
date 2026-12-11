@@ -23,7 +23,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   menu background, update channel); "Let's ride" closes it for good (player's settings.ini `welcome=0`).
 * Development: `Tools\mxb-ui\Deploy.ps1` (`-Check`, `-Uninstall`) installs the build into all installations found (standalone `C:\Program Files\MX Bikes`, Steam folder from the registry; to override: `Tools\mxb-ui\deploy.json` with `{"gameDirs": ["..."]}`). Close the game first.
 * In the game: the main menu appears as HTML. **F9** switches to the original UI and back (key set in `htmlui.ini`).
-  Settings > Menus > "Classic interface" does the same (theme `modern` also has a "Classic UI" button in its own main menu).
+  Settings > Menus > "Classic interface" does the same.
 * **Settings > Menus** (extra tab after the game's tabs): the plugin's own settings page, works with mouse, keyboard and gamepad:
   * **Theme:** table of all installed themes (folders with a `theme.css`, also ones added later) with a 16:9 preview and
     the theme's details (description, author, version, game version it was made for). Apply / double-click: saved for
@@ -122,7 +122,7 @@ C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\WebView2Loader.dll   Microsoft
 C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\           (= https://mxbui.example/) index.html, base.css, app.js, widgets.js, uiglobal.js, fonts.js, i18n.js, sliders.js,
                                                               nav.js, osk.js, badge.js, menus.js, menus-dialog.js, plugins.js, plugins-dialog.js, editor-bridge.js,
                                                               lang\ (own texts), img\ (game graphics/fonts), preview\ (browser preview only)
-C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\themes\    Themes: <name>\theme.css, theme.json, preview.png, ui.html, dialogs\*.html (original, original-html, original-mxbui, dark-mxbui, example-variants, modern), index.json, README.md
+C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\themes\    Themes: <name>\theme.css, theme.json, preview.png, ui.html, dialogs\*.html (original, original-html, original-mxbui, dark-mxbui), index.json, README.md
 <game save path>\mxb-ui\settings.ini                          the player's choices (theme, update_check, update_skip)
 ```
 

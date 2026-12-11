@@ -697,10 +697,8 @@ Behavior switches for themes: `--slider-steps: fields`, `--scroll-knob: proporti
 | Theme | Content | generated from |
 |---|---|---|
 | `original-html` | the original 1:1 without state textures: arrows, boxes, icons, replay buttons as CSS masks + `--state-*` colors, states via `:hover`/`:active`/`.checked`; base `original` | `tools\make_original_html.py` |
-| `original-mxbui` | MXB-UI's theme: `original-html` + all improvements and widgets (step sliders with fields, typeable values, proportional scrollbars, 16:9 server list, vertical settings tabs); formerly `original-improved` (alias kept) | `theme.css` + `toolsixes-original-mxbui.json` + `toolsertical_settings.js` |
+| `original-mxbui` | MXB-UI's theme: `original-html` + all improvements and widgets (step sliders with fields, typeable values, proportional scrollbars, 16:9 server list, vertical settings tabs); formerly `original-improved` (alias kept) | `theme.css` + `tools\fixes-original-mxbui.json` + `tools\vertical_settings.js` |
 | `dark-mxbui` | dark design (until 0.9.78 called `dark`; the old name still works), builds on `original-mxbui` (`theme.json`), Refresh moved | `tools\fixes-dark.json` |
-| `example-variants` | different arrangement of the arrows/checkbox boxes/scrollbar | `tools\fixes-example-variants.json` |
-| `modern` | custom main menu (`app.js renderMainMenu`) | by hand |
 
 Regenerate: `tools\Build-Themes.ps1` (`original` + every `fixes-<theme>.json`); `original-html\theme.css` separately
 with `python tools\make_original_html.py`; then `build.ps1` and `Deploy.ps1`.

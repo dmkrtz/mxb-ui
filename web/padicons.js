@@ -47,6 +47,13 @@
     "l stick button": "stick_l_press", "r stick button": "stick_r_press" };
   var DS = { "cross": "a", "circle": "b", "square": "x", "triangle": "y", "l1": "lb", "r1": "rb", "l2": "lt", "r2": "rt", "share": "view", "options": "menu",
     "l3": "stick_l_press", "r3": "stick_r_press" };
+  // raw names of a controller without a profile: xinput.cfg (axis / slider / button numbers), dualshock4.cfg (x / y / z / rz / rx / ry)
+  var GX = { axis1: "l stick x", axis2: "l stick y", axis3: "r stick x", axis4: "r stick y", slider1: "l trigger", slider2: "r trigger",
+    button1: "start", button2: "back", button3: "l stick button", button4: "r stick button", button5: "l bumper", button6: "r bumper",
+    button7: "a", button8: "b", button9: "x", button10: "y" };
+  var GD = { x: "l stick x", y: "l stick y", z: "r stick x", rz: "r stick y", rx: "l2", ry: "r2", button1: "square", button2: "cross",
+    button3: "circle", button4: "triangle", button5: "l1", button6: "r1", button7: "l2", button8: "r2", button9: "share", button10: "options",
+    button11: "l3", button12: "r3" };
   var POV = { n: "up", e: "right", s: "down", w: "left", up: "up", right: "right", down: "down", left: "left" };
   var KB = { lctrl: "ctrl", rctrl: "ctrl", ctrl: "ctrl", lshift: "shift", rshift: "shift", shift: "shift", lalt: "alt", ralt: "alt", alt: "alt", space: "space",
     enter: "enter", escape: "esc", esc: "esc", tab: "tab", up: "up", down: "down", left: "left", right: "right", home: "home", end: "end", ins: "insert",
@@ -75,9 +82,29 @@
       var pd = ps ? "ps" : "xbox";
       var st = /^([lr]) stick ([xy])$/.exec(rest);
       if (st) return stickAxis(st[1], st[2], dir, pd);
-      var pv = /^d-?pad(?: (\w+))?$/.exec(rest); if (pv) return padImg(pv[1] && POV[pv[1]] ? POV[pv[1]] : "dpad", pd);
+      // the D-pad: one direction ("D-Pad Left"), an axis of two in the binding's order ("D-Pad Down-Up": first asked, then the
+      // other - like the sticks) or none (the whole pad); directions as words or compass letters, also with "/", spaces or a mark
+      var pv = /^(?:d-?pad|pov\d*)(?:\s+(.+))?$/.exec(rest);
+      if (pv) {
+        var ds = (pv[1] || "").split(/[-\/\s]+/).filter(Boolean).map(function (w) { return POV[w]; });
+        if (ds.length && ds.every(Boolean)) return ds.map(function (n) { return padImg(n, pd); }).join("");
+        return padImg("dpad", pd);
+      }
       var b = ps ? (DS[rest] || XI[rest]) : (XI[rest] || DS[rest]);
       return b ? padImg(b, ps && (b === "view" || b === "menu") ? "ps4" : pd) : "";   // (DualShock 4: its own Share / Options)
+    }
+    // a controller the game has no profile for ("--------"): raw DirectInput names "C<n> Axis1 <>", "C0 Slider2", "C0 Button6"
+    // (or "C0 X" / "C0 Rz" like a DualShock 4) - mapped like the game's xinput.cfg / dualshock4.cfg, drawn for the pad in use
+    var g = /^C\d+ (.+)$/i.exec(t);
+    if (g) {
+      var r = g[1].trim(), gm = /\s*(<>|><|<|>)$/.exec(r), mk = "";
+      if (gm) { mk = gm[1]; r = r.slice(0, gm.index).trim(); }
+      r = r.toLowerCase().replace(/\s+/g, "");
+      var gps = /^ps/.test(get()), pre = gps ? "DS4 " : "XInput ";
+      var gpv = /^(?:pov|hat)\d*(\w*)$/.exec(r);
+      if (gpv) return binding(pre + "D-Pad" + (gpv[1] && POV[gpv[1]] ? " " + gpv[1] : ""));
+      var nm = (GD[r] && (!GX[r] || gps)) ? GD[r] : GX[r];
+      return nm ? binding(pre + nm + (mk ? " " + mk : "")) : "";
     }
     // the keyboard: one or more keys ("S W", "L O", ", .")
     var out = "", ok = true;

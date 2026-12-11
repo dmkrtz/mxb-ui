@@ -140,8 +140,7 @@
     if (bo && !va) bo = isBtn && bo.padX ? { padX: bo.padX } : null;   // (nothing for this element)
     else if (bo) bo = { padX: isBtn ? bo.padX : 0, valign: va };
     if (bo && bo.padX && align0(el, it) !== 2) padX = Math.max(padX, snap(bo.padX * sw / 1600));
-    var hostEl = el.closest ? el.closest("[item]") : null, aa = hostEl && hostEl.getAttribute("align");
-    var align = aa === "left" ? 0 : aa === "right" ? 1 : aa === "center" ? 2 : it.align;   // align="..." on the placeholder
+    var align = align0(el, it);   // align="..." on the placeholder; the theme may left-align the binding buttons (--binding-align)
     l._center = align === 2;   // placed below, from the mask's width (whole pixels, not translateX(-50%))
     var vec = window.MXBFont.isBitmap(it.font) && window.MXBFont.vector(window.MXBFont.atlas(it.font));
     var key = (it.font || "") + "|" + text + "|" + Math.round(hPx) + "|" + dpr + (vec ? "|v" : "") + "|" + align + "|" + padX + "|" + padY + (align === 2 && !vec ? "|" + el.clientWidth : "") + (bo && bo.valign ? "|va" + bo.valign + (it.rect ? Math.round((it.rect[3] - it.rect[2]) * sh) : 0) : "");
@@ -205,7 +204,13 @@
     if (c.contains("w-button") || c.contains("w-tab") || c.contains("w-check") || (c.contains("w-text") && c.contains("has-back"))) return true;
     return c.contains("spin-text") || (c.contains("value") && !!el.parentNode && el.parentNode.classList.contains("w-pull"));
   }
-  function align0(el, it) { var h = el.closest ? el.closest("[item]") : null, aa = h && h.getAttribute("align"); return aa === "left" ? 0 : aa === "right" ? 1 : aa === "center" ? 2 : it.align; }
+  function align0(el, it) {
+    var h = el.closest ? el.closest("[item]") : null, aa = h && h.getAttribute("align");
+    var al = aa === "left" ? 0 : aa === "right" ? 1 : aa === "center" ? 2 : it.align;
+    // the binding buttons of Options > Input (centred by the game and the template): --binding-align: left in the theme puts text and icons on one line on the left
+    if (al === 2 && it.type === 1 && btnOpts().bindLeft && el.closest && el.closest('.g-dlg[data-name^="idd_input" i]')) return 0;
+    return al;
+  }
   function gameFontOff() { var o = btnOpts(); return o.fontOff; }
   // the theme's button switches, read once per render (schemeCache is reset there): --button-pad-x (template pixels, minimum
   // space left / right), --button-valign: center; --game-font: off (the theme draws every text in its own font)
@@ -216,7 +221,7 @@
     var cs = getComputedStyle(document.documentElement);
     btnCache = { at: schemeStamp, padX: parseFloat(cs.getPropertyValue("--button-pad-x")) || 0,
                  btnValign: vaOf(cs.getPropertyValue("--button-valign")), valign: vaOf(cs.getPropertyValue("--text-valign")),
-                 fontOff: cs.getPropertyValue("--game-font").trim() === "off" };
+                 fontOff: cs.getPropertyValue("--game-font").trim() === "off", bindLeft: cs.getPropertyValue("--binding-align").trim() === "left" };
     return btnCache;
   }
   // ---- Dark color scheme for the game's own colors (theme switch  :root { --game-colors: dark; })
