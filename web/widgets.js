@@ -980,7 +980,11 @@
       var cs = getComputedStyle(el), v = function (n) { return cs.getPropertyValue(n).trim(); };
       el._css = { back: v("--list-back"), headBack: v("--list-head-back"), text: v("--list-text"), sel: v("--list-text-selected"),
                   hover: v("--list-text-hover"), head: v("--list-head-text"), headHover: v("--list-head-text-hover"),
-                  selBold: v("--list-sel-bold") === "1" };   // selected row bold: only if the theme wants it (--list-sel-bold: 1)
+                  // (selBold: the selected row bold - only if the theme wants it, --list-sel-bold: 1)
+                  selBold: v("--list-sel-bold") === "1",
+                  // cells in the table's normal text colour (the game's c1, dark grey) take the theme's text colour: --list-cell-text: theme
+                  // (dark themes - else Best Laps / the pit tables were dark grey on dark); cells in another colour keep theirs
+                  cellTheme: v("--list-cell-text") === "theme" };
       // scrollbar: sprites from the .mnu
       var s = it.sb, sb = el._sb;
       // scrollbar: right (original) | left | none
@@ -1114,7 +1118,7 @@
       var vcN = i0vc(d, row);
       row.c.forEach(function (c, i) {
         if (!colW[i] || (it.cols[i].type & 1)) return;   // image columns: sprite handles (not rendered yet)
-        var color = rc || argb(c.k, C.text), avail = colW[i] - px - fs * 0.35;   // small gap to the next column
+        var color = rc || (C.cellTheme && (!c.k || c.k === it.c1) ? C.text : argb(c.k, C.text)), avail = colW[i] - px - fs * 0.35;   // small gap to the next column
         if (i === 0 && vcN > 0) { var vw = voiceBadge(g, it.font, vcN, colX[0] + colW[0] - fs * 0.35, y + py, fs, false); avail -= vw + fs * 0.3; voiceBadge(g, it.font, vcN, colX[0] + colW[0] - fs * 0.35, y + py, fs, true); }
         var f = window.MXBFont.fit(it.font, c.t, fs, avail);
         if (f.cut && k === d._hover) {                     // scrolling text when hovering the row

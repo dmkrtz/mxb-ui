@@ -1521,11 +1521,15 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
         if (w) g_reattach = 2;
     }     // a controller was plugged in or out
     if (!g_stopped && (m == WM_KEYDOWN || m == WM_SYSKEYDOWN || m == WM_LBUTTONDOWN || m == WM_RBUTTONDOWN || m == WM_MBUTTONDOWN ||
-                       m == WM_MOUSEWHEEL || m == WM_MOUSEMOVE || m == WM_KEYUP || m == WM_LBUTTONUP || m == WM_RBUTTONUP || m == WM_MBUTTONUP)) {
+                       m == WM_MOUSEWHEEL || m == WM_MOUSEMOVE || m == WM_KEYUP || m == WM_SYSKEYUP || m == WM_LBUTTONUP || m == WM_RBUTTONUP || m == WM_MBUTTONUP)) {
         // optional modules: the old UI's scene hotkeys, and any real input ends the showcase (the whole press is swallowed)
-        static int swallowUps = 0; static POINT from = {-1, -1};
-        const bool upMsg = m == WM_KEYUP || m == WM_LBUTTONUP || m == WM_RBUTTONUP || m == WM_MBUTTONUP;
-        if (upMsg) { if (swallowUps > 0) { --swallowUps; return 0; } }
+        // (only the release of the press that ended it is swallowed - once, and only within 2 s: a counter of 8 releases swallowed the
+        // next clicks' releases too, a click on e.g. Settings then did nothing)
+        static UINT swallowUp = 0; static WPARAM swallowKey = 0; static ULONGLONG swallowUntil = 0; static POINT from = {-1, -1};
+        const bool upMsg = m == WM_KEYUP || m == WM_SYSKEYUP || m == WM_LBUTTONUP || m == WM_RBUTTONUP || m == WM_MBUTTONUP;
+        if (upMsg) {
+            if (swallowUp == m && ((m != WM_KEYUP && m != WM_SYSKEYUP) || w == swallowKey) && GetTickCount64() < swallowUntil) { swallowUp = 0; return 0; }
+        }
         else {
             const bool ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0, shift = (GetKeyState(VK_SHIFT) & 0x8000) != 0, alt = (GetKeyState(VK_MENU) & 0x8000) != 0;
             if ((m == WM_KEYDOWN || m == WM_SYSKEYDOWN) && modhost::hotkey((int)w, ctrl, shift, alt, 0)) return 0;
@@ -1534,7 +1538,13 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             if (m == WM_MOUSEMOVE) { POINT q = {(short)LOWORD(l), (short)HIWORD(l)}; if (abs(q.x - from.x) + abs(q.y - from.y) > 12) { real = from.x >= 0; from = q; } }
             // (the mouse passing over the game while another window is in front is no activity: the idle showcase stays / starts)
             if (m == WM_MOUSEMOVE && real) { DWORD fp = 0; HWND fg = GetForegroundWindow(); if (fg) GetWindowThreadProcessId(fg, &fp); if (fp != GetCurrentProcessId()) real = false; }
-            if (real && modhost::input(true)) { if (m != WM_MOUSEMOVE) swallowUps = 8; return 0; }
+            if (real && modhost::input(true)) {
+                if (m != WM_MOUSEMOVE && m != WM_MOUSEWHEEL) {
+                    swallowUp = m == WM_LBUTTONDOWN ? WM_LBUTTONUP : m == WM_RBUTTONDOWN ? WM_RBUTTONUP : m == WM_MBUTTONDOWN ? WM_MBUTTONUP : m == WM_SYSKEYDOWN ? WM_SYSKEYUP : WM_KEYUP;
+                    swallowKey = w; swallowUntil = GetTickCount64() + 2000;
+                }
+                return 0;
+            }
         }
     }
     if (g_shown && g_comp) {   // shown = active or overlay, and not hidden by the Steam overlay
