@@ -1,0 +1,20 @@
+{"pages":[{"id":"controls","label":"All controls","group":"Example"},{"id":"display","label":"Display","group":"Example"},{"id":"keys","label":"Hotkeys","group":"Input"}],
+ "page":"controls",
+ "items":[
+  {"type":"heading","label":"heading"},
+  {"type":"toggle","id":"t","label":"toggle - Show widget","value":true,"modified":true},
+  {"type":"choice","id":"c2","label":"choice, 2 options","value":0,"options":["Off","On"]},
+  {"type":"choice","id":"c3","label":"choice, 3+ options","value":1,"options":["Off","Compact","Full"]},
+  {"type":"number","id":"n","label":"number + slider","value":1.25,"min":0.5,"max":3,"step":0.05,"text":"1.25x","slider":true},
+  {"type":"stepper","id":"s","label":"stepper","text":"5 s"},
+  {"type":"text","id":"x","label":"text","value":"Rider","maxlen":20},
+  {"type":"color","id":"col","label":"color","value":"#ff8800"},
+  {"type":"key","id":"k","label":"key","text":"F5"},
+  {"type":"link","id":"l","label":"link","text":"github.com/you/plugin"},
+  {"type":"button","id":"b","label":"button - Reset everything","confirm":"reset all settings"},
+  {"type":"toggle","id":"d","label":"toggle, enabled:false","value":false,"enabled":false},
+  {"type":"note","text":"note - longer texts are wrapped into several lines, so a plugin can explain what a setting does right where it is."}
+ ],
+ "profiles":{"label":"Profile","list":["Practice","Race"],"active":0},
+ "actions":[{"id":"reset_page","label":"Reset page"},{"id":"copy","label":"Copy to other profile"}],
+ "status":"Saved to settings.ini"}

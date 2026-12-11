@@ -1,0 +1,7 @@
+{
+    "extends": "original-mxbui",
+    "description": "original-mxbui in dark",
+    "author": "MXB-UI",
+    "version": "1.0",
+    "game": "beta21"
+}

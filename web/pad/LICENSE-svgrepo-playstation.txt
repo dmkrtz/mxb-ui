@@ -1,0 +1,8 @@
+pad/ps/guide.svg - the PlayStation (PS) button icon
+
+Source: https://www.svgrepo.com/svg/314483/playstation (SVG Repo), license: MIT
+https://www.svgrepo.com/page/licensing/#MIT
+Changed: cropped (viewBox), filled white.
+
+PlayStation and the PlayStation logo are trademarks of Sony Interactive Entertainment Inc. MXB-UI is not affiliated with or endorsed by Sony;
+the icon only names the controller button.

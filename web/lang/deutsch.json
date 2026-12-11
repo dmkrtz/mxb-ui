@@ -1,0 +1,15 @@
+{
+    "htmlui.mainmenu": "Hauptmenue",
+    "htmlui.view": "Ansicht",
+    "htmlui.classic": "Klassisches UI",
+    "htmlui.search": "Suchen ...",
+    "htmlui.corruptpaints": "Fehlerhafte Lackierungen",
+    "htmlui.sub.id_testing": "Freies Fahren auf einer Strecke",
+    "htmlui.sub.id_multiplayer": "Online-Rennen und eigener Server",
+    "htmlui.sub.id_viewreplays": "Aufzeichnungen ansehen",
+    "htmlui.sub.id_bestlaps": "Deine schnellsten Runden",
+    "htmlui.sub.id_profiles": "Fahrerprofil",
+    "htmlui.sub.id_bike": "Motorrad und Ausruestung",
+    "htmlui.sub.id_settings": "Grafik, Steuerung, Ton",
+    "htmlui.pad_cancel_binding": "Controller: Xbox-Taste = Abbrechen"
+}

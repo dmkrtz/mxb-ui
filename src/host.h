@@ -1,0 +1,45 @@
+// Interface between the loader (plugins\mxb_htmlui.dlo: what the game loads) and the core (mxbui_core.dll: everything
+// else). The loader stays loaded and small; the core can be replaced while the game runs (update or development reload).
+// The registry of other plugins' settings (mxbui_plugin_api.h) lives in the loader, so their handles and callbacks
+// survive a reload.
+#pragma once
+#include <wchar.h>
+#include "mxbui_plugin_api.h"
+
+#define MXBUI_HOST_VERSION 1
+
+typedef struct MXBUI_Host {
+    int size;                      // sizeof(MXBUI_Host)
+    int version;                   // MXBUI_HOST_VERSION
+    int loaderVersion;             // MXBUI_LOADER_VERSION of the loader
+    int reloaded;                  // 1: started by a reload in the running game (log: append, no new start-up)
+    const wchar_t* pluginDir;      // ...\plugins\  (folder of the .dlo, ends with a backslash)
+    const wchar_t* installDir;     // ...\plugins\mxb_htmlui_data\  (htmlui.ini, WebView2Loader.dll, web\ of the installation)
+    const wchar_t* coreDir;        // folder of this core: installDir or %LOCALAPPDATA%\MXBikesHtmlUI\versions\<x.y.z>\  (has web\)
+    const char* savePath;          // the game's save path (Startup argument)
+    // log lines of the loader go into the core's log while one runs
+    void (*SetLogger)(void (*log)(const char* line));
+    // other plugins' settings (page "Plugins")
+    void (*ExtFromPage)(const char* msg);   // "plugin\t<handle>\t<event json>" from the page
+    void (*ExtPageReady)(void);             // page (re)loaded: send everything again
+    // once per frame: callbacks to the plugins, then the messages for the page (UTF-8 JSON) via post();
+    // dump() gets the raw description of a changed plugin (test mode writes it to a file)
+    void (*ExtFlush)(int pageReady, void (*post)(const char* json, void* ctx),
+                     void (*dump)(const char* id, const char* json, size_t len, void* ctx), void* ctx);
+    void (*ExtVersions)(char* out, int size);   // "Name 1.0 - Other 2.1" of the registered plugins (version badge)
+    // hot reload: switch to the core in coreDir (NULL: the same one again) at the start of the next frame
+    void (*RequestReload)(const wchar_t* coreDir);
+    // the core calls this first thing in every UI frame. Returns 1 if the core was just replaced: the caller (the old
+    // core) then only passes the frame on to the game and touches nothing else.
+    int (*SafePoint)(void);
+} MXBUI_Host;
+
+// Exports of the core
+typedef int (*MXBUI_CoreStartFn)(const MXBUI_Host* host);   // 0 = running, otherwise passive (signature scan failed ...)
+typedef void (*MXBUI_CoreStopFn)(void);                      // undo everything; the module stays loaded
+typedef const char* (*MXBUI_CoreVersionFn)(void);
+// race data of the game's plugin interface (loader 4+), handed on unchanged: id = one of MXBUI_GAME_*; a / an = the data and its size,
+// b / bn / c = the array, its element size and count (classification, track positions, centerline)
+typedef void (*MXBUI_CoreGameFn)(int id, const void* a, int an, const void* b, int bn, int c);
+enum { MXBUI_GAME_EVENT = 1, MXBUI_GAME_DEINIT, MXBUI_GAME_ADDENTRY, MXBUI_GAME_REMOVEENTRY, MXBUI_GAME_SESSION, MXBUI_GAME_LAP,
+       MXBUI_GAME_COMMUNICATION, MXBUI_GAME_CLASSIFICATION, MXBUI_GAME_TRACKPOSITION, MXBUI_GAME_CENTERLINE, MXBUI_GAME_SESSIONSTATE };

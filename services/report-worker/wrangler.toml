@@ -1,0 +1,19 @@
+name = "mxb-ui-reports"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# reports.mxb-mods.com -> this worker: a route in the mxb-mods.com zone (+ a proxied DNS record for the name, e.g. AAAA 100::;
+# a cache rule "bypass" for the name - the zone caches everything otherwise)
+routes = [{ pattern = "reports.mxb-mods.com/*", zone_name = "mxb-mods.com" }]
+
+[vars]
+REPO = "dmkrtz/mxb-ui"
+ENABLED = "1"   # "0" switches the reports off (the plugin then shows "reports are switched off")
+
+# spam limit counters (no IP addresses: hashes with a salt of the day)
+[[kv_namespaces]]
+binding = "RATE"
+id = "967ee3888b5e437abf9a5fb40e7b7068"   # mxb-ui-reports-rate (wrangler kv namespace create mxb-ui-reports-rate)
+
+# secret (never in this file): wrangler secret put GITHUB_TOKEN
+#   a fine-grained token: repository dmkrtz/mxb-ui only, permission "Issues: Read and write", nothing else

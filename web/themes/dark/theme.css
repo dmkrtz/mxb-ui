@@ -1,0 +1,3 @@
+/* "dark" is the old name of "dark-mxbui" (renamed 2026-12-08). Kept only so that themes built on it still work - it is not
+ * listed in the game or the editor (file ALIAS). Build new themes on "dark-mxbui". */
+@import url("../dark-mxbui/theme.css");

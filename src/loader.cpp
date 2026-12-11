@@ -1,0 +1,389 @@
+// MXB-UI loader: plugins\mxb_htmlui.dlo - what the game loads. Small and stable on purpose:
+//  * picks the core: the installed one (plugins\mxb_htmlui_data\mxbui_core.dll, formerly mxb-ui_data) or a newer, signed update
+//    (%LOCALAPPDATA%\MXBikesHtmlUI\versions\<x.y.z>\, see updsig.h), and loads a private copy of it
+//  * replaces the core while the game runs (update or development reload) at a safe point: the start of a UI frame.
+//    The old core undoes everything (hooks, window, WebView) but stays loaded - late WebView2 callbacks or a window
+//    procedure chained by someone else can then never jump into freed code. Costs about 1 MB per reload.
+//  * holds the registry of other plugins' settings (mxbui_plugin_api.h), so their handles survive a reload.
+#include <windows.h>
+#include <shlobj.h>
+#include <psapi.h>
+#include <string>
+#include <vector>
+#include <deque>
+#include <cstdio>
+#include <cstdarg>
+#include <cstring>
+#include "version.h"
+#include "host.h"
+#include "updsig.h"
+
+static HMODULE g_self = nullptr;
+static std::wstring g_pluginDir, g_installDir, g_dataDir, g_coreDir;
+static std::string g_savePath;
+static MXBUI_Host g_host;
+static MXBUI_CoreStopFn g_coreStop = nullptr;
+// loader 4: the race data of the game (player list / track map of the core). What a newly loaded core must know at once (hot reload,
+// update) is kept here and handed on again: the event, the session, the centerline and the riders of the event.
+static MXBUI_CoreGameFn g_coreGame = nullptr;
+static std::vector<char> g_rdEvent, g_rdSession, g_rdLine, g_rdLineExtra; static int g_rdLineN = 0, g_rdLineSize = 0;
+static std::vector<std::vector<char>> g_rdEntries;
+static void GameToCore(int id, const void* a, int an, const void* b, int bn, int c) { if (g_coreGame) g_coreGame(id, a, an, b, bn, c); }
+static void ReplayRaceData() {
+    if (!g_coreGame) return;
+    if (!g_rdEvent.empty()) GameToCore(MXBUI_GAME_EVENT, g_rdEvent.data(), (int)g_rdEvent.size(), nullptr, 0, 0);
+    if (g_rdLineN) GameToCore(MXBUI_GAME_CENTERLINE, g_rdLineExtra.empty() ? nullptr : g_rdLineExtra.data(), (int)g_rdLineExtra.size(), g_rdLine.data(), g_rdLineSize, g_rdLineN);
+    for (auto& e : g_rdEntries) GameToCore(MXBUI_GAME_ADDENTRY, e.data(), (int)e.size(), nullptr, 0, 0);
+    if (!g_rdSession.empty()) GameToCore(MXBUI_GAME_SESSION, g_rdSession.data(), (int)g_rdSession.size(), nullptr, 0, 0);
+}
+static bool g_reloadReq = false; static std::wstring g_reloadDir;
+static int g_loads = 0;
+
+// ---- log: into the core's log while one runs, otherwise kept until one does
+static void (*g_logger)(const char*) = nullptr;
+static std::vector<std::string> g_pending;
+static void LogL(const char* fmt, ...) {
+    char b[1024]; va_list a; va_start(a, fmt); vsnprintf(b, sizeof b, fmt, a); va_end(a);
+    std::string s = std::string("loader: ") + b;
+    if (g_logger) g_logger(s.c_str()); else if (g_pending.size() < 200) g_pending.push_back(s);
+}
+static void SetLogger(void (*log)(const char*)) {
+    g_logger = log;
+    if (log) { for (auto& s : g_pending) log(s.c_str()); g_pending.clear(); }
+}
+static std::string W2U(const std::wstring& w) {
+    int n = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, nullptr, 0, nullptr, nullptr);
+    std::string s(n > 0 ? n - 1 : 0, '\0'); if (n > 1) WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, &s[0], n, nullptr, nullptr);
+    return s;
+}
+static std::wstring U2W(const std::string& s) {
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, nullptr, 0);
+    std::wstring w(n > 0 ? n - 1 : 0, L'\0'); if (n > 1) MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, &w[0], n);
+    return w;
+}
+static bool Exists(const std::wstring& p) { return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES; }
+
+// ---------------------------------------------------------------------------
+// Settings of other plugins (mxbui_plugin_api.h). The page "Plugins" shows them; the core passes the page's events in
+// and fetches the messages for the page every frame (ExtFlush).
+// ---------------------------------------------------------------------------
+struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; };
+static CRITICAL_SECTION g_extCs; static bool g_extCsInit = false;
+static std::vector<ExtPlugin> g_ext; static int g_extNext = 1, g_extShown = 0; static bool g_extListDirty = false;
+struct ExtLock { ExtLock() { EnterCriticalSection(&g_extCs); } ~ExtLock() { LeaveCriticalSection(&g_extCs); } };
+static ExtPlugin* ExtFind(int h) { for (auto& e : g_ext) if (e.h == h) return &e; return nullptr; }
+static std::string ExtText(const char* s, size_t maxLen) {   // printable UTF-8, length limited
+    std::string r; if (!s) return r;
+    for (size_t i = 0; s[i] && r.size() < maxLen; i++) if ((unsigned char)s[i] >= 0x20) r += s[i];
+    return r;
+}
+static void JsonStr(std::string& out, const std::string& s) {   // UTF-8 stays UTF-8, quotes/backslashes/controls escaped
+    out += '"';
+    for (unsigned char c : s) {
+        if (c == '"' || c == '\\') { out += '\\'; out += (char)c; }
+        else if (c < 0x20) { char b[8]; snprintf(b, sizeof b, "\\u%04x", c); out += b; }
+        else out += (char)c;
+    }
+    out += '"';
+}
+static int ExtRegister(const char* id, const char* name, const char* version, const char* author) {
+    if (!g_extCsInit || !id) return 0;
+    HMODULE caller = nullptr;   // the plugin that registers: the version badge lists it once, with these details
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)__builtin_return_address(0), &caller);
+    size_t n = strlen(id); if (n < 1 || n > 32) return 0;
+    for (size_t i = 0; i < n; i++) { char c = id[i]; if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) return 0; }
+    ExtLock l;
+    for (auto& e : g_ext) if (e.id == id) { e.name = ExtText(name, 64); e.version = ExtText(version, 32); e.author = ExtText(author, 64); e.mod = caller; g_extListDirty = true; return e.h; }
+    ExtPlugin e; e.h = g_extNext++; e.id = id; e.name = ExtText(name && *name ? name : id, 64); e.version = ExtText(version, 32); e.author = ExtText(author, 64); e.dirty = false; e.fn = nullptr; e.user = nullptr; e.mod = caller;
+    g_ext.push_back(e); g_extListDirty = true;
+    LogL("plugin settings: \"%s\" registered (%s %s)", id, e.name.c_str(), e.version.c_str());
+    return e.h;
+}
+static void ExtPublish(int h, const char* json) {
+    if (!g_extCsInit || !json) return;
+    size_t n = strnlen(json, 2u << 20); if (n >= (2u << 20)) { LogL("plugin settings: description too large, ignored"); return; }
+    ExtLock l; ExtPlugin* e = ExtFind(h); if (!e) return;
+    if (e->json.size() == n && memcmp(e->json.data(), json, n) == 0) return;   // unchanged
+    e->json.assign(json, n); e->dirty = true;
+}
+static int ExtPoll(int h, char* buf, int size) {
+    if (!g_extCsInit) return 0;
+    ExtLock l; ExtPlugin* e = ExtFind(h); if (!e || e->events.empty()) return 0;
+    const std::string& ev = e->events.front();
+    if (!buf || size < (int)ev.size() + 1) return -((int)ev.size() + 1);
+    memcpy(buf, ev.c_str(), ev.size() + 1); int r = (int)ev.size(); e->events.pop_front(); return r;
+}
+static int ExtIsShown(int h) { return g_extShown == h && h > 0 ? 1 : 0; }
+static void ExtUnregister(int h) {
+    if (!g_extCsInit) return;
+    ExtLock l;
+    for (size_t i = 0; i < g_ext.size(); i++) if (g_ext[i].h == h) { LogL("plugin settings: \"%s\" unregistered", g_ext[i].id.c_str()); g_ext.erase(g_ext.begin() + i); g_extListDirty = true; break; }
+}
+// The module that holds a callback stays loaded until the game exits (one extra reference): a plugin the game unloads
+// after registering (e.g. Startup returned -1) can then not make us call into freed memory.
+static void ExtPin(const void* addr) {
+    HMODULE m = nullptr;
+    if (addr && GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCWSTR)addr, &m) && m == g_self) FreeLibrary(m);   // never pin ourselves
+}
+static void ExtSetCallback(int h, MXBUI_EventFn fn, void* user) {
+    if (!g_extCsInit) return;
+    ExtLock l; ExtPlugin* e = ExtFind(h); if (!e) return;
+    if (fn && fn != e->fn) ExtPin((const void*)fn);
+    e->fn = fn; e->user = user;
+}
+static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback };
+
+// page -> plugin: "plugin\t<handle>\t<event json>" (the page builds the JSON; only size and target are checked)
+static void HostExtFromPage(const char* msg) {
+    if (!msg || !g_extCsInit) return;
+    std::string s(msg);
+    size_t a = s.find('\t', 7); if (a == std::string::npos) return;
+    int h = atoi(s.c_str() + 7); std::string ev = s.substr(a + 1);
+    if (ev.size() > 65536 || ev.empty() || ev[0] != '{') return;
+    ExtLock l; ExtPlugin* e = ExtFind(h); if (!e) return;
+    if (ev.rfind("{\"type\":\"open\"", 0) == 0) { g_extShown = h; e->dirty = true; }   // send the description again
+    else if (ev.rfind("{\"type\":\"close\"", 0) == 0 && g_extShown == h) g_extShown = 0;
+    if (e->events.size() < 256) e->events.push_back(ev);
+}
+static void HostExtPageReady() { if (!g_extCsInit) return; ExtLock l; g_extListDirty = true; g_extShown = 0; for (auto& e : g_ext) e.dirty = true; }
+static void HostExtFlush(int pageReady, void (*post)(const char*, void*), void (*dump)(const char*, const char*, size_t, void*), void* ctx) {
+    if (!g_extCsInit) return;
+    // events to plugins with a callback (game thread; outside the lock - the callback may publish)
+    struct Call { int h; MXBUI_EventFn fn; void* user; std::string ev; };
+    std::vector<Call> calls;
+    {
+        ExtLock l;
+        for (auto& e : g_ext) if (e.fn) for (int k = 0; k < 64 && !e.events.empty(); k++) { calls.push_back({ e.h, e.fn, e.user, e.events.front() }); e.events.pop_front(); }
+    }
+    for (auto& c : calls) c.fn(c.h, c.ev.c_str(), c.user);
+    if (!pageReady || !post) return;
+    std::vector<std::string> out;
+    {
+        ExtLock l;
+        if (g_extListDirty) {
+            std::string js = "{\"type\":\"plugins\",\"list\":[";
+            for (size_t i = 0; i < g_ext.size(); i++) {
+                const ExtPlugin& e = g_ext[i];
+                js += (i ? ",{\"h\":" : "{\"h\":") + std::to_string(e.h) + ",\"id\":"; JsonStr(js, e.id);
+                js += ",\"name\":"; JsonStr(js, e.name); js += ",\"version\":"; JsonStr(js, e.version);
+                js += ",\"author\":"; JsonStr(js, e.author); js += "}";
+            }
+            js += "]}"; out.push_back(js); g_extListDirty = false;
+        }
+        for (auto& e : g_ext) if (e.dirty) {
+            std::string js = "{\"type\":\"plugin\",\"h\":" + std::to_string(e.h) + ",\"json\":"; JsonStr(js, e.json); js += "}";
+            if (dump) dump(e.id.c_str(), e.json.data(), e.json.size(), ctx);
+            out.push_back(js); e.dirty = false;
+        }
+    }
+    for (auto& js : out) post(js.c_str(), ctx);
+}
+// Version badge: every plugin of the game once, with name and version - from (1) its registration (settings),
+// (2) the export MXBUI_PluginInfoData (MXBUI_PLUGIN_INFO in mxbui_plugin_api.h) or (3) its Windows version resource
+// (ProductName + ProductVersion). Plugins without any of these are left out. Cached per module.
+struct ModInfo { std::string name, version; };
+static std::vector<std::pair<HMODULE, ModInfo>> g_modCache;
+static ModInfo ReadModInfo(HMODULE m, const std::wstring& path) {
+    ModInfo r;
+    auto* pi = (const MXBUI_PluginInfo*)(void*)GetProcAddress(m, "MXBUI_PluginInfoData");
+    if (pi && pi->size >= (int)sizeof(MXBUI_PluginInfo) && pi->name) { r.name = ExtText(pi->name, 64); r.version = ExtText(pi->version, 32); return r; }
+    DWORD dummy = 0, n = GetFileVersionInfoSizeW(path.c_str(), &dummy);
+    if (!n) return r;
+    std::vector<BYTE> b(n);
+    if (!GetFileVersionInfoW(path.c_str(), 0, n, b.data())) return r;
+    struct { WORD lang, cp; } *tr = nullptr; UINT len = 0;
+    if (!VerQueryValueW(b.data(), L"\\VarFileInfo\\Translation", (void**)&tr, &len) || len < 4) return r;
+    auto get = [&](const wchar_t* key) {
+        wchar_t q[128]; swprintf(q, 128, L"\\StringFileInfo\\%04x%04x\\%ls", tr->lang, tr->cp, key);
+        wchar_t* v = nullptr; UINT l = 0;
+        return VerQueryValueW(b.data(), q, (void**)&v, &l) && v && l ? ExtText(W2U(v).c_str(), 64) : std::string();
+    };
+    r.name = get(L"ProductName"); r.version = get(L"ProductVersion");
+    if (r.version.empty()) r.version = get(L"FileVersion");
+    if (r.name.empty()) r.version.clear();
+    return r;
+}
+static void HostExtVersions(char* out, int size) {
+    if (!out || size < 1) return;
+    std::string s;
+    std::vector<HMODULE> listed;
+    auto add = [&](const std::string& name, const std::string& version) {
+        if (name.empty()) return;
+        if (!s.empty()) s += " - ";
+        s += name; if (!version.empty()) s += " " + version;
+    };
+    HMODULE mods[512]; DWORD need = 0;
+    if (EnumProcessModules(GetCurrentProcess(), mods, sizeof mods, &need)) {
+        size_t cnt = need / sizeof(HMODULE); if (cnt > 512) cnt = 512;
+        for (size_t i = 0; i < cnt; i++) {
+            if (mods[i] == g_self) continue;
+            wchar_t path[MAX_PATH]; if (!GetModuleFileNameW(mods[i], path, MAX_PATH)) continue;
+            std::wstring p = path, lp = p; for (auto& c : lp) c = towlower(c);
+            std::wstring dir = g_pluginDir; for (auto& c : dir) c = towlower(c);
+            if (lp.compare(0, dir.size(), dir) != 0 || lp.size() < 4 || lp.compare(lp.size() - 4, 4, L".dlo") != 0) continue;   // only the game's plugins
+            if (lp.find(L'\\', dir.size()) != std::wstring::npos) continue;   // directly in plugins\, not in sub folders
+            bool reg = false;
+            if (g_extCsInit) { ExtLock l; for (auto& e : g_ext) if (e.mod == mods[i]) { add(e.name, e.version); reg = true; break; } }
+            if (!reg) {
+                const ModInfo* mi = nullptr;
+                for (auto& c : g_modCache) if (c.first == mods[i]) mi = &c.second;
+                if (!mi) { g_modCache.push_back({ mods[i], ReadModInfo(mods[i], p) }); mi = &g_modCache.back().second; }
+                add(mi->name, mi->version);
+            }
+            listed.push_back(mods[i]);
+        }
+    }
+    if (g_extCsInit) {   // registered from somewhere else (not a .dlo in plugins\)
+        ExtLock l;
+        for (auto& e : g_ext) { bool seen = false; for (HMODULE m : listed) if (m == e.mod) seen = true; if (!seen) add(e.name, e.version); }
+    }
+    snprintf(out, (size_t)size, "%s", s.c_str());
+}
+
+// ---------------------------------------------------------------------------
+// Core: choose, load, replace
+// ---------------------------------------------------------------------------
+static std::string InstalledVersion() {   // written by build.ps1 next to the installed core
+    std::vector<unsigned char> b;
+    if (!upd::ReadFile(g_installDir + L"version.txt", b, 64)) return "";
+    std::string v(b.begin(), b.end()); while (!v.empty() && (v.back() == '\n' || v.back() == '\r' || v.back() == ' ')) v.pop_back();
+    return v;
+}
+static std::string ActiveUpdate() {   // versions\active.txt: the update the player installed
+    std::vector<unsigned char> b;
+    if (!upd::ReadFile(g_dataDir + L"versions\\active.txt", b, 64)) return "";
+    std::string v(b.begin(), b.end()); while (!v.empty() && (v.back() == '\n' || v.back() == '\r' || v.back() == ' ')) v.pop_back();
+    return v;
+}
+// the newest usable core: a verified update if it is newer than the installation, otherwise the installation
+static std::wstring ChooseCore(std::string& version) {
+    std::string inst = InstalledVersion(), act = ActiveUpdate();
+    version = inst;
+    if (!act.empty() && upd::VersionKey(act) > upd::VersionKey(inst)) {
+        std::wstring dir = g_dataDir + L"versions\\" + U2W(act) + L"\\";
+        std::string why;
+        if (upd::CheckVersionFolder(dir, act, &why)) { version = act; return dir; }
+        LogL("update %s not used: %s", act.c_str(), why.c_str());
+    }
+    return g_installDir;
+}
+static void CleanRunCopies() {   // private copies of earlier sessions (the ones in use cannot be deleted - fine)
+    WIN32_FIND_DATAW fd; std::wstring dir = g_dataDir + L"run\\";
+    HANDLE h = FindFirstFileW((dir + L"mxbui_core-*.dll").c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do DeleteFileW((dir + fd.cFileName).c_str()); while (FindNextFileW(h, &fd));
+    FindClose(h);
+}
+static bool LoadCore(const std::wstring& dir, bool reload) {
+    std::wstring src = dir + L"mxbui_core.dll";
+    if (!Exists(src)) { LogL("no core in %s", W2U(dir).c_str()); return false; }
+    // a private copy: the file in the installation/version folder stays free (Deploy, updates), and every load is a
+    // new module with fresh state even for the same version
+    std::wstring run = g_dataDir + L"run\\";
+    CreateDirectoryW(run.c_str(), nullptr);
+    std::wstring copy = run + L"mxbui_core-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(++g_loads) + L".dll";
+    if (!CopyFileW(src.c_str(), copy.c_str(), FALSE)) { LogL("could not copy the core (%lu)", GetLastError()); return false; }
+    HMODULE m = LoadLibraryExW(copy.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+    if (!m) { LogL("could not load the core (%lu)", GetLastError()); return false; }
+    auto start = (MXBUI_CoreStartFn)GetProcAddress(m, "MXBUICore_Start");
+    auto stop = (MXBUI_CoreStopFn)GetProcAddress(m, "MXBUICore_Stop");
+    auto ver = (MXBUI_CoreVersionFn)GetProcAddress(m, "MXBUICore_Version");
+    if (!start || !stop) { LogL("not a core: %s", W2U(src).c_str()); return false; }   // stays loaded, unused
+    g_coreDir = dir;
+    g_host.coreDir = g_coreDir.c_str();
+    g_host.reloaded = reload ? 1 : 0;
+    int r = start(&g_host);
+    g_coreStop = stop;   // also after a failed start: Stop undoes what was done
+    g_coreGame = r == 0 ? (MXBUI_CoreGameFn)GetProcAddress(m, "MXBUICore_Game") : nullptr;   // (older cores: none)
+    ReplayRaceData();
+    LogL("core %s from %s %s", ver ? ver() : "?", W2U(dir).c_str(), r == 0 ? "running" : "passive");
+    return true;
+}
+static void HostRequestReload(const wchar_t* dir) { g_reloadReq = true; g_reloadDir = dir ? dir : L""; }
+static int HostSafePoint() {
+    if (!g_reloadReq) return 0;
+    g_reloadReq = false;
+    std::wstring prev = g_coreDir, dir = g_reloadDir;
+    std::string v;
+    if (dir.empty()) dir = ChooseCore(v);
+    else if (dir != g_installDir) {   // an installed update: checked again right before loading (signature, core hash)
+        std::wstring d = dir.substr(0, dir.size() - 1); std::string name = W2U(d.substr(d.find_last_of(L'\\') + 1)), why;
+        if (!upd::CheckVersionFolder(dir, name, &why)) { LogL("reload: %s not used: %s", W2U(dir).c_str(), why.c_str()); dir = ChooseCore(v); }
+    }
+    LogL("reload: core from %s", W2U(dir).c_str());
+    g_coreGame = nullptr;
+    if (g_coreStop) { MXBUI_CoreStopFn s = g_coreStop; g_coreStop = nullptr; s(); }
+    SetLogger(nullptr);
+    if (!LoadCore(dir, true) && dir != prev) { LogL("reload failed - back to %s", W2U(prev).c_str()); LoadCore(prev, true); }
+    return 1;
+}
+
+extern "C" {
+__declspec(dllexport) const MXBUI_Api* MXBUI_GetApi(int version) { return version >= 1 && g_extCsInit ? &g_extApi : nullptr; }
+
+// MX Bikes plugin interface (interface 9, data version 8, ModID "mxbikes")
+__declspec(dllexport) const char* GetModID() { return "mxbikes"; }
+__declspec(dllexport) int GetModDataVersion() { return 8; }
+__declspec(dllexport) int GetInterfaceVersion() { return 9; }
+
+// Return -1 = do not load plugin; 0 = no telemetry wanted
+__declspec(dllexport) int Startup(char* savePath) {
+    wchar_t p[MAX_PATH];
+    GetModuleFileNameW(g_self, p, MAX_PATH);
+    g_pluginDir = p; g_pluginDir = g_pluginDir.substr(0, g_pluginDir.find_last_of(L"\\/") + 1);
+    // what the installation brings, named like the plugin (mxb_htmlui.dlo + mxb_htmlui_data, like MXBMRP3's
+    // mxbmrp3.dlo + mxbmrp3_data); the old name of 0.11.3 and before (mxb-ui_data) until the core has moved it (update.h)
+    g_installDir = g_pluginDir + L"mxb_htmlui_data\\";
+    if (!Exists(g_installDir + L"mxbui_core.dll") && Exists(g_pluginDir + L"mxb-ui_data\\mxbui_core.dll")) g_installDir = g_pluginDir + L"mxb-ui_data\\";
+    if (!Exists(g_installDir + L"mxbui_core.dll") && Exists(g_pluginDir + L"htmlui\\mxbui_core.dll")) g_installDir = g_pluginDir + L"htmlui\\";
+    PWSTR la = nullptr;
+    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &la))) { g_dataDir = std::wstring(la) + L"\\MXBikesHtmlUI\\"; CoTaskMemFree(la); }
+    CreateDirectoryW(g_dataDir.c_str(), nullptr);
+    g_savePath = savePath ? savePath : "";
+    memset(&g_host, 0, sizeof g_host);
+    g_host.size = sizeof g_host; g_host.version = MXBUI_HOST_VERSION; g_host.loaderVersion = MXBUI_LOADER_VERSION;
+    g_host.pluginDir = g_pluginDir.c_str(); g_host.installDir = g_installDir.c_str(); g_host.savePath = g_savePath.c_str();
+    g_host.SetLogger = SetLogger;
+    g_host.ExtFromPage = HostExtFromPage; g_host.ExtPageReady = HostExtPageReady; g_host.ExtFlush = HostExtFlush; g_host.ExtVersions = HostExtVersions;
+    g_host.RequestReload = HostRequestReload; g_host.SafePoint = HostSafePoint;
+    CleanRunCopies();
+    std::string v;
+    std::wstring dir = ChooseCore(v);
+    LogL("MXB-UI loader %d, core %s", MXBUI_LOADER_VERSION, v.c_str());
+    if (!LoadCore(dir, false) && dir != g_installDir) LoadCore(g_installDir, false);
+    return 0;
+}
+// race data (optional functions of the plugin interface): kept where needed, handed on to the core
+static std::vector<char> Bytes(const void* p, int n) { return p && n > 0 ? std::vector<char>((const char*)p, (const char*)p + n) : std::vector<char>(); }
+__declspec(dllexport) void RaceEvent(void* d, int n) { g_rdEvent = Bytes(d, n); g_rdEntries.clear(); g_rdSession.clear(); GameToCore(MXBUI_GAME_EVENT, d, n, nullptr, 0, 0); }
+__declspec(dllexport) void RaceDeinit() { g_rdEvent.clear(); g_rdEntries.clear(); g_rdSession.clear(); g_rdLineN = 0; GameToCore(MXBUI_GAME_DEINIT, nullptr, 0, nullptr, 0, 0); }
+__declspec(dllexport) void RaceAddEntry(void* d, int n) {
+    if (d && n >= 4) { const int num = *(const int*)d; for (auto it = g_rdEntries.begin(); it != g_rdEntries.end(); ++it) if (it->size() >= 4 && *(const int*)it->data() == num) { g_rdEntries.erase(it); break; } g_rdEntries.push_back(Bytes(d, n)); }
+    GameToCore(MXBUI_GAME_ADDENTRY, d, n, nullptr, 0, 0);
+}
+__declspec(dllexport) void RaceRemoveEntry(void* d, int n) {
+    if (d && n >= 4) { const int num = *(const int*)d; for (auto it = g_rdEntries.begin(); it != g_rdEntries.end(); ++it) if (it->size() >= 4 && *(const int*)it->data() == num) { g_rdEntries.erase(it); break; } }
+    GameToCore(MXBUI_GAME_REMOVEENTRY, d, n, nullptr, 0, 0);
+}
+__declspec(dllexport) void RaceSession(void* d, int n) { g_rdSession = Bytes(d, n); GameToCore(MXBUI_GAME_SESSION, d, n, nullptr, 0, 0); }
+__declspec(dllexport) void RaceSessionState(void* d, int n) { GameToCore(MXBUI_GAME_SESSIONSTATE, d, n, nullptr, 0, 0); }
+__declspec(dllexport) void RaceLap(void* d, int n) { GameToCore(MXBUI_GAME_LAP, d, n, nullptr, 0, 0); }
+__declspec(dllexport) void RaceCommunication(void* d, int n) { GameToCore(MXBUI_GAME_COMMUNICATION, d, n, nullptr, 0, 0); }
+__declspec(dllexport) void RaceClassification(void* d, int n, void* arr, int elem) { GameToCore(MXBUI_GAME_CLASSIFICATION, d, n, arr, elem, 0); }
+__declspec(dllexport) void RaceTrackPosition(int num, void* arr, int elem) { GameToCore(MXBUI_GAME_TRACKPOSITION, nullptr, 0, arr, elem, num); }
+__declspec(dllexport) void TrackCenterline(int num, void* seg, void* raceData) {
+    // segments: SPluginsTrackSegment_t, 28 bytes (type, length, radius, angle, start x/y, height); raceData: floats (start/finish, splits, holeshot)
+    g_rdLineN = num; g_rdLineSize = 28; g_rdLine = Bytes(seg, num * 28); g_rdLineExtra = Bytes(raceData, raceData ? 4 * sizeof(float) : 0);
+    GameToCore(MXBUI_GAME_CENTERLINE, raceData, raceData ? 4 * (int)sizeof(float) : 0, seg, 28, num);
+}
+__declspec(dllexport) void Shutdown() {
+    g_coreGame = nullptr;
+    if (g_coreStop) { MXBUI_CoreStopFn s = g_coreStop; g_coreStop = nullptr; s(); }
+    SetLogger(nullptr);
+}
+}
+
+extern "C" BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID) {
+    if (reason == DLL_PROCESS_ATTACH) { g_self = h; DisableThreadLibraryCalls(h); InitializeCriticalSection(&g_extCs); g_extCsInit = true; }
+    return TRUE;
+}

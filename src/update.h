@@ -1,0 +1,541 @@
+// Self-update of the core (included once by htmlui.cpp). Flow:
+//   check   update.json + update.json.sig from update_url (htmlui.ini; default: the GitHub release "updates" of dmkrtz/mxb-ui)
+//           -> signature (updsig.h, public key in the plugin) -> newer than this core? -> page shows the offer
+//   install ZIP (SHA-256 from the signed update.json) -> extracted with Windows' own tar.exe into
+//           %LOCALAPPDATA%\MXBikesHtmlUI\versions\<x.y.z>\ -> core file checked against the signed hash
+//           -> versions\active.txt -> the loader replaces the core at the start of the next frame (hot reload)
+// Network and disk work run on a background thread; the game thread only exchanges a small state.
+// Nothing is installed whose signature or hash does not match. An update that needs a newer loader
+// ("min_loader") is only pointed out (full installer), because the loader lies in Program Files.
+#pragma once
+#include <winhttp.h>
+#include "updsig.h"
+
+namespace update {
+
+enum State { Idle, Checking, None, Available, Downloading, Installing, Ready, Failed, NeedsInstaller };
+static const char* kStateName[] = { "idle", "checking", "none", "available", "downloading", "installing", "ready", "error", "installer" };
+
+static CRITICAL_SECTION cs; static bool csInit = false;
+struct Lock { Lock() { EnterCriticalSection(&cs); } ~Lock() { LeaveCriticalSection(&cs); } };
+// shared with the worker thread (under cs)
+static State state = Idle; static int progress = 0; static bool changed = false;
+static std::string offerVersion, offerNotes, offerJson, offerSig, error;
+static std::wstring readyDir;
+// game thread only
+static HANDLE worker = nullptr; static volatile LONG cancel = 0;
+static bool silent = true;          // automatic check at start: show only an offer, no "up to date"/errors
+static ULONGLONG lastCheck = 0;     // tick of the last finished check (0 = none yet) - for the checks during play
+static std::string checkedAt;       // its local time "HH:MM" for the Menus page
+static bool reloadAsked = false;
+
+// update channel (the player's settings.ini, update_channel): "stable" (default) = only tested and confirmed releases,
+// "preview" = every release. The preview description lies next to the stable one: update.json -> update-preview.json
+// (players who only want stable releases should not get every small update)
+static std::string Channel() {
+    if (g_userIni.empty()) return "stable";
+    wchar_t b[32]; GetPrivateProfileStringW(L"htmlui", L"update_channel", L"stable", b, 32, g_userIni.c_str());
+    return W2U(b) == "preview" ? "preview" : "stable";
+}
+static std::wstring UpdateUrl() {
+    std::wstring u = g_cfg.updateUrl;
+    if (Channel() != "preview") return u;
+    size_t q = u.find(L'?'), end = q == std::wstring::npos ? u.size() : q;
+    if (end >= 5 && _wcsnicmp(u.c_str() + end - 5, L".json", 5) == 0) u.insert(end - 5, L"-preview");
+    return u;
+}
+static std::string Mode() {   // "start" (ask at start, default) or "off"
+    if (g_userIni.empty()) return "start";
+    wchar_t b[32]; GetPrivateProfileStringW(L"htmlui", L"update_check", L"start", b, 32, g_userIni.c_str());
+    return W2U(b) == "off" ? "off" : "start";
+}
+// minutes between the checks during play (the player's settings.ini, update_interval): 30 (default) or 1 (to try the
+// pop-up quickly)
+static int IntervalMin() {
+    if (g_userIni.empty()) return 30;
+    int m = (int)GetPrivateProfileIntW(L"htmlui", L"update_interval", 30, g_userIni.c_str());
+    return m == 1 ? 1 : 30;
+}
+static std::string Skipped() {
+    if (g_userIni.empty()) return "";
+    wchar_t b[32]; GetPrivateProfileStringW(L"htmlui", L"update_skip", L"", b, 32, g_userIni.c_str());
+    return W2U(b);
+}
+static void Set(State s, const std::string& err = "") { Lock l; state = s; error = err; changed = true; }
+
+// --- HTTPS GET (WinHTTP, redirects followed, size limited)
+static bool HttpGet(const std::wstring& url, std::vector<unsigned char>& out, size_t maxSize, bool reportProgress, std::string& err) {
+    URL_COMPONENTS u = {}; u.dwStructSize = sizeof u;
+    wchar_t host[256] = {}, path[2048] = {};
+    u.lpszHostName = host; u.dwHostNameLength = 255; u.lpszUrlPath = path; u.dwUrlPathLength = 2047;
+    if (!WinHttpCrackUrl(url.c_str(), 0, 0, &u) || u.nScheme != INTERNET_SCHEME_HTTPS) { err = "update_url must be https"; return false; }
+    std::wstring ua = L"MXB-UI/" + U2W(MXBUI_VERSION);
+    HINTERNET s = WinHttpOpen(ua.c_str(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    if (!s) { err = "network not available"; return false; }
+    WinHttpSetTimeouts(s, 10000, 10000, 15000, 30000);
+    HINTERNET c = WinHttpConnect(s, host, u.nPort, 0);
+    HINTERNET r = c ? WinHttpOpenRequest(c, L"GET", path, nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE) : nullptr;
+    bool ok = false;
+    BOOL sent = r && WinHttpSendRequest(r, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0);
+    if (r && !sent && GetLastError() == ERROR_WINHTTP_CLIENT_AUTH_CERT_NEEDED) {   // the server offers client certificates (optional): answer "none"
+        WinHttpSetOption(r, WINHTTP_OPTION_CLIENT_CERT_CONTEXT, WINHTTP_NO_CLIENT_CERT_CONTEXT, 0);
+        sent = WinHttpSendRequest(r, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0);
+    }
+    if (sent && WinHttpReceiveResponse(r, nullptr)) {
+        DWORD code = 0, len = sizeof code;
+        WinHttpQueryHeaders(r, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &code, &len, WINHTTP_NO_HEADER_INDEX);
+        if (code != 200) err = "server answered " + std::to_string(code);
+        else {
+            DWORD total = 0; len = sizeof total;
+            WinHttpQueryHeaders(r, WINHTTP_QUERY_CONTENT_LENGTH | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &total, &len, WINHTTP_NO_HEADER_INDEX);
+            out.clear(); ok = true;
+            for (;;) {
+                if (cancel) { ok = false; err = "cancelled"; break; }
+                DWORD avail = 0; if (!WinHttpQueryDataAvailable(r, &avail)) { ok = false; err = "download interrupted"; break; }
+                if (!avail) break;
+                size_t at = out.size(); if (at + avail > maxSize) { ok = false; err = "file too large"; break; }
+                out.resize(at + avail); DWORD got = 0;
+                if (!WinHttpReadData(r, out.data() + at, avail, &got)) { ok = false; err = "download interrupted"; break; }
+                out.resize(at + got);
+                if (reportProgress && total) { Lock l; int p = (int)(100.0 * out.size() / total); if (p != progress) { progress = p; changed = true; } }
+            }
+        }
+    } else if (err.empty()) err = "server not reachable (" + std::to_string(GetLastError()) + ")";
+    if (r) WinHttpCloseHandle(r); if (c) WinHttpCloseHandle(c); WinHttpCloseHandle(s);
+    return ok;
+}
+static std::wstring Sibling(const std::wstring& url, const std::string& file) {   // file next to update.json
+    size_t q = url.find(L'?'); std::wstring base = url.substr(0, q);
+    return base.substr(0, base.find_last_of(L'/') + 1) + U2W(file);
+}
+static bool SafeName(const std::string& s) {
+    if (s.empty() || s.size() > 100) return false;
+    for (char c : s) if (!(isalnum((unsigned char)c) || c == '.' || c == '-' || c == '_')) return false;
+    return s.find("..") == std::string::npos;
+}
+
+// --- worker: check (and with install=true also download + install)
+static bool Fetch(std::string& json, std::string& sig, std::string& err) {
+    std::vector<unsigned char> j, s;
+    // a changing query on every check: no cache on the way (http.sys kernel cache, CDN, proxy) can answer with an old
+    // update.json - seen 2026-12-06: IIS served the previous version for minutes after a release
+    std::wstring url = UpdateUrl(), base = url.substr(0, url.find(L'?'));
+    const std::wstring bust = L"?t=" + std::to_wstring(GetTickCount64());
+    if (!HttpGet(base + bust, j, 1 << 20, false, err)) return false;
+    if (!HttpGet(base + L".sig" + bust, s, 4096, false, err)) { err = "signature missing: " + err; return false; }
+    json.assign(j.begin(), j.end()); sig.assign(s.begin(), s.end());
+    if (!upd::VerifySignature(json.data(), json.size(), sig.c_str())) { err = "signature invalid - update ignored"; return false; }
+    return true;
+}
+static bool RemoveTree(const std::wstring& dir) {   // only below versions\, no reparse points
+    if (dir.find(g_dataDir + L"versions\\") != 0) return false;
+    DWORD a = GetFileAttributesW(dir.c_str());
+    if (a == INVALID_FILE_ATTRIBUTES) return true;
+    if (a & FILE_ATTRIBUTE_REPARSE_POINT) return RemoveDirectoryW(dir.c_str()) != FALSE;
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((dir + L"*").c_str(), &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            std::wstring n = fd.cFileName; if (n == L"." || n == L"..") continue;
+            std::wstring p = dir + n;
+            if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && !(fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) RemoveTree(p + L"\\");
+            else if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) RemoveDirectoryW(p.c_str());
+            else { SetFileAttributesW(p.c_str(), FILE_ATTRIBUTE_NORMAL); DeleteFileW(p.c_str()); }
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
+    }
+    return RemoveDirectoryW(dir.c_str()) != FALSE;
+}
+static bool WriteBytes(const std::wstring& p, const void* d, size_t n) {
+    FILE* f = _wfopen(p.c_str(), L"wb"); if (!f) return false;
+    bool ok = fwrite(d, 1, n, f) == n; fclose(f); return ok;
+}
+static bool Extract(const std::wstring& zip, const std::wstring& dir, std::string& err) {   // Windows' tar.exe (bsdtar: no absolute paths, no "..")
+    wchar_t sys[MAX_PATH]; GetSystemDirectoryW(sys, MAX_PATH);
+    std::wstring exe = std::wstring(sys) + L"\\tar.exe";
+    if (GetFileAttributesW(exe.c_str()) == INVALID_FILE_ATTRIBUTES) { err = "tar.exe missing (Windows 10 1803 or newer needed)"; return false; }
+    std::wstring cmd = L"\"" + exe + L"\" -xf \"" + zip + L"\" -C \"" + dir.substr(0, dir.size() - 1) + L"\"";
+    STARTUPINFOW si = {}; si.cb = sizeof si; PROCESS_INFORMATION pi = {};
+    std::vector<wchar_t> buf(cmd.begin(), cmd.end()); buf.push_back(0);
+    if (!CreateProcessW(exe.c_str(), buf.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) { err = "could not start tar.exe"; return false; }
+    DWORD w = WaitForSingleObject(pi.hProcess, 120000), code = 1;
+    if (w == WAIT_OBJECT_0) GetExitCodeProcess(pi.hProcess, &code); else TerminateProcess(pi.hProcess, 1);
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    if (code != 0) { err = "unpacking failed"; return false; }
+    return true;
+}
+// The update may carry MXB-UI's own other plugins (MXB TrackTalk in both channels): <update>\plugins\ ->
+// the game's plugins\ folder. Only these names (the ZIP is covered by the signed SHA-256 anyway), never through a reparse point.
+// A file the game has loaded (the .dlo, its WebView2Loader.dll) cannot be overwritten but renamed: it goes to <name>.old and is
+// deleted at the next update; the new one is used at the next game start. Installed once by an update - a player who deletes
+// TrackTalk later does not get it back (marker <data>\tracktalk.installed).
+// (every plugin with its data folder named like it - mxb_htmlui.dlo + mxb_htmlui_data, mxb_tracktalk.dlo +
+// mxb_tracktalk_data; the loader mxb_htmlui.dlo comes along: version 5 knows the new folder name)
+static const wchar_t* kOwnPlugins[] = { L"mxb_htmlui.dlo", L"mxb_tracktalk.dlo", L"mxb_tracktalk_data" };
+static bool CopyReplace(const std::wstring& from, const std::wstring& to) {
+    if (CopyFileW(from.c_str(), to.c_str(), FALSE)) return true;
+    const std::wstring old = to + L".old";
+    SetFileAttributesW(old.c_str(), FILE_ATTRIBUTE_NORMAL); DeleteFileW(old.c_str());
+    return MoveFileExW(to.c_str(), old.c_str(), MOVEFILE_REPLACE_EXISTING) && CopyFileW(from.c_str(), to.c_str(), FALSE);   // (in use: moved aside)
+}
+static bool CopyTree(const std::wstring& from, const std::wstring& to, int depth) {   // from / to without a trailing backslash
+    if (depth > 8) return false;
+    const DWORD a = GetFileAttributesW(from.c_str());
+    if (a == INVALID_FILE_ATTRIBUTES || (a & FILE_ATTRIBUTE_REPARSE_POINT)) return false;
+    if (!(a & FILE_ATTRIBUTE_DIRECTORY)) return CopyReplace(from, to);
+    const DWORD t = GetFileAttributesW(to.c_str());
+    if (t != INVALID_FILE_ATTRIBUTES && (t & FILE_ATTRIBUTE_REPARSE_POINT)) return false;
+    CreateDirectoryW(to.c_str(), nullptr);
+    bool ok = true; WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((from + L"\\*").c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE) return false;
+    do {
+        std::wstring n = fd.cFileName; if (n == L"." || n == L"..") continue;
+        if (n.size() > 4 && n.compare(n.size() - 4, 4, L".old") == 0) continue;
+        ok = CopyTree(from + L"\\" + n, to + L"\\" + n, depth + 1) && ok;
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+    return ok;
+}
+static void DeleteOld(const std::wstring& dir, int depth) {   // the <name>.old files of the last update (now free)
+    if (depth > 8) return;
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((dir + L"\\*").c_str(), &fd); if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        std::wstring n = fd.cFileName, p = dir + L"\\" + n; if (n == L"." || n == L"..") continue;
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue;
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) DeleteOld(p, depth + 1);
+        else if (n.size() > 4 && n.compare(n.size() - 4, 4, L".old") == 0) { SetFileAttributesW(p.c_str(), FILE_ATTRIBUTE_NORMAL); DeleteFileW(p.c_str()); }
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+}
+// a game plugin file (.dlo) that is the same as the installed one (ignoring the build time stamp and checksum in its header):
+// nothing to copy, no restart (TrackTalk hot-swappable - only a new loader needs the game restarted)
+static bool SamePlugin(const std::wstring& a, const std::wstring& b) {
+    std::vector<unsigned char> x, y;
+    auto read = [](const std::wstring& f, std::vector<unsigned char>& v) {
+        HANDLE h = CreateFileW(f.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+        if (h == INVALID_HANDLE_VALUE) return false;
+        LARGE_INTEGER sz; bool ok = GetFileSizeEx(h, &sz) && sz.QuadPart > 0 && sz.QuadPart < (32ll << 20);
+        if (ok) { v.resize((size_t)sz.QuadPart); DWORD got = 0; ok = ReadFile(h, v.data(), (DWORD)v.size(), &got, nullptr) && got == v.size(); }
+        CloseHandle(h); return ok;
+    };
+    if (!read(a, x) || !read(b, y) || x.size() != y.size() || x.size() < 0x200) return false;
+    auto blank = [](std::vector<unsigned char>& v) {
+        const uint32_t pe = *(const uint32_t*)&v[0x3c];
+        if (pe + 0x5c < v.size()) { memset(&v[pe + 8], 0, 4); memset(&v[pe + 0x58], 0, 4); }   // (TimeDateStamp, CheckSum)
+    };
+    blank(x); blank(y);
+    return x == y;
+}
+// what a game restart is needed for (game plugins are loaded only at the game's start): kept in the process environment
+// (MXBUI_RESTART_NOTE - survives the core's reload after an update, gone after a real restart), shown as a notice in the main menu
+static void InstallOwnPlugins(const std::wstring& verDir) {
+    const std::wstring src = verDir + L"plugins", marker = g_dataDir + L"tracktalk.installed";
+    if (GetFileAttributesW(src.c_str()) == INVALID_FILE_ATTRIBUTES || g_pluginDir.empty()) return;
+    const std::wstring done = verDir + L"plugins.done";   // (once per version - also when the core of this version starts again)
+    if (GetFileAttributesW(done.c_str()) != INVALID_FILE_ATTRIBUTES) return;
+    std::wstring plug = g_pluginDir; if (plug.back() == L'\\' || plug.back() == L'/') plug.pop_back();
+    const DWORD pa = GetFileAttributesW(plug.c_str());
+    if (pa == INVALID_FILE_ATTRIBUTES || (pa & FILE_ATTRIBUTE_REPARSE_POINT)) return;
+    const bool present = GetFileAttributesW((plug + L"\\mxb_tracktalk.dlo").c_str()) != INVALID_FILE_ATTRIBUTES;
+    const bool before = GetFileAttributesW(marker.c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (!present && before) Log("update: TrackTalk was removed by the player - not installed again");
+    bool any = false, restart = false, ttRestart = false;
+    for (const wchar_t* n : kOwnPlugins) {
+        const std::wstring from = src + L"\\" + n, to = plug + L"\\" + n;
+        if (GetFileAttributesW(from.c_str()) == INVALID_FILE_ATTRIBUTES) continue;
+        if (!present && before && wcsstr(n, L"tracktalk")) continue;   // (TrackTalk removed by the player: stays removed)
+        const bool dlo = wcsstr(n, L".dlo") != nullptr;
+        if (dlo && SamePlugin(from, to)) { Log("update: %ls unchanged", n); continue; }
+        if (GetFileAttributesW(to.c_str()) != INVALID_FILE_ATTRIBUTES) DeleteOld(to, 0);
+        const bool ok = CopyTree(from, to, 0);
+        any = any || ok;
+        if (ok && dlo) { restart = true; if (wcsstr(n, L"tracktalk")) ttRestart = true; }   // (a data folder - e.g. TrackTalk's core - is taken over while the game runs)
+        Log("update: %ls %s", n, !ok ? "could NOT be installed completely" : dlo ? "installed into the game's plugins folder (used from the next game start)" : "installed (taken over while the game runs)");
+    }
+    if (present || GetFileAttributesW((plug + L"\\mxb_tracktalk.dlo").c_str()) != INVALID_FILE_ATTRIBUTES) WriteBytes(marker, "1", 1);
+    const bool tt = GetFileAttributesW((src + L"\\mxb_tracktalk.dlo").c_str()) != INVALID_FILE_ATTRIBUTES && !(!present && before);
+    if (any) WriteBytes(done, "1", 1);
+    // TrackTalk's core (in its data folder) was updated: its loader takes it at once - the player installed the update himself
+    // (otherwise TrackTalk swaps it only in the menus, never during a race)
+    if (any) if (HMODULE ttl = GetModuleHandleW(L"mxb_tracktalk.dlo")) if (auto rl = (void (*)())(void*)GetProcAddress(ttl, "TrackTalk_Reload")) rl();
+    if (restart) { SetEnvironmentVariableW(L"MXBUI_RESTART_NOTE", !(tt && ttRestart) ? L"MXB-UI was updated." : present ? L"MXB TrackTalk was updated." : L"MXB TrackTalk was installed."); SetEnvironmentVariableW(L"MXBUI_RESTART_ACK", nullptr); }
+}
+static bool Install(const std::string& json, const std::string& sig, std::string& err) {
+    std::string v = upd::JsonStr(json, "version"), file = upd::JsonStr(json, "file"), sha = upd::JsonStr(json, "sha256");
+    long long size = upd::JsonNum(json, "size");
+    if (upd::VersionKey(v) < 0 || !SafeName(file) || sha.size() != 64 || size <= 0 || size > (64ll << 20)) { err = "update description incomplete"; return false; }
+    Set(Downloading);
+    std::vector<unsigned char> zip;
+    if (!HttpGet(Sibling(UpdateUrl(), file), zip, (size_t)size + 1, true, err)) return false;
+    unsigned char h[32];
+    if ((long long)zip.size() != size || !upd::Sha256(zip.data(), zip.size(), h) || upd::Hex(h, 32) != sha) { err = "download damaged (checksum)"; return false; }
+    Set(Installing);
+    std::wstring vers = g_dataDir + L"versions\\", tmp = vers + L".tmp-" + U2W(v) + L"\\", fin = vers + U2W(v) + L"\\";
+    CreateDirectoryW(vers.c_str(), nullptr);
+    RemoveTree(tmp); CreateDirectoryW(tmp.c_str(), nullptr);
+    std::wstring zipPath = vers + L".download-" + U2W(v) + L".zip";
+    if (!WriteBytes(zipPath, zip.data(), zip.size())) { err = "cannot write to " + W2U(vers); return false; }
+    bool ok = Extract(zipPath, tmp, err);
+    DeleteFileW(zipPath.c_str());
+    ok = ok && WriteBytes(tmp + L"update.json", json.data(), json.size()) && WriteBytes(tmp + L"update.json.sig", sig.data(), sig.size());
+    std::string why;
+    if (ok && !upd::CheckVersionFolder(tmp, v, &why)) { ok = false; err = "update check failed: " + why; }
+    if (ok && GetFileAttributesW((tmp + L"web\\index.html").c_str()) == INVALID_FILE_ATTRIBUTES) { ok = false; err = "update incomplete (web)"; }
+    if (ok) {   // an older copy of the same version (e.g. damaged) makes room
+        if (GetFileAttributesW(fin.c_str()) != INVALID_FILE_ATTRIBUTES && fin != g_coreDir) RemoveTree(fin);
+        if (fin == g_coreDir) { ok = false; err = "this version is already running"; }
+        else if (!MoveFileW(tmp.substr(0, tmp.size() - 1).c_str(), fin.substr(0, fin.size() - 1).c_str())) { ok = false; err = "could not move the update into place"; }
+    }
+    if (!ok) { RemoveTree(tmp); return false; }
+    if (!WriteBytes(vers + L"active.txt", v.data(), v.size())) { err = "could not activate the update"; return false; }
+    InstallOwnPlugins(fin);   // (MXB TrackTalk: into the game's plugins folder - the core's update itself is complete already)
+    {   // older updates: only the new one and the running one stay (the running one goes at the next install)
+        WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((vers + L"*").c_str(), &fd);
+        if (h != INVALID_HANDLE_VALUE) {
+            do {
+                std::wstring n = fd.cFileName;
+                if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || n == L"." || n == L"..") continue;
+                std::wstring d = vers + n + L"\\";
+                if (d != fin && d != g_coreDir) RemoveTree(d);
+            } while (FindNextFileW(h, &fd));
+            FindClose(h);
+        }
+    }
+    Lock l; readyDir = fin;
+    return true;
+}
+static DWORD WINAPI Work(LPVOID p) {
+    bool install = p != nullptr;
+    std::string json, sig, err;
+    if (install) { Lock l; json = offerJson; sig = offerSig; }
+    if (!install || json.empty()) {
+        Set(Checking);
+        bool fetched = Fetch(json, sig, err);
+        { SYSTEMTIME t; GetLocalTime(&t); char hm[8]; snprintf(hm, sizeof hm, "%02u:%02u", t.wHour, t.wMinute); Lock l; lastCheck = GetTickCount64(); checkedAt = hm; }
+        if (!fetched) { Set(Failed, err); return 0; }
+    }
+    std::string v = upd::JsonStr(json, "version");
+    { Lock l; offerVersion = v; offerNotes = upd::JsonStr(json, "notes"); offerJson = json; offerSig = sig; }
+    if (upd::VersionKey(v) <= upd::VersionKey(MXBUI_VERSION)) { Set(None); return 0; }
+    long long minLoader = upd::JsonNum(json, "min_loader");
+    if (minLoader > (g_hostp ? g_hostp->loaderVersion : 0)) { Set(NeedsInstaller); return 0; }
+    if (!install) { Set(Available); return 0; }
+    if (!Install(json, sig, err)) { Set(Failed, err); return 0; }
+    Set(Ready);
+    return 0;
+}
+static bool Busy() { return worker && WaitForSingleObject(worker, 0) == WAIT_TIMEOUT; }
+static void Run(bool install) {
+    if (Busy()) return;
+    if (worker) { CloseHandle(worker); worker = nullptr; }
+    cancel = 0;
+    worker = CreateThread(nullptr, 0, Work, install ? (LPVOID)1 : nullptr, 0, nullptr);
+}
+
+// The data folders' new names ("the plugin should keep mxb_htmlui_data from now on - when it is updated it should
+// rename / copy the folder itself"): mxb-ui_data -> mxb_htmlui_data, tracktalk_data -> mxb_tracktalk_data.
+//   1. (this start) the new MXB-UI folder is a copy of the old one - the running loader (version 4) still uses the old one;
+//   2. (next start) the new loader (5, came with the update) takes the new folder: the old one is removed;
+//   TrackTalk's new folder comes with the update; its old one goes once no loaded TrackTalk uses it (its WebView2Loader.dll).
+// A folder in use (a DLL of it loaded in the game) stays until the next start; without write access nothing changes (it keeps working).
+static bool InUse(const std::wstring& dir) { return GetModuleHandleW((dir + L"\\WebView2Loader.dll").c_str()) != nullptr; }
+static bool RemoveOld(const std::wstring& plug, const wchar_t* name) {   // only plugins\<name> itself, never through a reparse point
+    const std::wstring dir = plug + L"\\" + name;
+    const DWORD a = GetFileAttributesW(dir.c_str());
+    if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY) || (a & FILE_ATTRIBUTE_REPARSE_POINT) || InUse(dir)) return false;
+    struct D { static bool Del(const std::wstring& d, int depth) {
+        if (depth > 12) return false;
+        bool ok = true; WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((d + L"\\*").c_str(), &fd);
+        if (h != INVALID_HANDLE_VALUE) {
+            do {
+                std::wstring n = fd.cFileName; if (n == L"." || n == L"..") continue;
+                const std::wstring p = d + L"\\" + n;
+                if (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) { ok = RemoveDirectoryW(p.c_str()) || DeleteFileW(p.c_str()) ? ok : false; continue; }   // (the link only)
+                if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ok = Del(p, depth + 1) && ok;
+                else { SetFileAttributesW(p.c_str(), FILE_ATTRIBUTE_NORMAL); ok = DeleteFileW(p.c_str()) && ok; }
+            } while (FindNextFileW(h, &fd));
+            FindClose(h);
+        }
+        return RemoveDirectoryW(d.c_str()) && ok;
+    } };
+    const bool ok = D::Del(dir, 0);
+    Log("update: old folder %ls %s", name, ok ? "removed (new name in use)" : "could not be removed completely (tried again at the next start)");
+    return ok;
+}
+static void MigrateFolders() {
+    if (g_pluginDir.empty()) return;
+    std::wstring plug = g_pluginDir; if (plug.back() == L'\\' || plug.back() == L'/') plug.pop_back();
+    const DWORD pa = GetFileAttributesW(plug.c_str());
+    if (pa == INVALID_FILE_ATTRIBUTES || (pa & FILE_ATTRIBUTE_REPARSE_POINT)) return;
+    auto has = [&](const wchar_t* rel) { return GetFileAttributesW((plug + L"\\" + rel).c_str()) != INVALID_FILE_ATTRIBUTES; };
+    // MXB-UI: copy the old folder under the new name (once)
+    if (has(L"mxb-ui_data\\mxbui_core.dll") && !has(L"mxb_htmlui_data\\mxbui_core.dll")) {
+        const bool ok = CopyTree(plug + L"\\mxb-ui_data", plug + L"\\mxb_htmlui_data", 0);
+        Log("update: MXB-UI's folder %s under the new name mxb_htmlui_data (the old one stays until the next start)", ok ? "copied" : "could NOT be copied completely");
+        if (ok) { SetEnvironmentVariableW(L"MXBUI_RESTART_NOTE", L"MXB-UI was updated."); SetEnvironmentVariableW(L"MXBUI_RESTART_ACK", nullptr); }
+    }
+    // the old ones go once the new ones are in use: MXB-UI's when a loader 5+ runs from the new folder; TrackTalk's when its new one is complete
+    const std::wstring inst = g_assetDir;   // (the loader's installation folder)
+    if (has(L"mxb-ui_data") && has(L"mxb_htmlui_data\\mxbui_core.dll") && inst.find(L"mxb_htmlui_data") != std::wstring::npos) RemoveOld(plug, L"mxb-ui_data");
+    if (has(L"tracktalk_data") && has(L"mxb_tracktalk_data\\web\\voice.js") && has(L"mxb_tracktalk.dlo")) RemoveOld(plug, L"tracktalk_data");
+}
+
+// --- page
+static void Post() {
+    std::string s, v, n, e, at; int pr; std::string mode = Mode();
+    { Lock l; s = kStateName[state]; v = offerVersion; n = offerNotes; e = error; pr = progress; at = checkedAt; changed = false; }
+    auto js = [](const std::string& t) { std::string o = "\""; for (unsigned char c : t) { if (c == '"' || c == '\\') { o += '\\'; o += (char)c; } else if (c == '\n') o += "\\n"; else if (c >= 0x20) o += (char)c; } return o + "\""; };
+    // "Later" holds until the game ends - kept in the process environment, so it survives a reload of the core
+    wchar_t later[32] = L""; GetEnvironmentVariableW(L"MXBUI_UPDATE_LATER", later, 32);
+    // the question (pop-up in the main menu) for every offered version the player has not put off ("Later", until the
+    // game ends) or skipped - whichever check found it (it should always come as a pop-up)
+    bool prompt = s == "available" && v != Skipped() && v != W2U(later);
+    std::string m = "{\"type\":\"update\",\"state\":" + js(s) + ",\"current\":" + js(MXBUI_VERSION) + ",\"version\":" + js(v) +
+                    ",\"notes\":" + js(n) + ",\"error\":" + js(e) + ",\"progress\":" + std::to_string(pr) + ",\"mode\":" + js(mode) + ",\"interval\":" + std::to_string(IntervalMin()) + ",\"channel\":" + js(Channel()) +
+                    ",\"checked\":" + js(at) + ",\"silent\":" + (silent ? "true" : "false") + ",\"prompt\":" + (prompt ? "true" : "false") + "}";
+    PostJs(U2W(m).c_str());
+}
+static void FromPage(const std::string& s) {   // "update\t<check|install|later|skip|mode|channel>\t[value]"
+    std::string a = s.substr(7), val; size_t t = a.find('\t'); if (t != std::string::npos) { val = a.substr(t + 1); a.resize(t); }
+    std::string offerVersion; { Lock l; offerVersion = update::offerVersion; }   // the worker thread may write it meanwhile
+    if (a == "check") { silent = false; Run(false); Log("update: check requested"); }
+    else if (a == "install") { silent = false; Log("update: install %s requested", offerVersion.c_str()); Run(true); }
+    else if (a == "later") SetEnvironmentVariableW(L"MXBUI_UPDATE_LATER", U2W(offerVersion).c_str());
+    else if (a == "skip") { WriteUserSetting(L"update_skip", U2W(offerVersion).c_str()); Log("update: %s skipped", offerVersion.c_str()); }
+    else if (a == "mode") {   // "off", "30" or "1" (minutes between the checks during play)
+        WriteUserSetting(L"update_check", val == "off" ? L"off" : L"start");
+        if (val == "1" || val == "30") WriteUserSetting(L"update_interval", U2W(val).c_str());
+        Post();
+    }
+    else if (a == "channel") {   // "stable" or "preview": check again on the new channel (an offer from the old one no longer counts)
+        if (Busy()) { Post(); return; }
+        WriteUserSetting(L"update_channel", val == "preview" ? L"preview" : L"stable");
+        { Lock l; offerVersion.clear(); offerNotes.clear(); offerJson.clear(); offerSig.clear(); }
+        Log("update: channel %s", Channel().c_str());
+        silent = false; Run(false);
+    }
+    else if (a == "state") Post();
+    else if (a == "open") {   // the Menus page was opened: check again if the last check is more than 5 minutes old
+        ULONGLONG last; State st; { Lock l; last = lastCheck; st = state; }
+        if (Mode() == "start" && g_lastPage.rfind("home/", 0) == 0 && !Busy() && st != Available && st != Downloading && st != Installing && st != Ready &&
+            GetTickCount64() - last > 5 * 60 * 1000ULL) { silent = false; Run(false); Log("update: check (Menus page opened)"); }
+        else Post();
+    }
+}
+}   // namespace update
+
+static void UpdateStart() {
+    if (!update::csInit) { InitializeCriticalSection(&update::cs); update::csInit = true; }
+    {   // the running version's own plugins (an update installed by an older core did not copy them): versions\<active>\plugins
+        std::string act; HANDLE f = CreateFileW((g_dataDir + L"versions\\active.txt").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+        if (f != INVALID_HANDLE_VALUE) { char b[64] = {}; DWORD got = 0; ReadFile(f, b, sizeof b - 1, &got, nullptr); CloseHandle(f); act.assign(b, got); }
+        while (!act.empty() && (act.back() == '\n' || act.back() == '\r' || act.back() == ' ')) act.pop_back();
+        if (act == MXBUI_VERSION) update::InstallOwnPlugins(g_dataDir + L"versions\\" + U2W(act) + L"\\");
+    }
+    update::MigrateFolders();
+    if (g_cfg.updateUrl.empty()) { Log("update: no update_url - checks off"); return; }
+    if (update::Mode() == "start") { update::silent = true; update::Run(false); }
+}
+static void UpdateStop() {
+    if (!update::csInit) return;
+    update::cancel = 1;
+    if (update::worker) { WaitForSingleObject(update::worker, 15000); CloseHandle(update::worker); update::worker = nullptr; }
+}
+static void UpdateFromPage(const std::string& s) { if (update::csInit) update::FromPage(s); }
+// the restart notice (see InstallOwnPlugins): in the main menu until the player presses OK
+static void RestartNotice(bool force) {
+    static bool sent = false; if (force) sent = false;
+    wchar_t note[256] = L"", ack[8] = L"";
+    if (sent || !GetEnvironmentVariableW(L"MXBUI_RESTART_NOTE", note, 256) || GetEnvironmentVariableW(L"MXBUI_RESTART_ACK", ack, 8)) return;
+    if (!g_pageReady || g_lastPage != "home/main_menu") return;
+    std::string n = W2U(note), j = "{\"type\":\"notice\",\"id\":\"restart\",\"title\":\"Restart MX Bikes\",\"lines\":[\"";
+    for (unsigned char c : n) { if (c == '"' || c == '\\') j += '\\'; if (c >= 0x20) j += (char)c; }
+    j += "\",\"Game plugins are loaded only when MX Bikes starts - restart the game to use it.\"]}";
+    PostJs(U2W(j).c_str()); sent = true;
+    Log("update: restart notice shown (%s)", n.c_str());
+}
+static void UpdatePageReady() { if (update::csInit) update::Post(); RestartNotice(true); }
+// every frame (game thread): state to the page, and once installed: reload - not while riding
+static void UpdateFrame() {
+    if ((g_frame % 30) == 7) RestartNotice(false);
+    if (!update::csInit) return;
+    bool ch, ready; std::wstring dir; std::string err; update::State st;
+    { update::Lock l; ch = update::changed; st = update::state; ready = st == update::Ready; dir = update::readyDir; err = update::error; }
+    if (ch) {
+        { update::Lock l; update::changed = false; }
+        if (g_pageReady) update::Post();
+        if (st == update::Failed) Log("update: %s", err.c_str());
+        else if (st == update::Available) Log("update: %s available", update::offerVersion.c_str());
+        else if (st == update::None) Log("update: up to date (%s)", MXBUI_VERSION);
+    }
+    {   // during play: check again every 10 minutes (only in the menus); a new version then asks in the menus like at start
+        static ULONGLONG nextLook = 0;
+        const ULONGLONG now = GetTickCount64();
+        if (now >= nextLook) {
+            nextLook = now + 15 * 1000;   // look every 15 s whether a check is due (Mode() reads the settings file)
+            ULONGLONG last; { update::Lock l; last = update::lastCheck; }
+            const bool idle = st == update::None || st == update::Failed || st == update::Idle;
+            // only in the menus (home/*: main menu, server browser, settings ...) - never on a track, in the pit box or on
+            // a server, so nothing pops up while playing
+            const ULONGLONG every = (ULONGLONG)update::IntervalMin() * 60 * 1000;
+            if (last && now - last > every && idle && !update::Busy() && g_lastPage.rfind("home/", 0) == 0 && update::Mode() == "start") {
+                update::silent = true; update::Run(false); Log("update: periodic check");
+            }
+        }
+        // back in the main menu from a track / server: check if the last check is older than 10 minutes
+        static std::string prevPage;
+        if (g_lastPage != prevPage) {
+            const bool back = g_lastPage == "home/main_menu" && !prevPage.empty() && prevPage.rfind("home/", 0) != 0 && prevPage != "splash";
+            prevPage = g_lastPage;
+            ULONGLONG last; { update::Lock l; last = update::lastCheck; }
+            const bool idle = st == update::None || st == update::Failed || st == update::Idle;
+            if (back && last && now - last > (ULONGLONG)(update::IntervalMin() == 1 ? 1 : 10) * 60 * 1000 && idle && !update::Busy() && update::Mode() == "start") {
+                update::silent = true; update::Run(false); Log("update: check (back in the main menu)");
+            }
+        }
+    }
+    if (ready && !update::reloadAsked && !RidePage(g_lastPage) && g_hostp) {
+        update::reloadAsked = true;
+        Log("update: installed in %s - reloading", W2U(dir).c_str());
+        g_hostp->RequestReload(dir.c_str());
+    }
+}
+
+// An update has its own web\ folder: the game's graphics (converted per installation) and themes the player added to
+// the installation are copied in (missing ones, or newer theme files).
+static void CopyTree(const std::wstring& src, const std::wstring& dst, bool onlyMissing) {
+    CreateDirectoryW(dst.c_str(), nullptr);
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((src + L"*").c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        std::wstring n = fd.cFileName; if (n == L"." || n == L"..") continue;
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue;
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { CopyTree(src + n + L"\\", dst + n + L"\\", onlyMissing); continue; }
+        std::wstring d = dst + n;
+        WIN32_FILE_ATTRIBUTE_DATA a;
+        bool have = GetFileAttributesExW(d.c_str(), GetFileExInfoStandard, &a) != FALSE;
+        if (have && (onlyMissing || CompareFileTime(&a.ftLastWriteTime, &fd.ftLastWriteTime) >= 0)) continue;
+        CopyFileW((src + n).c_str(), d.c_str(), FALSE);
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+}
+static void SyncFromInstall() {
+    std::wstring from = g_assetDir + L"web\\";
+    if (GetFileAttributesW((from + L"img").c_str()) != INVALID_FILE_ATTRIBUTES) CopyTree(from + L"img\\", g_webDir + L"img\\", false);
+    // themes: the ones the update brings stay as they are; the player's own (not in the update) are copied
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((from + L"themes\\*").c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    int n = 0;
+    do {
+        std::wstring t = fd.cFileName;
+        if (t == L"." || t == L".." || !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
+        std::wstring dst = g_webDir + L"themes\\" + t + L"\\";
+        std::wstring mark = dst + L".from-installation";
+        bool own = GetFileAttributesW(dst.c_str()) == INVALID_FILE_ATTRIBUTES || GetFileAttributesW(mark.c_str()) != INVALID_FILE_ATTRIBUTES;
+        if (!own) continue;
+        CopyTree(from + L"themes\\" + t + L"\\", dst, false);
+        FILE* f = _wfopen(mark.c_str(), L"wb"); if (f) fclose(f);
+        n++;
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+    Log("update folder: game graphics and %d theme(s) of the installation taken over", n);
+}

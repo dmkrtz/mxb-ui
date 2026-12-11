@@ -1,0 +1,33 @@
+# MXB-UI repository: sources, documentation, scripts - nothing generated, recorded or secret
+# build output, test recordings, analysis material, game assets (PiBoSo), other people's code
+/dist/
+/test/live/
+/test/screens/
+/test/sim-out/
+/test/pkg-*/
+/test/docs-only-plugin/
+/test/*.exe
+/test/*.png
+/test/state-*.json
+/analysis/
+/screenshots/
+/web/img/
+/thirdparty/mxbmrp3/
+/third_party/dl/
+/third_party/webview2-extract/
+/tools/.venv-fonts/
+/tools/.font-cache/
+/tools/_backup/
+/tools/*.exe
+__pycache__/
+*.pyc
+*.bak
+*.dlo
+*.old
+*.log
+# never: secrets
+.env
+*.key
+mxbmods_key.h
+# machine-specific paths (tools\LocalSettings.ps1)
+/local.settings.json

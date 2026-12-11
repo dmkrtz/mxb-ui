@@ -1,0 +1,9 @@
+// MXB-UI version (x.y.z). Build-Package and the update description read it from here.
+#pragma once
+#define MXBUI_VERSION "1.0.0"
+// Loader version: raised only when mxb_htmlui.dlo itself changes (it cannot update itself in Program Files);
+// an update that needs a newer loader says so in update.json ("min_loader") and is then offered as a full download.
+#define MXBUI_LOADER_VERSION 5   // (5: the data folder mxb_htmlui_data, mxb-ui_data as fallback)
+// the oldest loader this core still runs with (update.json "min_loader"): loader 4 works - the update brings loader 5 along
+// (plugins\mxb_htmlui.dlo, copied by the core - src\update.h InstallOwnPlugins)
+#define MXBUI_MIN_LOADER 4

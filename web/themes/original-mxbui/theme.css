@@ -1,0 +1,58 @@
+/* =================================================================================================
+ * Theme "original-mxbui" - MXB-UI's own theme: the original look in CSS (base: original-html) plus every
+ * improvement and widget of MXB-UI. Everything here is an intentional deviation from the original; "original" and
+ * "original-html" stay 1:1. Layout changes (e.g. the settings with a vertical tab list) are templates in dialogs/.
+ *   - Stepped sliders (e.g. antialiasing, texture size): fields instead of a small knob, separators, click selects the field
+ *   - Sliders: dark track, light knob with a gap, continuous knobs at least 30 wide, hover
+ *   - Scrollbars: knob as long as the visible portion (min. 50), with a gap, hover; square track
+ *   - Dropdown list with shadow
+ *   - Slider values can be typed: click the value next to a slider (e.g. "50%"), type a number, Enter (arrows up/down: one step)
+ *   - 16:9: wider name column in the server browser (dialogs/, from tools/fixes-original-improved.json)
+ * Custom themes can build on this: theme.json {"extends": "original-mxbui"} + @import of this file (like "dark").
+ * ================================================================================================= */
+@import url("../original-html/theme.css");
+
+/* ---- Slider ---- */
+:root {                                                                /* colors via the sprite variables - custom themes can override them */
+  --sprite-slider: #505050;       --round-slider: calc(3 * var(--u));     /* dark track */
+  --sprite-slider_box: #f0f0f0;   --round-slider_box: calc(3 * var(--u)); /* light knob */
+}
+.w-slider { --slider-steps: fields; }                                  /* switch for widgets.js: fields instead of knob */
+.w-slider .knob { --gap: calc(3 * var(--u)); }
+.w-slider:not(.vertical):not(.stepped) .knob { min-width: calc(30 * var(--u)); }
+.w-slider.vertical:not(.stepped) .knob { min-height: calc(30 * var(--u)); }
+.w-slider:not(.off) .knob:hover { filter: brightness(1.15); }
+.w-slider .ticks { display: block; }
+.w-slider .ticks i { background: rgba(0, 0, 0, .55); }
+
+/* ---- Scrollbars (lists) ---- */
+.w-list .scrollbar { --scroll-knob: proportional; }                    /* switch for widgets.js */
+.w-list .scrollbar .track { border-radius: 0; }
+.w-list .scrollbar .knob { --gap: calc(3 * var(--u)); min-height: calc(50 * var(--u)); }
+.w-list .scrollbar .knob:hover, .w-list .scrollbar.drag .knob { filter: brightness(1.3); }
+
+/* ---- Slider value input: the text showing a slider's value is an input field (two-way with the slider) ---- */
+.w-slider { --slider-input: value; }                                   /* switch for widgets.js ("value" = on) */
+/* typeable values look like the game's value fields (same light gray as the dropdown fields next to them) */
+.w-text.value-input { cursor: text; background: var(--value-field, rgb(220, 220, 220)); }
+.w-text.value-input:hover { background: var(--value-field-hover, rgb(236, 236, 236)); }
+:root { --value-font: var(--ui-font, Arial, sans-serif); }            /* font of the value field (number and unit) */
+.w-text .value-edit {
+  padding: 0 calc(5 * var(--u)); border-radius: calc(3 * var(--u));
+  background: #f0f0f0; color: #202020; box-shadow: inset 0 0 0 calc(2 * var(--u)) #b42d2d;
+  font-family: var(--value-font); font-weight: 700; font-style: italic; font-size: calc(var(--hpx) * .78);
+}
+.w-text .value-edit .unit, .w-text .value-edit .pre { opacity: .75; }   /* fixed parts: visible, but clearly not typed */
+
+/* ---- Dropdown list ---- */
+.drop { box-shadow: 0 .3em .8em rgba(0, 0, 0, .5); }
+
+/* Better chat (module, betterchat.js): the modern chat - messages with their own background, position and shape (page "Chat") */
+:root { --bc-design: modern; }
+
+/* ---- Mouse pointer and menu sounds: MXB-UI's own (the modern pointer and sounds of the old UI) ---- */
+:root {
+  --pointer-image: var(--mx-pointer-modern); --pointer-image-shadow: none;   /* (the shadow is part of the picture) */
+  --pointer-image-w: calc(15 * var(--u)); --pointer-image-h: calc(22.5 * var(--u));
+  --ui-sounds: modern;                                                        /* short, soft sounds (web/sound.js) instead of the game's samples */
+}

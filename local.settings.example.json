@@ -1,0 +1,7 @@
+{
+  "_comment": "Copy to local.settings.json (not in git) and fill in what this machine has. Each value can also be set as MXBUI_<NAME>.",
+  "gxx": "C:\\path\\to\\mingw64\\bin\\g++.exe",
+  "node": "C:\\path\\to\\node.exe",
+  "siteRoot": "C:\\path\\to\\webroot\\mxb-ui",
+  "secrets": "C:\\path\\to\\secrets"
+}

@@ -1,0 +1,13 @@
+﻿/* Example theme "example-variants": looks like the original, but with a different arrangement of the inner parts.
+ * The changes are only attributes in dialogs/*.html (arrows, opener, box, scrollbar, align). */
+@import url("../original/theme.css");
+
+/* Examples of custom elements (dialogs/main_menu.html, idd_testing_setup.html):
+ * icon in a game button, custom tile with a game action (mx-act), live value (mx-text) */
+.w-button .mx-content { justify-content: flex-end; padding-right: calc(10 * var(--u)); }   /* right-aligned like the original texts */
+.w-button .icon { height: 80%; width: auto; aspect-ratio: 1; color: var(--text, var(--text1)); }   /* color = button text color (normal/hover) */
+.quick-tile { display: flex; align-items: center; justify-content: center; border-radius: calc(8 * var(--u));
+  background: #c0392b; color: #fff; font: 700 calc(22 * var(--u)) "Segoe UI", Arial, sans-serif; }
+.quick-tile:hover { background: #e04634; }
+.quick-tile[data-mx-state="off"] { opacity: .4; }
+.live-heading { color: #fff; font: 700 calc(22 * var(--u)) "Segoe UI", Arial, sans-serif; text-shadow: 0 1px 3px #000; }
