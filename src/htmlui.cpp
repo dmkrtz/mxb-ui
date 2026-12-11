@@ -514,6 +514,7 @@ bad:
 static void RaceEntries(std::vector<std::pair<int, std::string>>& out);
 #include "betterchat.h"
 #include "racedata.h"
+#include "gameassets.h"   // the game's graphics, fonts and texts for the pages: made from the player's ui.pkz
 #include "reportshot.h"   // "Report a problem": the screenshot of the game (option)
 #include "report.h"   // "Report a problem" (Alt+Shift+F)
 #include "crash.h"    // crash reports: where it crashed (when MXB-UI / TrackTalk took part) -> a report at the next start
@@ -3531,6 +3532,11 @@ __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
         std::wstring cl = GetCommandLineW();
         for (auto& ch : cl) ch = towlower(ch);
         if (cl.find(L"-dedicated") != std::wstring::npos) { Log("Dedicated server detected -> plugin stays passive"); return 1; }
+    }
+    {   // the game's own graphics are not shipped: made once from this game's ui.pkz (again when it changes)
+        std::wstring game = g_pluginDir; while (!game.empty() && (game.back() == L'\\' || game.back() == L'/')) game.pop_back();
+        const size_t cut = game.find_last_of(L"\\/");
+        if (cut != std::wstring::npos) gameassets::Ensure(game.substr(0, cut + 1), g_assetDir + L"web\\img\\");
     }
     if (g_coreDir != g_assetDir) SyncFromInstall();   // an update: game graphics and the player's own themes
     crash::Install(g_dataDir, MXBUI_VERSION);   // (also after a reload: the previous core took its filter away at its stop)

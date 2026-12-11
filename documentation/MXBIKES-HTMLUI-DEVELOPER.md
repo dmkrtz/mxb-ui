@@ -605,7 +605,7 @@ Important when building your own:
 | `i18n.js` | language texts (`MXB.t`) |
 | `base.css` | mechanics (position, mouse behavior) – no colors |
 | `themes\<name>\` | look and structure (see section 9) |
-| `img\ui\`, `img\fonts\` | game graphics/fonts, converted from `ui.pkz` (property of PiBoSo); not in the repository build (`build.ps1` removes `web\img`): `Deploy.ps1` converts them per game folder (`tools\Convert-MxbUiAssets.ps1`, vector fonts via `tools\fnt2otf.py`), the download package ships them, `Install-HtmlUi.ps1 -FromGame` converts them again from the player's game |
+| `img\ui\`, `img\fonts\` | game graphics/fonts, converted from `ui.pkz` (property of PiBoSo); not in the repository, the build or the download: the plugin makes them at its first start from the player's `ui.pkz` (`src\gameassets.h`: PNGs, font atlases + metrics, traced vector fonts, `strings-<language>.json`; made again when `ui.pkz` or a loose `ui\*.str` changes - `img\source.txt`). `tools\Convert-MxbUiAssets.ps1` / `tools\fnt2otf.py` are the older offline tools (same output) |
 
 Sequence in `widgets.js` (`renderDialog`): load template `themes/<theme>/dialogs/<dialog>.html` (if missing: `original`) ->
 for each item look for the placeholder `<mx-TYPE item="NAME">` -> insert the widget -> `applyTemplate()` lays the
