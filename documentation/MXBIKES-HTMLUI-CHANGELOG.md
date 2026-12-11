@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.11 - 2026-12-11
+- The game's own questions (Exit?, errors) lie over MXB-UI's widgets too: the MXB-Mods widget and the Scene button were not dimmed under them.
+
 ### 1.0.10 - 2026-12-11
 - Install now: a window over everything (Installing the update - downloading x % - with a turning ring) until MXB-UI has restarted; nothing can be clicked meanwhile. A failed update says why.
 - Joining a server that hangs on Syncing... (e.g. after Alt+F4 the server still had you): after a few seconds a Retry button - it cancels, finds the same server in the list again and joins (or spectates) like before.

@@ -221,7 +221,12 @@
     var webOpen = !!(window.MXBModsWeb && window.MXBModsWeb.isOpen());
     document.body.classList.toggle("mx-browser", webOpen);
     if (webOpen) { generic = []; own = window.MXBModsWeb.dialogs(); }
-    window.MXBGeneric.render(generic.concat(own), document.getElementById("generic"), CTX);
+    // the stacking: a question of the GAME (Exit?, errors - the dialogs under it are "blocked") lies over our widgets (MXB-Mods,
+    // Scene button) too; our own popups stay on top of everything
+    var lastBlocked = -1; generic.forEach(function (d, i) { if (d.blocked) lastBlocked = i; });
+    var ownTop = own.filter(function (d) { return d.popup || d.modal; }), ownRest = own.filter(function (d) { return !(d.popup || d.modal); });
+    var stack = lastBlocked < 0 ? generic.concat(ownRest, ownTop) : generic.slice(0, lastBlocked + 1).concat(ownRest, generic.slice(lastBlocked + 1), ownTop);
+    window.MXBGeneric.render(stack, document.getElementById("generic"), CTX);
     if (window.MXBModsWeb) window.MXBModsWeb.place();   // (its area to the plugin)
     // a focused input field that is gone / hidden now (the game hides its chat box after Enter) sends no blur: give the keyboard back to the game
     var fa = document.activeElement;
