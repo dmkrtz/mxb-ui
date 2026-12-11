@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.36 - 2026-12-11
+- Security: the local Spotify sign-in page (127.0.0.1:8765) takes only the answer to a sign-in MXB-UI started, and shows no text from the address unescaped - a web page in your browser could put its own text (and script) into that page.
+
 ### 1.0.35 - 2026-12-11
 - MXB TrackTalk 1.0.9: on a server in your own network it is connected before you reach the pits (about 11 s after Join instead of 33 s) - it waits at most 10 s for a public address, then finds the room by the server name. "No microphone" is logged once instead of ten times a second.
 

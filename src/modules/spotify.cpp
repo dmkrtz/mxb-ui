@@ -251,7 +251,17 @@ bool login() {
 
 // The browser comes back with ?code=&state= : exchanged for tokens. Returns a page for the browser.
 std::string callback(const std::string& code, const std::string& state, const std::string& error) {
-    auto page = [](const char* title, const std::string& text) {
+    // (the text is HTML-escaped: it can come from the address the browser was sent to - never markup from outside)
+    auto esc = [](const std::string& s) {
+        std::string o;
+        for (char ch : s) {
+            if (ch == '<') o += "&lt;"; else if (ch == '>') o += "&gt;"; else if (ch == '&') o += "&amp;";
+            else if (ch == '"') o += "&quot;"; else if (ch == 0x27) o += "&#39;"; else o += ch;
+        }
+        return o;
+    };
+    auto page = [esc](const char* title, const std::string& raw) {
+        const std::string text = esc(raw.size() > 200 ? raw.substr(0, 200) : raw);
         return std::string("<!doctype html><html><head><meta charset=\"utf-8\"><title>MXB-UI</title></head>"
                            "<body style=\"font-family:Segoe UI,sans-serif;background:#111318;color:#f2f3f5;display:grid;place-items:center;height:100vh;margin:0\">"
                            "<div style=\"text-align:center\"><h2>") + title + "</h2><p style=\"color:#aaa\">" + text + "</p></div></body></html>";
@@ -259,8 +269,9 @@ std::string callback(const std::string& code, const std::string& state, const st
     std::string verifier, client, redirect;
     {
         std::lock_guard<std::mutex> lk(g_mx);
-        if (!error.empty()) { g_error = error; return page("Spotify: not connected", error); }
-        if (state.empty() || state != g_state) return page("Spotify: not connected", "The sign-in did not come from MXB-UI (state).");
+        // only the answer to a sign-in MXB-UI started (its state) counts - also an error: any web page could call this address
+        if (g_state.empty() || state.empty() || state != g_state) return page("Spotify: not connected", "The sign-in did not come from MXB-UI (state).");
+        if (!error.empty()) { g_error = error.substr(0, 100); g_state.clear(); return page("Spotify: not connected", error); }
         verifier = g_verifier; client = g_clientId; redirect = g_redirect;
         g_state.clear();
     }
