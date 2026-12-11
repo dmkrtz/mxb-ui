@@ -1,4 +1,4 @@
-// MXB-UI "Report a problem": Ctrl+Shift+F everywhere (menus, track, pause menu), or the button on the MXB-UI
+// MXB-UI "Report a problem": Alt+Shift+F everywhere (menus, track, pause menu), or the button on the MXB-UI
 // settings page "Menus". The page (report.js) shows the categories, an optional text and "Show what is sent"; this part builds the
 // report and sends it to report_url (htmlui.ini; default: the report service, services/report-worker - it opens a GitHub issue).
 // Included by htmlui.cpp (uses its helpers: Log, PostJs, JsonStr, U2W, W2U, g_dataDir, g_lastPage, g_userIni, g_theme ...).

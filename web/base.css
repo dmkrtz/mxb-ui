@@ -748,3 +748,11 @@ body.ph-dark .g-dlg[data-name="idd_mxbui_pluginhud" i] .g-item.w-button.pk-has .
 body.mx-browser #mx-voicelist, body.mx-browser #mx-mods { display: none !important; }
 /* MXB-Mods widget, look 'like the main menu' (its panel is ID_DARKBOX): square like the menu's panel in every theme (dark rounded it) */
 .g-dlg[data-name="idd_mxbui_mods" i]:has(.g-item[data-item="ID_DARKBOX" i]) .w-dark, .g-dlg[data-name="idd_mxbui_mods" i]:has(.g-item[data-item="ID_DARKBOX" i]) .w-text.has-back { border-radius: 0 !important; }
+
+/* "Installing the update" (menus.js): a turning ring under the text - MXB-UI is busy, nothing to press */
+.g-dlg[data-name="idd_mxbui_updating" i] .g-item[data-item="mx_pop_line3" i]::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 26); height: calc(var(--u) * 26); margin: calc(var(--u) * -13) 0 0 calc(var(--u) * -13);
+  border-radius: 50%; border: calc(var(--u) * 3) solid rgba(128, 128, 128, .35); border-top-color: var(--dk-accent, var(--accent, #e8692a));
+  animation: mx-spin 0.9s linear infinite; box-sizing: border-box;
+}
+@keyframes mx-spin { to { transform: rotate(360deg); } }

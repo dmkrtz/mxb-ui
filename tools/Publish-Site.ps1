@@ -97,10 +97,11 @@ try {
 
 # ---- 4: the update channel (the ZIPs first, so no description points at a missing file; ZIPs no channel names are removed)
 $zips = @(); $descs = @()
-foreach ($n in 'update.json', 'update-preview.json') {
+foreach ($n in 'update.json', 'update-preview.json', 'tracktalk-update.json', 'tracktalk-update-preview.json') {
     $j = Join-Path $Downloads $n
+    if ($n -like 'tracktalk-*' -and -not (Test-Path -LiteralPath $j)) { continue }   # (MXB TrackTalk's own channel: once built)
     foreach ($f in $j, "$j.sig") { if (-not (Test-Path -LiteralPath $f)) { throw "missing $f (package\Build-Package.ps1)" } }
-    if (-not $Preview -or $n -eq 'update-preview.json') { $descs += $j, "$j.sig" }   # (a preview leaves Stable's description as it is)
+    if (-not $Preview -or $n -like '*update-preview.json') { $descs += $j, "$j.sig" }   # (a preview leaves Stable's description as it is)
     $file = [string](Get-Content -LiteralPath $j -Raw | ConvertFrom-Json).file
     if ($file -notmatch '^[A-Za-z0-9._-]+$') { throw "unexpected file name in $n" }
     $z = Join-Path $Downloads $file
@@ -117,7 +118,7 @@ foreach ($r in @($Repo) + $AlsoUpdates) {
     & $gh release upload updates --repo $r --clobber @descs
     if ($LASTEXITCODE -ne 0) { throw "upload of the update descriptions failed ($r)" }
     foreach ($a in @(& $gh release view updates --repo $r --json assets --jq '.assets[].name')) {
-        if ($a -like 'mxb-ui-update-*.zip' -and $keep -notcontains $a) { & $gh release delete-asset updates $a --repo $r --yes | Out-Null }
+        if (($a -like 'mxb-ui-update-*.zip' -or $a -like 'tracktalk-update-*.zip') -and $keep -notcontains $a) { & $gh release delete-asset updates $a --repo $r --yes | Out-Null }
     }
     "update channel ($(if ($Preview) { 'Preview only' } else { 'Stable + Preview' })): Stable $stableVer, Preview $previewVer - https://github.com/$r/releases/download/updates/ ($($keep -join ', '))"
 }

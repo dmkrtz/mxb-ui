@@ -155,7 +155,7 @@ In HTML mode:
 * `devtools=1` in the INI: right-click "Inspect" / F12. Test mode (`devtools=1` or `?selftest` in the url) in addition
   writes `state.json` (contains field contents – only for development) and `plugin-<id>.json` (each changed plugin
   description, section 13).
-* `report_url=` in the INI: where "Report a problem" (Ctrl+Shift+F, `src/report.h`, `web/report.js`) sends its JSON
+* `report_url=` in the INI: where "Report a problem" (Alt+Shift+F, `src/report.h`, `web/report.js`) sends its JSON
   (https only; default `https://reports.mxb-mods.com/`). Anonymized in the plugin before the preview and the
   sending: Windows user / computer / profile name, own Steam name, riders' names, Steam IDs, MX Bikes GUIDs, IP addresses
   (four numbers starting with 10+ or with a port - versions like `1.36.1.1` stay). Each report becomes an issue of the MXB-UI repository (label `report`).

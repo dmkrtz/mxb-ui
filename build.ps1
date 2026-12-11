@@ -75,7 +75,7 @@ $pvData = Join-Path $dist 'mxb_tracktalk_data'
 Remove-Item $pvData -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force (Join-Path $pvData 'web') | Out-Null
 $pvArgs = $common + @('-I', (Join-Path $root 'third_party\webview2\include'), '-I', (Join-Path $root 'src'), (Join-Path $root 'voice\src\tracktalk.cpp'),
-    '-o', (Join-Path $pvData 'tracktalk_core.dll'), '-lole32', '-lshell32', '-luuid', '-lpsapi', '-luser32', '-lwinhttp')
+    '-o', (Join-Path $pvData 'tracktalk_core.dll'), '-lole32', '-lshell32', '-luuid', '-lpsapi', '-luser32', '-lwinhttp', '-lbcrypt', '-lcrypt32')   # (bcrypt / crypt32: the own update's signature - voice\src\ttupdate.h)
 & $gxx @pvArgs
 if ($LASTEXITCODE -ne 0) { throw "Compiler error proximity voice ($LASTEXITCODE)" }
 $ttlArgs = $common + @((Join-Path $root 'voice\src\ttloader.cpp'), '-o', (Join-Path $dist 'mxb_tracktalk.dlo'), '-lshell32', '-lole32', '-luuid')

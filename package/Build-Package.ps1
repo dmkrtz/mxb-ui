@@ -99,7 +99,25 @@ if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
             # read by default). Promote an earlier preview later with tools\Promote-Stable.ps1.
             & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $uzip -Version $ver -Notes $Notes -MinLoader $minLoader -Name 'update-preview' | Select-Object -Last 1
             if ($Channel -eq 'stable') { & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $uzip -Version $ver -Notes $Notes -MinLoader $minLoader -Name 'update' | Select-Object -Last 1 }
-            "Channel: $Channel" 
+            "Channel: $Channel"
+            # MXB TrackTalk alone (players without MXB-UI): its own package and descriptions - its core updates itself from them
+            # (voice\src\ttupdate.h); with MXB-UI installed MXB-UI updates it (the package above)
+            if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
+                $ttVer = [regex]::Match((Get-Content -Raw (Join-Path $root 'voice\src\tracktalk.cpp')), '#define PV_VERSION "([0-9.]+)"').Groups[1].Value
+                $tstage = Join-Path $env:TEMP ('tracktalk-update-' + [guid]::NewGuid().ToString('N'))
+                New-Item -ItemType Directory -Force -Path $tstage | Out-Null
+                try {
+                    Copy-Item -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo') -Destination $tstage
+                    Copy-Item -LiteralPath (Join-Path $dist 'mxb_tracktalk_data') -Destination $tstage -Recurse
+                    $tzip = Join-Path $Out "tracktalk-update-$ttVer.zip"
+                    if (Test-Path -LiteralPath $tzip) { Remove-Item -LiteralPath $tzip }
+                    [IO.Compression.ZipFile]::CreateFromDirectory($tstage, $tzip, 'Optimal', $false)
+                    $ttNotes = "MXB TrackTalk $ttVer - see the MXB-UI changelog"
+                    & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $tzip -Version $ttVer -Notes $ttNotes -Name 'tracktalk-update-preview' -CoreEntry 'mxb_tracktalk_data/tracktalk_core.dll' | Select-Object -Last 1
+                    if ($Channel -eq 'stable') { & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $tzip -Version $ttVer -Notes $ttNotes -Name 'tracktalk-update' -CoreEntry 'mxb_tracktalk_data/tracktalk_core.dll' | Select-Object -Last 1 }
+                    Get-Item -LiteralPath $tzip | Select-Object Name, Length
+                } finally { Remove-Item -LiteralPath $tstage -Recurse -Force -ErrorAction SilentlyContinue }
+            }
             Get-Item -LiteralPath $uzip | Select-Object Name, Length
         } finally { Remove-Item -LiteralPath $ustage -Recurse -Force -ErrorAction SilentlyContinue }
     }

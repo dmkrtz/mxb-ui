@@ -1,0 +1,73 @@
+/* MXB-UI - "Retry" when joining a server hangs on "Syncing..." (connection_dialog). A rider who left with Alt+F4 is still on the
+ * server until he joins again - the server only then lets go of him, and the join that did it hangs on "Syncing..." for good.
+ * Retry does what the player did by hand: Cancel, the same server in the server browser's list again, Join (or Spectate).
+ *   MXBRetry.click(dlg, item, st)   app.js: every click (remembers the server when Join / Spectate is pressed)
+ *   MXBRetry.render(st)             app.js: after each render (the button, the steps of a retry)
+ *   MXBRetry.dialogs(st)            app.js: our button over the connection window
+ */
+(function (root) {
+  "use strict";
+  var send = function () {}, rerender = function () {};
+  var NAME = "idd_mxbui_retry", HANDLE = 0x7f00a00d, WAIT_MS = 6000, STEP_MS = 25000;
+  var server = null;      // {name, track, item: "id_join" | "ID_SPECTATE"} - the last server joined from the list
+  var syncSince = 0;      // since when "Syncing..." / "Waiting..." shows
+  var run = null;         // a retry in progress: {step, at, refreshed}
+  function vis(st, name) { return (st.dialogs || []).filter(function (d) { return d.visible && (d.name || "").toLowerCase() === name; })[0]; }
+  function item(d, name) { return d && (d.items || []).filter(function (i) { return (i.name || "").toLowerCase() === name; })[0]; }
+  function txt(c) { return c ? String(c.t || "").trim() : ""; }
+  function rowOf(list) { return list && list.rows && list.sel >= 0 ? list.rows.filter(function (r) { return r.i === list.sel; })[0] || list.rows[list.sel] : null; }
+  function lastState() { return root.MXB_STATE ? root.MXB_STATE() : null; }
+  function click(st, item0) {   // (remembered: the selected row of the list when Join / Spectate is pressed in the server browser)
+    if (!/^(id_join|id_spectate)$/i.test(item0)) return;
+    var w = vis(st, "idd_multi_world") || vis(st, "idd_multi_lan"), list = item(w, "id_sessionlist"), r = rowOf(list);
+    if (!r || !r.c) return;
+    server = { name: txt(r.c[0]), track: txt(r.c[1]), item: item0.toLowerCase() === "id_spectate" ? "ID_SPECTATE" : "id_join", tab: w.name };
+    send("log\tretry: remembered the server to join (" + server.item + ")");
+  }
+  function syncing(st) {
+    var c = vis(st, "connection_dialog") || vis(st, "idd_worldconnection"), m = item(c, "id_message");
+    return c && m && /sync|wait/i.test(String(m.text || "")) ? c : null;
+  }
+  function render(st) {
+    if (!st) return;
+    var c = syncing(st);
+    if (c) { if (!syncSince) syncSince = Date.now(); } else if (!run) syncSince = 0;
+    if (!run) return;
+    if (Date.now() - run.at > STEP_MS) { send("log\tretry: gave up at step " + run.step + " (the server was not found in the list)"); run = null; rerender(); return; }
+    if (run.step === 1) {   // back in the server browser: the same server in the list
+      var w = vis(st, (server.tab || "idd_multi_world").toLowerCase()) || vis(st, "idd_multi_world"), list = item(w, "id_sessionlist");
+      if (!list || !list.rows || !list.rows.length) {
+        if (w && !run.refreshed && Date.now() - run.at > 2500) { run.refreshed = true; send("click\t" + w.h + "\tid_refreshlist"); }
+        return;
+      }
+      var hit = list.rows.filter(function (r) { return r.c && txt(r.c[0]) === server.name && (!server.track || txt(r.c[1]) === server.track); })[0] ||
+                list.rows.filter(function (r) { return r.c && txt(r.c[0]) === server.name; })[0];
+      if (!hit) {
+        if (!run.refreshed && Date.now() - run.at > 2500) { run.refreshed = true; send("click\t" + w.h + "\tid_refreshlist"); }
+        return;
+      }
+      if (list.sel !== hit.i) { if (!run.selAt || Date.now() - run.selAt > 600) { run.selAt = Date.now(); send("act\t" + w.h + "\tid_sessionlist\tselect\t" + hit.i); } return; }
+      var b = vis(st, "idd_server_browser");
+      if (b && item(b, server.item.toLowerCase())) { send("click\t" + b.h + "\t" + server.item); send("log\tretry: joining again"); run = null; syncSince = 0; rerender(); }
+    }
+  }
+  function dialogs(st) {
+    var c = st && syncing(st);
+    if (!c || !server || run || Date.now() - syncSince < WAIT_MS) { if (c && server && !run) setTimeout(rerender, WAIT_MS); return []; }
+    var cancel = item(c, "id_cancel"); if (!cancel || !cancel.rect) return [];
+    var r = cancel.rect, w = r[1] - r[0], gap = 0.00625;
+    var it = Object.assign({}, cancel, { name: "mx_retry", text: "Retry", textid: "", disabled: 0, hidden: 0, rect: [r[0] - w - gap, r[0] - gap, r[2], r[3]] });
+    var d = { h: HANDLE, name: NAME, visible: 1, modal: 0, blocked: 0, own: true, items: [it] };
+    d.onAct = function (name) {
+      if (name !== "mx_retry") return true;
+      var cc = syncing(lastState() || st) || c;
+      run = { step: 1, at: Date.now(), refreshed: false };
+      send("log\tretry: Cancel, then the same server again");
+      send("click\t" + cc.h + "\tid_cancel");
+      rerender(); return true;
+    };
+    return [d];
+  }
+  root.MXBRetry = { init: function (s, r) { send = s || send; rerender = r || rerender; }, click: function (d, i) { var st = lastState(); if (st && d && /^idd_server_browser$/i.test(d.name || "")) click(st, i); },
+                    render: render, dialogs: dialogs };
+})(window);

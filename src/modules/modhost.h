@@ -27,6 +27,7 @@ bool audible();                             // music plays: keep the page awake 
 bool padStick(float x, float y, bool r3, bool l3);   // right stick (-1..1, up +) + R3 / L3: true = the camera took it (bike selection, viewer)           // bike selection: a dropdown closed (smart camera back to the own view)
 bool input(bool realInput);                   // key / click / move / pad: true = swallowed (it ended the showcase)
 bool showcaseOn();
+bool curtainWanted();                         // the start curtain is wanted (the menu may not be drawn yet)
 bool curtain();                               // the start curtain is on (also drawn into the game's picture)
 void riderBack(bool on);                      // profile editing open in the main menu: camera on the rider's back
 // old overlay hotkeys (scene panel): Ctrl+Shift + arrows / + / - / Page Up / Page Down / R / wheel (camera),

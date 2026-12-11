@@ -69,6 +69,16 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.10 - 2026-12-11
+- Install now: a window over everything (Installing the update - downloading x % - with a turning ring) until MXB-UI has restarted; nothing can be clicked meanwhile. A failed update says why.
+- Joining a server that hangs on Syncing... (e.g. after Alt+F4 the server still had you): after a few seconds a Retry button - it cancels, finds the same server in the list again and joins (or spectates) like before.
+- Settings > Menus: Open theme folder (the folder for your own themes). The theme list follows it while the page is open - themes copied in or deleted show up without a restart; Reload interface takes changed theme files.
+- Game start: the start curtain covers the menu from its first frame (the scene flashed once before it went black).
+- Report a problem: Alt+Shift+F (Ctrl+Shift+F also switched the game's frame counter, and did not work while a text field had the keyboard).
+- The browser's own keys are off (Ctrl+F opened Edge's search bar over the game).
+- MXB-UI's questions (update, crash report ...) are always on top - the MXB-Mods widget showed above their dimmed background.
+- MXB TrackTalk 1.0.6: updates itself when it runs WITHOUT MXB-UI (Stable / Preview: settings.ini update_channel; auto_update=0 switches it off). With MXB-UI, MXB-UI keeps updating it.
+
 ### 1.0.9 - 2026-12-11
 - After an update installed while the game runs, MXB TrackTalk is part of MXB-UI again at once: its card in your theme (mouse works), the voice range in the TAB view, the room from Online Services. Before, the old MXB-UI (stopped, still loaded) answered TrackTalk until the game was restarted. MXB TrackTalk 1.0.5 finds the running MXB-UI.
 - MXB TrackTalk 1.0.5: Hear yourself plays exactly what is sent (closed voice activation = silence) and nobody else hears you while it is on.

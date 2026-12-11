@@ -133,7 +133,7 @@
       base({ type: T.EDIT, name: "mx_credits", text: CREDITS.join("\n"), readonly: 1, multiline: 1, scrollTop: 1,
         lineText: CREDITS.map(function (l) { return [null, l]; }), maxlen: 0, focused: 0, c1: 0xFF505050, c2: 0xFF505050,
         px: 0.00125, py: 0, fs: 0.02, rect: R(X + 10, y + 30, CW - 10, boxH) }),
-      button("mx_report", "Report a problem", X + CW - bw, y + 30 + boxH + 12, bw)   // (also Ctrl+Shift+F everywhere - report.js)
+      button("mx_report", "Report a problem", X + CW - bw, y + 30 + boxH + 12, bw)   // (also Alt+Shift+F everywhere - report.js)
     ];
   }
   // the question at start: a box over the menu, like the game's message boxes
@@ -164,7 +164,9 @@
         themeList(o, L, y + 30)
       ].concat(themeInfo(o, L, infoY), [
         button("mx_apply", "Apply", L, applyY, 200),
-        text("mx_theme_note", "Double-click or Apply to use it", L + 220, applyY + 5, CW - 220, 0xFF505050),
+        // your own themes: copy a theme's folder there - the list follows by itself (while this page is open), Reload interface applies changes
+        button("mx_theme_folder", "Open theme folder", L + 220, applyY, 230),
+        text("mx_theme_note", "Double-click or Apply to use it", L + 470, applyY + 5, CW - 470, 0xFF505050),
         heading("mx_ui_head", "Interface", L, uiY),
         button("mx_reload", "Reload interface", L + 10, uiY + 30, bw),
         button("mx_classic", "Classic interface", L + 10 + bw + 20, uiY + 30, bw),

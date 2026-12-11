@@ -147,7 +147,7 @@
     if (c && itemOf(c, "id_yes")) { optAutoAt = Date.now(); send("log\tsettings: nothing changed - \"Discard Changes?\" answered by itself"); click(c, "id_yes"); }
   }
   var CTX = {
-    click: function (dlg, item) { snd(dlg, item, "click"); if (dlg.onAct && dlg.onAct(item, "click") !== false) return; optNote(dlg, item); click(dlg, item); },
+    click: function (dlg, item) { snd(dlg, item, "click"); if (window.MXBRetry) window.MXBRetry.click(dlg, item); if (dlg.onAct && dlg.onAct(item, "click") !== false) return; optNote(dlg, item); click(dlg, item); },
     act: function (dlg, item, action, value) {
       snd(dlg, item, action);
       if (dlg.onAct && dlg.onAct(item, action, value) !== false) return;
@@ -200,13 +200,16 @@
     });
     var own = window.MXBMenus ? window.MXBMenus.dialogs(st) : [];   // own dialogs of the plugin (rendered like the game's)
     if (window.MXBSceneButton) own = own.concat(window.MXBSceneButton.dialogs(st));   // the "Scene" button of the 3D menus
-    if (window.MXBMods) own = own.concat(window.MXBMods.dialogs(st));
-    if (window.MXBNotice) own = own.concat(window.MXBNotice.dialogs(st));
-    if (window.MXBCrash) own = own.concat(window.MXBCrash.dialogs(st));   // after a crash with MXB-UI / TrackTalk: send a report? (crashprompt.js)   // a notice of the plugin (notice.js: "Restart MX Bikes")   // the MXB-Mods widget of the main menu (mxbmods.js, mods-dialog.js)
+    if (window.MXBMods) own = own.concat(window.MXBMods.dialogs(st));   // the MXB-Mods widget of the main menu (mxbmods.js, mods-dialog.js)
+    if (window.MXBNotice) own = own.concat(window.MXBNotice.dialogs(st));   // a notice of the plugin (notice.js: "Restart MX Bikes")
+    if (window.MXBCrash) own = own.concat(window.MXBCrash.dialogs(st));   // after a crash with MXB-UI / TrackTalk: send a report? (crashprompt.js)
+    if (window.MXBRetry) own = own.concat(window.MXBRetry.dialogs(st));   // "Retry" when joining hangs on "Syncing..." (retry.js)
     if (window.MXBMusic) own = own.concat(window.MXBMusic.dialogs());   // music: "Now playing" (bottom right)
     if (window.MXBWelcome) own = own.concat(window.MXBWelcome.dialogs(st));   // welcome dialog of a new installation (welcome.js)
     if (window.MXBReport) own = own.concat(window.MXBReport.dialogs());   // "Report a problem": the theme's popups, on top of everything
     if (window.MXBPluginHud) own = own.concat(window.MXBPluginHud.dialogs(st));   // other plugins' live status card while riding (MXB TrackTalk)
+    // our popups / modals always on top of our other dialogs (the MXB-Mods widget sat above the update question's dimmed background)
+    own = own.filter(function (d) { return !(d.popup || d.modal); }).concat(own.filter(function (d) { return d.popup || d.modal; }));
     // riding (mtrack*): the game types into its chat itself (its own "chat open" state ends only with its own Enter / Esc), the page only
     // shows it - see widgets.js (edit box) and nav.js (rideLock)
     document.body.classList.toggle("ride", /^mtrack/i.test(st.page || ""));
@@ -242,6 +245,7 @@
     if (window.MXBPlugins && window.MXBPlugins.decorate) window.MXBPlugins.decorate();   // (key items: icons of their bindings)
     if (window.MXBPad && window.MXBPad.decorateInputs) window.MXBPad.decorateInputs(visibleDialogs(st));   // Options > Input: the bindings as icons
     ownModalToPlugin();
+    if (window.MXBRetry) window.MXBRetry.render(st);
     if (window.MXBPluginHud && window.MXBPluginHud.decorate) window.MXBPluginHud.decorate();   // (the TrackTalk card's key icon)
     if (window.MXBBadge) window.MXBBadge.place(st);     // version badge: in the bottom bar, next to its buttons
     window.MXBGeneric.closeStalePulls();   // a list whose field is gone (page changed) must not stay open
@@ -495,7 +499,8 @@
 
   if (window.MXBNav) window.MXBNav.init({ send: function (m) { send(m); } });
   if (window.MXBMenus) window.MXBMenus.init(function (m) { send(m); }, function () { if (state) render(state); });
-  if (window.MXBMusic) window.MXBMusic.init(function () { if (state) render(state); }); if (window.MXBPluginHud) window.MXBPluginHud.init(function () { if (state) render(state); }); if (window.MXBMods) window.MXBMods.init(function () { if (state) render(state); }); if (window.MXBModsWeb) window.MXBModsWeb.init(function () { if (state) render(state); }); if (window.MXBNotice) window.MXBNotice.init(function () { if (state) render(state); }); if (window.MXBCrash) window.MXBCrash.init(function () { if (state) render(state); });   // (plugin status cards)
+  if (window.MXBMusic) window.MXBMusic.init(function () { if (state) render(state); }); if (window.MXBPluginHud) window.MXBPluginHud.init(function () { if (state) render(state); }); if (window.MXBMods) window.MXBMods.init(function () { if (state) render(state); }); if (window.MXBModsWeb) window.MXBModsWeb.init(function () { if (state) render(state); }); if (window.MXBNotice) window.MXBNotice.init(function () { if (state) render(state); }); if (window.MXBCrash) window.MXBCrash.init(function () { if (state) render(state); }); if (window.MXBRetry) window.MXBRetry.init(function (m) { send(m); }, function () { if (state) render(state); });
+  window.MXB_STATE = function () { return state; };   // (retry.js: the last state)   // (plugin status cards)
   if (window.MXBSceneButton) window.MXBSceneButton.init(function () { if (state) render(state); });
   function startPreview() {
     window.MXB_PREVIEW = { render: render, state: function () { return state; } };   // for the editor's test mode

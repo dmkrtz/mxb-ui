@@ -44,6 +44,7 @@
 // IIDs (mingw does not know the WebView2 IIDs -> copied from WebView2.h)
 // ---------------------------------------------------------------------------
 static const IID kIID_Env      = {0xb96d755e,0x0319,0x4e92,{0xa2,0x96,0x23,0x43,0x6f,0x46,0xa1,0xfc}};
+static const IID kIID_Settings3 = {0xfdb5ab74,0xaf33,0x4854,{0x84,0xf0,0x0a,0x63,0x1d,0xeb,0x5e,0xba}};
 static const IID kIID_Env3     = {0x80a22ae3,0xbe7c,0x4ce2,{0xaf,0xe1,0x5a,0x50,0x05,0x6c,0xde,0xeb}};
 static const IID kIID_Ctrl     = {0x4d00c0d1,0x9434,0x4eb6,{0x80,0x78,0x86,0x97,0xa5,0x60,0x33,0x4f}};
 static const IID kIID_Ctrl2    = {0xc979903e,0xd4ca,0x4228,{0x92,0xeb,0x47,0xee,0x3f,0xa9,0x6e,0xab}};
@@ -196,6 +197,7 @@ static bool WriteUserSetting(const wchar_t* key, const wchar_t* value) {
 static std::wstring g_reportUrlCfg;   // htmlui.ini report_url ("Report a problem", report.h)
 static void ReportOpen(bool open); static void ReportMessage(const std::string& m);
 static void PostJs(const wchar_t* json); static void PostThemes(); static void SetTheme(const std::wstring& name);   // "Menus" page (below)
+static void SyncThemes(const char* why);   // (update.h: the player's themes of the installation into an update's folder)
 static void ExtPageReady(); static void ExtFromPage(const std::string& s);   // other plugins' settings (below)
 static void UpdateFromPage(const std::string& s); static void UpdatePageReady();   // self-update (update.h)
 static void BadgeFrame();   // version badge (Ctrl+V), below
@@ -511,7 +513,7 @@ bad:
 static void RaceEntries(std::vector<std::pair<int, std::string>>& out);
 #include "betterchat.h"
 #include "racedata.h"
-#include "report.h"   // "Report a problem" (Ctrl+Shift+F)
+#include "report.h"   // "Report a problem" (Alt+Shift+F)
 #include "crash.h"    // crash reports: where it crashed (when MXB-UI / TrackTalk took part) -> a report at the next start
 static void RaceEntries(std::vector<std::pair<int, std::string>>& out) { out.clear(); for (auto& e : racedata::g_riders) out.push_back({ e.second.num, e.second.name }); }
 static bool ItemRect(uintptr_t item, float r[4]) { return items::Rect(item, r); }
@@ -1073,13 +1075,18 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s == "ready") { g_pageReady = true; g_lastState.clear(); g_strKey = 1; Log("HTML page ready"); PostThemes(); ExtPageReady(); pluginhud::PageReady(); UpdatePageReady(); WelcomePost(); modhost::pageReady(); betterchat::PageReloaded(); g_pvOpen = false; if (g_floatOpen) PostJs(FloatMsg(true).c_str()); }
             else if (s.rfind("theme\t", 0) == 0) SetTheme(U2W(s.substr(6)));
             else if (s.rfind("modal\t", 0) == 0) { g_ownModal = s.substr(6); if (g_ownModal.size() > 60) g_ownModal.resize(60); }   // one of our popups on top (update, notice, welcome ...) or none
-            else if (s == "themes") PostThemes();   // Menus page opened: list the theme folders again (themes added while the game runs)
+            else if (s == "themes") { SyncThemes("theme list"); PostThemes(); }
+            else if (s == "themesfolder") {   // "Open theme folder" (Settings > Menus): where the player puts his themes - the installation's
+                const std::wstring dir = g_assetDir + L"web\\themes";
+                CreateDirectoryW(dir.c_str(), nullptr);
+                detached::Open(dir); Log("theme folder opened");
+            }   // Menus page opened: list the theme folders again (themes added while the game runs)
             else if (s.rfind("plugin\t", 0) == 0) ExtFromPage(s);
         else if (s.rfind("update\t", 0) == 0) UpdateFromPage(s);
             else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1', "page");
             else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) { const bool had = g_hudRect.right > g_hudRect.left; g_hudRect = { x, y, x + w, y + hh }; if (had != (w > 0)) Log("plugin card: %s (%d,%d %dx%d)", w > 0 ? "shown - the mouse over it belongs to the card" : "gone", x, y, w, hh); } }
             else if (s.rfind("frect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) g_floatRect = { x, y, x + w, y + hh }; }
-            else if (s == "reload") { Log("interface reload requested"); if (g_wv) { g_pageReady = false; g_holdUntil = GetTickCount64() + 5000; g_wv->Reload(); } }
+            else if (s == "reload") { SyncThemes("reload"); Log("interface reload requested"); if (g_wv) { g_pageReady = false; g_holdUntil = GetTickCount64() + 5000; g_wv->Reload(); } }
             else if (s == "kbd\t1") {   // HTML input field focused -> keyboard to WebView2
                 g_pageKbd = true;
                 if (g_ctrl) g_ctrl->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
@@ -1350,6 +1357,10 @@ struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControll
             st->put_AreDefaultContextMenusEnabled(g_cfg.devtools);
             st->put_IsStatusBarEnabled(FALSE);
             st->put_IsZoomControlEnabled(FALSE);
+            // the browser's own keys off (Ctrl+F opened Edge's search bar over the game; Ctrl+P, F5, F3 ...) - copy / paste in the
+            // text fields stay (they are editing keys, not browser keys)
+            ICoreWebView2Settings3* s3 = nullptr;
+            if (SUCCEEDED(st->QueryInterface(kIID_Settings3, (void**)&s3)) && s3) { if (!g_cfg.devtools) s3->put_AreBrowserAcceleratorKeysEnabled(FALSE); s3->Release(); }
             st->Release();
         }
         if (g_cfg.slowCpu > 1 && g_cfg.slowCpu <= 20) {   // (test only: a slow PC on the fast test machine)
@@ -1471,8 +1482,9 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     }
     // player view: Tab on a multiplayer track opens it (the HTML layer is off there, so before everything else), Tab closes it
     // (Tab always; toggled when it is released - like every menu of ours)
-    // "Report a problem": Ctrl+Shift+F everywhere (the camera / sun keys of the modules use Ctrl+Shift with other keys)
-    if (m == WM_KEYDOWN && w == 'F' && !(l & 0x40000000) && (GetKeyState(VK_CONTROL) & 0x8000) && (GetKeyState(VK_SHIFT) & 0x8000) && !(GetKeyState(VK_MENU) & 0x8000)) { ReportOpen(!report::g_open); return 0; }
+    // "Report a problem": Alt+Shift+F everywhere (was Ctrl+Shift+F - Ctrl+F also toggles the game's frame counter; with Alt the
+    // key comes as WM_SYSKEYDOWN). While the page has the keyboard, report.js sends the same key.
+    if ((m == WM_SYSKEYDOWN || m == WM_KEYDOWN) && w == 'F' && !(l & 0x40000000) && (GetKeyState(VK_MENU) & 0x8000) && (GetKeyState(VK_SHIFT) & 0x8000) && !(GetKeyState(VK_CONTROL) & 0x8000)) { ReportOpen(!report::g_open); return 0; }
     static bool tabDown = false;
     if (m == WM_KEYDOWN && w == VK_TAB && !g_pageKbd && (g_pvOpen || PlayerViewAllowed())) { if (!(l & 0x40000000)) tabDown = true; return 0; }
     if (m == WM_KEYUP && w == VK_TAB && tabDown) { tabDown = false; if (g_pvOpen || PlayerViewAllowed()) PlayerView(!g_pvOpen); return 0; }
@@ -2887,7 +2899,8 @@ static int HookUiDrawFallback();
 // Optional modules: the start curtain also in the game's own picture (the old UI drew it in OpenGL) - the HTML layer
 // shows it too, but in the frame before the layer is uncovered the game's menu would flash through
 static void DrawModuleCurtain() {
-    if (!modhost::curtain() || !G.fnApi || !G.cmdFill) return;
+    // (from the frame the game opens its main menu - the scene flashed for a frame before glcap had recognised it)
+    if (!G.fnApi || !G.cmdFill || !(modhost::curtain() || (modhost::curtainWanted() && (AnyVisibleDialog("main_menu") || AnyVisibleDialog("idd_home"))))) return;
     ((items::FnApi)(g_base + G.fnApi))(G.cmdFill, 0.0, 0.0, 1600.0, 900.0, 0xFF000000u);   // fill: x1, y1, x2, y2 (double), colour
 }
 static int HookUiDrawImpl() {
