@@ -46,7 +46,7 @@
     if (m.type === "padkind") { if (root.MXBPad) root.MXBPad.detected(m.kind); return true; }   // Xbox / PlayStation pad in use (icons "Auto")
     if (m.type === "players") return root.MXBPlayers ? root.MXBPlayers.msg(m) : true;   // online player view (TAB)
     if (m.type === "qchat") return root.MXBQuickChat ? root.MXBQuickChat.msg(m) : true;   // quick chat (gamepad)
-    if (m.type === "chatRiders" || m.type === "chatAvatar") return root.MXBChat ? root.MXBChat.msg(m) : true;   // better chat
+    if (m.type === "chatRiders" || m.type === "chatAvatar" || m.type === "chatnote") return root.MXBChat ? root.MXBChat.msg(m) : true;   // better chat (chatnote: own notes, e.g. TrackTalk)
     if (m.type === "music") return root.MXBMusic ? root.MXBMusic.msg(m) : true;
     if (m.type === "scenebtn") return root.MXBSceneButton ? root.MXBSceneButton.msg(m) : true;
     if (m.type === "riderState" || m.type === "riderHidden") return true;   // (the old UI's scene panel; settings now on the plugin page)
