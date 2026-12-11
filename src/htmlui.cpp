@@ -1249,6 +1249,7 @@ static void ModStart(bool reloaded) {
     modhost::Addresses a = { G.gCam[0] ? (void*)A(G.gCam[0]) : nullptr, G.gCam[1] ? (void*)A(G.gCam[1]) : nullptr,
                              G.gLights ? (void*)A(G.gLights) : nullptr, G.gLightsEnd ? (void*)A(G.gLightsEnd) : nullptr };
     modhost::start(h, a, W2U(dir).c_str(), save.c_str(), reloaded);
+    modhost::nativeUi(!g_htmlMode);   // (started in the classic interface: no menu effects over it)
     g_modApi = MXBUI_Load();
     if (g_modApi && (g_modH = g_modApi->Register("mxb-ui", "MXB-UI", MXBUI_VERSION, "MXB-UI")) > 0) g_modApi->SetCallback(g_modH, ModEvent, nullptr);
     Log("modules: camera %s, lights %s, settings page %s", a.cam0 && a.cam1 ? "found" : "missing", a.lights ? "found" : "missing", g_modH > 0 ? "registered" : "not available");
@@ -2123,6 +2124,7 @@ static void PollPad() {
 static void SetMode(bool html) {
     if (g_htmlMode == html) return;
     g_htmlMode = html;
+    modhost::nativeUi(!html);   // (the menu effects of the graphics module would cover the game's own menu)
     Log("Mode: %s", html ? "HTML" : "classic");
 }
 // Floating plugin settings window: the page shows it ({"type":"float","open":...}); Evaluate() shows the layer.

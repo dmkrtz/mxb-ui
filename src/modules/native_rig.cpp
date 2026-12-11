@@ -14,6 +14,7 @@
 #include <functional>
 #include <mutex>
 #include <unordered_map>
+#include <map>
 
 void logf(const char* fmt, ...);
 namespace skeleton {
@@ -40,7 +41,9 @@ struct Rig {
     bool applied=false;
     uint64_t frame=~uint64_t(0);
 };
-std::unordered_map<void*,Rig> rigs;
+// per (object, rig): one object switches between two rigs (its level of detail: 73 / 72 bones) - keyed by the object alone it
+// was linked anew on every call (a log line each time, and the pose captured again)
+std::map<std::pair<void*,void*>,Rig> rigs;
 struct BoneFrame { rigpose::Mat before,after,delta; };
 std::unordered_map<std::string,BoneFrame> boneFrames;
 std::atomic<void*> masterObject{nullptr};
@@ -217,7 +220,7 @@ int hooked(void* object) {
         setApplied(m.applied,true);m.frame=nativetext::frameNumber();dirty(rig);++mountUpdates;
         return original(object);
     }
-    Rig& r=rigs[object];
+    Rig& r=rigs[{object,(void*)rig}];
     if(r.nodes!=nodes || r.rig!=rig || r.baseline.size()!=size_t(count)) {
         setApplied(r.applied,false);r=Rig{};r.nodes=nodes;r.rig=rig;r.baseline.resize(count);r.written.resize(count);
         logf("native rig: %s rider linked (object %p, %d bones)",master?"master":"copied/shadow",object,count);

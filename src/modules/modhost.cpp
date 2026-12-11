@@ -588,6 +588,7 @@ void gameExit() {
 void field(const char* item) { if (g_started && item) { logf("modules: field %s", item); scenecore::focusField(item); } }
 void fieldClosed(const char* item) { if (g_started && item) scenecore::fieldClosed(item); }
 bool padStick(float x, float y, bool r3, bool l3) { return g_started && scenecore::padStick(x, y, r3, l3); }
+void nativeUi(bool on) { graphics::nativeUi(on); }
 bool input(bool real) {
     if (!g_started || !real) return false;
     g_lastInput = GetTickCount();
