@@ -512,6 +512,7 @@ static void RaceEntries(std::vector<std::pair<int, std::string>>& out);
 #include "betterchat.h"
 #include "racedata.h"
 #include "report.h"   // "Report a problem" (Ctrl+Shift+F)
+#include "crash.h"    // crash reports: where it crashed (when MXB-UI / TrackTalk took part) -> a report at the next start
 static void RaceEntries(std::vector<std::pair<int, std::string>>& out) { out.clear(); for (auto& e : racedata::g_riders) out.push_back({ e.second.num, e.second.name }); }
 static bool ItemRect(uintptr_t item, float r[4]) { return items::Rect(item, r); }
 
@@ -567,6 +568,8 @@ static bool g_qcOpen = false;       // quick chat menu open (gamepad, quickchat.
 // this flag keeps the layer (and the field's focus) alive until Enter / Esc (the chat lost its focus while typing).
 static bool g_pageKbd = false;
 static bool g_floatOpen = false, g_overlay = false, g_shown = false;
+static bool g_coreFresh = false;   // this core came with the game start (not a reload after an update)
+static void CrashStep(); static void CrashAnswer(const std::string& a);   // (crash reports - after ReportFill)
 static std::string g_ownModal;   // the page: name of our popup on top ("modal\t<name>", empty = none) - the camera does not idle meanwhile
 // On the track without the pause menu / plugin window: every key belongs to the game (see HookUiInputImpl, WM_KEYDOWN)
 static bool g_pauseSeen = false; static ULONGLONG g_pauseOpenedAt = 0;   // track pause menu at the last frame / since when (PlayerViewPause)
@@ -1105,6 +1108,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("chattheme\t", 0) == 0) modhost::chatTheme(s.c_str() + 10);   // better chat: the active theme and its chat start values
             else if (s.rfind("steamprofile\t", 0) == 0) betterchat::OpenProfile(s.substr(13));
             else if (s.rfind("mxbmods\t", 0) == 0) mxbmods::FromPage(s.substr(8));
+            else if (s.rfind("crash\t", 0) == 0) CrashAnswer(s.substr(6));
             else if (s == "notice\tok\trestart") SetEnvironmentVariableW(L"MXBUI_RESTART_ACK", L"1");   // (the restart notice: OK - not again in this game session)
             else if (s.rfind("modsweb\t", 0) == 0) modsweb::FromPage(s.substr(8));   // the MXB-Mods browser (modsweb.js)
             else if (s == "esc" && modsweb::s_open) modsweb::Close();   // (B / back on the page while the browser is open: close it, not the game's menu)   // MXB-Mods widget: a feed / open a mod's page   // better chat: click on a name
@@ -1248,6 +1252,7 @@ static void ModStop() {
 }
 static void ModFrame() {
     modhost::frame();
+    crash::Keep(); CrashStep();
     static std::string lastTop;
     std::string top = TopDialogName();
     if (report::g_open) top = "idd_mxbui_report";   // (our report popup is on top: no idle showcase, no camera keys of the main menu)
@@ -3171,26 +3176,9 @@ static void ReportOpen(bool open) {
         Log("report window closed");
     }
 }
-static void ReportMessage(const std::string& m) {   // from report.js: "close" | "preview\t<category>\t<text>" | "send\t<category>\t<text>"
-    if (m == "close") { ReportOpen(false); return; }
-    if (m == "open") { ReportOpen(true); return; }   // (the button on the settings page "Menus")
-    const bool send = m.rfind("send\t", 0) == 0;
-    if (!send && m.rfind("preview\t", 0) != 0) return;
-    const size_t a = m.find('\t'), b = m.find('\t', a + 1);
-    auto* j = new report::Job();
-    j->send = send;
-    j->category = m.substr(a + 1, b == std::string::npos ? std::string::npos : b - a - 1);
-    j->text = b == std::string::npos ? "" : m.substr(b + 1, 4000);
-    {   // one or more categories, comma-separated ("input,menu"): each must be known
-        bool ok = !j->category.empty(); size_t from = 0;
-        while (ok && from <= j->category.size()) {
-            size_t to = j->category.find(',', from); if (to == std::string::npos) to = j->category.size();
-            const std::string one = j->category.substr(from, to - from); bool known = false;
-            for (const char* c : report::kCats) if (one == c) known = true;
-            ok = known; from = to + 1;
-        }
-        if (!ok || j->category.size() > 120) { delete j; return; }
-    }
+// the parts of a report that do not depend on what the player wrote (also the crash report, crash.h): where, versions, Windows,
+// and every name to replace
+static void ReportFill(report::Job* j) {
     j->page = ReportWhere(j->dialogs);
     j->game = g_gameVersion; j->theme = W2U(g_theme); j->url = report::g_url; j->logFile = report::g_logFile;
     j->edition = GetModuleHandleW(L"steam_api64.dll") ? "steam" : "standalone";
@@ -3220,12 +3208,74 @@ static void ReportMessage(const std::string& m) {   // from report.js: "close" |
         // the longest first (a name inside another name)
         std::sort(j->names.begin(), j->names.end(), [](const std::string& x, const std::string& y) { return x.size() > y.size(); });
     }
+}
+static void ReportMessage(const std::string& m) {   // from report.js: "close" | "preview\t<category>\t<text>" | "send\t<category>\t<text>"
+    if (m == "close") { ReportOpen(false); return; }
+    if (m == "open") { ReportOpen(true); return; }   // (the button on the settings page "Menus")
+    const bool send = m.rfind("send\t", 0) == 0;
+    if (!send && m.rfind("preview\t", 0) != 0) return;
+    const size_t a = m.find('\t'), b = m.find('\t', a + 1);
+    auto* j = new report::Job();
+    j->send = send;
+    j->category = m.substr(a + 1, b == std::string::npos ? std::string::npos : b - a - 1);
+    j->text = b == std::string::npos ? "" : m.substr(b + 1, 4000);
+    {   // one or more categories, comma-separated ("input,menu"): each must be known
+        bool ok = !j->category.empty(); size_t from = 0;
+        while (ok && from <= j->category.size()) {
+            size_t to = j->category.find(',', from); if (to == std::string::npos) to = j->category.size();
+            const std::string one = j->category.substr(from, to - from); bool known = false;
+            for (const char* c : report::kCats) if (one == c) known = true;
+            ok = known; from = to + 1;
+        }
+        if (!ok || j->category.size() > 120) { delete j; return; }
+    }
+    ReportFill(j);
     if (g_log) fflush(g_log);
     Log("report: %s (%s)", send ? "sending" : "preview", j->category.c_str());
     if (g_log) fflush(g_log);
     report::Start(j);
 }
-static void FindBadge() {
+// ---- crash reports (crash.h): at the start, in the main menu - the note of the last crash, if MXB-UI / TrackTalk took part
+static int g_crashStage = 0;            // 0 not looked yet, 1 the question is shown, 2 done
+static crash::Pending g_crashNote;
+static report::Job* CrashJob(bool send) {
+    auto* j = new report::Job();
+    ReportFill(j);
+    j->send = send; j->quiet = true; j->category = "crash"; j->url = g_reportUrlCfg;
+    j->logFile = g_dataDir + L"htmlui.prev.log";   // (the session that crashed)
+    j->page = "(after a crash, at the next start)"; j->dialogs.clear();
+    j->text = "Crash report (sent by MXB-UI after the game crashed; MXB-UI or MXB TrackTalk took part)\n\n" + g_crashNote.note;
+    if (j->text.size() > 3900) j->text.resize(3900);
+    return j;
+}
+static void CrashSend() {
+    Log("crash: sending the report of the last crash (%s)", g_crashNote.at.c_str());
+    report::Start(CrashJob(true));
+    crash::Forget();
+}
+static void CrashStep() {
+    if (g_crashStage || !g_coreFresh || !g_pageReady || g_lastPage != "home/main_menu") return;
+    g_crashStage = 2;
+    g_crashNote = crash::ReadPending();
+    if (!g_crashNote.have) return;
+    if (!g_crashNote.ours) { Log("crash: the last crash (%s) happened outside MXB-UI / TrackTalk - not reported", g_crashNote.at.c_str()); crash::Forget(); return; }
+    const int mode = modhost::crashReports();
+    if (mode == 2) { Log("crash: the last crash (%s) - crash reports are off", g_crashNote.at.c_str()); crash::Forget(); return; }
+    if (mode == 1) { CrashSend(); return; }
+    std::unique_ptr<report::Job> j(CrashJob(false));   // the question shows what would be sent
+    std::string readable; report::BuildPayload(*j, readable);
+    std::string m = "{\"type\":\"crash\",\"at\":"; report::JsonEsc(m, g_crashNote.at); m += ",\"readable\":"; report::JsonEsc(m, readable.size() > 60000 ? readable.substr(0, 60000) + "\n..." : readable); m += "}";
+    PostJs(U2W(m).c_str());
+    g_crashStage = 1;
+    Log("crash: the last crash (%s) - asking whether to send a report", g_crashNote.at.c_str());
+}
+static void CrashAnswer(const std::string& a) {
+    if (g_crashStage != 1) return;
+    g_crashStage = 2;
+    if (a == "always") { modhost::setCrashReports(1); Log("crash: reports are sent automatically from now on"); }
+    if (a == "send" || a == "always") CrashSend();
+    else { Log("crash: not sent (the player said no)"); crash::Forget(); }
+}static void FindBadge() {
     auto dos = (IMAGE_DOS_HEADER*)g_base; auto nt = (IMAGE_NT_HEADERS64*)(g_base + dos->e_lfanew);
     const uint8_t* img = (const uint8_t*)g_base; size_t size = nt->OptionalHeader.SizeOfImage;
     IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
@@ -3346,6 +3396,9 @@ __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
         // after a reload the log goes on; separate file per instance if another instance is already logging
         const wchar_t* mode = host->reloaded ? L"a" : L"w";
         report::g_logFile = g_dataDir + L"htmlui.log";
+        // a new game start: the last session's log is kept (a crash report sends the log of the session that crashed)
+        if (!host->reloaded) MoveFileExW(report::g_logFile.c_str(), (g_dataDir + L"htmlui.prev.log").c_str(), MOVEFILE_REPLACE_EXISTING);
+        g_coreFresh = !host->reloaded;
         g_log = _wfsopen(report::g_logFile.c_str(), mode, _SH_DENYWR);
         if (!g_log) { report::g_logFile = g_dataDir + L"htmlui-" + std::to_wstring(GetCurrentProcessId()) + L".log"; g_log = _wfsopen(report::g_logFile.c_str(), mode, _SH_DENYWR); }
     }
@@ -3359,6 +3412,7 @@ __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
         if (cl.find(L"-dedicated") != std::wstring::npos) { Log("Dedicated server detected -> plugin stays passive"); return 1; }
     }
     if (g_coreDir != g_assetDir) SyncFromInstall();   // an update: game graphics and the player's own themes
+    crash::Install(g_dataDir, MXBUI_VERSION);   // (also after a reload: the previous core took its filter away at its stop)
     g_holdUntil = GetTickCount64() + (host->reloaded ? 5000 : 20000);   // game start: no classic menu while the page loads
     Install();
     if (!g_patched) return 1;
@@ -3394,6 +3448,7 @@ __declspec(dllexport) int MXBUI_PluginHud(const char* id, const char* json) {
 }
 __declspec(dllexport) void MXBUICore_Stop() {
     g_stopped = true;          // from here on the window procedure only passes messages on
+    crash::Uninstall();        // the crash filter must not point into this DLL once it is unloaded
     UpdateStop();              // waits for a running download/installation
     BadgeRestore();            // the game's version badge switch back to the player's state
     ModStop();                 // optional modules: hooks off, the game's own camera / sun back

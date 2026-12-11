@@ -33,6 +33,7 @@ void riderBack(bool on);                      // profile editing open in the mai
 // Ctrl+Alt + arrows / + / - (sun). wheel: notches (+1 up). true = used.
 bool hotkey(int vk, bool ctrl, bool shift, bool alt, int wheel);
 bool modsOn();                                // module "MXB-Mods": the mods widget in the main menu (src/mxbmods.h)
+int crashReports(); void setCrashReports(int v);   // crash reports (crash.h): 0 ask after a crash, 1 send automatically, 2 off
 int modsStyle();                              // its look: 0 like the main menu, 1 a window (the theme's dialogs)
 bool chatOn();                                // module "Better chat" on
 bool customBackground();                      // an own menu background is installed (misc\bg.pkz / misc\bg\) - no colouring

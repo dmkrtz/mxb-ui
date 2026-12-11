@@ -159,6 +159,13 @@ In HTML mode:
   (https only; default `https://reports.mxb-mods.com/`). Anonymized in the plugin before the preview and the
   sending: Windows user / computer / profile name, own Steam name, riders' names, Steam IDs, MX Bikes GUIDs, IP addresses
   (four numbers starting with 10+ or with a port - versions like `1.36.1.1` stay). Each report becomes an issue of the MXB-UI repository (label `report`).
+* Crash reports (`src/crash.h`, `web/crashprompt.js`): an unhandled-exception filter (kept in front of the game's / other plugins' filters,
+  chained to them) writes `crash-pending.txt` in the data folder: exception code, the crashing address and up to 32 stack frames as
+  `module+offset` (file names only), the game build, the loaded `.dlo` plugins. At the next start in the main menu - only if a frame
+  is in MXB-UI or MXB TrackTalk (`mxbui_core*`, `tracktalk_core*`, `mxb_htmlui*`, `mxb_tracktalk*` or their data folders) - it is
+  sent through `report_url` as category `crash` (label `report: crash`) together with the log of the crashed session
+  (`htmlui.prev.log`), anonymized like every report. Features page "Crash reports": ask after a crash (default) / send automatically /
+  off (`config.ini` `[crash] reports=0|1|2`).
 * **Problem reports**: the report service (`services/report-worker/`, a Cloudflare Worker) takes the reports (JSON POST up
   to 512 KB; 6 per hour and sender, 300 a day; no IP addresses stored) and opens an issue in the MXB-UI repository: label
   `report` + one label per category, the text and the environment in the issue, the game state and the log as collapsed

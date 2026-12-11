@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.7 - 2026-12-11
+- Crash reports: when the game crashes and MXB-UI or MXB TrackTalk took part, MXB-UI asks at the next start whether to send an anonymous crash report (where it crashed, versions, the plugin's log of that session - no names, no IP addresses). It becomes a public GitHub issue (label report: crash). Features page > Crash reports: ask after a crash / send automatically / off. Crashes of the game alone are not sent.
+
 ### 1.0.6 - 2026-12-11
 - MXB TrackTalk 1.0.3: the range is now the SPEAKER's - it says how far your voice goes. Set 10 m and only riders within 10 m hear you, whatever their own range; you hear another rider while you are within his range. Your voice is only sent to riders within your range.
 
