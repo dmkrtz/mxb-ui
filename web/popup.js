@@ -11,6 +11,7 @@
  *     inputs: [{ name, label, value, password, maxlen, rows, heading, newlines }],   // newlines: Enter = line break (rows > 1)   // form rows: label + input field (optional); rows > 1: a
  *                                                           // multi-line field; no label: the full width; heading: a line above it
  *   "heading" starts a section: a left-aligned line with more space above it (theme: --modal-section-gap)
+ *     options: [{ name, text, checked, disabled }],          // check boxes below the input fields, one per row (optional; e.g. "Send a screenshot")
  *     memo: { name, text, rows },                           // a read-only text box with its own scroll bar (optional; e.g. a log)
  *     buttons: [{ name, text }],                            // 1 = centred, 2-3 = button bar (left / centre / right)
  *     width, minWidth, maxWidth, minHeight                  // own size for this call (template pixels; optional)
@@ -35,6 +36,7 @@
     var memoRows = o.memo ? Math.max(4, Math.min(24, o.memo.rows || 12)) : 0, memoH = memoRows * 20;
     var checks = o.checks && o.checks.items ? o.checks.items.slice(0, 24) : [], cols = Math.max(1, Math.min(4, (o.checks && o.checks.cols) || 3));
     var checkRows = Math.ceil(checks.length / cols);
+    var options = (o.options || []).slice(0, 4);
     var heads = (o.checks && o.checks.heading ? 1 : 0) + inputs.filter(function (f) { return f.heading; }).length + selects.filter(function (f) { return f.heading; }).length;
     var imgH = o.image && o.image.url ? (o.image.h || 180) + 10 : 0;
     var inputExtra = inputs.reduce(function (a, f) { return a + (Math.max(1, Math.min(8, f.rows || 1)) - 1) * 20; }, 0);
@@ -42,7 +44,7 @@
       items.push(base({ type: T.TEXT, name: name, text: clean(t, 120), color: 0xFF000000, back: 0, align: 0, px: 0, py: 0, section: 1, rect: R(X + 10, y, W - 20, 20) }));
       y += 25;
     };
-    var X = 500, W = 600, H = Math.max(200, 40 + (lines.length + inputs.length + selects.length + checkRows + heads) * 25 + inputExtra + (memoRows ? memoH + 10 : 0) + imgH + 60), Y = Math.round(450 - H / 2);
+    var X = 500, W = 600, H = Math.max(200, 40 + (lines.length + inputs.length + selects.length + checkRows + heads + options.length) * 25 + inputExtra + (memoRows ? memoH + 10 : 0) + imgH + 60), Y = Math.round(450 - H / 2);
     var items = [
       base({ type: T.DARKBOX, name: "mx_pop_dim", color: 0x7F000000, rect: R(0, 0, 1600, 900) }),
       base({ type: T.BITMAP, name: "mx_pop_box", sprite: "dialog600x200.tga", rect: R(X, Y, W, H) })
@@ -80,6 +82,12 @@
         maxlen: (f.maxlen || 64) + 2, multiline: rows > 1 ? 1 : 0, newlines: rows > 1 && f.newlines ? 1 : 0, c1: 0xFF000000, c2: 0xFF000000, back: 0xFFFFFFFF, align: 0, px: 0.003, py: 0,
         rect: R(X + (f.label ? 210 : 10), y, f.label ? W - 220 : W - 20, fh) }));
       y += fh + 3;
+    });
+    options.forEach(function (c, i) {   // the game's check box, the full width
+      items.push(base({ type: T.CHECKBOX, name: c.name || "mx_pop_option" + i, checked: c.checked ? 1 : 0, text: clean(c.text, 120),
+        s1: "check1.tga", s2: "check2.tga", spx: 0, spy: 0, ssx: 0.0125, ssy: 0.02222, color: 0xFF3C3C3C, align: 0, px: 0.01562, py: 0,
+        disabled: c.disabled ? 1 : 0, rect: R(X + 10, y + 2, W - 20, 20) }));
+      y += 25;
     });
     if (imgH) {   // a picture (an own image file, not a game sprite - widgets.js bitmap "url")
       var iw = Math.min(W - 20, o.image.w || 320), ih = o.image.h || 180;

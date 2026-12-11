@@ -5,10 +5,14 @@
 // The GitHub token (secret GITHUB_TOKEN) can only write issues of that repository. No IP address is stored: the spam limit
 // counts a hash of the address with a salt that changes every day (KV namespace RATE).
 //
-// Request:  POST <worker URL>  application/json  {category, text, plugin, game, edition, theme, windows, page, dialogs, state, log}
+// Request:  POST <worker URL>  application/json  {category, text, plugin, game, edition, theme, windows, page, dialogs, state, log,
+//           screenshot}   (screenshot: optional, a JPEG of the game in base64 - the player ticked "Send a screenshot of the game")
 // Answer:   200 {ok:true, id} | 4xx/5xx {ok:false, error}   (the same contract as the former report.php)
+// The screenshot is kept in the KV store (key shot:<id>, one year) and shown in the issue from GET <worker URL>shot/<id>.jpg.
 
-const MAX_BYTES = 524288;      // 512 KB per report
+const MAX_BYTES = 524288;      // 512 KB per report (without a screenshot)
+const SHOT_BYTES = 1572864;    // a screenshot: at most 1.5 MB (as JPEG)
+const SHOT_TTL = 31536000;     // kept for a year
 const PER_HOUR = 6;            // reports per sender and hour
 const PER_DAY_ALL = 300;       // reports per day from everybody
 const CATEGORIES = { display: "Display / graphics", input: "Controls / gamepad", sound: "Sound", chat: "Chat",
@@ -19,11 +23,13 @@ const COMMENT_MAX = 60000;     // (GitHub: 65536 characters per issue body / com
 export default {
   async fetch(request, env) {
     if (env.ENABLED !== "1") return answer(503, { ok: false, error: "reports are switched off" });
+    if (request.method === "GET") return shot(request, env);
     if (request.method !== "POST") return answer(405, { ok: false, error: "POST only" });
     const len = +(request.headers.get("content-length") || 0);
-    if (len > MAX_BYTES) return answer(413, { ok: false, error: "too large" });
+    const maxAll = MAX_BYTES + Math.ceil(SHOT_BYTES * 4 / 3) + 64;
+    if (len > maxAll) return answer(413, { ok: false, error: "too large" });
     const raw = await request.text();
-    if (!raw || new TextEncoder().encode(raw).length > MAX_BYTES) return answer(413, { ok: false, error: "too large or empty" });
+    if (!raw || new TextEncoder().encode(raw).length > maxAll) return answer(413, { ok: false, error: "too large or empty" });
     let input;
     try { input = JSON.parse(raw); } catch (e) { return answer(400, { ok: false, error: "not JSON" }); }
     if (!input || typeof input !== "object" || Array.isArray(input)) return answer(400, { ok: false, error: "not JSON" });
@@ -32,15 +38,25 @@ export default {
     for (const [k, max] of Object.entries(FIELDS)) r[k] = clean(input[k], max);
     const cats = [...new Set(r.category.split(",").map((c) => c.trim()).filter(Boolean))];
     if (!cats.length || cats.some((c) => !CATEGORIES[c])) return answer(400, { ok: false, error: "unknown category" });
+    // the rest of the report keeps its own limit; the screenshot is checked on its own (base64, a JPEG, its size)
+    let jpeg = null;
+    if (typeof input.screenshot === "string" && input.screenshot) {
+      if (input.screenshot.length > Math.ceil(SHOT_BYTES * 4 / 3) + 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(input.screenshot)) return answer(413, { ok: false, error: "screenshot too large" });
+      jpeg = Uint8Array.from(atob(input.screenshot), (c) => c.charCodeAt(0));
+      if (jpeg.length < 4 || jpeg[0] !== 0xff || jpeg[1] !== 0xd8 || jpeg[2] !== 0xff) return answer(400, { ok: false, error: "screenshot is not a JPEG" });
+    }
+    if (new TextEncoder().encode(raw).length - (typeof input.screenshot === "string" ? input.screenshot.length : 0) > MAX_BYTES) return answer(413, { ok: false, error: "too large" });
 
     const limited = await spamLimit(request, env);
     if (limited) return answer(429, { ok: false, error: "too many reports - try again later" });
 
     const id = new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15) + "-" + hex(3);
     try {
+      let shotUrl = "";
+      if (jpeg) { await env.RATE.put("shot:" + id, jpeg, { expirationTtl: SHOT_TTL }); shotUrl = new URL("shot/" + id + ".jpg", request.url).href; }
       const issue = await github(env, "POST", "/issues", {
         title: title(cats, r),
-        body: body(id, cats, r),
+        body: body(id, cats, r, shotUrl),
         labels: ["report", ...cats.map((c) => "report: " + c)],
       });
       const comments = [];
@@ -74,7 +90,14 @@ function title(cats, r) {
   const head = cats.map((c) => CATEGORIES[c]).join(", ");
   return ("[Report] " + head + ": " + first).replace(/[\r\n]+/g, " ").slice(0, 120);
 }
-function body(id, cats, r) {
+// GET shot/<id>.jpg: a report's screenshot
+async function shot(request, env) {
+  const m = /\/shot\/(\d{8}-\d{6}-[0-9a-f]{6})\.jpg$/.exec(new URL(request.url).pathname);
+  const data = m ? await env.RATE.get("shot:" + m[1], { type: "arrayBuffer" }) : null;
+  if (!data) return new Response("not found", { status: 404, headers: { "content-type": "text/plain" } });
+  return new Response(data, { status: 200, headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" } });
+}
+function body(id, cats, r, shotUrl) {
   const row = (k, v) => "| " + k + " | " + (v ? safe(v).replace(/\|/g, "\\|") : "-") + " |";
   return [
     "Sent from the game (" + id + ") - anonymised in the plugin before it was sent.",
@@ -90,6 +113,7 @@ function body(id, cats, r) {
     row("Windows", r.windows), row("Page", r.page),
     "",
     r.dialogs ? details("Dialogs on the screen", r.dialogs, "") : "",
+    shotUrl ? "\n**Screenshot of the game** (as it was before the report window opened):\n\n![screenshot](" + shotUrl + ")" : "",
   ].join("\n");
 }
 

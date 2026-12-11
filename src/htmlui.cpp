@@ -195,7 +195,7 @@ static bool WriteUserSetting(const wchar_t* key, const wchar_t* value) {
     return WritePrivateProfileStringW(L"htmlui", key, value, g_userIni.c_str()) != FALSE;
 }
 static std::wstring g_reportUrlCfg;   // htmlui.ini report_url ("Report a problem", report.h)
-static void ReportOpen(bool open); static void ReportMessage(const std::string& m);
+static void ReportOpen(bool open); static void ReportMessage(const std::string& m); static void ReportOpenStep(); static void ReportShotStep();
 static void PostJs(const wchar_t* json); static void PostThemes(); static void SetTheme(const std::wstring& name);   // "Menus" page (below)
 static void SyncThemes(const char* why);   // (update.h: the player's themes of the installation into an update's folder)
 static void ExtPageReady(); static void ExtFromPage(const std::string& s);   // other plugins' settings (below)
@@ -513,6 +513,7 @@ bad:
 static void RaceEntries(std::vector<std::pair<int, std::string>>& out);
 #include "betterchat.h"
 #include "racedata.h"
+#include "reportshot.h"   // "Report a problem": the screenshot of the game (option)
 #include "report.h"   // "Report a problem" (Alt+Shift+F)
 #include "gamefixes.h" // known crashes of the game, fixed in memory where the faulty code is still there exactly
 #include "crash.h"    // crash reports: where it crashed (when MXB-UI / TrackTalk took part) -> a report at the next start
@@ -2351,6 +2352,7 @@ static void PerFrame() {
     PlayerViewEsc();
     PlayerViewPause();
     report::Frame();
+    ReportShotStep(); ReportOpenStep();
     online::Frame();
     serverlist::Frame();
     pluginhud::Frame(g_cfg.pluginHuds && g_pageReady && g_htmlMode && !g_wvFailed && RidePage(g_lastPage), g_pageReady && !g_wvFailed && RidePage(g_lastPage), g_pageReady, g_pvOpen || g_floatOpen);
@@ -2734,6 +2736,7 @@ static int HookUiInputImpl(int dt) {
 // --- Hook 2: replaces FUN_140200a90 (UI draw) ----------------------------
 // Diagnostics: if "shot.req" exists in the data folder, the OpenGL image (without HTML layer) is saved as gl-shot.bmp
 static void MaybeGlShot() {
+    reportshot::GlFrame();   // (the report's screenshot: the game's image while it draws)
     if ((g_frame % 30) != 0 || !TestMode()) return;
     std::wstring req = g_dataDir + L"shot.req";
     if (GetFileAttributesW(req.c_str()) == INVALID_FILE_ATTRIBUTES) return;
@@ -2761,6 +2764,24 @@ struct CapDone : HandlerBase<ICoreWebView2CapturePreviewCompletedHandler> {
     explicit CapDone(IStream* s) : HandlerBase(kIID_CapDone), st(s) {}
     HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr) override { st->Release(); Log("html-shot saved (0x%08lx)", hr); return S_OK; }
 };
+// the report's screenshot: the HTML layer into memory, then the picture is put together (reportshot.h)
+struct ShotDone : HandlerBase<ICoreWebView2CapturePreviewCompletedHandler> {
+    ShotDone() : HandlerBase(kIID_CapDone) {}
+    HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr) override {
+        if (FAILED(hr) && reportshot::s_html) { reportshot::s_html->Release(); reportshot::s_html = nullptr; }
+        if (reportshot::s_stage == 3) reportshot::StartCompose();
+        return S_OK;
+    }
+};
+static void ReportShotStep() {
+    if (reportshot::s_stage != 2) return;
+    reportshot::s_stage = 3;
+    if (g_wv && SUCCEEDED(CreateStreamOnHGlobal(nullptr, TRUE, &reportshot::s_html))) {
+        ShotDone* h = new ShotDone();
+        if (FAILED(g_wv->CapturePreview(COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, reportshot::s_html, h))) h->Invoke(E_FAIL);
+        h->Release();
+    } else reportshot::StartCompose();
+}
 static void MaybeHtmlShot() {
     if ((g_frame % 30) != 15 || !g_wv || !TestMode()) return;
     std::wstring req = g_dataDir + L"html.req";
@@ -3188,18 +3209,33 @@ static std::string ReportWhere(std::string& dialogs) {
     }
     return g_lastPage + (top.empty() ? "" : " (" + top + ")");
 }
+static bool g_reportOpening = false; static ULONGLONG g_reportOpenAt = 0;
+// the report window opens once the screenshot no longer needs the screen as it is (the game image and the HTML layer taken)
+static void ReportOpenStep() {
+    if (!g_reportOpening || !report::g_open) return;
+    const int st = reportshot::s_stage;
+    if (st >= 1 && st <= 3 && GetTickCount64() - g_reportOpenAt < 1500) return;
+    g_reportOpening = false;
+    std::string dialogs; const std::string where = ReportWhere(dialogs);
+    std::wstring j = L"{\"type\":\"report\",\"open\":true,\"where\":"; JsonStr(j, where.c_str(), 200); j += L",\"url\":";
+    JsonStr(j, W2U(report::g_url).c_str(), 300);
+    j += st >= 4 && st <= 5 ? L",\"shot\":true}" : L",\"shot\":false}";
+    PostJs(j.c_str());
+    g_stateBurst = 10;
+    Log("report window opened (%s, screenshot %s)", where.c_str(), st >= 4 && st <= 5 ? "taken" : "not available");
+}
 static void ReportOpen(bool open) {
     report::g_url = g_reportUrlCfg;
     if (open == report::g_open) return;
     report::g_open = open;
     if (open) {
-        std::string dialogs; const std::string where = ReportWhere(dialogs);
-        std::wstring j = L"{\"type\":\"report\",\"open\":true,\"where\":"; JsonStr(j, where.c_str(), 200); j += L",\"url\":";
-        JsonStr(j, W2U(report::g_url).c_str(), 300); j += L"}";
-        PostJs(j.c_str());
-        g_stateBurst = 10;
-        Log("report window opened (%s)", where.c_str());
+        // first the screenshot of the game as it is now (reportshot.h) - the window opens once the picture is taken (at most 1.5 s)
+        if (reportshot::s_stage != 4) reportshot::Request();
+        g_reportOpening = true; g_reportOpenAt = GetTickCount64();
+        ReportOpenStep();
     } else {
+        g_reportOpening = false;
+        if (reportshot::s_stage != 4) reportshot::Drop();   // (a picture still being put together: dropped with the next report)
         PostJs(L"{\"type\":\"report\",\"open\":false}");
         if (g_hwnd) SetFocus(g_hwnd);   // (the keyboard back to the game)
         Log("report window closed");
@@ -3238,7 +3274,8 @@ static void ReportFill(report::Job* j) {
         std::sort(j->names.begin(), j->names.end(), [](const std::string& x, const std::string& y) { return x.size() > y.size(); });
     }
 }
-static void ReportMessage(const std::string& m) {   // from report.js: "close" | "preview\t<category>\t<text>" | "send\t<category>\t<text>"
+// from report.js: "close" | "open" | "preview\t<category>\t<screenshot 0/1>\t<text>" | "send\t<category>\t<screenshot 0/1>\t<text>"
+static void ReportMessage(const std::string& m) {
     if (m == "close") { ReportOpen(false); return; }
     if (m == "open") { ReportOpen(true); return; }   // (the button on the settings page "Menus")
     const bool send = m.rfind("send\t", 0) == 0;
@@ -3247,7 +3284,13 @@ static void ReportMessage(const std::string& m) {   // from report.js: "close" |
     auto* j = new report::Job();
     j->send = send;
     j->category = m.substr(a + 1, b == std::string::npos ? std::string::npos : b - a - 1);
-    j->text = b == std::string::npos ? "" : m.substr(b + 1, 4000);
+    const size_t c = b == std::string::npos ? std::string::npos : m.find('\t', b + 1);
+    const bool withShot = c != std::string::npos && m.compare(b + 1, c - b - 1, "1") == 0;
+    j->text = c == std::string::npos ? "" : m.substr(c + 1, 4000);
+    if (withShot && reportshot::Ready()) { j->screenshot = reportshot::s_jpeg; j->shotW = reportshot::s_w; j->shotH = reportshot::s_h; }
+    if (!j->screenshot.empty() && TestMode()) {   // (tests: the picture as a file in the data folder)
+        FILE* sf = _wfopen((g_dataDir + L"report-shot.jpg").c_str(), L"wb"); if (sf) { fwrite(j->screenshot.data(), 1, j->screenshot.size(), sf); fclose(sf); }
+    }
     {   // one or more categories, comma-separated ("input,menu"): each must be known
         bool ok = !j->category.empty(); size_t from = 0;
         while (ok && from <= j->category.size()) {

@@ -1,7 +1,7 @@
 // Local test of worker.js (node test.mjs): GitHub and the KV store are mocked - nothing leaves this PC.
 import worker from "./worker.js";
 const kv = new Map(), calls = [];
-const RATE = { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } };
+const RATE = { get: async (k, o) => { const v = kv.get(k) ?? null; return v && o && o.type === "arrayBuffer" ? v.buffer : v; }, put: async (k, v) => { kv.set(k, v); } };
 const env = { ENABLED: "1", REPO: "dmkrtz/mxb-ui", GITHUB_TOKEN: "test", RATE };
 let issueNo = 0;
 globalThis.fetch = async (url, init) => {
@@ -30,4 +30,18 @@ r = await post({ ...good, log: "" }, "9.9.9.9"); ok(r.status === 200, "6th repor
 r = await post({ ...good, log: "" }, "9.9.9.9"); ok(r.status === 429, "7th report of a sender in an hour -> 429");
 r = await post({ ...good, log: "" }, "8.8.8.8"); ok(r.status === 200, "another sender -> ok");
 ok(![...kv.keys()].some((k) => k.includes("9.9.9.9")) && ![...kv.values()].some((v) => String(v).includes("9.9.9.9")), "no IP address stored");
+// screenshot: a small JPEG (FF D8 FF ...) is stored and shown in the issue; a large one / not a JPEG is refused
+calls.length = 0;
+const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 0xff, 0xd9]).toString("base64");
+r = await post({ ...good, log: "", screenshot: jpg }, "7.7.7.7"); j = await r.json();
+const sid = (j.id || "").split(" ")[0];
+ok(r.status === 200 && kv.has("shot:" + sid), "report with a screenshot -> stored as shot:" + sid);
+ok(/!\[screenshot\]\(https:\/\/reports\.example\/shot\/[0-9-a-f]+\.jpg\)/.test(calls[0].body.body), "the issue shows the screenshot");
+r = await worker.fetch(new Request("https://reports.example/shot/" + sid + ".jpg"), env);
+ok(r.status === 200 && r.headers.get("content-type") === "image/jpeg" && (await r.arrayBuffer()).byteLength === 10, "GET shot/<id>.jpg -> the JPEG");
+r = await worker.fetch(new Request("https://reports.example/shot/../x.jpg"), env); ok(r.status === 404, "other paths -> 404");
+r = await post({ ...good, log: "", screenshot: Buffer.from("not a jpeg").toString("base64") }, "6.6.6.6"); ok(r.status === 400, "screenshot not a JPEG -> 400");
+r = await post({ ...good, log: "", screenshot: "A".repeat(2200000) }, "5.5.5.5"); ok(r.status === 413, "screenshot over 1.5 MB -> 413");
+r = await post({ ...good, log: "z".repeat(470000), screenshot: Buffer.alloc(900000, 0xff).fill(0xd8, 1, 2).toString("base64") }, "4.4.4.4");
+ok(r.status === 200, "a 470 KB log + a 900 KB screenshot -> ok (the screenshot has its own limit)");
 env.ENABLED = "0"; r = await post(good); ok(r.status === 503, "switched off -> 503");
