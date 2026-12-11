@@ -72,7 +72,9 @@
   // Every item always exists (hidden when not needed): a theme's template places all of them - an item that only
   // appears sometimes would otherwise fall back to the default position (seen: "Install" over the theme column).
   var UPD_COLOR = { none: 0xFF2D8C2D, available: 0xFF0064C8, ready: 0xFF2D8C2D, error: 0xFF1010B0, installer: 0xFF0064C8 };   // ABGR like the game: green, orange, red
-  function shortNotes(n, max) { max = max || 66; n = (n || "").replace(/\s+/g, " ").trim(); return n.length > max ? n.slice(0, max - 3).replace(/\s+\S*$/, "") + " ..." : n; }   // one line, no clipped words
+  // the update's notes: one point per line ("\n" or " | " between them) - the prompt shows them as a list, the Menus page in one line
+  function noteList(n) { return String(n || "").split(/\n| \| /).map(function (l) { return l.replace(/\s+/g, " ").trim(); }).filter(Boolean); }
+  function shortNotes(n, max) { max = max || 66; n = noteList(n).join("; "); return n.length > max ? n.slice(0, max - 3).replace(/\s+\S*$/, "") + " ..." : n; }   // one line, no clipped words
   function updates(u, X, y) {
     u = u || {};
     var busy = /^(checking|downloading|installing|ready)$/.test(u.state || ""), x = X + 10, tw = CW - 10;
@@ -138,8 +140,9 @@
   var PROMPT = "idd_mxbui_update", PROMPT_HANDLE = 0x7f00a004;   // own handle (0x7f00a003 = floating window)
   function prompt(u) {   // a popup like the game's (popup.js): same look as "Exit?" / errors in every theme
     return root.MXBPopup.build({ name: PROMPT, handle: PROMPT_HANDLE, title: "Update available",
-      lines: ["MXB-UI " + (u.version || "") + " is available (installed: " + (u.current || "?") + ")", shortNotes(u.notes, 200),
-              "Installed and loaded without restarting the game"],
+      lines: ["MXB-UI " + (u.version || "") + " is available (installed: " + (u.current || "?") + ")", "Installed and loaded without restarting the game"],
+      // the changelog: a box of its own with one point per line, so it reads as what is new
+      memo: noteList(u.notes).length ? { name: "mx_upd_pnotes", text: "What's new:\n" + noteList(u.notes).map(function (l) { return "- " + l; }).join("\n"), rows: Math.min(8, noteList(u.notes).length + 2) } : null,
       buttons: [{ name: "mx_upd_pinstall", text: "Install now" }, { name: "mx_upd_plater", text: "Later" }, { name: "mx_upd_pskip", text: "Skip version" }] });
   }
   function build(o) {

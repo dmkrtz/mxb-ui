@@ -567,6 +567,7 @@ static bool g_qcOpen = false;       // quick chat menu open (gamepad, quickchat.
 // this flag keeps the layer (and the field's focus) alive until Enter / Esc (the chat lost its focus while typing).
 static bool g_pageKbd = false;
 static bool g_floatOpen = false, g_overlay = false, g_shown = false;
+static std::string g_ownModal;   // the page: name of our popup on top ("modal\t<name>", empty = none) - the camera does not idle meanwhile
 // On the track without the pause menu / plugin window: every key belongs to the game (see HookUiInputImpl, WM_KEYDOWN)
 static bool g_pauseSeen = false; static ULONGLONG g_pauseOpenedAt = 0;   // track pause menu at the last frame / since when (PlayerViewPause)
 static bool RideGameKeys() { return RidePage(g_lastPage) && !AnyVisibleDialog("test_panel") && !g_floatOpen && !g_pvOpen && !g_qcOpen && !report::g_open; }
@@ -1068,6 +1069,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             }
             else if (s == "ready") { g_pageReady = true; g_lastState.clear(); g_strKey = 1; Log("HTML page ready"); PostThemes(); ExtPageReady(); pluginhud::PageReady(); UpdatePageReady(); WelcomePost(); modhost::pageReady(); betterchat::PageReloaded(); g_pvOpen = false; if (g_floatOpen) PostJs(FloatMsg(true).c_str()); }
             else if (s.rfind("theme\t", 0) == 0) SetTheme(U2W(s.substr(6)));
+            else if (s.rfind("modal\t", 0) == 0) { g_ownModal = s.substr(6); if (g_ownModal.size() > 60) g_ownModal.resize(60); }   // one of our popups on top (update, notice, welcome ...) or none
             else if (s == "themes") PostThemes();   // Menus page opened: list the theme folders again (themes added while the game runs)
             else if (s.rfind("plugin\t", 0) == 0) ExtFromPage(s);
         else if (s.rfind("update\t", 0) == 0) UpdateFromPage(s);
@@ -1249,6 +1251,7 @@ static void ModFrame() {
     static std::string lastTop;
     std::string top = TopDialogName();
     if (report::g_open) top = "idd_mxbui_report";   // (our report popup is on top: no idle showcase, no camera keys of the main menu)
+    else if (!g_ownModal.empty()) top = g_ownModal;   // (any other popup of ours: the same - no idle showcase while it waits for an answer)
     if (top != lastTop) { lastTop = top; modhost::screen(top.c_str()); }
     static bool wasRide = false;
     const bool ride = RidePage(g_lastPage);

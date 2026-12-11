@@ -64,7 +64,14 @@
   function keyImg(n) { return '<span class="pad-ic pk-key" style="--k:url(pad/key/' + n + '.svg)"></span>'; }
   // a controller input of a binding the same way (the controller icons kept their colours on hover - they take the
   // binding's text colour now, like the keys; the Kenney icons are one shape with the label cut out, so they work as a mask)
-  function padImg(n, dir) { return '<span class="pad-ic pk-key pk-pad" style="--k:url(pad/' + dir + '/' + n + '.svg)"></span>'; }
+  // a D-pad direction: the whole pad faint, the pressed arm in the text colour (the Kenney direction icons are the pad plus a red
+  // arm - as a one-colour mask the whole pad looked pressed); pad/<kind>/arm_<dir>.svg = only that arm
+  var ARM = { up: 1, down: 1, left: 1, right: 1 };
+  function padImg(n, dir) {
+    if (ARM[n]) return '<span class="pk-dirw"><span class="pk-key pk-pad pk-faint" style="--k:url(pad/' + dir + '/dpad.svg)"></span>' +
+      '<span class="pk-key pk-pad" style="--k:url(pad/' + dir + '/arm_' + n + '.svg)"></span></span>';
+    return '<span class="pad-ic pk-key pk-pad" style="--k:url(pad/' + dir + '/' + n + '.svg)"></span>';
+  }
   // a stick axis with the game's direction mark: the stick pushed each way, in the binding's order ("XInput L Stick X ><"
   // showed nothing, and "<>" / "><" must be visible) - X: < = left, > = right; Y: < = down (back), > = up (front)
   //   "<>" full axis, "><" the full axis reversed, "<" / ">" one half

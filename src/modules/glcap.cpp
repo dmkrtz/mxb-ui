@@ -285,6 +285,13 @@ void applyBackdropColour() {
         r.tex = seen; r.w = w; r.h = h; r.orig.clear();
         ++g_backdropGeneration;
     };
+    // the game draws the backdrop with other textures now (came back from another menu): those get the colour - the old ones were
+    // left behind coloured, the new ones stayed grey (the colour counted as applied)
+    if (g_bgApplied && ((g_domeTexSeen && g_domeTexSeen != g_dome.tex) || (g_floorTexSeen && g_floorTexSeen != g_floor.tex))) {
+        g_bgApplied = false; g_bgAppliedCol[0] = -1; ++g_backdropGeneration;
+        logf("glcap: backdrop drawn with other textures (dome %u -> %u, floor %u -> %u) - colour again", g_dome.tex, g_domeTexSeen, g_floor.tex, g_floorTexSeen);
+        g_dome = Recolour{"backdrop_dome"}; g_floor = Recolour{"backdrop_floor"};
+    }
     if (!g_bgApplied) { adopt(g_dome, g_domeTexSeen, false); adopt(g_floor, g_floorTexSeen, true); }
     const bool want = g_bgWant;
     if (!want && !g_bgApplied) return;
@@ -1188,6 +1195,21 @@ void trackActiveTexture(GLenum u) {
 }
 void APIENTRY h_activeTex(GLenum u) { o_activeTex(u); if (!t_inside) trackActiveTexture(u); }
 void APIENTRY h_activeTexA(GLenum u) { o_activeTexA(u); if (!t_inside) trackActiveTexture(u); }
+// compressed uploads (DDS: the game's backdrop textures can come this way): a new image in a texture name like glTexImage2D - the
+// menu colour must be put on again (the backdrop turned grey again after the server browser / settings)
+typedef void (APIENTRY* CompTex_t)(GLenum, GLint, GLenum, GLsizei, GLsizei, GLint, GLsizei, const void*);
+CompTex_t o_compTex = nullptr, o_compTexA = nullptr;
+static void compressedUpload(GLenum t, GLint lvl, GLsizei w, GLsizei h) {
+    if (t != GL_TEXTURE_2D || lvl != 0 || t_inside) return;
+    GLint bound = 0;
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+    forgetTexture((GLuint)bound);
+    std::lock_guard<std::mutex> lk(g_texMx);
+    g_texSize[(GLuint)bound] = {w, h};
+    g_sizeTex = ~0u;
+}
+void APIENTRY h_compTex(GLenum t, GLint l, GLenum f, GLsizei w, GLsizei h, GLint b, GLsizei n, const void* d) { compressedUpload(t, l, w, h); o_compTex(t, l, f, w, h, b, n, d); }
+void APIENTRY h_compTexA(GLenum t, GLint l, GLenum f, GLsizei w, GLsizei h, GLint b, GLsizei n, const void* d) { compressedUpload(t, l, w, h); o_compTexA(t, l, f, w, h, b, n, d); }
 BufData_t o_bufData = nullptr, o_bufDataA = nullptr;
 BufSub_t o_bufSub = nullptr, o_bufSubA = nullptr;
 BindBuf_t o_bindBuf = nullptr, o_bindBufA = nullptr;
@@ -1708,6 +1730,7 @@ void hookExtensions() {   // GL thread, context current
             hookExt("glDrawRangeElements", h_drawRange, &o_drawRange) + hookExt("glDrawRangeElementsEXT", h_drawRangeE, &o_drawRangeE) +
             hookExt("glActiveTexture", h_activeTex, &o_activeTex) + hookExt("glActiveTextureARB", h_activeTexA, &o_activeTexA);
     n += hookExt("glDeleteBuffers", h_deleteBuf, &o_deleteBuf) + hookExt("glDeleteBuffersARB", h_deleteBufA, &o_deleteBufA);
+    n += hookExt("glCompressedTexImage2D", h_compTex, &o_compTex) + hookExt("glCompressedTexImage2DARB", h_compTexA, &o_compTexA);
     logf("glcap: %d extension functions hooked", n);
     g_extHookedN = n;
 }
