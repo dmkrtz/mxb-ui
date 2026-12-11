@@ -73,8 +73,12 @@
     if (r) return /^ ?@\S/.test(bare(text).slice(r.name.length + 1));
     return /^[^:]{1,60} > [^:]{1,60}:/.test(text) || /^> [^:]{1,60}:/.test(text);
   }
+  // MXB-UI's own notes in the chat (only on this PC, blue): MXB TrackTalk connecting / connected ({type:"chatnote", text})
+  var notes = [];
+  function isNote(text) { return notes.some(function (n) { return n.t === text; }); }
   function kind(text, list) {
     text = String(text || "");
+    if (isNote(text)) return "bc-note";
     if (pmOf(text, list)) return "bc-pm";
     if (!cfg.syscolor || !/[^ ]/.test(text) || (on && riderOf(text, list))) return "";
     if (/kick|bann|\bban\b|eject|disqualif|\bdsq\b|penalt/i.test(text)) return "bc-sys bc-bad";
@@ -97,6 +101,7 @@
       }
       var c = [l[0], l[1]]; c.rider = !!riderOf(l[1] || ""); out.push(c);
     });
+    notes.forEach(function (n) { out.push([null, n.t]); });   // (the own notes of this session, at the end)
     return out;
   }
 
@@ -265,7 +270,8 @@
     host.classList.add("bc-hud-on");
     var items = (d.items || []).filter(function (it) { return /^ID_CHAT\d$/i.test(it.name); }).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
     var lines = merge(items.filter(function (it) { return !it.hidden && /\S/.test(it.text || ""); }).map(function (it) { return [it.color, it.text]; }))
-      .map(function (l) { return l[1]; });   // (the name alone on one line, the message on the next: one line - like the chat window)
+      .map(function (l) { return l[1]; })   // (the name alone on one line, the message on the next: one line - like the chat window)
+      .filter(function (t) { var n = notes.filter(function (x) { return x.t === t; })[0]; return !n || Date.now() - n.at < 12000; });   // (own notes: 12 s on the track)
     if (!feed) { feed = document.createElement("div"); feed.id = "bc-hud"; feed.className = "bc-feed"; (document.getElementById("stage") || document.body).appendChild(feed); }
     feed.hidden = !lines.length && !typing;
     var key = version + "|" + lines.join("\n") + "|" + (typing ? "1" + typed : "0");
@@ -297,6 +303,13 @@
       applyCfg();
       version++;
       document.body.classList.toggle("bc-enabled", on);
+      return true;
+    }
+    if (m.type === "chatnote") {
+      if (m.reset) notes = [];
+      if (m.text) { notes.push({ t: String(m.text), at: Date.now() }); if (notes.length > 8) notes.shift(); }
+      version++;
+      if (root.MXBGeneric && root.MXBGeneric.onChange) root.MXBGeneric.onChange();
       return true;
     }
     if (m.type === "chatAvatar") {
