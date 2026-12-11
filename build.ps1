@@ -61,6 +61,21 @@ Copy-Item (Join-Path $root 'third_party\webview2\x64\WebView2Loader.dll') $asset
 # third-party licences shipped with the plugin (MinHook: BSD-2-Clause - the notice must travel with the binaries)
 New-Item -ItemType Directory -Force (Join-Path $assets 'licenses') | Out-Null
 Copy-Item (Join-Path $mh 'LICENSE.txt') (Join-Path $assets 'licenses\MinHook-LICENSE.txt') -Force
+Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.md') (Join-Path $assets 'licenses\THIRD-PARTY-NOTICES.md') -Force
+# WebView2Loader.dll (Microsoft WebView2 SDK): its licence and notice travel with it
+Copy-Item (Join-Path $root 'third_party\webview2\LICENSE.txt') (Join-Path $assets 'licenses\WebView2-LICENSE.txt') -Force
+Copy-Item (Join-Path $root 'third_party\webview2\NOTICE.txt') (Join-Path $assets 'licenses\WebView2-NOTICE.txt') -Force
+# MXB Runtime Fixes (shipped with MXB-UI): its notices and the licences of what is linked into mxb_fixes.dlo
+$fxl = Join-Path $assets 'licenses\mxb-runtime-fixes'
+if (Test-Path -LiteralPath (Join-Path $root 'fixes\THIRD-PARTY-NOTICES.md')) {
+    New-Item -ItemType Directory -Force $fxl | Out-Null
+    Copy-Item (Join-Path $root 'fixes\THIRD-PARTY-NOTICES.md') $fxl -Force
+    Copy-Item (Join-Path $root 'fixes\LICENSE') (Join-Path $fxl 'LICENSE.txt') -Force
+    Copy-Item (Join-Path $root 'fixes\third_party\mxbfix\LICENSE.txt') (Join-Path $fxl 'mxbfix-LICENSE.txt') -Force
+    Copy-Item (Join-Path $root 'fixes\third_party\minhook\LICENSE.txt') (Join-Path $fxl 'MinHook-LICENSE.txt') -Force
+    Copy-Item (Join-Path $root 'fixes\third_party\zlib\LICENSE') (Join-Path $fxl 'zlib-LICENSE.txt') -Force
+    Copy-Item (Join-Path $root 'fixes\third_party\libdeflate\COPYING') (Join-Path $fxl 'libdeflate-LICENSE.txt') -Force
+}
 Remove-Item (Join-Path $assets 'web') -Recurse -Force -ErrorAction SilentlyContinue   # no leftovers
 python (Join-Path $root 'tools\theme_index.py') | Out-Null
 & $node (Join-Path $root 'tools\make_sounds.js') | Out-Null   # web\sounds\mxbui_*.wav (theme sounds "modern", played by the game)
