@@ -984,6 +984,10 @@
         var c = colAt(p);
         if (c >= 0 && d._it.sortbar) { d._sortByUser = Date.now(); d._ctx.act(d._dlg, d._name, "sort", c); return; }
         var k = rowAt(p);
+        // the symbol in front of the first column (favorites.js: the star of a server) - its own click, before the row is selected
+        if (k >= 0 && d._it.onPreClick && d._preW && p.x - L.x0 >= L.colX[0] && p.x - L.x0 < L.colX[0] + d._preW) {
+          if (d._it.onPreClick(d._it.rows[k])) return;
+        }
         if (k >= 0 && d._it.selectable) d._ctx.act(d._dlg, d._name, "select", d._it.rows[k].i);
       });
       cv.addEventListener("dblclick", function (e) {
@@ -1147,17 +1151,25 @@
         if (!colW[i] || (it.cols[i].type & 1)) return;   // image columns: sprite handles (not rendered yet)
         var color = rc || (C.cellTheme && (!c.k || c.k === it.c1) ? C.text : argb(c.k, C.text)), avail = colW[i] - px - fs * 0.35;   // small gap to the next column
         if (i === 0 && vcN > 0) { var vw = voiceBadge(g, it.font, vcN, colX[0] + colW[0] - fs * 0.35, y + py, fs, false); avail -= vw + fs * 0.3; voiceBadge(g, it.font, vcN, colX[0] + colW[0] - fs * 0.35, y + py, fs, true); }
+        // a symbol in front of the text in its own colour (c.pre = {t, k}: favorites.js, the star of a server) - clickable (it.onPreClick)
+        var sx = colX[i] + px;
+        if (c.pre) {
+          var pw = fs * 1.15;
+          g.save(); g.font = Math.round(fs * 0.95) + "px 'Segoe UI Symbol', 'Segoe UI', Arial, sans-serif"; g.textBaseline = "middle";
+          g.fillStyle = argb(c.pre.k, color); g.fillText(c.pre.t, sx, y + rowH / 2); g.restore();
+          sx += pw; avail -= pw; d._preW = px + pw;
+        }
         var f = window.MXBFont.fit(it.font, c.t, fs, avail);
         if (f.cut && k === d._hover) {                     // scrolling text when hovering the row
           var full = window.MXBFont.width(it.font, c.t, fs), over = full - avail + fs * 0.5;
           var tt = (performance.now() - (d._hoverT || 0)) / 1000, period = 1.2 + over / (fs * 4);
           var ph = (tt % (2 * period)) / period, off = over * (ph < 1 ? Math.min(1, Math.max(0, ph * 1.3 - 0.15)) : Math.min(1, Math.max(0, (2 - ph) * 1.3 - 0.15)));
-          g.save(); g.beginPath(); g.rect(colX[i] + px, y, avail, rowH); g.clip();
-          put(c.t, colX[i] + px - off, y + py, color);
+          g.save(); g.beginPath(); g.rect(sx, y, avail, rowH); g.clip();
+          put(c.t, sx - off, y + py, color);
           g.restore();
           d._marquee = true;
         } else {
-          put(f.text, colX[i] + px, y + py, color, avail + fs * 0.3);
+          put(f.text, sx, y + py, color, avail + fs * 0.3);
         }
       });
     }

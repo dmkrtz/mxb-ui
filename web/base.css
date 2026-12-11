@@ -204,6 +204,9 @@ body.preview [mx-act] { cursor: pointer; }
 .w-slider .ticks i { position: absolute; top: 0; bottom: 0; }
 .w-slider.vertical .ticks i { left: 0; right: 0; top: auto; bottom: auto; }
 /* History (e.g. chat): list of lines instead of a text field */
+/* server browser favourites (favorites.js): the note over the list - no favourites yet / all offline */
+.g-item .mx-fav-note { position: absolute; left: 0; right: 0; top: 40%; text-align: center; pointer-events: none; z-index: 2;
+  color: var(--list-text, #505050); font-family: var(--ui-font, Arial, sans-serif); font-weight: 700; font-size: calc(var(--u, 1px) * 18); }
 /* password fields: the eye at the right end shows / hides the password (widgets.js) */
 .w-edit .pw-eye { position: absolute; right: .25em; top: 50%; transform: translateY(-50%); height: 72%; aspect-ratio: 1; cursor: pointer;
   color: var(--pw-eye, currentColor); opacity: .8; z-index: 2; display: flex; }
