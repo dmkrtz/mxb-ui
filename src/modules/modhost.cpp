@@ -64,8 +64,6 @@ void broadcast(const std::string& type, const std::string& json, bool keep) {
 }  // namespace server
 static std::atomic<unsigned> g_lastInput{0};
 static std::atomic<bool> g_curtain{false};
-struct FixRow { std::string id, title, state; bool active; };   // game fixes: what the core found at its start (page "Game fixes")
-static std::vector<FixRow> g_fixRows;
 namespace overlay {
 void setVignette(float s, float r, float g, float b) {
     char j[160]; snprintf(j, sizeof j, "{\"type\":\"vignette\",\"k\":%.3f,\"r\":%.3f,\"g\":%.3f,\"b\":%.3f}", s, r, g, b);
@@ -475,24 +473,6 @@ static std::string build() {
     j += playersPage() + ",";
     // ---- page "Online" (Online Services)
     j += onlinePage() + ",";
-    {   // ---- page "Game fixes": known crashes of the game, fixed in memory (src/gamefixes.h) - one switch per fix, its state after the name
-        auto shortState = [](const std::string& st) -> std::string {
-            if (st == "active") return "active";
-            if (st.rfind("already", 0) == 0) return "fixed by another plugin";
-            if (st.rfind("found (switched off)", 0) == 0) return "off";
-            if (st.find("not found") != std::string::npos || st.find("differs") != std::string::npos) return "not needed in this game version";
-            return "not active";
-        };
-        j += "{\"id\":\"gamefixes\",\"label\":\"Game fixes\",\"items\":[" +
-             note("Known crashes of MX Bikes, fixed in the game's code in memory - only where this game version still has exactly the faulty code.") + "," +
-             "{\"type\":\"heading\",\"label\":\"Crash fixes\"},";
-        for (const FixRow& r : g_fixRows)
-            j += toggle(("fix_" + r.id).c_str(), (r.title + "  \xc2\xb7  " + shortState(r.state)).c_str(), modhost::gameFixOn(r.id.c_str()), (r.id + ": " + r.state).c_str()) + ",";
-        if (g_fixRows.empty()) j += note("Not checked yet.") + ",";
-        j += "{\"type\":\"heading\",\"label\":\"About\"}," +
-             note("Switching a fix off takes effect at the next game start. A fix another plugin (mxbfix) already made is left alone.") + "," +
-             note("Fixes and analysis: mxbfix by xAmped (MIT licence). Crash fingerprints: MXBMRP3 by thomas4f.") + "]},";
-    }
     // ---- page "MXB-Mods" (its own page - on / off and the look: like the main menu or the theme's window)
     j += std::string("{\"id\":\"mods\",\"label\":\"MXB-Mods\",\"items\":[") +
          toggle("mod_mods", "MXB-Mods in the main menu", module("mods"), "Trending, popular and new mods from mxb-mods.com; a click opens the mod's page in the game's browser") + "," +
@@ -653,12 +633,6 @@ bool hotkey(int vk, bool ctrl, bool shift, bool alt, int wheel) {   // (overlay.
 }
 bool chatOn() { return scenecore::module("chat"); }
 bool modsOn() { return scenecore::module("mods"); }
-// ---- game fixes (src/gamefixes.h): config.ini [gamefixes] <id>=0 switches one off; the states come from the core at its start
-bool gameFixOn(const char* id) { return g_cfgIni.empty() || GetPrivateProfileIntA("gamefixes", id, 1, g_cfgIni.c_str()) != 0; }
-void gameFixState(const char* id, const char* title, const char* state, bool active) {
-    for (auto& r : g_fixRows) if (r.id == id) { r.title = title; r.state = state; r.active = active; g_dirty = true; return; }
-    g_fixRows.push_back({id, title, state, active}); g_dirty = true;
-}
 int crashReports() { const int v = g_cfgIni.empty() ? 0 : GetPrivateProfileIntA("crash", "reports", 0, g_cfgIni.c_str()); return v == 1 || v == 2 ? v : 0; }   // 0 ask, 1 send, 2 off
 void setCrashReports(int v) { if (!g_cfgIni.empty()) WritePrivateProfileStringA("crash", "reports", std::to_string(v == 1 || v == 2 ? v : 0).c_str(), g_cfgIni.c_str()); g_dirty = true; }
 // (kept in memory: mxbmods.h asks every frame - it read config.ini hundreds of times a second)
@@ -824,7 +798,6 @@ void event(const char* ev) {
     if (type == "press" && id == "online_delete") { g_onlineDelete = true; setOnlineOn(false); onlineStatus("Deleting ..."); return; }   // (switched off too - else the next heartbeat sends again)
     if (type == "set" && id == "mod_mods") { setModule("mods", v != 0); g_dirty = true; return; }   // (no hooks needed; the core tells the page)
     if (type == "set" && id == "crash_reports") { setCrashReports((int)v); return; }
-    if (type == "set" && id.rfind("fix_", 0) == 0 && !g_cfgIni.empty()) { WritePrivateProfileStringA("gamefixes", id.c_str() + 4, v != 0 ? "1" : "0", g_cfgIni.c_str()); logf("game fix %s %s (from the next game start)", id.c_str() + 4, v != 0 ? "on" : "off"); g_dirty = true; return; }
     if (type == "set" && id == "mods_style") { WritePrivateProfileStringA("mods", "style", v != 0 ? "1" : "0", g_cfgIni.c_str()); g_modsStyle = v != 0 ? 1 : 0; g_dirty = true; return; }   // (mxbmods.h tells the page)
     if (type == "set" && id == "mod_music") { setModule("music", v != 0); music::setOn(v != 0); g_dirty = true; return; }   // (no hooks needed)
     if (type == "set" && id.rfind("mod_", 0) == 0) {

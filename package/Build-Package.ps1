@@ -31,6 +31,8 @@ try {
     New-Item -ItemType Directory -Force -Path (Join-Path $stage 'plugins') | Out-Null
     Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui.dlo') -Destination (Join-Path $stage 'plugins')
     Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui_data') -Destination (Join-Path $stage 'plugins') -Recurse
+# MXB Runtime Fixes: a plugin of its own, in the same download
+if (Test-Path -LiteralPath (Join-Path $dist 'mxb_fixes.dlo')) { Copy-Item -LiteralPath (Join-Path $dist 'mxb_fixes.dlo') -Destination (Join-Path $stage 'plugins') }
 # Proximity Voice: a plugin of its own, in the same download (experimental)
 if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
     Copy-Item -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo') -Destination (Join-Path $stage 'plugins')
@@ -81,6 +83,10 @@ if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
         Copy-Item -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo') -Destination (Join-Path $ustage 'plugins')
         Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui.dlo') -Destination (Join-Path $ustage 'plugins')   # (the loader: version 5 knows the new folder name mxb_htmlui_data)
         Copy-Item -LiteralPath (Join-Path $dist 'mxb_tracktalk_data') -Destination (Join-Path $ustage 'plugins') -Recurse
+    }
+    if (Test-Path -LiteralPath (Join-Path $dist 'mxb_fixes.dlo')) {   # MXB Runtime Fixes rides along the same way (used from the next game start)
+        New-Item -ItemType Directory -Force -Path (Join-Path $ustage 'plugins') | Out-Null
+        Copy-Item -LiteralPath (Join-Path $dist 'mxb_fixes.dlo') -Destination (Join-Path $ustage 'plugins')
     }
             Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui_data\web') -Destination $ustage -Recurse
             # third-party licences (MinHook BSD-2: the notice travels with the binary)

@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.22 - 2026-12-11
+- New: **MXB Runtime Fixes** comes with MXB-UI - a plugin of its own (`mxb_fixes.dlo`, own repository github.com/dmkrtz/mxb-runtime-fixes) for faster loading (INI cache for Best Laps, checksum, libdeflate, RC4, archive RAM cache, mip levels on all cores, no splash minimum time) and the crash fixes. Every fix is used only where the game still has the slow or faulty code; hooked by another plugin or fixed by mxbfix: left alone. Its settings: Settings > Plugins > MXB Runtime Fixes. Installed by the update, used from the next game start; a player who deletes it does not get it back.
+- The crash fixes moved from MXB-UI (page "Game fixes") into MXB Runtime Fixes; the page is gone.
+- Settings > Plugins: MXB-UI's own plugins (MXB-UI, MXB TrackTalk, MXB Runtime Fixes) first, then the others.
+
 ### 1.0.21 - 2026-12-11
 - Report a problem: new option "Send a screenshot of the game". The picture is taken the moment before the report window opens (the game and its menus, without the report window), at most 1600 pixels wide. Off by default - names on the screen stay visible on it; "Show what is sent" lists it. If the report service takes no picture, the report goes without it.
 

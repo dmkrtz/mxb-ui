@@ -1,3 +1,6 @@
 [submodule "voice"]
 	path = voice
 	url = https://github.com/dmkrtz/mxb-tracktalk.git
+[submodule "fixes"]
+	path = fixes
+	url = https://github.com/dmkrtz/mxb-runtime-fixes.git

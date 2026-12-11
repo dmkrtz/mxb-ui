@@ -15,8 +15,6 @@ download package contains copies converted from the game for the default look (t
 | WebView2 SDK 1.0.4370.26 (headers, `WebView2Loader.dll`) | `third_party/webview2/` | Microsoft | BSD 3-Clause (`third_party/webview2/LICENSE.txt`, `NOTICE.txt`) |
 | "Input Prompts" controller and keyboard icons | `web/pad/` | Kenney (www.kenney.nl) | CC0 (`web/pad/LICENSE-kenney-input-prompts.txt`) |
 | PlayStation button icon | `web/pad/ps/guide.svg` | SVG Repo (www.svgrepo.com) | MIT (`web/pad/LICENSE-svgrepo-playstation.txt`) |
-| Game fixes: the crash fixes and their analysis (ported to search by pattern) | `src/gamefixes.h` | jay (xAmped) - mxbfix (github.com/xAmped/mxbfix) | MIT (`third_party/mxbfix/LICENSE.txt`) |
-| Game fixes: crash fingerprints / crash survey | `src/gamefixes.h` | thomas4f - MXBMRP3 (github.com/thomas4f/mxbmrp3) | MIT |
 | Track map of the online player view (approach) | `web/players.js` | thomas4f – MXBMRP3 (github.com/thomas4f/mxbmrp3) | MIT |
 | Microsoft Edge WebView2 Runtime | installed with Windows / Edge (not shipped) | Microsoft | Microsoft software licence |
 
