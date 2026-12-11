@@ -1,121 +1,290 @@
-r"""Builds the public documentation site of the MXB-UI (static HTML + Markdown downloads + ZIP).
+r"""Builds the public documentation site of MXB-UI (static HTML + Markdown downloads + ZIP).
 
-Usage: python tools/docs2html.py --out <folder>
+Usage: python tools/docs2html.py --out <folder> [--download-base <url>]
 Sources: the MXB-UI documents (documentation\, the TrackTalk page from voice\docs\) and the pictures in docs\img.
+The pages keep their names (user.html, plugins.html ...), so links from the game and other sites keep working.
 """
 import argparse, datetime, hashlib, html, io, os, re, zipfile
 import markdown
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = "https://github.com/dmkrtz/mxb-ui"
 # Markdown sources: MXBUI_DOCS, else <repository>\documentation
 DOCDIR = os.environ.get("MXBUI_DOCS") or os.path.join(ROOT, "documentation")
 DOCS = [  # (slug, title, source, short description)
     ("user", "User Guide", os.path.join(DOCDIR, "MXBIKES-HTMLUI.md"),
      "For players: installation, usage, settings, controller, updates"),
-    ("plugins", "For Developers: Plugin API", os.path.join(DOCDIR, "MXBIKES-HTMLUI-PLUGINS.md"),
+    ("plugins", "Plugin API", os.path.join(DOCDIR, "MXBIKES-HTMLUI-PLUGINS.md"),
      "Put your plugin's settings into the game's menus - seamless and native: API, step by step, complete C++ skeleton, examples"),
-    ("tracktalk", "MXB TrackTalk: Proximity Voice & API", os.path.join(ROOT, "voice", "docs", "TRACKTALK.md"),   # (the mxb-tracktalk repository, checked out in voice\)
-     "How the proximity voice chat works, and how other plugins read its state (who talks, ranges) - TrackTalk_State"),
+    ("tracktalk", "MXB TrackTalk", os.path.join(ROOT, "voice", "docs", "TRACKTALK.md"),   # (the mxb-tracktalk repository, checked out in voice\)
+     "Proximity voice chat: how it works, and how other plugins read its state (who talks, ranges)"),
     ("editor", "UI Editor", os.path.join(DOCDIR, "MXBIKES-HTMLUI-EDITOR.md"),
      "Build themes visually in the browser: pages, elements, resources, test mode, projects, export"),
-    ("themes", "Themes & Attribute Reference", os.path.join(ROOT, "web", "themes", "README.md"),
-     "Build your own themes by hand, all .mnu attributes, CSS hooks"),
-    ("analysis", "Game Analysis: Findings & Solutions", os.path.join(DOCDIR, "MXBIKES-HTMLUI-ANALYSIS.md"),
-     "How we analysed MX Bikes, what we found, what does what in the game, and how each problem is solved"),
+    ("themes", "Themes & Attributes", os.path.join(ROOT, "web", "themes", "README.md"),
+     "Build your own themes by hand: all .mnu attributes, CSS hooks"),
+    ("analysis", "Game Analysis", os.path.join(DOCDIR, "MXBIKES-HTMLUI-ANALYSIS.md"),
+     "How MX Bikes was analysed, what does what in the game, and how each problem is solved"),
+    ("developer", "Technical Reference", os.path.join(DOCDIR, "MXBIKES-HTMLUI-DEVELOPER.md"),
+     "How MXB-UI works inside: plugin interface, game <-> HTML protocol, actions, engine API, updates, performance, test tools"),
     ("changelog", "Changelog", os.path.join(DOCDIR, "MXBIKES-HTMLUI-CHANGELOG.md"),
      "Everything that was built and fixed, version by version - newest first"),
-    ("developer", "Technical Reference", os.path.join(DOCDIR, "MXBIKES-HTMLUI-DEVELOPER.md"),
-     "How MXB-UI works inside: plugin interface, game <-> HTML protocol, all actions, engine API, updates, performance, test tools"),
 ]
 DOCS = [d for d in DOCS if os.path.exists(d[2])]   # (a document of a repository that is not checked out: left out)
 MD_FILE = {slug: "mxb-htmlui-%s.md" % slug for slug, _, _, _ in DOCS}
 LINKS = {os.path.basename(src): slug for slug, _, src, _ in DOCS}   # cross-references between the documents
+# the sidebar's groups and the header's main links
+GROUPS = [("Get started", ["user"]), ("Build", ["plugins", "tracktalk", "editor", "themes"]), ("Background", ["analysis", "developer", "changelog"])]
+TOPNAV = [("user", "Guide"), ("plugins", "Plugin API"), ("tracktalk", "TrackTalk"), ("themes", "Themes"), ("changelog", "Changelog")]
+SOURCE = {   # "View on GitHub" of each document
+    "tracktalk": "https://github.com/dmkrtz/mxb-tracktalk/blob/main/docs/TRACKTALK.md",
+    "themes": REPO + "/blob/main/web/themes/README.md",
+}
+
+
+def source_url(slug, src):
+    return SOURCE.get(slug) or REPO + "/blob/main/documentation/" + os.path.basename(src)
+
+
+GH_ICON = ('<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59'
+           '.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 '
+           '2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 '
+           '.27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38'
+           'A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>')
 
 CSS = """
-:root { --fg:#1d1f24; --muted:#5b6270; --bg:#f7f7f5; --card:#fff; --line:#e3e3df; --accent:#c0392b; }
-* { box-sizing: border-box; }
-body { margin:0; font:16px/1.6 "Segoe UI", system-ui, sans-serif; color:var(--fg); background:var(--bg); }
-html { -webkit-text-size-adjust:100%; }
-header { background:#1d1f24; color:#fff; padding:14px 24px; display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
-header nav { display:flex; gap:24px; flex-wrap:wrap; }
-header a { color:#fff; text-decoration:none; opacity:.85; } header a:hover, header a.on { opacity:1; text-decoration:underline; }
-article img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; }
-header .brand { font-weight:700; font-size:18px; opacity:1; margin-right:auto; }
-main { max-width:1060px; margin:0 auto; padding:24px; }
-.layout { display:grid; grid-template-columns: 260px 1fr; gap:28px; }
-nav.toc { position:sticky; top:16px; align-self:start; max-height:calc(100vh - 32px); overflow:auto; font-size:14px; }
-nav.toc ul { list-style:none; padding-left:12px; margin:4px 0; } nav.toc > ul { padding-left:0; }
-nav.toc a { color:var(--muted); text-decoration:none; } nav.toc a:hover { color:var(--accent); }
-article { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 32px 32px; min-width:0; }
-h1, h2, h3 { line-height:1.25; } h2 { margin-top:2em; border-bottom:1px solid var(--line); padding-bottom:.3em; }
-a { color:var(--accent); }
-code { background:#f0f0ec; padding:1px 5px; border-radius:4px; font-size:.92em; overflow-wrap:anywhere; }
-main, article, .card { overflow-wrap:break-word; }
-pre { background:#1d1f24; color:#eaeaea; padding:14px 16px; border-radius:8px; overflow:auto; }
-pre code { background:none; padding:0; color:inherit; }
-table { border-collapse:collapse; width:100%; margin:1em 0; font-size:14px; display:block; overflow:auto; }
-th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; } th { background:#f0f0ec; }
-.meta { color:var(--muted); font-size:14px; }
-.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin:20px 0; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
-.card h3 { margin:0 0 6px; } .card.dl { margin:16px 0; border-color:var(--accent); } .card p { margin:0 0 12px; color:var(--muted); }
-.btn { display:inline-block; padding:6px 12px; border:1px solid var(--line); border-radius:6px; text-decoration:none; margin:0 6px 6px 0; font-size:14px; }
-.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; padding:10px 18px; font-size:16px; }
-details.toc-m { display:none; }
-@media (max-width: 820px) {
-  .layout { grid-template-columns:1fr; } nav.toc { display:none; } article { padding:4px 16px 20px; }
-  details.toc-m { display:block; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:15px; }
-  details.toc-m summary { cursor:pointer; font-weight:600; } details.toc-m ul { list-style:none; padding-left:12px; margin:6px 0; }
-  details.toc-m > ul { padding-left:0; } details.toc-m a { color:var(--muted); text-decoration:none; display:inline-block; padding:3px 0; }
+:root {
+  --bg:#f6f7f9; --surface:#fff; --surface2:#f0f2f5; --fg:#1b1e24; --muted:#5f6673; --line:#e2e5ea;
+  --accent:#d63a26; --accent-fg:#fff; --link:#c2331f; --head:#14161b; --head-fg:#f2f3f5; --code-bg:#eef0f3;
+  --pre-bg:#16181d; --pre-fg:#e6e8eb; --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --radius:12px; --content:760px;
 }
-@media (max-width: 640px) {
-  body { font-size:15px; }
-  header { padding:10px 14px 0; gap:0; display:block; }
-  header .brand { display:block; padding-bottom:8px; }
-  header nav { flex-wrap:nowrap; overflow-x:auto; gap:18px; padding-bottom:10px; white-space:nowrap; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-  header nav::-webkit-scrollbar { display:none; }
-  header nav { -webkit-mask-image:linear-gradient(90deg,#000 82%,transparent); mask-image:linear-gradient(90deg,#000 82%,transparent); padding-right:40px; }   /* (a hint that the row scrolls) */
-  main { padding:14px; } h1 { font-size:1.55em; } h2 { font-size:1.3em; }
-  article { padding:2px 12px 16px; border-radius:8px; }
-  .cards { grid-template-columns:1fr; gap:12px; } .card { padding:14px; }
-  pre { padding:10px 12px; font-size:13px; } table { font-size:13px; }
-  .btn.primary { display:block; text-align:center; margin-right:0; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0f1115; --surface:#161920; --surface2:#1c2028; --fg:#e7e9ed; --muted:#9aa2b1; --line:#262b35;
+          --link:#ff7a66; --code-bg:#1f242d; --pre-bg:#0b0d10; --shadow:none; }
+}
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; scroll-padding-top:76px; }
+body { margin:0; font:16px/1.7 Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color:var(--fg); background:var(--bg); }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+img { max-width:100%; height:auto; }
+
+/* ---- header */
+.site-head { position:sticky; top:0; z-index:20; background:var(--head); color:var(--head-fg); border-bottom:1px solid rgba(255,255,255,.06); }
+.site-head .in { max-width:1280px; margin:0 auto; padding:0 24px; height:60px; display:flex; align-items:center; gap:28px; }
+.brand { display:flex; align-items:center; gap:10px; color:#fff; font-weight:700; font-size:18px; letter-spacing:.2px; white-space:nowrap; }
+.brand:hover { text-decoration:none; }
+.brand .mark { width:28px; height:28px; border-radius:7px; background:var(--accent); display:grid; place-items:center; font-size:13px; font-weight:800; }
+.brand .ver { font-size:12px; font-weight:600; color:#c9ccd3; background:rgba(255,255,255,.08); padding:2px 8px; border-radius:20px; }
+.mainnav { display:flex; gap:4px; }
+.mainnav a { color:#c9ccd3; padding:7px 11px; border-radius:8px; font-size:15px; }
+.mainnav a:hover { color:#fff; background:rgba(255,255,255,.07); text-decoration:none; }
+.mainnav a.on { color:#fff; background:rgba(255,255,255,.1); }
+.actions { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.actions .icon { color:#c9ccd3; display:grid; place-items:center; width:38px; height:38px; border-radius:8px; }
+.actions .icon:hover { color:#fff; background:rgba(255,255,255,.07); }
+.btn { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:9px; font-size:14px; font-weight:600; border:1px solid var(--line);
+       background:var(--surface); color:var(--fg); white-space:nowrap; }
+.btn:hover { text-decoration:none; border-color:var(--muted); }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-fg); }
+.btn.primary:hover { filter:brightness(1.07); }
+.btn.ghost { background:transparent; color:#e6e8eb; border-color:rgba(255,255,255,.18); }
+.btn.ghost:hover { border-color:rgba(255,255,255,.4); }
+.btn.big { padding:12px 20px; font-size:16px; }
+.menu { display:none; }
+
+/* ---- docs layout: sidebar | article | on this page */
+.docs { max-width:1280px; margin:0 auto; padding:28px 24px 40px; display:grid; grid-template-columns:220px minmax(0,1fr) 220px; gap:40px; }
+.sidebar, .onpage { position:sticky; top:84px; align-self:start; max-height:calc(100vh - 100px); overflow:auto; font-size:14px; }
+.sidebar h4, .onpage h4 { margin:18px 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+.sidebar h4:first-child, .onpage h4:first-child { margin-top:0; }
+.sidebar a { display:block; padding:5px 10px; border-radius:7px; color:var(--fg); }
+.sidebar a:hover { background:var(--surface2); text-decoration:none; }
+.sidebar a.on { background:var(--surface2); color:var(--link); font-weight:600; }
+.onpage ul { list-style:none; margin:0; padding:0; } .onpage ul ul { padding-left:12px; }
+.onpage a { display:block; padding:3px 0; color:var(--muted); line-height:1.4; } .onpage a:hover { color:var(--link); text-decoration:none; }
+.onpage > div > ul > li > ul { display:none; }
+article { min-width:0; max-width:var(--content); }
+.doc-actions { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; }
+.crumb { font-size:13px; color:var(--muted); margin-bottom:4px; }
+article h1 { font-size:2.1em; line-height:1.2; margin:.2em 0 .5em; letter-spacing:-.01em; }
+article h2 { font-size:1.45em; margin:2.2em 0 .6em; padding-bottom:.3em; border-bottom:1px solid var(--line); }
+article h3 { font-size:1.15em; margin:1.8em 0 .5em; }
+article h2, article h3 { line-height:1.3; }
+.headerlink { margin-left:.35em; color:var(--muted); opacity:0; font-weight:400; }
+h2:hover .headerlink, h3:hover .headerlink { opacity:.7; } .headerlink:hover { text-decoration:none; }
+article img { border:1px solid var(--line); border-radius:8px; }
+article blockquote { margin:1em 0; padding:.4em 1em; border-left:3px solid var(--accent); background:var(--surface2); border-radius:0 8px 8px 0; color:var(--muted); }
+code { font-family:"Cascadia Code", Consolas, ui-monospace, monospace; font-size:.88em; background:var(--code-bg); padding:.12em .4em; border-radius:5px; overflow-wrap:anywhere; }
+pre { background:var(--pre-bg); color:var(--pre-fg); padding:16px 18px; border-radius:10px; overflow:auto; font-size:14px; line-height:1.55; }
+pre code { background:none; padding:0; color:inherit; font-size:inherit; overflow-wrap:normal; }
+.table-wrap { overflow-x:auto; margin:1.2em 0; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th, td { padding:8px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+th { background:var(--surface2); font-weight:600; } tr:last-child td { border-bottom:0; }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+details.toc-m { display:none; }
+
+/* ---- landing page */
+.hero { background:radial-gradient(1200px 400px at 80% -10%, rgba(214,58,38,.35), transparent 60%), var(--head); color:var(--head-fg); }
+.hero .in { max-width:1100px; margin:0 auto; padding:64px 24px 56px; }
+.hero h1 { font-size:3em; line-height:1.1; margin:0 0 12px; letter-spacing:-.02em; color:#fff; }
+.hero .tag { font-size:1.25em; color:#c9ccd3; margin:0 0 8px; }
+.hero p { max-width:680px; color:#aeb3bd; margin:0 0 26px; }
+.hero .cta { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+.hero .fine { font-size:13px; color:#8d93a0; } .hero .fine a { color:#c9ccd3; }
+.wrap { max-width:1100px; margin:0 auto; padding:44px 24px; }
+.wrap h2 { font-size:1.6em; margin:0 0 6px; } .wrap .lead { color:var(--muted); margin:0 0 22px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); display:flex; flex-direction:column; }
+.card h3 { margin:0 0 6px; font-size:1.08em; } .card h3 a { color:var(--fg); }
+.card p { margin:0 0 14px; color:var(--muted); font-size:14.5px; flex:1; }
+.card .more { font-size:14px; font-weight:600; }
+.card .kicker { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--link); font-weight:700; margin-bottom:6px; }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.band { background:var(--surface); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+
+/* ---- footer */
+.site-foot { border-top:1px solid var(--line); color:var(--muted); font-size:13.5px; }
+.site-foot .in { max-width:1280px; margin:0 auto; padding:28px 24px 36px; display:grid; grid-template-columns:1.4fr 1fr; gap:24px; }
+.site-foot a { color:var(--muted); text-decoration:underline; } .site-foot p { margin:0 0 8px; }
+.site-foot .links { display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:flex-end; align-content:flex-start; }
+
+/* ---- narrower screens */
+@media (max-width: 1180px) {
+  .docs { grid-template-columns:210px minmax(0,1fr); }
+  .onpage { display:none; }
+  details.toc-m { display:block; margin:6px 0 18px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:14.5px; }
+  details.toc-m summary { cursor:pointer; font-weight:600; }
+  details.toc-m ul { list-style:none; padding-left:12px; margin:6px 0; } details.toc-m > div > ul { padding-left:0; }
+  details.toc-m a { color:var(--muted); display:inline-block; padding:2px 0; }
+}
+@media (max-width: 900px) {
+  .mainnav, .actions .txt { display:none; }
+  .menu { display:block; margin-left:auto; position:relative; }
+  .menu summary { list-style:none; cursor:pointer; width:40px; height:40px; display:grid; place-items:center; border-radius:8px; color:#fff; font-size:22px; }
+  .menu summary::-webkit-details-marker { display:none; }
+  .menu[open] summary { background:rgba(255,255,255,.1); }
+  .menu .panel { position:absolute; right:0; top:48px; width:min(86vw,320px); background:var(--surface); color:var(--fg); border:1px solid var(--line);
+                 border-radius:12px; padding:10px; box-shadow:0 12px 32px rgba(0,0,0,.28); max-height:calc(100vh - 80px); overflow:auto; }
+  .menu .panel h4 { margin:10px 8px 4px; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  .menu .panel a { display:block; padding:8px 10px; border-radius:8px; color:var(--fg); }
+  .menu .panel a.on { background:var(--surface2); color:var(--link); font-weight:600; }
+  .menu .panel .row { display:flex; gap:8px; padding:8px; border-top:1px solid var(--line); margin-top:8px; }
+  .menu .panel .row .btn { flex:1; justify-content:center; }
+  .actions { margin-left:0; } .actions .icon { display:none; }
+  .docs { grid-template-columns:minmax(0,1fr); padding:18px 16px 32px; gap:0; }
+  .sidebar { display:none; }
+  .split { grid-template-columns:1fr; }
+  .site-foot .in { grid-template-columns:1fr; } .site-foot .links { justify-content:flex-start; }
+}
+@media (max-width: 560px) {
+  body { font-size:15.5px; }
+  .site-head .in { padding:0 14px; gap:12px; }
+  .brand .ver { display:none; }
+  .actions .btn.primary { padding:7px 11px; }
+  .hero .in { padding:40px 18px 36px; } .hero h1 { font-size:2.2em; } .hero .tag { font-size:1.1em; }
+  .hero .cta .btn { flex:1 1 100%; justify-content:center; }
+  .wrap { padding:32px 16px; }
+  article h1 { font-size:1.7em; } article h2 { font-size:1.3em; }
+  pre { font-size:13px; padding:12px 14px; margin-left:-4px; margin-right:-4px; }
 }
 """
 
-
-CSS_VER = None   # (set in main: hash of the CSS - Cloudflare caches .css per URL, so a new style gets a new URL)
-
-
-def page(title, nav_slug, body, stamp):
-    links = ['<a href="editor/">Open Editor</a>']
-    for slug, t, _, _ in DOCS:
-        links.append('<a href="%s.html"%s>%s</a>' % (slug, ' class="on"' if slug == nav_slug else "", html.escape(t)))
-    links = ['<a class="brand" href="index.html">MXB-UI</a><nav>' + "".join(links) + '</nav>']
-    return ("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-            "<title>%s</title><link rel=\"stylesheet\" href=\"style.css?v=" + CSS_VER + "\"></head><body><header>%s</header><main>%s"
-            "<p class=\"meta\">Last updated: %s</p><p class=\"meta\">All graphics, fonts and texts of the standard (original) theme come from MX Bikes (ui.pkz) and are the property of PiBoSo. They are shown here only so the editor looks exactly like the game; MXB-UI is an unofficial fan project.</p></main></body></html>") % (html.escape(title), "".join(links), body, stamp)
-
-
+CSS_VER = None   # (set in main: hash of the CSS - a new style gets a new URL)
 DL_BASE = ""
+VERSION = ""
+
+
+def nav_links(active):
+    return "".join('<a href="%s.html"%s>%s</a>' % (s, ' class="on"' if s == active else "", html.escape(t)) for s, t in TOPNAV if s in MD_FILE)
+
+
+def grouped(active, cls=""):
+    titles = {s: t for s, t, _, _ in DOCS}
+    out = []
+    for g, slugs in GROUPS:
+        items = "".join('<a href="%s.html"%s>%s</a>' % (s, ' class="on"' if s == active else "", html.escape(titles[s])) for s in slugs if s in titles)
+        if items: out.append("<h4>%s</h4>%s" % (g, items))
+    return "".join(out)
+
+
+def download_url():
+    return (DL_BASE or "download/") + "mxb-htmlui-latest.zip"
+
+
+def page(title, active, body, stamp, desc=""):
+    ver = '<span class="ver">v%s</span>' % html.escape(VERSION) if VERSION else ""
+    head = ('<header class="site-head"><div class="in">'
+            '<a class="brand" href="index.html"><span class="mark">MX</span>MXB-UI %s</a>'
+            '<nav class="mainnav">%s</nav>'
+            '<div class="actions"><a class="btn ghost txt" href="editor/">UI Editor</a>'
+            '<a class="icon" href="%s" title="Source on GitHub">%s</a>'
+            '<a class="btn primary" href="%s">Download</a></div>'
+            '<details class="menu"><summary aria-label="Menu">&#9776;</summary><div class="panel">%s'
+            '<div class="row"><a class="btn" href="editor/">UI Editor</a><a class="btn" href="%s">%s GitHub</a></div></div></details>'
+            '</div></header>') % (ver, nav_links(active), REPO, GH_ICON, download_url(), grouped(active), REPO, GH_ICON)
+    foot = ('<footer class="site-foot"><div class="in"><div>'
+            '<p><b>MXB-UI</b> is made by dmkrtz, developed together with Claude (Anthropic). Source-available '
+            '(<a href="%s/blob/main/LICENSE">licence</a>) &middot; <a href="%s/blob/main/THIRD-PARTY-NOTICES.md">credits &amp; third-party notices</a>.</p>'
+            '<p>MX Bikes is a game by PiBoSo. MXB-UI is an independent plugin, not affiliated with PiBoSo. Graphics, fonts and texts of the original '
+            'theme come from MX Bikes (ui.pkz) and are the property of PiBoSo.</p><p>Last updated %s</p></div>'
+            '<div class="links"><a href="%s">GitHub</a><a href="%s/releases">Releases</a><a href="%s/issues">Issues</a>'
+            '<a href="changelog.html">Changelog</a><a href="mxb-htmlui-docs.zip">All docs (ZIP)</a></div></div></footer>') % (REPO, REPO, stamp, REPO, REPO, REPO)
+    meta = '<meta name="description" content="%s">' % html.escape(desc) if desc else ""
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<meta name="color-scheme" content="light dark"><title>%s</title>%s<link rel="stylesheet" href="style.css?v=%s"></head>'
+            '<body>%s<main>%s</main>%s</body></html>') % (html.escape(title), meta, CSS_VER, head, body, foot)
+
+
+def landing():
+    titles = {s: (t, d) for s, t, _, d in DOCS}
+    def card(s, kicker=""):
+        if s not in titles: return ""
+        t, d = titles[s]
+        return ('<div class="card">%s<h3><a href="%s.html">%s</a></h3><p>%s</p><a class="more" href="%s.html">Read &rarr;</a></div>'
+                % ('<div class="kicker">%s</div>' % kicker if kicker else "", s, html.escape(t), html.escape(d), s))
+    sums = (DL_BASE or "download/") + "SHA256SUMS.txt"
+    return (
+        '<section class="hero"><div class="in"><h1>MXB-UI</h1><p class="tag">The MX Bikes UI total overhaul mod</p>'
+        '<p>Replaces the complete user interface of MX Bikes with HTML, CSS and JavaScript &ndash; in the original look or in your own themes, '
+        'with mouse, keyboard and gamepad. Adds what the game lacks, gives other plugins native settings pages, and ships '
+        '<a href="tracktalk.html" style="color:#fff">MXB TrackTalk</a>, proximity voice chat.</p>'
+        '<div class="cta"><a class="btn primary big" href="%s">Download%s</a>'
+        '<a class="btn ghost big" href="editor/">Open the UI Editor</a>'
+        '<a class="btn ghost big" href="%s">%s View on GitHub</a></div>'
+        '<div class="fine">For MX Bikes Standalone and Steam. Close the game, copy the <b>plugins</b> folder from the ZIP into your MX Bikes folder '
+        '(next to mxbikes.exe) &ndash; updates then come through the game. <a href="%s">SHA-256</a></div></div></section>'
+        '<section class="wrap"><h2>Documentation</h2><p class="lead">Everything about using, extending and understanding MXB-UI.</p>'
+        '<div class="grid">%s%s%s</div></section>'
+        '<section class="band"><div class="wrap"><h2>For plugin developers</h2><p class="lead">Put your plugin into the game&rsquo;s menus, or read the voice state of TrackTalk.</p>'
+        '<div class="split">%s%s</div></div></section>'
+        '<section class="wrap"><h2>How it&rsquo;s built</h2><p class="lead">How MX Bikes was analysed, and how MXB-UI works inside.</p>'
+        '<div class="grid">%s%s%s</div></section>'
+    ) % (download_url(), " v" + html.escape(VERSION) if VERSION else "", REPO, GH_ICON, sums,
+         card("user", "Players"), card("editor", "Themes"), card("themes", "Themes"),
+         card("plugins", "API"), card("tracktalk", "API"),
+         card("analysis"), card("developer"), card("changelog"))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    # GitHub Pages: the downloads are the assets of the site repository's newest release,
-    # e.g. https://github.com/dmkrtz/mxb-ui/releases/latest/download/ - no IIS web.config
+    # GitHub Pages: the downloads are the assets of the repository's newest release, e.g.
+    # https://github.com/dmkrtz/mxb-ui/releases/latest/download/
     ap.add_argument("--download-base", default="")
     a = ap.parse_args()
-    global DL_BASE
+    global DL_BASE, CSS_VER, VERSION
     DL_BASE = a.download_base
+    vh = os.path.join(ROOT, "src", "version.h")
+    if os.path.exists(vh):
+        m = re.search(r'#define MXBUI_VERSION "([^"]+)"', io.open(vh, encoding="utf-8").read())
+        VERSION = m.group(1) if m else ""
     os.makedirs(a.out, exist_ok=True)
-    stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d")
     img = os.path.join(ROOT, "docs", "img")   # pictures referenced as img/<name> in the documents
     if os.path.isdir(img):
         import shutil
         shutil.copytree(img, os.path.join(a.out, "img"), dirs_exist_ok=True)
-    global CSS_VER
     CSS_VER = hashlib.sha256(CSS.encode("utf-8")).hexdigest()[:8]
     io.open(os.path.join(a.out, "style.css"), "w", encoding="utf-8", newline="\n").write(CSS.strip() + "\n")
     zpath = os.path.join(a.out, "mxb-htmlui-docs.zip")
@@ -134,49 +303,29 @@ def main():
                 out.append(line); prev = line
             text = "\n".join(out)
             md = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"],
-                                   extension_configs={"toc": {"toc_depth": "2-3"}})
+                                   extension_configs={"toc": {"toc_depth": "2-3", "permalink": "#", "permalink_class": "headerlink"}})
             body = md.convert(text)
             for name, target in LINKS.items():   # references to other documents -> pages of this website
                 body = body.replace("<code>%s</code>" % name, '<a href="%s.html"><code>%s</code></a>' % (target, name))
                 body = re.sub(r'href="[^"#]*?\b%s(#[^"]*)?"' % re.escape(name), lambda m, t=target: 'href="%s.html%s"' % (t, m.group(1) or ""), body)   # Markdown links to the file
-            toc = md.toc if "<li>" in md.toc else ""
             if DL_BASE: body = body.replace('href="download/', 'href="' + DL_BASE)   # (e.g. the SDK in the Plugin API document)
-            dl = '<p><a class="btn" href="%s" download>Download Markdown</a><a class="btn" href="mxb-htmlui-docs.zip">All as ZIP</a></p>' % MD_FILE[slug]
-            tocm = '<details class="toc-m"><summary>Contents</summary>%s</details>' % toc if toc else ""
-            content = '<div class="layout"><nav class="toc">%s</nav>%s<article>%s%s</article></div>' % (toc, tocm, dl, body)
-            io.open(os.path.join(a.out, slug + ".html"), "w", encoding="utf-8", newline="\n").write(page(title + " - MXB-UI", slug, content, stamp))
+            body = body.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
+            toc = md.toc if "<li>" in md.toc else ""
+            actions = ('<div class="doc-actions"><a class="btn" href="%s">%s View on GitHub</a><a class="btn" href="%s" download>Markdown</a></div>'
+                       % (source_url(slug, src), GH_ICON, MD_FILE[slug]))
+            tocm = '<details class="toc-m"><summary>On this page</summary>%s</details>' % toc if toc else ""
+            group = next((g for g, slugs in GROUPS if slug in slugs), "Docs")
+            content = ('<div class="docs"><aside class="sidebar">%s</aside><article><div class="crumb">Docs / %s</div>%s%s%s</article>'
+                       '<aside class="onpage">%s</aside></div>') % (
+                grouped(slug), html.escape(group), actions, tocm, body, "<h4>On this page</h4>" + toc if toc else "")
+            io.open(os.path.join(a.out, slug + ".html"), "w", encoding="utf-8", newline="\n").write(page(title + " - MXB-UI", slug, content, stamp, desc))
             print("  %s.html  <- %s" % (slug, os.path.basename(src)))
-    # download link with the package's hash: Cloudflare caches .zip per URL, so every build gets its own URL
-    zp = os.path.join(a.out, "download", "mxb-htmlui-latest.zip")
-    ver = hashlib.sha256(open(zp, "rb").read()).hexdigest()[:10] if os.path.exists(zp) else stamp.replace(" ", "")
-    cards = "".join('<div class="card"><h3><a href="%s.html">%s</a></h3><p>%s</p><a class="btn" href="%s.html">Read</a><a class="btn" href="%s" download>Markdown</a></div>'
-                    % (s, html.escape(t), html.escape(d), s, MD_FILE[s]) for s, t, _, d in DOCS)
-    intro = ("<h1>MXB-UI &ndash; The MX Bikes UI total overhaul mod</h1><p class=\"meta\">Documentation</p><p>A plugin that replaces the complete MX Bikes user interface with HTML/CSS/JS "
-             "&ndash; in the original look, with custom themes and a 1:1 converter for PiBoSo's menu files.</p><p><b>Plugin developers:</b> to put your plugin's settings into the game's menus &ndash; seamless and native &ndash; start with <a href='plugins.html'>For Developers: Plugin API</a>. <b>How it was done:</b> <a href='analysis.html'>Game Analysis</a> explains how MX Bikes was analysed, what does what, and how each problem is solved.</p>"
-             '<div class="card dl"><h3>Download the plugin</h3><p>For MX Bikes (Standalone and Steam), always the newest release: close the game and copy the ' +
-             '<b>plugins</b> folder from the ZIP into your MX Bikes folder (next to mxbikes.exe). Updates then come through the game.</p>' +
-             ('<a class="btn primary" href="' + DL_BASE + 'mxb-htmlui-latest.zip">Download MXB-UI</a><a class="btn" href="' + DL_BASE + 'SHA256SUMS.txt">SHA-256</a></div>' if DL_BASE else
-              '<a class="btn primary" href="download/mxb-htmlui-latest.zip?v=' + ver + '">Download MXB-UI</a><a class="btn" href="download/SHA256SUMS.txt?v=' + ver + '">SHA-256</a></div>') +
-             '<div class="card dl"><h3><a href="editor/">UI Editor</a></h3><p>Build your own UI in the browser: move and resize elements, change fonts, colors and sprites, ' +
-             'add icon buttons, action tiles and live values, then export your theme as ZIP. Load your own ui.pkz to see the real game graphics (it stays in your browser).</p>' +
-             '<a class="btn" href="editor/">Open the UI Editor</a></div>' +
-             '<p><a class="btn" href="mxb-htmlui-docs.zip">Download all documents as ZIP</a></p><div class="cards">%s</div>') % cards
-    dev = re.search(r"<p><b>Plugin developers:</b>.*?</p>", intro).group(0)   # (players first: the download right after the first sentence)
-    intro = intro.replace(dev, "", 1).replace('<p class="meta">Documentation</p>', "", 1)
-    intro = intro.replace('<p><a class="btn" href="mxb-htmlui-docs.zip">', dev + '<p><a class="btn" href="mxb-htmlui-docs.zip">', 1)
-    io.open(os.path.join(a.out, "index.html"), "w", encoding="utf-8", newline="\n").write(page("MXB-UI - The MX Bikes UI total overhaul mod", "", intro, stamp))
-    if DL_BASE:   # GitHub Pages: no IIS, no Jekyll (files and folders as they are)
+    io.open(os.path.join(a.out, "index.html"), "w", encoding="utf-8", newline="\n").write(
+        page("MXB-UI - The MX Bikes UI total overhaul mod", "", landing(), stamp,
+             "MXB-UI replaces the complete MX Bikes user interface with HTML, CSS and JavaScript - themes, UI editor, plugin API, proximity voice chat."))
+    if DL_BASE:   # GitHub Pages: no Jekyll (files and folders as they are)
         io.open(os.path.join(a.out, ".nojekyll"), "w").close()
-        print("  index.html, style.css, mxb-htmlui-docs.zip (downloads: %s)" % DL_BASE)
-        return
-    # otherwise IIS does not serve .md
-    io.open(os.path.join(a.out, "web.config"), "w", encoding="utf-8", newline="\n").write(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<configuration>\n  <system.webServer>\n    <staticContent>\n'
-        '      <clientCache cacheControlMode="UseMaxAge" cacheControlMaxAge="00:01:00" />\n'
-        '      <remove fileExtension=".md" />\n      <mimeMap fileExtension=".md" mimeType="text/markdown; charset=utf-8" />\n'
-        '    </staticContent>\n    <defaultDocument enabled="true"><files><clear /><add value="index.html" /></files></defaultDocument>\n'
-        '  </system.webServer>\n</configuration>\n')
-    print("  index.html, style.css, mxb-htmlui-docs.zip, web.config")
+    print("  index.html, style.css, mxb-htmlui-docs.zip (downloads: %s)" % (DL_BASE or "download/"))
 
 
 if __name__ == "__main__":
