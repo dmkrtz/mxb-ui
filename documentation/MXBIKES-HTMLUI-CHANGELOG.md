@@ -69,8 +69,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.26 - 2026-12-11
+- Game start: menu and 3D scene appear together again (the menu alone on black looked unfinished); the black wait - the game loading the rider and bike - now shows a small spinner.
+- The log notes a loose `ui` folder next to `ui.pkz` in the game folder: the game takes its files instead of ui.pkz, and an old one can leave the classic interface empty (that was the cause in issue #9).
+
 ### 1.0.25 - 2026-12-11
-- Classic interface (Settings > Menus, F9): the game's own menu is visible again. With the graphics module's depth of field on, its picture of the 3D scene was put over the whole classic menu at the end of the frame - only the bike was left. The menu effects now step aside while the game shows its own menu.
+- Classic interface (Settings > Menus, F9): the graphics module's menu effects step aside while the game shows its own menu (a safeguard: their end-of-frame pass could cover it).
 - Game start: the menu is there right after the splash - the start curtain now lies under the menu (it covered the menu too: seconds of a black screen until the rider and bike were loaded). The 3D scene still fades in once it is ready.
 - Main menu rider: one rider model switches between two levels of detail; it was linked anew on every call (a log line each time, and its pose captured again). Now kept per level of detail.
 
