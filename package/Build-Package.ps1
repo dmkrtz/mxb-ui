@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
   Builds the downloadable package (playable plugin + installer) into the docs website.
-  The original game graphics and fonts (converted from ui.pkz, property of PiBoSo) are included, so the standard theme
-  works right after unpacking. Source: the converted assets of an installed game (-Assets, default: Standalone, then Steam).
+  The game's own graphics, fonts and texts (property of PiBoSo) are not included: the plugin makes them at its first
+  start from the player's own ui.pkz (src\gameassets.h). (-Assets is no longer used.)
 .EXAMPLE
   .\package\Build-Package.ps1            # -> <siteRoot>\download\mxb-htmlui-<date>.zip (+ mxb-htmlui-latest.zip)
 #>
@@ -19,11 +19,6 @@ $dist = Join-Path $root 'dist\plugins'
 if (-not (Test-Path -LiteralPath (Join-Path $dist 'mxb_htmlui.dlo'))) { throw 'Plugin not built: run build.ps1 first' }
 $sig = Get-AuthenticodeSignature -LiteralPath (Join-Path $dist 'mxb_htmlui_data\WebView2Loader.dll')
 if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notlike 'CN=Microsoft Corporation*') { throw 'WebView2Loader.dll is not validly signed by Microsoft' }
-if (-not $Assets) {
-    $Assets = @('C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\img', 'C:\Program Files (x86)\Steam\steamapps\common\MX Bikes\plugins\mxb_htmlui_data\web\img', 'C:\Program Files\MX Bikes\plugins\htmlui\web\img', 'C:\Program Files (x86)\Steam\steamapps\common\MX Bikes\plugins\htmlui\web\img') |
-        Where-Object { Test-Path -LiteralPath (Join-Path $_ 'ui\button1.png') } | Select-Object -First 1
-}
-if (-not $Assets -or -not (Test-Path -LiteralPath (Join-Path $Assets 'ui\button1.png'))) { throw 'Converted game assets not found: install the plugin into a game once or pass -Assets <...\web\img>' }
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('mxbui-pkg-' + [guid]::NewGuid().ToString('N'))
 try {
     # (the download holds only the "plugins" folder - extracted into the game folder it is installed; no installer,
@@ -40,11 +35,9 @@ if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
 }
     $img = Join-Path $stage 'plugins\mxb_htmlui_data\web\img'
     if (Test-Path -LiteralPath $img) { Remove-Item -LiteralPath $img -Recurse -Force }
-    Copy-Item -LiteralPath $Assets -Destination $img -Recurse   # original graphics/fonts (property of PiBoSo), see README
-    if (-not (Test-Path -LiteralPath (Join-Path $img 'fonts\main.otf'))) { Write-Warning 'No vector fonts (fonts\*.otf) in the assets - run Deploy.ps1 first; the bitmap fonts are used' }
-    $n = @(Get-ChildItem -LiteralPath (Join-Path $img 'ui') -Filter *.png).Count
-    if ($n -lt 100) { throw "Only $n sprites in $Assets - incomplete conversion?" }
-    "Game assets: $n sprites from $Assets"
+    # no game graphics, fonts or texts in the download (PiBoSo's): the plugin makes them from the player's own ui.pkz
+    # (TrackTalk's own textures and fonts are its own - mxb_tracktalk_data\licenses)
+    if (@(Get-ChildItem -LiteralPath (Join-Path $stage 'plugins\mxb_htmlui_data') -Recurse -File | Where-Object { $_.Name -match '\.(tga|fnt|str)$|^strings-.*\.json$' }).Count) { throw 'game files in the package' }
     Get-ChildItem -LiteralPath (Join-Path $stage 'plugins\mxb_htmlui_data\web') -Filter '_preview*' -ErrorAction SilentlyContinue | Remove-Item -Force
     # web\preview: backgrounds of the browser preview / UI editor only (body.preview) - the game never shows them
     Remove-Item -LiteralPath (Join-Path $stage 'plugins\mxb_htmlui_data\web\preview') -Recurse -Force -ErrorAction SilentlyContinue

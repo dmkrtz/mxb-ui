@@ -1,8 +1,8 @@
 # Installs the built plugin (dist\plugins, from build.ps1) into the local MX Bikes installations - for development.
 # (Players use the download package: package\Install-HtmlUi.ps1.)
 #   .\Deploy.ps1              install/update: plugins\mxb_htmlui.dlo + plugins\mxb_htmlui_data\ (an existing htmlui.ini is
-#                             kept, also taken over from the old folder name plugins\htmlui\), then the game's own
-#                             graphics/fonts are converted for the HTML pages (tools\Convert-MxbUiAssets.ps1)
+#                             kept, also taken over from the old folder name plugins\htmlui\); the game's own
+#                             graphics/fonts are made by the plugin from ui.pkz at the next game start (src\gameassets.h)
 #   .\Deploy.ps1 -Check       only report whether every installation has the current build
 #   .\Deploy.ps1 -Uninstall   remove plugin and folder (changed files are backed up to backup-<time>-<game>\ first)
 # Games: deploy.json {"gameDirs": [...]} next to this script, else the standalone (C:\Program Files\MX Bikes) and the
@@ -98,18 +98,7 @@ foreach ($game in $games) {
             try { Copy-Item -LiteralPath $fxs -Destination $plug -Force -ErrorAction Stop } catch { "  mxb_fixes.dlo in use (the game runs) - not replaced" }
         }
     }
-    & (Join-Path $root 'tools\Convert-MxbUiAssets.ps1') -Game $game -Out (Join-Path $assets 'web\img') | Out-Null
-    # vector versions of the game fonts (sharp at every size): traced from the atlases, cached by atlas hash
-    $py = Join-Path $root 'tools\.venv-fonts\Scripts\python.exe'
-    if (Test-Path -LiteralPath $py) {
-        $cache = Join-Path $root 'tools\.font-cache'; New-Item -ItemType Directory -Force -Path $cache | Out-Null
-        foreach ($j in Get-ChildItem -LiteralPath (Join-Path $assets 'web\img\fonts') -Filter *.json) {
-            $png = [IO.Path]::ChangeExtension($j.FullName, '.png')
-            $h = (Get-FileHash -LiteralPath $png -Algorithm SHA256).Hash.Substring(0, 16) + (Get-FileHash -LiteralPath $j.FullName -Algorithm SHA256).Hash.Substring(0, 8)
-            $c = Join-Path $cache "$($j.BaseName)-$h.otf"
-            if (-not (Test-Path -LiteralPath $c)) { & $py -I (Join-Path $root 'tools\fnt2otf.py') $j.FullName $c | Out-Null; if ($LASTEXITCODE) { "  font $($j.BaseName): conversion failed"; continue } }
-            Copy-Item -LiteralPath $c -Destination ([IO.Path]::ChangeExtension($j.FullName, '.otf')) -Force
-        }
-    } else { "  (no tools\.venv-fonts: game fonts stay bitmap only)" }
+    # the game's graphics, fonts and texts: the plugin makes them itself at the next game start from this game's ui.pkz
+    # (src\gameassets.h) - like on a player's PC
     "Installed into $game"
 }

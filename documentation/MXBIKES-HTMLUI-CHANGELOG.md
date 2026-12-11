@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.38 - 2026-12-11
+- The game's own graphics, fonts and texts are no longer in the download: MXB-UI makes them at its first start from your game's `ui.pkz` (under a second, again only when the game's files change). Same pictures and fonts as before; the vector fonts are traced by the plugin itself.
+
 ### 1.0.37 - 2026-12-11
 - MXB TrackTalk 1.0.10: push to talk only while the game window is in front - a key held in another program no longer opens the microphone. The status sent to the voice service no longer lists the riders in your range (it was only shown to its operator; proximity is decided on your PC). The About text and the docs say what the voice service keeps (a short status per rider, in memory).
 - MXB Runtime Fixes 1.0.1: the two crash fixes inside the physics (rider position, thin fence) are in a new section "Possible gameplay changes (might cause online bans - use wisely)" and are off by default - also switched off once in existing settings.

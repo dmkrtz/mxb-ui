@@ -4,8 +4,8 @@
 used as an AI pair programmer through Claude Code. Copyright (c) 2026 dmkrtz – see [`LICENSE`](LICENSE).
 
 MX Bikes is a game by **PiBoSo**. MXB-UI is an independent plugin, not affiliated with or endorsed by PiBoSo. The game's
-graphics and fonts are not part of this repository: the build converts them from an installed copy of the game, and the
-download package contains copies converted from the game for the default look (they remain PiBoSo's property).
+graphics, fonts and texts are not part of this repository or of the download: the plugin makes them at its first start
+from the player's own copy of the game (`ui.pkz`), on the player's PC (they remain PiBoSo's property).
 
 ## Third-party parts
 
@@ -16,6 +16,7 @@ download package contains copies converted from the game for the default look (t
 | "Input Prompts" controller and keyboard icons | `web/pad/` | Kenney (www.kenney.nl) | CC0 (`web/pad/LICENSE-kenney-input-prompts.txt`) |
 | PlayStation button icon | `web/pad/ps/guide.svg` | SVG Repo (www.svgrepo.com) | MIT (`web/pad/LICENSE-svgrepo-playstation.txt`) |
 | Track map of the online player view (approach) | `web/players.js` | thomas4f – MXBMRP3 (github.com/thomas4f/mxbmrp3) | MIT |
+| libdeflate 1.26 (decompressor: reads the player's `ui.pkz`) | `fixes/third_party/libdeflate/` | Eric Biggers | MIT (`fixes/third_party/libdeflate/COPYING`) |
 | MinGW-w64 runtime (libgcc, libstdc++, winpthreads), linked into the plugin files | the built `.dlo` / `.dll` | the GCC project, the MinGW-w64 project | GPL 3 with the GCC Runtime Library Exception (libgcc, libstdc++); MIT (winpthreads) |
 | Microsoft Edge WebView2 Runtime | installed with Windows / Edge (not shipped) | Microsoft | Microsoft software licence |
 
