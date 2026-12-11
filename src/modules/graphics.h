@@ -14,5 +14,6 @@ void subject(int group); // 1 bike, 2 whole rider, 3 rider detail
 bool needsSubjectMask();
 void objectDraw(int group,const std::function<void()>& draw);
 void endFrame();
+void nativeUi(bool value);   // the game draws its own (classic) menu: no effects in the menus
 void release();
 }

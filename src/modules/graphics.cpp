@@ -242,7 +242,10 @@ void scan(){
 }
 struct Own {Own(){glcapEnterOwn();}~Own(){glcapLeaveOwn();}};
 bool dofHere(){return dof&&dofStrength>0&&inMenu&&cinematicCamera;}
-bool wantedHere(){return bloom||(ao&&strength>0&&(!inMenu||menuAO))||dofHere();}
+// the game's own menu (classic interface, F9) in the menus: no effects. Their picture is put over the 3D scene before the 2D UI; the
+// classic menu is drawn in a way that start is not seen, and the end-of-frame pass then put the 3D picture over the whole menu
+std::atomic<bool> nativeMenu{false};
+bool wantedHere(){if(nativeMenu&&inMenu)return false;return bloom||(ao&&strength>0&&(!inMenu||menuAO))||dofHere();}
 }
 void init(const std::string& path){ini=path;requested=GetPrivateProfileIntA("graphics","enabled",0,path.c_str())!=0;
     ao=GetPrivateProfileIntA("graphics","ao",1,path.c_str())!=0;bloom=GetPrivateProfileIntA("graphics","bloom",0,path.c_str())!=0;
@@ -403,6 +406,7 @@ void objectDraw(int group,const std::function<void()>& drawGeometry){
     UseProgram(oldProgram);BindFramebuffer(ReadFbo,read);BindFramebuffer(DrawFbo,fbo);BindBuffer(UnpackBuffer,unpack);glPopAttrib();ActiveTexture(active);
 }
 void endFrame(){finish();seen=done=false;lateThisFrame=false;draws=0;maskDraws=0;}
+void nativeUi(bool value){nativeMenu=value;}
 void release(){if(!ready)return;releaseWanted=true;const auto start=GetTickCount64();while(releaseWanted&&GetTickCount64()-start<300)Sleep(5);}
 std::string settings(const std::string& query){
     scan();

@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.25 - 2026-12-11
+- Classic interface (Settings > Menus, F9): the game's own menu is visible again. With the graphics module's depth of field on, its picture of the 3D scene was put over the whole classic menu at the end of the frame - only the bike was left. The menu effects now step aside while the game shows its own menu.
+- Game start: the menu is there right after the splash - the start curtain now lies under the menu (it covered the menu too: seconds of a black screen until the rider and bike were loaded). The 3D scene still fades in once it is ready.
+- Main menu rider: one rider model switches between two levels of detail; it was linked anew on every call (a log line each time, and its pose captured again). Now kept per level of detail.
+
 ### 1.0.24 - 2026-12-11
 - "Restart MX Bikes" after an update: shown at once in every menu (not only in the main menu), with a **Restart now** button - the game closes the normal way and starts again by itself (Steam through Steam, the standalone game from its exe). "Later" keeps playing.
 - Report a problem: the screenshot of the game no longer shows "not available" when the picture takes longer - the window waits up to 3 s for it, and a picture finished after that is offered as soon as it is there.

@@ -25,6 +25,7 @@ void fieldClosed(const char* item);
 void musicState(const char* json);          // "music	{json}" from the page: the player's state
 bool audible();                             // music plays: keep the page awake (no freeze)
 bool padStick(float x, float y, bool r3, bool l3);   // right stick (-1..1, up +) + R3 / L3: true = the camera took it (bike selection, viewer)           // bike selection: a dropdown closed (smart camera back to the own view)
+void nativeUi(bool on);                    // classic interface (F9) on / off: the menu effects step aside
 bool input(bool realInput);                   // key / click / move / pad: true = swallowed (it ended the showcase)
 bool showcaseOn();
 bool curtainWanted();                         // the start curtain is wanted (the menu may not be drawn yet)
