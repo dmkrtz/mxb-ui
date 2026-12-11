@@ -89,7 +89,7 @@ static int WSAAPI HookRecvFrom(SOCKET s, char* buf, int len, int flags, sockaddr
         if (ip) { std::lock_guard<std::mutex> g(s_qMx); if (s_q.size() < 4096) s_q.push_back({ip, port, std::string(buf, n)}); }
     }
     // the server the player is on: the source the game receives the most from (counted for online.h - no sendto watch needed)
-    if (n > 0 && from && g_base && (uintptr_t)ret >= g_base && (uintptr_t)ret < g_base + 0x4000000 && racedata::g_have) {
+    if (n > 0 && from && racedata::g_have) {   // (any caller while on a server - another plugin may sit between the game and recvfrom)
         uint32_t ip = 0; uint16_t port = 0;
         if (from->sa_family == AF_INET) { ip = ((sockaddr_in*)from)->sin_addr.s_addr; port = ntohs(((sockaddr_in*)from)->sin_port); }
         else if (from->sa_family == AF_INET6) {

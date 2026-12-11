@@ -32,7 +32,9 @@ static void* s_sendTarget = nullptr;
 static int WSAAPI HookSendTo(SOCKET s, const char* buf, int len, int flags, const sockaddr* to, int tolen) {
     void* ret = __builtin_return_address(0);
     uint32_t ip = 0; uint16_t port = 0;
-    if (to && g_base && (uintptr_t)ret >= g_base && (uintptr_t)ret < g_base + 0x4000000) {
+    // (the game's own calls - or any while on a server: MXB TrackTalk patches the game's sendto import, so the game's packets
+    // reach this hook from tracktalk_core.dll; the server is the busiest destination anyway)
+    if (to && g_base && (((uintptr_t)ret >= g_base && (uintptr_t)ret < g_base + 0x4000000) || racedata::g_have)) {
         // the game's sockets are dual-stack (bound to "::"): IPv4 servers come as IPv4-mapped IPv6 addresses (::ffff:a.b.c.d)
         if (to->sa_family == AF_INET && tolen >= (int)sizeof(sockaddr_in)) { const sockaddr_in* a = (const sockaddr_in*)to; ip = a->sin_addr.s_addr; port = ntohs(a->sin_port); }
         else if (to->sa_family == AF_INET6 && tolen >= (int)sizeof(sockaddr_in6)) {
@@ -254,7 +256,8 @@ static void Frame() {
     }
     if (on != s_wasOn) {
         s_wasOn = on;
-        if (on) { if (!modhost::onlineListOn()) Hook(); s_installId = modhost::onlineInstallId(); s_lastSig.clear(); s_lastSend = 0; s_status = "starting ..."; }
+        // (the sendto watch always: the received packets alone - server list module - found nothing on some joins, issue #10)
+        if (on) { Hook(); s_installId = modhost::onlineInstallId(); s_lastSig.clear(); s_lastSend = 0; s_status = "starting ..."; }
         else if (s_signedOn) { Send(new Job{L"POST", L"/api/presence/leave", "{\"install_id\":\"" + s_installId + "\"}", 1}); s_signedOn = false; }
     }
     std::string res; { std::lock_guard<std::mutex> g(s_mx); res = s_result; }
