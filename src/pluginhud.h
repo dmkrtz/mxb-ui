@@ -1,5 +1,5 @@
 // Live status floats of other plugins over the game (first user: MXB TrackTalk's "TrackTalk" card).
-// A plugin calls the core's export MXBUI_PluginHud(id, json) (found with GetProcAddress, like MXBUI_VoiceInfo) a few times a
+// A plugin calls the core's export MXBUI_PluginHud(id, json) (found with GetProcAddress, like MXBUI_KeysBusy) a few times a
 // second while its state changes, at least every 2 s while it wants to be seen; the return value says whether MXB-UI draws
 // it (1) - then the plugin draws nothing of its own - or not (0: MXB-UI's HTML layer is off / failed, or htmlui.ini
 // plugin_huds=0), then the plugin draws its own. web/pluginhud.js renders the card in the active theme (base.css

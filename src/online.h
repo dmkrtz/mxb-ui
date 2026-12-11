@@ -135,8 +135,6 @@ static std::atomic<int> s_busy{0};
 static std::atomic<ULONGLONG> s_pauseUntil{0};
 static std::mutex s_mx;
 static std::string s_result;          // status line for the page (set by the worker, read on the game thread)
-static std::string s_voiceToken;      // voice room token of the last answer (for the proximity voice plugin; never logged)
-static long long s_voiceExp = 0;      // its expiry (unix seconds)
 static DWORD WINAPI Worker(void* p) {
     Job* j = (Job*)p; int status = 0; std::string answer;
     const bool ok = Request(j->method.c_str(), j->path, j->body, status, answer);
@@ -151,8 +149,6 @@ static DWORD WINAPI Worker(void* p) {
     else if (j->kind == 1) res = "signed off";
     else if (answer.find("\"ignored\"") != std::string::npos) res = "your Steam ID is already reported by another installation - this one is not counted";
     else {
-        std::string tok; size_t a = answer.find("\"token\":\""); if (a != std::string::npos) { a += 9; size_t b = answer.find('"', a); if (b != std::string::npos && b - a < 2048) tok = answer.substr(a, b - a); }
-        long long exp = 0; { size_t e = answer.find("\"expires\":"); if (e != std::string::npos) exp = atoll(answer.c_str() + e + 10); }
         if (!j->path2.empty()) {   // GET /api/servers/{addr}/riders: "num" + "guid" (only riders who show themselves)
             int st2 = 0; std::string a2;
             std::map<int, uint64_t> ids;
@@ -167,7 +163,7 @@ static DWORD WINAPI Worker(void* p) {
             std::lock_guard<std::mutex> g(betterchat::g_apiMx);
             if (ids != betterchat::g_apiSids) { betterchat::g_apiSids = ids; Log("online: %d Steam ID(s) of MXB-UI riders on this server", (int)ids.size()); }
         }
-        std::lock_guard<std::mutex> g(s_mx); s_voiceToken = tok; s_voiceExp = tok.empty() ? 0 : exp; res = "ok";
+        res = "ok";
     }
     if (!ok || status != 200) { static int n = 0; if (++n <= 10) Log("online: %s", res.c_str()); }
     { std::lock_guard<std::mutex> g(s_mx); s_result = res; }
@@ -211,7 +207,7 @@ static std::string Body(std::string& sig, std::string& guidOut) {
     bool f = true;
     if (!guid.empty()) { j += L"\"guid\":\"" + U2W(guid) + L"\""; f = false; }
     if (me || !s_nick.empty()) { if (!f) j += L","; j += L"\"name\":"; JStr(j, me ? me->name : s_nick); f = false; }
-    j += me ? L",\"num\":" + std::to_wstring(me->num) : std::wstring(L",\"num\":null");   // (spectator: null - the API needs the number for plugin:true and the voice token)
+    j += me ? L",\"num\":" + std::to_wstring(me->num) : std::wstring(L",\"num\":null");   // (spectator: null - the API needs the number for plugin:true)
     s_meNum = me ? me->num : -1;
     if (!f) j += L","; j += std::wstring(L"\"visibility\":\"") + (modhost::onlineVisibility() ? L"public" : L"anonymous") + L"\"},\"server\":";
     std::wstring w;
@@ -268,7 +264,7 @@ static void Frame() {
     const ULONGLONG now = GetTickCount64();
     if (now < s_pauseUntil || s_busy) return;
     // (the service takes 4 per minute: one every 15 s - except right after the server became known: then at once, if fewer than 4
-    // went out in the last minute - so the voice room token comes seconds after joining, not up to 15 s later)
+    // went out in the last minute - so the server list shows the player seconds after joining, not up to 15 s later)
     static ULONGLONG sends[4] = {}; static std::string srvWas;
     const bool srvNew = !s_srv.empty() && racedata::g_have && s_srv != srvWas;
     int lastMinute = 0; for (ULONGLONG t : sends) if (t && now - t < 60000) lastMinute++;
@@ -291,14 +287,6 @@ static void Frame() {
         { int o = 0; for (int i = 1; i < 4; i++) if (sends[i] < sends[o]) o = i; sends[o] = now; }   // (the oldest of the last four)
         if (srvNow) srvWas = s_srv;
     }
-}
-// for the proximity voice plugin (exported by the core as MXBUI_VoiceInfo): {"token":"...","exp":<unix>} while the module is
-// on and the player is on a server, else empty. The token carries room (server address), GUID and race number (signed by the API).
-static std::string VoiceInfo() {
-    if (!modhost::onlineOn() || s_srv.empty()) return "";
-    std::lock_guard<std::mutex> g(s_mx);
-    if (s_voiceToken.empty()) return "";
-    return "{\"token\":\"" + s_voiceToken + "\",\"exp\":" + std::to_string(s_voiceExp) + "}";
 }
 // the core stops (game exit, reload): sign off (waits up to 2 s), sendto watch off
 static void Stop() {

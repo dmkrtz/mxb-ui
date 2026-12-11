@@ -3554,8 +3554,6 @@ __declspec(dllexport) void MXBUICore_Game(int id, const void* a, int an, const v
     if (g_stopped) return;
     racedata::Game(id, a, an, b, bn, c);
 }
-// proximity voice plugin (MXB TrackTalk, mxb_tracktalk.dlo): the voice room token of the module "Online Services" - JSON into buf, returns its
-// length (0 = none: module off / not on a server / no answer yet; -n = buf too small). Any thread.
 // 1 while the player types / uses an MXB-UI view on the track (chat input, TAB player view, F8 window, quick chat, report): plugins
 // such as MXB TrackTalk then ignore their keys - typing "p" in the chat must not talk, "i" must not open its card. Any thread.
 // After an update in the running game the old core stays loaded (stopped - late callbacks must find code). Plugins that look for
@@ -3584,13 +3582,6 @@ static void* Running(const char* name) { HMODULE m = ActiveCore(); return m ? (v
 __declspec(dllexport) int MXBUI_KeysBusy() {
     if (g_stopped) { auto f = (int (*)())Running("MXBUI_KeysBusy"); return f ? f() : 0; }
     return g_keysBusy ? 1 : 0;
-}
-__declspec(dllexport) int MXBUI_VoiceInfo(char* buf, int size) {
-    if (g_stopped) { auto f = (int (*)(char*, int))Running("MXBUI_VoiceInfo"); return f ? f(buf, size) : 0; }
-    const std::string s = online::VoiceInfo();
-    if (s.empty()) return 0;
-    if (!buf || size <= (int)s.size()) return -(int)s.size() - 1;
-    memcpy(buf, s.c_str(), s.size() + 1); return (int)s.size();
 }
 // other plugins' live status card (src/pluginhud.h): returns 1 when MXB-UI draws it (the plugin then draws none), 2 = draw nothing
 // now (MXB-UI shows a full view over the game: TAB player view / F8 window), 0 = draw your own.

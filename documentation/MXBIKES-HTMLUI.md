@@ -299,7 +299,7 @@ window). The welcome dialog says so. Two parts, each with its own switch:
   server (address, name, track, session) and the event's rider list and timing that every player sees in the game: each
   rider's name, number, bike, category, race position, laps, last and best lap time, gaps and status. In return MXB-UI gets the Steam IDs of the other MXB-UI
   riders on your server who show themselves - their Steam avatars appear in the chat and the player view (the game itself
-  gives no other riders' IDs). MXB TrackTalk uses the room of your server from this service when it is on.
+  gives no other riders' IDs). (MXB TrackTalk gets its voice room itself - Online Services play no part in it.)
   * **Public:** your name and Steam avatar appear on servers.mxb-mods.com and for other MXB-UI riders.
   * **Anonymous:** your Steam ID is not sent - only a random id of this installation, so you are counted once; no name,
     no ID is shown anywhere.
@@ -320,9 +320,8 @@ near you on the same server - the closer, the louder, from their direction (3D s
 push-to-talk key (default P), microphone volume, voice activation level. While riding a **TrackTalk card** shows
 state, range and push-to-talk (Auto / Always / Off; key I pins it, then + / - change the range) - with MXB-UI drawn in your
 theme, without it by the plugin itself (`htmlui.ini plugin_huds=0` lets the plugin draw it). It also runs **without MXB-UI** (settings then in
-`Documents\PiBoSo\MX Bikes\tracktalk\settings.ini`). The room is your server: with Online Services on it comes from MXB-UI;
-otherwise the plugin asks servers.mxb-mods.com itself with the server name, track, your Steam ID and race number - you are
-not listed anywhere for that (only counted as a voice user). Spectators do not talk. **Volume per rider:** TrackTalk settings > page **Riders** (also in the F8 window while riding) - one slider per rider with TrackTalk on your server, saved by rider name (`tracktalk\rider_volume.txt`). While you type in the chat or use an MXB-UI view, TrackTalk ignores its keys (no talking when you type "p"; with MXB-UI). The card key works only on the track. In the server browser a green microphone with a number shows how many riders use TrackTalk on a server (with MXB-UI and "Share the server list" on). Without MXB-UI TrackTalk finds the server's address itself (the busiest destination of the game's network packets) and sends it with the room request, so servers with the same name are told apart. The sound goes directly from rider to rider (WebRTC, encrypted); the voice service (voice.mxb-mods.com)
+`Documents\PiBoSo\MX Bikes\tracktalk\settings.ini`). The room is your server: TrackTalk asks servers.mxb-mods.com for it itself (with or without MXB-UI) with the server name,
+track, your Steam ID and race number; the voice service shows its operator race number, name and Steam ID (abuse reports). Spectators do not talk. **Volume per rider:** TrackTalk settings > page **Riders** (also in the F8 window while riding) - one slider per rider with TrackTalk on your server, saved by rider name (`tracktalk\rider_volume.txt`). While you type in the chat or use an MXB-UI view, TrackTalk ignores its keys (no talking when you type "p"; with MXB-UI). The card key works only on the track. In the server browser a green microphone with a number shows how many riders use TrackTalk on a server (with MXB-UI and "Share the server list" on). TrackTalk finds the server's address itself (the busiest destination of the game's network packets) and sends it with the room request, so servers with the same name are told apart. The sound goes directly from rider to rider (WebRTC, encrypted); the voice service (voice.mxb-mods.com)
 only introduces the riders of a server to each other. Riders without headphones may echo.
 
 **TrackTalk privacy:**

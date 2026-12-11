@@ -341,7 +341,7 @@ static void Frame() {
         } else delete body;
     }
 }
-// for MXBUI_VoiceInfo-like lookups (declared above): the address of a server by its name and track (when the player opened the browser)
+// for lookups (declared above): the address of a server by its name and track (when the player opened the browser)
 static std::string AddrOf(const std::string& name, const std::string& track) {
     std::string hit; int n = 0;
     for (auto& kv : s_list) if (kv.second.name == name && (track.empty() || !_stricmp(kv.second.track.c_str(), track.c_str()))) { hit = kv.first; n++; }
