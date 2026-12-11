@@ -206,7 +206,7 @@ body.preview [mx-act] { cursor: pointer; }
 /* History (e.g. chat): list of lines instead of a text field */
 /* password fields: the eye at the right end shows / hides the password (widgets.js) */
 .w-edit .pw-eye { position: absolute; right: .25em; top: 50%; transform: translateY(-50%); height: 72%; aspect-ratio: 1; cursor: pointer;
-  color: var(--pw-eye, currentColor); opacity: .7; z-index: 2; display: flex; }
+  color: var(--pw-eye, currentColor); opacity: .8; z-index: 2; display: flex; }
 .w-edit .pw-eye:hover { opacity: 1; }
 .w-edit.has-eye input { padding-right: 1.6em !important; }
 .w-edit.log textarea, .w-edit.log input { display: none; }

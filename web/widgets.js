@@ -798,9 +798,14 @@
             inp._setPw(!el._reveal);
           });
           el._eye.innerHTML = EYE; el.appendChild(el._eye);
+          var eyeColour = function () { if (el._eye) el._eye.style.color = getComputedStyle(inp).color; };
+          inp.addEventListener("focus", function () { setTimeout(eyeColour, 0); });
+          inp.addEventListener("blur", function () { setTimeout(eyeColour, 0); });
         }
         el.classList.toggle("has-eye", pw && !it.readonly);
         if (el._eye) el._eye.style.display = pw && !it.readonly ? "" : "none";
+        // (the eye in the field's own text colour - every theme colours the input itself, also while typing)
+        if (el._eye && pw) { var tc = getComputedStyle(inp).color; if (el._eye.style.color !== tc) el._eye.style.color = tc; }
         var masked = pw && !el._reveal;
         if (!inp._pw !== !masked) { inp._setPw(masked); inp.setAttribute("autocomplete", pw ? "off" : "on"); }
       }
