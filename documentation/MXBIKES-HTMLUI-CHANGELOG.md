@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.24 - 2026-12-11
+- "Restart MX Bikes" after an update: shown at once in every menu (not only in the main menu), with a **Restart now** button - the game closes the normal way and starts again by itself (Steam through Steam, the standalone game from its exe). "Later" keeps playing.
+- Report a problem: the screenshot of the game no longer shows "not available" when the picture takes longer - the window waits up to 3 s for it, and a picture finished after that is offered as soon as it is there.
+
 ### 1.0.23 - 2026-12-11
 - MXB Runtime Fixes is really installed now: the update to 1.0.22 was unpacked by the older version, which did not know the new plugin, and 1.0.22 then took the step as done - mxb_fixes.dlo never reached the plugins folder and no "Restart MX Bikes" notice came. This update installs it (the notice asks for a game restart).
 
