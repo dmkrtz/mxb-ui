@@ -177,15 +177,17 @@ static std::string onlinePage() {
     j += toggle("online_list", "Share the server list", modhost::onlineListOn(), "When you open the server browser, the list the game gets (only public server data: name, address, track, players, rules) goes to servers.mxb-mods.com - so the online server browser stays complete") + ",";
     j += note("Server list: " + g_onlineListStatus) + ",";
     j += heading("Me as a player") + ",";
-    j += toggle("online_on", "Online Services", on, "Live server list on servers.mxb-mods.com: which riders are on which server, and the Steam avatars of MXB-UI riders. On unless you switch it off") + ",";
-    j += choice("online_vis", "Show me as", onlineVisibility(), {"Anonymous (only counted)", "Public (name and Steam avatar)"}, on,
-                "Anonymous: you only count as a player. Public: others see your name on the server list and your Steam avatar") + ",";
+    j += toggle("online_on", "Online Services", on, "What it is for: the live server list on servers.mxb-mods.com and in the game (which riders are on which "
+                "server), the Steam avatars of MXB-UI riders in chat and player view, and the TrackTalk voice room of your server") + ",";
+    j += choice("online_vis", "Show me as", onlineVisibility(), {"Anonymous (only counted, no Steam ID sent)", "Public (name and Steam avatar)"}, on,
+                "Public: others see your name on the server list and your Steam avatar. Anonymous: your Steam ID is not sent at all - "
+                "you only count as a player (no avatar of yours for others)") + ",";
     j += note("Status: " + g_onlineStatus) + ",";
     j += heading("What is sent") + ",";
     j += note("While you are on a multiplayer server about once a minute (every 15 s while lap times change): your Steam ID (the game GUID), "
               "your rider name and number, the server (address, name, track, session) and the event's rider list and timing that every "
               "player sees in the game (names, numbers, bikes, race positions, laps, lap times, gaps). Nothing about your PC, no positions "
-              "on the track, no chat. Anonymous: your Steam ID is still sent (to count you once) but shown nowhere.") + ",";
+              "on the track, no chat. Anonymous: no Steam ID is sent - only a random id of this installation.") + ",";
     j += note("The service keeps it only in memory: it ends 3 minutes after the last message. Public players: for 24 hours only the time "
               "'last seen'. Details: servers.mxb-mods.com") + ",";
     j += button("online_delete", "Delete my data now", on || g_onlineStatus != "Off", "Removes everything about you from the service at once and switches Online Services off");

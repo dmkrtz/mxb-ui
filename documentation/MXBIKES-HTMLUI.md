@@ -301,8 +301,11 @@ window). The welcome dialog says so. Two parts, each with its own switch:
   riders on your server who show themselves - their Steam avatars appear in the chat and the player view (the game itself
   gives no other riders' IDs). MXB TrackTalk uses the room of your server from this service when it is on.
   * **Public:** your name and Steam avatar appear on servers.mxb-mods.com and for other MXB-UI riders.
-  * **Anonymous:** you only count as a player; no name, no ID is shown anywhere (your Steam ID is still sent, so you
-    are counted once, but the service shows it nowhere).
+  * **Anonymous:** your Steam ID is not sent - only a random id of this installation, so you are counted once; no name,
+    no ID is shown anywhere.
+  * **Off:** nothing is sent.
+
+The welcome dialog of a new installation offers the three (Public is preselected and says what it is for).
 
 **Privacy:** nothing about your PC, no positions on the track (map coordinates), no chat. The service keeps the presence only in memory: it ends 3
 minutes after the last message; public players keep only the time "last seen" for 24 hours. IP addresses are used only

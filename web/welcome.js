@@ -21,6 +21,11 @@
   var BLACK = 0xFF000000, GRAY = 0xFF505050, LIGHT = 0xFFF0F0F0;
   var BG = ["Game default (grey)", "Black", "Graphite", "Night blue", "Warm dark"];
   var VIEWS = ["Main menu", "Settings", "Bike selection"];
+  // Online Services (entries top to bottom: public, anonymous, off - the plugin's values 2, 1, 0)
+  var ONLINE = ["Public - name and avatar shown", "Anonymous - no Steam ID sent", "Off - nothing is sent"];
+  var ONLINE_NOTE = ["Off: no live rider list, no avatars, no TrackTalk rooms from MXB-UI.",
+                     "Live server list, avatars, TrackTalk rooms - you are only counted.",
+                     "For the live server list, riders' avatars and TrackTalk rooms."];
   var FEATURES = [
     // what the player gains (show the advantages, all of them) - one line each, at most ~64 characters
     ["menus", "Every menu, rebuilt", "Original look or themes, sharp text, Xbox / PS buttons"],
@@ -28,8 +33,8 @@
     ["chat", "Better chat", "Themed chat feed, quick chat on the D-pad, clear notices"],
     ["scene", "Your menus, your scene", "Camera, sun, rider - and your music: files, YouTube, Spotify"],
     ["plugins", "All plugins in one window", "F8 - MXBMRP3 and other plugins, also while riding"],
-    // Online Services: on (public) unless switched off - the notice is here (no question, on by default)
-    ["online", "Online - on (public)", "Live server list, MXB-UI riders' avatars, TrackTalk voice (beta)"]
+    // Online Services: on (public) by default - what it is for, and the choice on the right (public / anonymous / off)
+    ["online", "Online Services", "Live server list, riders' Steam avatars, TrackTalk voice rooms"]
   ];
   var st = null, themes = null, desc = {}, view = 0;
   var current = ((/[?&]theme=([\w-]+)/.exec(typeof location !== "undefined" ? location.search : "") || [0, "original"])[1]);   // (node: editor build)
@@ -89,7 +94,7 @@
       items.push(text("mx_wel_fs" + i, f[2], L + 54, y + 25, CWl - 54, GRAY, 0.018));
     });
     items.push(text("mx_wel_keys", "F9: the game's own menus  -  Alt+Shift+F: report a problem", L, P.y + 532, CWl, GRAY, 0.018));
-    items.push(text("mx_wel_keys2", "Updates itself (Stable / Preview)  -  Online off: F8 > MXB-UI > Online", L, P.y + 554, CWl, GRAY, 0.018));
+    items.push(text("mx_wel_keys2", "Updates itself (Stable / Preview)  -  Online: F8 > MXB-UI > Online", L, P.y + 554, CWl, GRAY, 0.018));
     // right: the theme in three views
     var pw = CWr, ph = Math.round(pw * 9 / 16), py = P.y + 145;
     items.push(base({ type: T.BITMAP, name: "mx_wel_preview", url: "themes/" + current + "/preview-" + (view + 1) + ".jpg", rect: R(Rx, py, pw, ph) }));
@@ -104,6 +109,9 @@
                                  : pull("mx_wel_bg", BG, Math.max(0, Math.min(4, st ? st.bg || 0 : 0)), Rx + lw, fy + 32, pw - lw));
     items.push(text("mx_wel_upd_label", "Updates:", Rx, fy + 64, lw));
     items.push(pull("mx_wel_channel", ["Stable - tested releases (recommended)", "Preview - every new version first"], st && st.channel === "preview" ? 1 : 0, Rx + lw, fy + 64, pw - lw));
+    items.push(text("mx_wel_online_label", "Online Services:", Rx, fy + 96, lw));
+    items.push(pull("mx_wel_online", ONLINE, st ? 2 - Math.max(0, Math.min(2, st.online == null ? 2 : st.online)) : 0, Rx + lw, fy + 96, pw - lw));
+    items.push(text("mx_wel_online_note", ONLINE_NOTE[st ? Math.max(0, Math.min(2, st.online == null ? 2 : st.online)) : 2], Rx, fy + 122, pw, GRAY, 0.016));
     items.push(text("mx_wel_later", "Everything can be changed later in Settings > Menus.", L, P.y + P.h - 80, CWl, GRAY, 0.018));
     // bottom: the modals' button bar (like the game's exit question) - "Let's ride" at its right end, like "No" / "Cancel"
     items.push(base({ type: T.DARKBOX, name: "mx_wel_bar", color: 0x7F000000, rect: R(P.x + 10, P.y + P.h - 40, P.w - 20, 30) }));
@@ -125,6 +133,7 @@
       return true;
     }
     if (n === "mx_wel_bg" && action === "pick") { if (st && !st.customBg) { st.bg = +value; send("welcome\tbg\t" + (+value)); redraw(); } return true; }
+    if (n === "mx_wel_online" && action === "pick") { if (st) { st.online = 2 - Math.max(0, Math.min(2, +value)); send("welcome\tonline\t" + st.online); redraw(); } return true; }
     if (n === "mx_wel_channel" && action === "pick") { if (st) { st.channel = +value === 1 ? "preview" : "stable"; send("update\tchannel\t" + st.channel); redraw(); } return true; }
     if (n === "id_start" && (action === "click" || action === "select")) { st = null; send("welcome\tdone"); redraw(); return true; }
     return true;

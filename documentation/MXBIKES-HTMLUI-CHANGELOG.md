@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.42 - 2026-12-11
+- Online Services: three choices - Public (default), Anonymous and Off. Anonymous now sends no Steam ID at all (only a random id of the installation). The welcome dialog explains what Online Services are for and offers the three.
+- MXB Runtime Fixes 1.0.3: the module for protected mod archives is called "Fast archive reading".
+
 ### 1.0.41 - 2026-12-11
 - Security: the local Spotify sign-in address no longer does anything for an answer that is not the sign-in MXB-UI started (it used to restart the Spotify player and reload the playlists even then).
 - YouTube sign-in: MXB-UI's player script is removed before Google's sign-in page opens and is never put into it.
@@ -139,7 +143,7 @@ All notable changes to MXB-UI, newest first, in three parts:
 - MXB Runtime Fixes is really installed now: the update to 1.0.22 was unpacked by the older version, which did not know the new plugin, and 1.0.22 then took the step as done - mxb_fixes.dlo never reached the plugins folder and no "Restart MX Bikes" notice came. This update installs it (the notice asks for a game restart).
 
 ### 1.0.22 - 2026-12-11
-- New: **MXB Runtime Fixes** comes with MXB-UI - a plugin of its own (`mxb_fixes.dlo`, own repository github.com/dmkrtz/mxb-runtime-fixes) for faster loading (INI cache for Best Laps, checksum, libdeflate, RC4, archive RAM cache, mip levels on all cores, no splash minimum time) and the crash fixes. Every fix is used only where the game still has the slow or faulty code; hooked by another plugin or fixed by mxbfix: left alone. Its settings: Settings > Plugins > MXB Runtime Fixes. Installed by the update, used from the next game start; a player who deletes it does not get it back.
+- New: **MXB Runtime Fixes** comes with MXB-UI - a plugin of its own (`mxb_fixes.dlo`, own repository github.com/dmkrtz/mxb-runtime-fixes) for faster loading (INI cache for Best Laps, checksum, libdeflate, archive reading, archive RAM cache, mip levels on all cores, no splash minimum time) and the crash fixes. Every fix is used only where the game still has the slow or faulty code; hooked by another plugin or fixed by mxbfix: left alone. Its settings: Settings > Plugins > MXB Runtime Fixes. Installed by the update, used from the next game start; a player who deletes it does not get it back.
 - The crash fixes moved from MXB-UI (page "Game fixes") into MXB Runtime Fixes; the page is gone.
 - Settings > Plugins: MXB-UI's own plugins (MXB-UI, MXB TrackTalk, MXB Runtime Fixes) first, then the others.
 
