@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.39 - 2026-12-11
+- MXB TrackTalk 1.0.11: your microphone sends only while the game window is in front - in push to talk, voice activation and always on (new option "Talk while the game is in the background", off by default). The voice service gets an anonymous status only: no name, no Steam ID, no race numbers - plugin version, settings, how many links work and their round trip / loss.
+
 ### 1.0.38 - 2026-12-11
 - The game's own graphics, fonts and texts are no longer in the download: MXB-UI makes them at its first start from your game's `ui.pkz` (under a second, again only when the game's files change). Same pictures and fonts as before; the vector fonts are traced by the plugin itself.
 
