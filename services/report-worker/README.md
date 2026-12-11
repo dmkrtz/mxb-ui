@@ -6,7 +6,8 @@ comments. The plugin anonymises the report before it is sent; the service stores
 
 | Check | Value |
 |---|---|
-| Size | at most 512 KB per report |
+| Size | at most 512 KB per report, plus a screenshot of at most 1.5 MB (JPEG, optional) |
+| Screenshot | kept in the KV store for a year (`shot:<id>`), shown in the issue from `GET <worker URL>shot/<id>.jpg` |
 | Categories | display, input, sound, chat, players, menu, crash, performance, other |
 | Spam limit | 6 reports per sender and hour, 300 a day in total (a hash of the address with a salt of the day, KV) |
 | Answer | `200 {ok:true, id}`, else `{ok:false, error}` with 400 / 405 / 413 / 429 / 502 / 503 |

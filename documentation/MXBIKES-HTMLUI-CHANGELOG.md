@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.21 - 2026-12-11
+- Report a problem: new option "Send a screenshot of the game". The picture is taken the moment before the report window opens (the game and its menus, without the report window), at most 1600 pixels wide. Off by default - names on the screen stay visible on it; "Show what is sent" lists it. If the report service takes no picture, the report goes without it.
+
 ### 1.0.20 - 2026-12-11
 - Dark theme: the rows of the game's tables (Best Laps, the pit tables, setups, replays ...) are light now - they were dark grey on dark and looked empty.
 - Settings: Esc on the Plugins / Menus page leaves the Settings like on the game's own pages (it went to the last game page, e.g. MISC). The page comes back the next time the Settings open.

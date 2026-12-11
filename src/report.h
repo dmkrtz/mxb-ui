@@ -27,6 +27,7 @@ struct Job {
     bool quiet = false;          // a crash report sent by itself: the result only to the log (crash.h)
     std::string category, text, page, dialogs, game, edition, theme, windows;
     std::vector<std::string> names;   // replaced by <name>
+    std::string screenshot; int shotW = 0, shotH = 0; bool shotDropped = false;   // JPEG of the game (option, reportshot.h) - not anonymised: the player chose it
     std::wstring logFile, url;
 };
 static std::atomic<int> s_state{0};   // 0 idle, 1 busy, 2 result ready
@@ -90,11 +91,15 @@ static std::string BuildPayload(const Job& j, std::string& readable) {
     std::string p = "{";
     auto field = [&](const char* k, const std::string& v, bool last = false) { p += '"'; p += k; p += "\":"; JsonEsc(p, v); if (!last) p += ','; };
     field("category", j.category); field("text", text); field("plugin", MXBUI_VERSION); field("game", j.game); field("edition", j.edition);
-    field("theme", j.theme); field("windows", j.windows); field("page", page); field("dialogs", dialogs); field("log", log, true);
+    field("theme", j.theme); field("windows", j.windows); field("page", page); field("dialogs", dialogs);
+    if (!j.screenshot.empty()) field("screenshot", reportshot::Base64(j.screenshot));
+    field("log", log, true);
     p += "}";
     int lines = 0; for (char c : log) lines += c == '\n';
     readable = "Problem: " + j.category + "\nText: " + (text.empty() ? "(none)" : text) + "\nMXB-UI " MXBUI_VERSION ", game " + j.game + " (" + j.edition +
-               "), theme " + j.theme + ", " + j.windows + "\nWhere: " + page + "\nOpen dialogs: " + dialogs + "\n\nLog (last " + std::to_string(lines) + " lines, anonymized):\n" + log;
+               "), theme " + j.theme + ", " + j.windows + "\nWhere: " + page + "\nOpen dialogs: " + dialogs +
+               (j.screenshot.empty() ? std::string() : "\nScreenshot of the game: " + std::to_string(j.shotW) + " x " + std::to_string(j.shotH) + " JPEG, " +
+                std::to_string(j.screenshot.size() / 1024) + " KB (as it was on the screen - names on it are not removed)") + "\n\nLog (last " + std::to_string(lines) + " lines, anonymized):\n" + log;
     return p;
 }
 static bool Post(const std::wstring& url, const std::string& body, int& status, std::string& answer) {
@@ -128,11 +133,17 @@ static DWORD WINAPI Worker(void* p) {
         msg = "{\"type\":\"report\",\"preview\":"; JsonEsc(msg, readable); msg += "}";
     } else {
         int status = 0; std::string answer;
-        const bool ok = Post(j->url, body, status, answer) && status == 200 && answer.find("\"ok\":true") != std::string::npos;
+        bool ok = Post(j->url, body, status, answer) && status == 200 && answer.find("\"ok\":true") != std::string::npos;
+        // the service took no picture (too large for it): sent once more without it - the page says so
+        if (!ok && status == 413 && !j->screenshot.empty()) {
+            j->screenshot.clear(); body = BuildPayload(*j, readable); answer.clear(); status = 0;
+            ok = Post(j->url, body, status, answer) && status == 200 && answer.find("\"ok\":true") != std::string::npos;
+            if (ok) j->shotDropped = true;
+        }
         std::string id; { size_t a = answer.find("\"id\":\""); if (a != std::string::npos) { a += 6; size_t e = answer.find('"', a); if (e != std::string::npos && e - a < 40) id = answer.substr(a, e - a); } }
         std::string err; if (!ok) { size_t a = answer.find("\"error\":\""); if (a != std::string::npos) { a += 9; size_t e = answer.find('"', a); if (e != std::string::npos && e - a < 200) err = answer.substr(a, e - a); } if (err.empty()) err = status ? "server answered " + std::to_string(status) : answer; }
         msg = std::string("{\"type\":\"report\",\"sent\":") + (ok ? "true" : "false") + ",\"id\":"; JsonEsc(msg, id); msg += ",\"error\":"; JsonEsc(msg, err);
-        msg += ",\"bytes\":" + std::to_string(body.size()) + "}";
+        msg += ",\"bytes\":" + std::to_string(body.size()) + (j->shotDropped ? ",\"noshot\":true" : "") + "}";
     }
     s_resultJson = msg; s_quiet = j->quiet;
     delete j;

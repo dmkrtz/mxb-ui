@@ -7,7 +7,8 @@
  *   "What is sent"      on top of it: the anonymized report as it leaves the PC (read-only box with its own scroll bar), Close
  * The plugin builds and sends the report (src/report.h); this page only shows the dialogs.
  * Plugin messages: {type:"report", open:true|false, where} | {type:"report", preview:"..."} | {type:"report", sent:bool, id, error}
- * To the plugin: "report\topen" | "report\tclose" | "report\tpreview\t<categories>\t<text>" | "report\tsend\t<categories>\t<text>"
+ * To the plugin: "report\topen" | "report\tclose" | "report\tpreview\t<categories>\t<shot 0/1>\t<text>" | "report\tsend\t<categories>\t<shot 0/1>\t<text>"
+ * (shot: the option "Send a screenshot of the game" - the plugin took the picture just before this window opened, {shot:true})
  * (categories: comma-separated, e.g. "input,menu").
  */
 (function (root) {
@@ -18,7 +19,7 @@
     ["chat", "Chat"], ["players", "Player list / map"], ["menu", "Menus / settings"],
     ["crash", "Crash / freeze"], ["performance", "Slow / stutters"], ["other", "Something else"]
   ];
-  var open = false, where = "", chosen = {}, text = "", busy = false, sent = false, status = "", preview = null;
+  var open = false, where = "", chosen = {}, text = "", busy = false, sent = false, status = "", preview = null, canShot = false, withShot = false;
 
   function post(m) { if (root.chrome && root.chrome.webview) root.chrome.webview.postMessage(m); else console.log("-> game:", m); }
   // Alt+Shift+F while the page has the keyboard (a text field): the plugin sees the key only while the game has it
@@ -39,6 +40,9 @@
              status || "Names, Steam IDs, IP addresses and your Windows user are removed before sending. Reports are listed publicly without names - write nothing private."],
       checks: { heading: "What kind of problem? (one or more)", cols: 3, items: CATS.map(function (c) { return { name: "mx_rep_c_" + c[0], text: c[1], checked: !!chosen[c[0]] }; }) },
       inputs: [{ name: "mx_rep_text", heading: "What happened? (optional)", value: text, maxlen: 4000, rows: 4, newlines: true }],   // (Enter = new line)
+      // the game as it was before this window opened (names on it stay - so off unless the player ticks it)
+      options: [{ name: "mx_rep_shot", text: canShot ? "Send a screenshot of the game (as it was before this window - names on it stay visible)" : "Screenshot of the game: not available here",
+                  checked: canShot && withShot, disabled: !canShot }],
       buttons: [{ name: "mx_rep_show", text: "Show what is sent" }, { name: "id_ok", text: sent ? "Sent" : "Send" }, { name: "id_cancel", text: sent ? "Close" : "Cancel" }]   // (sent: nothing to cancel any more)
     });
     var none = !cats();
@@ -63,22 +67,23 @@
       chosen[k] = action === "set" ? +value === 1 : !chosen[k];
       sent = false; status = ""; redraw(); return true;
     }
+    if (n === "mx_rep_shot") { if (canShot) withShot = action === "set" ? +value === 1 : !withShot; sent = false; status = ""; redraw(); return true; }
     if (n === "mx_rep_text") { if (action !== "cancel") text = String(value == null ? "" : value).slice(0, 4000); return true; }   // (kept as typed; cleaned when sent)   // (typing: no redraw - the field keeps its focus)
     if (action !== "click" && action !== "select") return true;
-    if (n === "mx_rep_show" && cats() && !busy) { busy = true; status = "Preparing ..."; redraw(); post("report\tpreview\t" + cats() + "\t" + clean(text)); }
-    else if (n === "id_ok" && cats() && !busy && !sent) { busy = true; status = "Sending ..."; redraw(); post("report\tsend\t" + cats() + "\t" + clean(text)); }
+    if (n === "mx_rep_show" && cats() && !busy) { busy = true; status = "Preparing ..."; redraw(); post("report\tpreview\t" + cats() + "\t" + (canShot && withShot ? 1 : 0) + "\t" + clean(text)); }
+    else if (n === "id_ok" && cats() && !busy && !sent) { busy = true; status = "Sending ..."; redraw(); post("report\tsend\t" + cats() + "\t" + (canShot && withShot ? 1 : 0) + "\t" + clean(text)); }
     else if (n === "id_cancel") post("report\tclose");
     else if (n === "id_close") { preview = null; redraw(); }
     return true;
   }
 
   function msg(m) {
-    if (m.open === true) { open = true; where = m.where || ""; chosen = {}; text = ""; busy = false; sent = false; status = ""; preview = null; redraw(); return; }
+    if (m.open === true) { open = true; where = m.where || ""; chosen = {}; text = ""; busy = false; sent = false; status = ""; preview = null; canShot = !!m.shot; withShot = false; redraw(); return; }
     if (m.open === false) { open = false; preview = null; redraw(); return; }
     if (m.preview !== undefined) { busy = false; status = ""; preview = String(m.preview); redraw(); return; }
     if (m.sent !== undefined) {
       busy = false; sent = !!m.sent;
-      status = m.sent ? "Thank you - the report was sent" + (m.id ? " (" + m.id + ")" : "") + "."
+      status = m.sent ? "Thank you - the report was sent" + (m.id ? " (" + m.id + ")" : "") + (m.noshot ? " - without the screenshot (the service took none)" : "") + "."
                       : "Could not send the report: " + (m.error || "unknown error") + ".";
       redraw();
     }
