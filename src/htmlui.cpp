@@ -1074,7 +1074,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("plugin\t", 0) == 0) ExtFromPage(s);
         else if (s.rfind("update\t", 0) == 0) UpdateFromPage(s);
             else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1', "page");
-            else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) g_hudRect = { x, y, x + w, y + hh }; }
+            else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) { const bool had = g_hudRect.right > g_hudRect.left; g_hudRect = { x, y, x + w, y + hh }; if (had != (w > 0)) Log("plugin card: %s (%d,%d %dx%d)", w > 0 ? "shown - the mouse over it belongs to the card" : "gone", x, y, w, hh); } }
             else if (s.rfind("frect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) g_floatRect = { x, y, x + w, y + hh }; }
             else if (s == "reload") { Log("interface reload requested"); if (g_wv) { g_pageReady = false; g_holdUntil = GetTickCount64() + 5000; g_wv->Reload(); } }
             else if (s == "kbd\t1") {   // HTML input field focused -> keyboard to WebView2
@@ -1531,6 +1531,7 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             // (riding: a plugin card takes the mouse over itself - with MXBMRP3 its pointer stayed under the card and
             // the card's range slider could not be used)
             const bool overHtml = g_active ? g_htmlHover : ((g_overlay && PtInRect(&g_floatRect, pt) != FALSE) || (g_hudOnly && PtInRect(&g_hudRect, pt) != FALSE));
+            if (!g_active && down) { static ULONGLONG at = 0; if (GetTickCount64() - at > 1000) { at = GetTickCount64(); Log("riding: click at %ld,%ld -> %s (card %ld,%ld-%ld,%ld, cards only %d, window %d)", pt.x, pt.y, overHtml ? "the card / window" : "the game", g_hudRect.left, g_hudRect.top, g_hudRect.right, g_hudRect.bottom, (int)g_hudOnly, (int)g_overlay); } }
             if (!g_active && overHtml != g_overOverlay) { g_overOverlay = overHtml; if (overHtml && g_hwCur && g_hwShow) SetCursor(g_hwCur); }
             bool toGame = g_nativeCapture || !overHtml;
             if (down && !overHtml) g_nativeCapture = true;

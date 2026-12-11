@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.5 - 2026-12-11
+- MXB TrackTalk 1.0.2: your own race number also comes from the voice service - the voice range on the TAB map (ring, Voice range -/+) was missing when your bike was not found by its position (e.g. a rider with a broken position on the server).
+- Diagnosis in the log: when the TrackTalk card takes the mouse while riding, and where a click goes.
+
 ### 1.0.4 - 2026-12-11
 - Pause menu on the track: the panel behind "Plugin settings" is one surface again (with see-through theme panels the game's panel lay on top of ours - a visible step).
 - MXB TrackTalk 1.0.1: diagnosis in tracktalk.log - every change of what decides whether you are heard (room, connection, microphone, own position, per rider: link, heard, sending) and every 10 s how often the voice activation opened. Race numbers only, no names, no sound.
