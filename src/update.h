@@ -230,7 +230,10 @@ static bool SamePlugin(const std::wstring& a, const std::wstring& b) {
 static void InstallOwnPlugins(const std::wstring& verDir) {
     const std::wstring src = verDir + L"plugins", marker = g_dataDir + L"tracktalk.installed";
     if (GetFileAttributesW(src.c_str()) == INVALID_FILE_ATTRIBUTES || g_pluginDir.empty()) return;
-    const std::wstring done = verDir + L"plugins.done";   // (once per version - also when the core of this version starts again)
+    // (once per version - also when the core of this version starts again). "plugins2.done": written only by cores that know
+    // every own plugin of today (MXB Runtime Fixes since 1.0.22) - the update to 1.0.22 was unpacked by the older core, which
+    // wrote "plugins.done" without copying mxb_fixes.dlo, and 1.0.22 then skipped it: the runtime fixes were never installed
+    const std::wstring done = verDir + L"plugins2.done";
     if (GetFileAttributesW(done.c_str()) != INVALID_FILE_ATTRIBUTES) return;
     std::wstring plug = g_pluginDir; if (plug.back() == L'\\' || plug.back() == L'/') plug.pop_back();
     const DWORD pa = GetFileAttributesW(plug.c_str());

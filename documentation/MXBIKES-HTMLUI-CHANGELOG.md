@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.23 - 2026-12-11
+- MXB Runtime Fixes is really installed now: the update to 1.0.22 was unpacked by the older version, which did not know the new plugin, and 1.0.22 then took the step as done - mxb_fixes.dlo never reached the plugins folder and no "Restart MX Bikes" notice came. This update installs it (the notice asks for a game restart).
+
 ### 1.0.22 - 2026-12-11
 - New: **MXB Runtime Fixes** comes with MXB-UI - a plugin of its own (`mxb_fixes.dlo`, own repository github.com/dmkrtz/mxb-runtime-fixes) for faster loading (INI cache for Best Laps, checksum, libdeflate, RC4, archive RAM cache, mip levels on all cores, no splash minimum time) and the crash fixes. Every fix is used only where the game still has the slow or faulty code; hooked by another plugin or fixed by mxbfix: left alone. Its settings: Settings > Plugins > MXB Runtime Fixes. Installed by the update, used from the next game start; a player who deletes it does not get it back.
 - The crash fixes moved from MXB-UI (page "Game fixes") into MXB Runtime Fixes; the page is gone.
