@@ -1,5 +1,5 @@
 /* MXB-UI - page side of the optional modules (src/modules, from the old UI): what the old overlay drew.
- *   curtain  {"type":"curtain","on":true}   black over the game's 3D menu (under the menu itself) until the start intro is ready, then fades out
+ *   curtain  {"type":"curtain","on":true}   black over the game's 3D menu and the menu until the start intro is ready, then fades out
  *   vignette {"type":"vignette","k":0..1,"r","g","b"}   darkens the picture's edges (start intro: hides the floor's end)
  *   showcase {"type":"showcase","on":true}  the idle orbit: the menu fades out (any input ends it - handled by the plugin)
  *   cursor   {"type":"cursor","hidden":true}
@@ -14,9 +14,15 @@
   }
   function msg(m) {
     if (m.type === "curtain") {
-      // (under the menu, over the game's picture: the menu is there at once after the splash, on black - the 3D bike and rider
-      // fade in when they are loaded; over the menu it was seconds of a black screen)
-      curtain = curtain || el("mx-curtain", "position:fixed;inset:0;background:#000;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s ease");
+      // (over the menu: menu and scene appear together when the scene is loaded - the menu alone on black looked unfinished.
+      // The wait is the game loading the rider and bike; a small spinner shows that something happens)
+      curtain = curtain || el("mx-curtain", "position:fixed;inset:0;background:#000;z-index:3000;pointer-events:none;opacity:0;transition:opacity .6s ease");
+      if (!curtain.firstChild) {
+        var sp = document.createElement("div");
+        sp.style.cssText = "position:absolute;right:calc(var(--u,1px)*40);bottom:calc(var(--u,1px)*40);width:calc(var(--u,1px)*28);height:calc(var(--u,1px)*28);" +
+          "border:calc(var(--u,1px)*3) solid rgba(255,255,255,.18);border-top-color:rgba(255,255,255,.7);border-radius:50%;animation:mx-spin 1s linear infinite";
+        curtain.appendChild(sp);
+      }
       if (m.on) { curtain.style.transition = "none"; curtain.style.opacity = "1"; }
       else { curtain.style.transition = "opacity .6s ease"; curtain.style.opacity = "0"; }
       return true;

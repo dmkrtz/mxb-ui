@@ -3187,6 +3187,15 @@ static bool CheckVersion() {
     for (auto& n : G.notes) Log("Signature scan: %s", n.c_str());
     Log("Signature scan: %s", sig::Describe(G).c_str());
     Log("Signature scan %s", ok ? "complete -> plugin active" : "INCOMPLETE -> plugin stays passive, game runs normally");
+    {   // a loose "ui" folder next to ui.pkz: the game takes loose files first - an old or broken one changes / hides the game's own
+        // menu (classic interface empty, issue #9). Only noted in the log (it may be a mod on purpose).
+        wchar_t exe[MAX_PATH] = L""; GetModuleFileNameW(nullptr, exe, MAX_PATH);
+        std::wstring dir = exe; dir = dir.substr(0, dir.find_last_of(L"\\/"));
+        const DWORD a = GetFileAttributesW((dir + L"\\ui").c_str());
+        if (a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY) && GetFileAttributesW((dir + L"\\ui.pkz").c_str()) != INVALID_FILE_ATTRIBUTES)
+            Log("NOTE: a loose folder 'ui' lies next to ui.pkz in the game folder - the game uses its files instead of ui.pkz (the classic "
+                "interface may look different or stay empty)");
+    }
     return ok;
 }
 
