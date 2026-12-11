@@ -294,8 +294,10 @@
   // ------------------------------------------------------------------ input
   // name: up down left right ok back tabprev tabnext start bigleft bigright
   function input(name, src) {
-    if (src !== "pad" && padActive) { padActive = false; prompts(); }   // keyboard: no controller prompts
-    if (src !== "pad") { if (window.MXBPad) window.MXBPad.input("kbd"); if (!kbdActive) { kbdActive = true; prompts(); } }   // keyboard: key prompts
+    // Esc only goes back / closes: it switches the prompts neither on nor off (key prompts show once the keyboard NAVIGATES)
+    var escOnly = src !== "pad" && name === "back";
+    if (src !== "pad" && padActive && !escOnly) { padActive = false; prompts(); }   // keyboard: no controller prompts
+    if (src !== "pad" && !escOnly) { if (window.MXBPad) window.MXBPad.input("kbd"); if (!kbdActive) { kbdActive = true; prompts(); } }   // keyboard: key prompts
     if (document.body.classList.contains("mx-editor")) return false;   // UI editor, design mode: keys belong to the editor
     if (blocked) return false;   // the game is waiting for a key/button to assign
     if (rideLock) return false;   // on the track (chat, chat history, messages): no navigation at all - every key stays with the chat / the game
