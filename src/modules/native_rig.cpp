@@ -51,6 +51,13 @@ struct Mount {
 };
 std::unordered_map<void*,Mount> mounts;
 std::atomic<unsigned long long> mountUpdates{0};
+// how many rigs / mounts hold our pose right now: with none and no pose wanted, the hook hands every call straight on (the game
+// calls this function very often - Best Laps' category switch hung for minutes while every call read the bones' names)
+std::atomic<int> appliedCount{0};
+void setApplied(bool& flag,bool v){if(flag!=v){flag=v;appliedCount+=v?1:-1;}}
+// what an object is, worked out once per (object, rig, nodes, count) - not per call: 0 other, 1 master, 2 mounted model, 3 rider copy
+struct Cls{char* rig=nullptr;char* nodes=nullptr;int count=0;int kind=0;const char* anchor=nullptr;};
+std::unordered_map<void*,Cls> classes; std::mutex clsMx;
 void dirty(char* rig) { const int zero=0;for(int off:{0xd0,0xd4,0xd8})wr(rig+off,&zero,4); }
 bool restore(Rig& r) {
     bool changed=false;
@@ -61,12 +68,12 @@ bool restore(Rig& r) {
             changed=wr(r.nodes+i*kStride+kLocal,r.baseline[i].data(),64)||changed;
     }
     if(changed)dirty(r.rig);
-    r.applied=false;return changed;
+    setApplied(r.applied,false);return changed;
 }
 bool restoreMount(Mount& m) {
     if(!m.applied)return false;
     rigpose::Mat current;bool changed=read(m.object+0x11c,current) && current==m.written && wr(m.object+0x11c,m.baseline.data(),64);
-    if(changed)dirty(m.rig);m.applied=false;return changed;
+    if(changed)dirty(m.rig);setApplied(m.applied,false);return changed;
 }
 const char* mountBone(char* nodes) {
     char name[64]{};if(!rd(nodes,name,63))return nullptr;
@@ -113,7 +120,7 @@ bool applyCopy(Rig& r,const std::vector<rigpose::Mat>& world) {
         state[i]=2;return true;
     };
     for(size_t i=0;i<n;++i)if(!build(i))return false;
-    r.written=local;r.applied=true;
+    r.written=local;setApplied(r.applied,true);
     for(size_t i=0;i<n;++i)if(!wr(r.nodes+i*kStride+kLocal,local[i].data(),64)){restore(r);return false;}
     dirty(r.rig);return true;
 }
@@ -154,23 +161,39 @@ bool apply(Rig& r,const Pose& p,const std::vector<rigpose::Mat>& world) {
     };
     for(size_t i=0;i<n;++i)if(!build(i))return false;
     // All calculations and validation completed before changing any bone.
-    r.written=local;r.applied=true;
+    r.written=local;setApplied(r.applied,true);
     for(size_t i=0;i<n;++i)if(!wr(r.nodes+i*kStride+kLocal,local[i].data(),64)){restore(r);return false;}
     dirty(r.rig);return true;
 }
 int hooked(void* object) {
+    // nothing posed and nothing to put back: straight on, without touching any memory (the common case - the game calls this a lot)
+    if(!wanted.load(std::memory_order_relaxed) && appliedCount.load(std::memory_order_relaxed)<=0) return original(object);
     life::Inside inside;
-    int lod=0,count=0;char* rig=nullptr;char* nodes=nullptr;
+    // the object, its rig and its node array: the game is updating exactly these right now - read directly (a system call per value
+    // for every call made the hook the slowest part of the frame)
     char* obj=(char*)object;
-    if(!read(obj+0x1e8,lod)||lod<0||lod>8||!read(obj+0x1f0+lod*8,rig)||!rig||
-       !read(rig+0x10,count)||count<1||count>512||!read(rig+0x18,nodes)||!nodes)return original(object);
+    const int lod=*(const int*)(obj+0x1e8);
+    if(lod<0||lod>8)return original(object);
+    char* rig=*(char* const*)(obj+0x1f0+lod*8);
+    if(!rig)return original(object);
+    const int count=*(const int*)(rig+0x10); char* nodes=*(char* const*)(rig+0x18);
+    if(count<1||count>512||!nodes)return original(object);
     const bool master=ownsBoneArray(nodes,count);
-    const char* anchor=master?nullptr:mountBone(nodes);
-    const bool copy=!master&&!anchor&&count>=30&&riderCopy(nodes,count);
-    if(!master&&!anchor&&!copy){   // (diagnostic, once per name: models of the rider scene that are not followed)
-        static std::mutex lm; static std::vector<std::string> seen; char nm[64]{};
-        if(count<30 && rd(nodes,nm,63)){std::lock_guard<std::mutex> g(lm);if(std::find(seen.begin(),seen.end(),std::string(nm))==seen.end()&&seen.size()<64){seen.push_back(nm);logf("native rig: other model '%s' (%d nodes)",nm,count);}}
-        return original(object);
+    const char* anchor=nullptr; bool copy=false;
+    if(!master) {   // mounted model / rider copy / other: once per object and rig, not per call
+        Cls c; bool have=false;
+        {std::lock_guard<std::mutex> g(clsMx);auto it=classes.find(object);if(it!=classes.end()&&it->second.rig==rig&&it->second.nodes==nodes&&it->second.count==count){c=it->second;have=true;}}
+        if(!have) {
+            c.rig=rig;c.nodes=nodes;c.count=count;c.anchor=mountBone(nodes);
+            c.kind=c.anchor?2:(count>=30&&riderCopy(nodes,count))?3:0;
+            if(!c.kind) {   // (diagnostic, once per name: models of the rider scene that are not followed)
+                static std::mutex lm; static std::vector<std::string> seen; char nm[64]{};
+                if(count<30 && rd(nodes,nm,63)){std::lock_guard<std::mutex> g(lm);if(std::find(seen.begin(),seen.end(),std::string(nm))==seen.end()&&seen.size()<64){seen.push_back(nm);logf("native rig: other model '%s' (%d nodes)",nm,count);}}
+            }
+            std::lock_guard<std::mutex> g(clsMx);if(classes.size()>4096)classes.clear();classes[object]=c;
+        }
+        anchor=c.anchor;copy=c.kind==3;
+        if(!c.kind)return original(object);
     }
     if(master)masterObject=object;
     else if(wanted) {
@@ -183,25 +206,24 @@ int hooked(void* object) {
     std::lock_guard<std::mutex> lk(rigsMx);
     if(anchor) {
         Mount& m=mounts[object];
-        if(m.object!=obj||m.rig!=rig){m=Mount{};m.object=obj;m.rig=rig;logf("native rig: mounted model '%s' follows %s (all %d nodes)",nodes,anchor,count);}
+        if(m.object!=obj||m.rig!=rig){setApplied(m.applied,false);m=Mount{};m.object=obj;m.rig=rig;logf("native rig: mounted model '%s' follows %s (all %d nodes)",nodes,anchor,count);}
         if(!wanted||life::quitting()){restoreMount(m);return original(object);}
         const auto found=boneFrames.find(anchor);if(found==boneFrames.end())return original(object);
-        int cached=0;if(m.applied&&m.frame==nativetext::frameNumber()&&read(rig+0xd0,cached)&&cached)return original(object);
+        if(m.applied&&m.frame==nativetext::frameNumber()&&*(const int*)(rig+0xd0))return original(object);
         restoreMount(m);if(!read(obj+0x11c,m.baseline))return original(object);
         m.written=rigpose::mul(found->second.delta,m.baseline);
         for(float f:m.written)if(!std::isfinite(f)||std::fabs(f)>1000)return original(object);
         if(!wr(obj+0x11c,m.written.data(),64))return original(object);
-        m.applied=true;m.frame=nativetext::frameNumber();dirty(rig);++mountUpdates;
+        setApplied(m.applied,true);m.frame=nativetext::frameNumber();dirty(rig);++mountUpdates;
         return original(object);
     }
     Rig& r=rigs[object];
     if(r.nodes!=nodes || r.rig!=rig || r.baseline.size()!=size_t(count)) {
-        r=Rig{};r.nodes=nodes;r.rig=rig;r.baseline.resize(count);r.written.resize(count);
+        setApplied(r.applied,false);r=Rig{};r.nodes=nodes;r.rig=rig;r.baseline.resize(count);r.written.resize(count);
         logf("native rig: %s rider linked (object %p, %d bones)",master?"master":"copied/shadow",object,count);
     }
     if(!wanted || life::quitting()) {restore(r);return original(object);}
-    int cached=0;
-    if(r.applied && r.frame==nativetext::frameNumber() && read(rig+0xd0,cached) && cached) return original(object); // stable across every render pass
+    if(r.applied && r.frame==nativetext::frameNumber() && *(const int*)(rig+0xd0)) return original(object); // stable across every render pass
     restore(r);
     for(int i=0;i<count;++i)if(!read(nodes+i*kStride+kLocal,r.baseline[i]))return original(object);
     dirty(rig);const int result=original(object); // obtain the current game's unmodified world pose

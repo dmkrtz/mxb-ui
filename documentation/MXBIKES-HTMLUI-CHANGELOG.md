@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.18 - 2026-12-11
+- Best Laps: switching the category no longer hangs the game. MXB-UI's rider hook (main menu rider walk / hide) read the bones of every model with a system call on every call of the game's rig update - the game calls it very often there. Now the hook hands calls straight on when nothing is posed, reads the game's objects directly and works out once per model what it is.
+
 ### 1.0.17 - 2026-12-11
 - Game fixes page tidied up: one switch per fix with its state right after the name (active / fixed by another plugin / not needed in this game version), the details in the tooltip, notes and credits under About.
 
