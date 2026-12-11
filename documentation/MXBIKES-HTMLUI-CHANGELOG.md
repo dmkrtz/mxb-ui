@@ -69,6 +69,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.3 - 2026-12-11
+- The update question shows what is new as a list in its own box.
+- Menu background colour (Scene): it stays after the server browser and the settings (it turned grey again when the game loaded its background anew).
+- The idle camera waits while one of MXB-UI's questions is open (update, notices, welcome).
+- Settings > Input: a D-pad direction shows the pressed arm, the rest of the pad faint (before, the whole pad looked pressed).
+
 ### 1.0.2 - 2026-12-11
 - Controller: the exit questions ("Exit MX Bikes?", "Exit from Race?") are answered with A = Yes and B = No - Start no longer answers them, and the buttons show A / B.
 

@@ -43,6 +43,16 @@
     return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
   }
 
+  // one of our popups on top (update, notice, welcome, report ...): the plugin is told, the menu camera does not idle meanwhile
+  var ownModalSent = "";
+  function ownModalToPlugin() {
+    var d = Array.prototype.filter.call(document.querySelectorAll("#generic .g-dlg.pop-mode, #generic .g-dlg.own-modal"), function (e) {
+      return /^idd_mxbui_/i.test(e.dataset.name || "") && (e.offsetParent || getComputedStyle(e).position === "fixed") && getComputedStyle(e).visibility !== "hidden";
+    }).pop();
+    var n = d ? d.dataset.name : "";
+    if (n !== ownModalSent) { ownModalSent = n; send("modal\t" + n); }
+  }
+
   // ------------------------------------------------------------ Main menu
   var MENU_SKIP = { ID_HOME: 1, ID_ERROR: 1 };
 
@@ -230,6 +240,7 @@
     if (window.MXBMenus) window.MXBMenus.update(st);     // plugin settings tab "Menus" in the game's Settings
     if (window.MXBPlugins && window.MXBPlugins.decorate) window.MXBPlugins.decorate();   // (key items: icons of their bindings)
     if (window.MXBPad && window.MXBPad.decorateInputs) window.MXBPad.decorateInputs(visibleDialogs(st));   // Options > Input: the bindings as icons
+    ownModalToPlugin();
     if (window.MXBPluginHud && window.MXBPluginHud.decorate) window.MXBPluginHud.decorate();   // (the TrackTalk card's key icon)
     if (window.MXBBadge) window.MXBBadge.place(st);     // version badge: in the bottom bar, next to its buttons
     window.MXBGeneric.closeStalePulls();   // a list whose field is gone (page changed) must not stay open
