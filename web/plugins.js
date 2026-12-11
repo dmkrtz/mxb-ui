@@ -270,8 +270,12 @@
   document.addEventListener("keydown", function (e) {
     if (!capture || !shown) return;
     e.preventDefault(); e.stopPropagation();
+    if (e.keyCode === 16 || e.keyCode === 17 || e.keyCode === 18 || e.keyCode === 91 || e.keyCode === 92) return;   // (a modifier alone: wait for the key - Ctrl+M)
     var id = capture; capture = null; sendFn("kbd\t0");
-    if (e.keyCode !== 27) send({ type: "bind", id: id, key: keyName(e), vk: e.keyCode || 0 });
+    // with modifiers: "Ctrl+M" (mods 1 Ctrl, 2 Shift, 4 Alt) - plugins that take single keys only read vk
+    var mods = (e.ctrlKey ? 1 : 0) | (e.shiftKey ? 2 : 0) | (e.altKey ? 4 : 0);
+    var name = (e.ctrlKey ? "Ctrl+" : "") + (e.shiftKey ? "Shift+" : "") + (e.altKey ? "Alt+" : "") + keyName(e);
+    if (e.keyCode !== 27) send({ type: "bind", id: id, key: name, vk: e.keyCode || 0, mods: mods });
     rerender();
   }, true);
   // keyboard / gamepad: up/down inside the rows scroll before the focus leaves them (nav.js asks)

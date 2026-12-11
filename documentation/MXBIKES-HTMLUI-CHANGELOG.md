@@ -69,6 +69,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.8 - 2026-12-11
+- MXB TrackTalk 1.0.4: Ctrl+M mutes / unmutes your microphone at once - everywhere in the game (pause menu, pits, quick chat). The card shows MIC OFF, the others see your microphone as off. The key can be changed (also Ctrl / Shift / Alt combinations or a controller button): F8 > MXB TrackTalk > Talking.
+- MXB TrackTalk: Hear yourself (test) on the Talking page - you hear what the others would hear, with your filters and voice activation. New filters: Noise filter Off / Normal / Strong (Strong: only the voice band goes out), Echo cancellation, Automatic gain.
+- Main menu: the rider walks out again after a server (the game sometimes needs 6 s for his skeleton - MXB-UI gave up after 4 s and he stayed).
+- Plugin settings: key bindings take Ctrl / Shift / Alt combinations and show them as keys.
+
 ### 1.0.7 - 2026-12-11
 - Crash reports: when the game crashes and MXB-UI or MXB TrackTalk took part, MXB-UI asks at the next start whether to send an anonymous crash report (where it crashed, versions, the plugin's log of that session - no names, no IP addresses). It becomes a public GitHub issue (label report: crash). Features page > Crash reports: ask after a crash / send automatically / off. Crashes of the game alone are not sent.
 

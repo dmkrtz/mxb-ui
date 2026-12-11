@@ -115,7 +115,7 @@
     }
     // the keyboard: one or more keys ("S W", "L O", ", .")
     var out = "", ok = true;
-    t.split(/\s+/).forEach(function (k) {
+    t.replace(/\b(ctrl|shift|alt)\+(?=\S)/gi, "$1 ").split(/\s+/).forEach(function (k) {   // ("Ctrl+M": the modifier and the key)
       var l = k.toLowerCase(), n = "";
       if (/^[a-z0-9]$/.test(l)) n = l; else if (/^f([1-9]|1[0-2])$/.test(l)) n = l; else if (KB[l]) n = KB[l];
       if (n) out += keyImg(n); else ok = false;
