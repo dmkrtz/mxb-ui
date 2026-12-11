@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.2 - 2026-12-11
+- Controller: the exit questions ("Exit MX Bikes?", "Exit from Race?") are answered with A = Yes and B = No - Start no longer answers them, and the buttons show A / B.
+
 ### 1.0.1 - 2026-12-11
 - Settings > Input: controllers the game has no profile for (Controller Profile "--------", bindings like "C0 Axis1", "C0 Slider2", "C0 Button6") show controller icons too - sticks with their direction, triggers, bumpers and buttons, drawn for the pad you use.
 - Settings > Input: D-pad bindings with two directions ("XInput D-Pad Down-Up", e.g. Push Bike) show both arrows in the binding's order instead of the text.
