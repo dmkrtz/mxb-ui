@@ -107,7 +107,8 @@ static void Hook() {
     if (MH_CreateHook(p, (void*)&HookRecvFrom, (void**)&s_recvOrig) == MH_OK && MH_EnableHook(p) == MH_OK) { s_recvTarget = p; Log("server list: reading the game's received packets"); }
     else Log("server list: could not read the game's received packets");
 }
-static void Unhook() { s_capture = false; if (s_recvTarget) { MH_DisableHook(s_recvTarget); MH_RemoveHook(s_recvTarget); s_recvTarget = nullptr; } }
+// only disabled, never removed: MH_RemoveHook frees the trampoline while a game thread may still be inside the hook (old core stays loaded)
+static void Unhook() { s_capture = false; if (s_recvTarget) MH_DisableHook(s_recvTarget); }
 
 // ---------------------------------------------------------------- the list
 static std::string AddrOf(const std::string& name, const std::string& track);

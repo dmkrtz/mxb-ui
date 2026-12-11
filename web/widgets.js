@@ -263,17 +263,41 @@
   }
 
   // Auto-repeat while held (like the game arrows: click, after 400 ms every 110 ms)
-  function repeater(el, fn) {
-    var t1, t2;
-    function stop() { clearTimeout(t1); clearInterval(t2); }
+  // Steps that go to the game (acked) wait for its answer (a new state): only one is under way at a time - a click while
+  // one waits is dropped, never queued (for up to 1 s: a step at the end of a list changes nothing and gets no answer). When the game takes longer than 250 ms (it stalls, e.g. Best Laps reading its
+  // records, a skin loading) the repeat ends: the release may not reach the page during a stall, and every late repeat
+  // would start the next stall. The release is also caught outside the button, on leaving the window and when the
+  // button is gone. Scrollbars and other local steps repeat freely.
+  var ackSent = 0, ackN = 0;
+  function ackWaiting() { return ackSent && (window.MXB_STATE_N || 0) === ackN && Date.now() - ackSent < 1000; }
+  function repeater(el, fn, acked) {
+    var t1, t2, held = false;
+    function stop() { held = false; clearTimeout(t1); clearInterval(t2); }
+    function fire(f) {
+      if (acked) { ackSent = Date.now(); ackN = window.MXB_STATE_N || 0; }
+      f();
+    }
+    function step(f) {
+      if (!held || !el.isConnected || el.classList.contains("off")) { stop(); return; }
+      if (acked && ackWaiting()) {
+        if (Date.now() - ackSent > 250) { stop(); ackSent = 0; }
+        return;
+      }
+      fire(f);
+    }
     // right click / Shift+click: a big step (own dialogs, e.g. 10 degrees instead of 1)
     el.addEventListener("mousedown", function (e) {
       if ((e.button !== 0 && e.button !== 2) || el.classList.contains("off")) return;
+      if (acked && ackWaiting()) return;
       var big = e.button === 2 || e.shiftKey, f = function () { fn(big); };
-      f(); t1 = setTimeout(function () { t2 = setInterval(f, 110); }, 400);
+      stop(); held = true;
+      fire(f);
+      t1 = setTimeout(function () { t2 = setInterval(function () { step(f); }, 110); }, 400);
     });
     el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     el.addEventListener("mouseup", stop); el.addEventListener("mouseleave", stop);
+    document.addEventListener("mouseup", stop, true);
+    window.addEventListener("blur", stop);
   }
   function subButton(parent, cls) {
     var b = document.createElement("div"); b.className = "sub-btn " + cls; parent.appendChild(b); return b;
@@ -525,8 +549,8 @@
       var d = document.createElement("div"); d.className = "w-spin";
       d._t = document.createElement("div"); d._t.className = "spin-text"; d.appendChild(d._t);
       d._b1 = subButton(d, "b1"); d._b2 = subButton(d, "b2");
-      repeater(d._b1, function (big) { d._ctx.act(d._dlg, d._name, "dec", big && d._dlg.own ? "big" : undefined); });
-      repeater(d._b2, function (big) { d._ctx.act(d._dlg, d._name, "inc", big && d._dlg.own ? "big" : undefined); });
+      repeater(d._b1, function (big) { d._ctx.act(d._dlg, d._name, "dec", big && d._dlg.own ? "big" : undefined); }, true);
+      repeater(d._b2, function (big) { d._ctx.act(d._dlg, d._name, "inc", big && d._dlg.own ? "big" : undefined); }, true);
       return d;
     },
     update: function (el, it, dlg, ctx) {
@@ -572,8 +596,8 @@
                         send(pend !== null ? pend : d._view, true); }
         document.addEventListener("mousemove", mv); document.addEventListener("mouseup", up);
       });
-      repeater(d._b1, function () { send((d._view !== undefined ? d._view : d._it.value) - 1, true); });
-      repeater(d._b2, function () { send((d._view !== undefined ? d._view : d._it.value) + 1, true); });
+      repeater(d._b1, function () { send((d._view !== undefined ? d._view : d._it.value) - 1, true); }, true);
+      repeater(d._b2, function () { send((d._view !== undefined ? d._view : d._it.value) + 1, true); }, true);
       return d;
     },
     update: function (el, it, dlg, ctx) {

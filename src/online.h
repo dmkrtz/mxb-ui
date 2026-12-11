@@ -51,7 +51,8 @@ static void Hook() {
     if (MH_CreateHook(p, (void*)&HookSendTo, (void**)&s_sendOrig) == MH_OK && MH_EnableHook(p) == MH_OK) { s_sendTarget = p; Log("online: watching the game's UDP destinations (server address)"); }
     else Log("online: could not watch the game's UDP destinations");
 }
-static void Unhook() { if (s_sendTarget) { MH_DisableHook(s_sendTarget); MH_RemoveHook(s_sendTarget); s_sendTarget = nullptr; } }
+// only disabled, never removed: MH_RemoveHook frees the trampoline while a game thread may still be inside the hook (old core stays loaded)
+static void Unhook() { if (s_sendTarget) MH_DisableHook(s_sendTarget); }
 static bool PublicIp(uint32_t nip, uint16_t port) {
     const uint32_t h = ntohl(nip); const unsigned a = h >> 24, b = (h >> 16) & 255;
     if (!h || a == 10 || a == 127 || a == 0 || a >= 224 || (a == 172 && b >= 16 && b < 32) || (a == 192 && b == 168) || (a == 169 && b == 254) || (a == 100 && b >= 64 && b < 128)) return false;
