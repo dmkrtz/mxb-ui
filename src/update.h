@@ -575,6 +575,17 @@ static void MigrateFolders() {
     if (has(L"tracktalk_data") && has(L"mxb_tracktalk_data\\web\\voice.js") && has(L"mxb_tracktalk.dlo")) RemoveOld(plug, L"tracktalk_data");
 }
 
+// MXB TrackTalk / MXB Runtime Fixes in the game's plugins folder now: remembered at every start, so an update knows the player had
+// them. Deleted or disabled (the .dlo renamed or moved) after that = not installed again by MXB-UI's updates (InstallOwnPlugins) - the
+// player gets it back from GitHub / mxb-mods.com. (Before, the mark was written only by an update: removed right after the first
+// installation, the first update brought it back.)
+static void MarkOwnPlugins() {
+    if (g_pluginDir.empty() || g_dataDir.empty()) return;
+    std::wstring plug = g_pluginDir; if (plug.back() == L'\\' || plug.back() == L'/') plug.pop_back();
+    if (GetFileAttributesW((plug + L"\\mxb_tracktalk.dlo").c_str()) != INVALID_FILE_ATTRIBUTES) WriteBytes(g_dataDir + L"tracktalk.installed", "1", 1);
+    if (GetFileAttributesW((plug + L"\\mxb_fixes.dlo").c_str()) != INVALID_FILE_ATTRIBUTES) WriteBytes(g_dataDir + L"fixes.installed", "1", 1);
+}
+
 // --- page
 static void Post() {
     std::string s, v, n, e, at; int pr; std::string mode = Mode();
@@ -635,6 +646,7 @@ static void UpdateStart() {
         if (act == MXBUI_VERSION) update::InstallOwnPlugins(g_dataDir + L"versions\\" + U2W(act) + L"\\");
     }
     update::MigrateFolders();
+    update::MarkOwnPlugins();
     if (g_cfg.updateUrl.empty()) { Log("update: no update_url - checks off"); return; }
     if (update::Mode() == "start") { update::silent = true; update::Run(false); }
 }
