@@ -205,6 +205,7 @@ static void PostJs(const wchar_t* json); static void PostThemes(); static void S
 static void SyncThemes(const char* why);   // (update.h: the player's themes of the installation into an update's folder)
 static void ExtPageReady(); static void ExtFromPage(const std::string& s);   // other plugins' settings (below)
 static void UpdateFromPage(const std::string& s); static void UpdatePageReady();   // self-update (update.h)
+static void ModFlushPending();   // (the modules' messages from before the page was ready, below)
 static void BadgeFrame();   // version badge (Ctrl+V), below
 static void WelcomePost(); static void WelcomeFromPage(const std::string& s);   // welcome dialog of a new installation (below)
 // ---- the installation's configuration htmlui.ini: written by the plugin itself (the download holds only the
@@ -1090,7 +1091,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             if (s == "ready" && TestMode() && DeleteFileW((g_dataDir + L"slowstart.req").c_str())) {   // test: a very slow PC
                 g_fakeReadyAt = GetTickCount64() + 4000; Log("test: page ready delayed by 4 s (slowstart.req)");
             }
-            else if (s == "ready") { g_pageReady = true; g_lastState.clear(); g_strKey = 1; Log("HTML page ready"); PostThemes(); ExtPageReady(); pluginhud::PageReady(); UpdatePageReady(); WelcomePost(); modhost::pageReady(); betterchat::PageReloaded(); g_pvOpen = false; if (g_floatOpen) PostJs(FloatMsg(true).c_str()); }
+            else if (s == "ready") { g_pageReady = true; g_lastState.clear(); g_strKey = 1; Log("HTML page ready"); PostThemes(); ExtPageReady(); pluginhud::PageReady(); UpdatePageReady(); WelcomePost(); modhost::pageReady(); ModFlushPending(); betterchat::PageReloaded(); g_pvOpen = false; if (g_floatOpen) PostJs(FloatMsg(true).c_str()); }
             else if (s.rfind("theme\t", 0) == 0) SetTheme(U2W(s.substr(6)));
             else if (s.rfind("modal\t", 0) == 0) { g_ownModal = s.substr(6); if (g_ownModal.size() > 60) g_ownModal.resize(60); }   // one of our popups on top (update, notice, welcome ...) or none
             else if (s == "themes") { SyncThemes("theme list"); PostThemes(); }
@@ -1242,7 +1243,18 @@ static void WelcomeFromPage(const std::string& s) {   // "done" | "bg\t<index>" 
 static const MXBUI_Api* g_modApi = nullptr;
 static int g_modH = 0;
 static void ModLog(const char* line) { Log("%s", line); }
-static void ModPost(const char* json) { PostJs(U2W(json).c_str()); }
+// The modules' messages wait while the page is not ready (loading, reloading) and go out once it is: the music's autostart at the
+// first main menu came before the page had loaded and was lost - nothing played, no "Now playing"
+static std::vector<std::wstring> g_modPending;
+static void ModPost(const char* json) {
+    if (g_wv && g_pageReady) { PostJs(U2W(json).c_str()); return; }
+    if (g_modPending.size() < 256) g_modPending.push_back(U2W(json));
+}
+static void ModFlushPending() {
+    std::vector<std::wstring> q; q.swap(g_modPending);
+    for (auto& m : q) PostJs(m.c_str());
+    if (!q.empty()) Log("modules: %d message(s) from before the page was ready sent now", (int)q.size());
+}
 static bool ModMouseOnUi() { return g_active && g_htmlHover; }
 static std::atomic<unsigned> g_gameDragAt{0};   // last drag on the 3D view (the game got the mouse with a button held)
 static unsigned ModLastGameDrag() { return g_gameDragAt; }
@@ -1492,9 +1504,12 @@ static void StartWebView() {
         } else if (GetEnvironmentVariableW(L"MXBUI_COMPAT_LAYER", cl, 256)) g_compatLayer = W2U(cl);
     }
     // The UI layer must never be throttled (the game window is often not "foreground" as Chromium sees it)
-    SetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
-        L"--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
-        L" --autoplay-policy=no-user-gesture-required");   // (fallback route of the menu sounds: the page plays them - web/sound.js)
+    // (test only, htmlui.ini devtools=1: the DevTools port 9333 on 127.0.0.1 - live tests read the page's state through it)
+    SetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", g_cfg.devtools
+        ? L"--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
+          L" --autoplay-policy=no-user-gesture-required --remote-debugging-port=9333 --remote-debugging-address=127.0.0.1"
+        : L"--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
+          L" --autoplay-policy=no-user-gesture-required");   // (fallback route of the menu sounds: the page plays them - web/sound.js)
     EnvDone* ed = new EnvDone();
     hr = create(nullptr, udf.c_str(), nullptr, ed);
     ed->Release();
