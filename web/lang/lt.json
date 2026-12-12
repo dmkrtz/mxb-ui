@@ -860,7 +860,6 @@
  "active": "aktyvu",
  "Author": "Autorius",
  "Auto check: {0}": "Automatinis tikrinimas: {0}",
- "Auto: the game's language, else Windows'": "Auto: žaidimo kalba, kitaip Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Sukompiliuota su MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Mygtukų piktogramos",
  "Channel: Preview": "Kanalas: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Pažymėk langelį - arba pasirink Išjungta - kad tęstum",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Kas siunčiama: Nustatymai > Papildiniai > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kas kur lenktyniauja, tiesioginiai ratų laikai ir pozicijos, Steam avatarai",
- "Your interface": "Tavo sąsaja"
+ "Your interface": "Tavo sąsaja",
+ "Auto: the language of the game (Profile > Language)": "Auto: žaidimo kalba (Profilis > Kalba)"
 }

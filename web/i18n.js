@@ -12,9 +12,10 @@
  *
  * The interface language (MXB.uiLang()): the player's choice (Settings > Interface > Language, kept in localStorage
  * "mxbui.lang"), else "auto":
- *   1. the game's language file - by its name (deutsch, German, de, de-DE, francais, ...) or, for any other name, by what
- *      it calls "settings" (a modded language file "my_language.str" is recognised by its words);
- *   2. the game in English (its default - most players never change it): the Windows display language (from the plugin);
+ *   1. the game's language file (Profile > Language) - by its name (deutsch, German, de, de-DE, francais, ...) or, for any
+ *      other name, by what it calls "settings" (a modded language file "my_language.str" is recognised by its words). The
+ *      game in English = English; a language without a pack = English;
+ *   2. only a language file that cannot be recognised at all: the Windows display language (from the plugin);
  *   3. English.
  * lang/index.json lists the languages there are packs for (tools/i18n.js builds it).
  * Old id texts ("htmlui.*") still work through MXB.t: own pack, then the game, then English.
@@ -78,8 +79,10 @@
   function resolve() {
     var c = choice();
     if (c !== "auto" && has(c)) return c;
+    // Auto = the game's language (Profile > Language): English when the game is in English; a language without a pack: English.
+    // Only a language file that cannot be recognised at all (neither by its name nor by its words) leaves it to Windows
     var g = codeOfGame(gameLang, game);
-    if (g && g !== "en" && has(g)) return g;
+    if (g) return has(g) ? g : "en";
     var s = String(sysLang || "").toLowerCase().split(/[-_]/)[0];
     if (s === "nb" || s === "nn") s = "no";
     if (s && has(s)) return s;

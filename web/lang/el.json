@@ -860,7 +860,6 @@
  "active": "ενεργό",
  "Author": "Δημιουργός",
  "Auto check: {0}": "Αυτόματος έλεγχος: {0}",
- "Auto: the game's language, else Windows'": "Αυτόματο: γλώσσα του παιχνιδιού, αλλιώς Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Μεταγλωττίστηκε με MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Εικονίδια κουμπιών",
  "Channel: Preview": "Κανάλι: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Τσέκαρε το πλαίσιο - ή διάλεξε Off - για να συνεχίσεις",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Τι στέλνεται: Ρυθμίσεις > Πρόσθετα > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Ποιος οδηγεί πού, ζωντανοί χρόνοι γύρου και θέσεις, avatar Steam",
- "Your interface": "Το περιβάλλον σου"
+ "Your interface": "Το περιβάλλον σου",
+ "Auto: the language of the game (Profile > Language)": "Αυτόματα: η γλώσσα του παιχνιδιού (Προφίλ > Γλώσσα)"
 }

@@ -860,7 +860,6 @@
  "active": "активно",
  "Author": "Автор",
  "Auto check: {0}": "Автопроверка: {0}",
- "Auto: the game's language, else Windows'": "Авто: язык игры, иначе Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Собрано с MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Значки кнопок",
  "Channel: Preview": "Канал: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Поставь галочку - или выбери Выкл. - чтобы продолжить",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Что отправляется: Настройки > Плагины > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Кто где едет, время кругов и позиции онлайн, аватары Steam",
- "Your interface": "Твой интерфейс"
+ "Your interface": "Твой интерфейс",
+ "Auto: the language of the game (Profile > Language)": "Авто: язык игры (Профиль > Язык)"
 }

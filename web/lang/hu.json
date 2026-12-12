@@ -860,7 +860,6 @@
  "active": "aktív",
  "Author": "Szerző",
  "Auto check: {0}": "Auto ellenőrzés: {0}",
- "Auto: the game's language, else Windows'": "Auto: a játék nyelve, különben Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Fordítva MinGW-w64-gyel: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Gombikonok",
  "Channel: Preview": "Csatorna: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Pipáld be a négyzetet - vagy válaszd a Ki-t - a folytatáshoz",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Mi kerül elküldésre: Beállítások > Plugins > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Ki hol versenyez, élő köridők és pozíciók, Steam-avatarok",
- "Your interface": "A felületed"
+ "Your interface": "A felületed",
+ "Auto: the language of the game (Profile > Language)": "Auto: a játék nyelve (Profil > Nyelv)"
 }

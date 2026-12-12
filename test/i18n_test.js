@@ -39,8 +39,11 @@ const tick = () => new Promise((r) => setTimeout(r, 20));
 
   await tick();
   // game in English, Windows German: German
+  // the game in English = English, whatever Windows says
   M.setGameStrings({ lang: "english", langs: ["english"], map: { settings: "Settings" }, sys: "de-DE" }); await tick();
-  eq(M.uiLang(), "de", "English game + German Windows -> de");
+  eq(M.uiLang(), "en", "English game + German Windows -> en");
+  M.setGameStrings({ lang: "deutsch", langs: ["english", "deutsch"], map: { settings: "Einstellungen" }, sys: "en-US" }); await tick();
+  eq(M.uiLang(), "de", "German game -> de");
   eq(M.tr("Apply"), "Übernehmen", "exact text");
   eq(M.tr("Not in the pack"), "Not in the pack", "unknown text stays");
   eq(M.tr("On-screen keyboard: On"), "Bildschirmtastatur: An", "template with a translated part");
@@ -55,7 +58,9 @@ const tick = () => new Promise((r) => setTimeout(r, 20));
   eq(M.tr("Apply"), "Appliquer", "French text");
   // a language without a pack: Windows decides, else English
   M.setGameStrings({ lang: "suomi", langs: [], map: {}, sys: "de-AT" }); await tick();
-  eq(M.uiLang(), "de", "Finnish game (no pack) + German Windows -> de");
+  eq(M.uiLang(), "en", "Finnish game (no pack here) -> en, not Windows");
+  M.setGameStrings({ lang: "my_mod_language", langs: [], map: { settings: "???" }, sys: "de-AT" }); await tick();
+  eq(M.uiLang(), "de", "a game language that cannot be recognised -> Windows (de)");
   M.setGameStrings({ lang: "english", langs: [], map: {}, sys: "ja-JP" }); await tick();
   eq(M.uiLang(), "en", "no pack for Windows' language -> en");
   // the player's choice wins

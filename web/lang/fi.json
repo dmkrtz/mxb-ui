@@ -860,7 +860,6 @@
  "active": "aktiivinen",
  "Author": "Tekijä",
  "Auto check: {0}": "Automaattitarkistus: {0}",
- "Auto: the game's language, else Windows'": "Auto: pelin kieli, muuten Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Käännetty MinGW-w64:llä: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Painikekuvakkeet",
  "Channel: Preview": "Kanava: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Rastita ruutu - tai valitse Pois - jatkaaksesi",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Mitä lähetetään: Asetukset > Lisäosat > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kuka ajaa missä, live-kierrosajat ja sijoitukset, Steam-avatarit",
- "Your interface": "Käyttöliittymäsi"
+ "Your interface": "Käyttöliittymäsi",
+ "Auto: the language of the game (Profile > Language)": "Auto: pelin kieli (Profiili > Kieli)"
 }

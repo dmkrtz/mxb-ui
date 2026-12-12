@@ -860,7 +860,6 @@
  "active": "activ",
  "Author": "Autor",
  "Auto check: {0}": "Verificare auto: {0}",
- "Auto: the game's language, else Windows'": "Auto: limba jocului, altfel Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Compilat cu MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Pictograme butoane",
  "Channel: Preview": "Canal: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Bifează căsuța - sau alege Oprit - pentru a continua",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Ce se trimite: Setări > Plugins > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Cine merge unde, timpi pe tur și poziții live, avatare Steam",
- "Your interface": "Interfața ta"
+ "Your interface": "Interfața ta",
+ "Auto: the language of the game (Profile > Language)": "Auto: limba jocului (Profil > Limbă)"
 }

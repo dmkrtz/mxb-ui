@@ -860,7 +860,6 @@
  "active": "aktívny",
  "Author": "Autor",
  "Auto check: {0}": "Auto kontrola: {0}",
- "Auto: the game's language, else Windows'": "Auto: jazyk hry, inak Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Zostavené s MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Ikony tlačidiel",
  "Channel: Preview": "Kanál: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Zaškrtni políčko - alebo zvoľ Vyp. - a pokračuj",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Čo sa odosiela: Nastavenia > Pluginy > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kto kde jazdí, živé časy kôl a pozície, avatary Steam",
- "Your interface": "Tvoje rozhranie"
+ "Your interface": "Tvoje rozhranie",
+ "Auto: the language of the game (Profile > Language)": "Auto: jazyk hry (Profil > Jazyk)"
 }
