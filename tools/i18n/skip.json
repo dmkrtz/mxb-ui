@@ -42,5 +42,13 @@
  "Auto chat 9",
  "Auto chat 10",
  "file name",
- "0 0 auto"
+ "0 0 auto",
+ "  ·  + / - range",
+ " close  ·  hold ",
+ " close  ·  hold {0}",
+ " close  ·  hold {0}: ",
+ "{0} close  ·  hold ",
+ "switched off with the card key",
+ "switched on with the card key",
+ "window closed"
 ]

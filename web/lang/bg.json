@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in bg (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  настройки: F8",
  " - {0} rider(s) connected": " - свързани ездачи: {0}",
  " - an ad (muted)": " - реклама (без звук)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - всяка тема има свой вид на чата. Началните стойности идват от темата (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (сървърът не е в списъка)",
  " · Mic off": " · Микр. изкл.",
  " · Muted": " · Заглушен",
- " close  ·  + / - range": " затвори  ·  + / - обхват",
  " in range": " в обхват",
  " installed - reloading ...": " инсталирано - презареждане ...",
  " is being downloaded and installed.": " се изтегля и инсталира.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - всяка тема има свой вид на чата. Началните стойности идват от темата (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - после въведете тук неговия Client ID.",
- "{0} close  ·  + / - range": "{0} затвори  ·  + / - обхват",
  "{0} ms; slowest: ": "{0} ms; най-бавно: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Обхват на гласа",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Какво се изпраща: Настройки > Плъгини > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Кой къде кара, времена на обиколките и позиции на живо, Steam аватари",
  "Your interface": "Твоят интерфейс",
- "Auto: the language of the game (Profile > Language)": "Авто: езикът на играта (Профил > Език)"
+ "Auto: the language of the game (Profile > Language)": "Авто: езикът на играта (Профил > Език)",
+ "Welcome to MXB TrackTalk": "Добре дошъл в MXB TrackTalk",
+ "Setup": "Настройка",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Говори с пилотите близо до теб на същия сървър - колкото по-близо са, толкова по-силно. Изключен е, докато не го включиш тук.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Звукът минава от пилот към пилот, криптиран. Още (сила на звука, обхват, филтри, гласовият списък): другите страници, по всяко време с F8 > MXB TrackTalk.",
+ "Windows default": "По подразбиране в Windows"
 }

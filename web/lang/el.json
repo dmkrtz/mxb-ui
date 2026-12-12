@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in el (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  ρυθμίσεις: F8",
  " - {0} rider(s) connected": " - συνδεδεμένοι αναβάτες: {0}",
  " - an ad (muted)": " - διαφήμιση (σίγαση)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - κάθε θέμα έχει τη δική του όψη συνομιλίας. Οι αρχικές τιμές έρχονται από το θέμα (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (ο διακομιστής δεν βρέθηκε στη λίστα)",
  " · Mic off": " · Μικρ. off",
  " · Muted": " · Σίγαση",
- " close  ·  + / - range": " κλείσιμο  ·  + / - εμβέλεια",
  " in range": " εντός εμβέλειας",
  " installed - reloading ...": " εγκαταστάθηκε - επαναφόρτωση ...",
  " is being downloaded and installed.": " λαμβάνεται και εγκαθίσταται.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - κάθε θέμα έχει τη δική του όψη συνομιλίας. Οι αρχικές τιμές έρχονται από το θέμα (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - μετά εισάγετε εδώ το Client ID της.",
- "{0} close  ·  + / - range": "{0} κλείσιμο  ·  + / - εμβέλεια",
  "{0} ms; slowest: ": "{0} ms· πιο αργό: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Εμβέλεια φωνής",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Τι στέλνεται: Ρυθμίσεις > Πρόσθετα > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Ποιος οδηγεί πού, ζωντανοί χρόνοι γύρου και θέσεις, avatar Steam",
  "Your interface": "Το περιβάλλον σου",
- "Auto: the language of the game (Profile > Language)": "Αυτόματα: η γλώσσα του παιχνιδιού (Προφίλ > Γλώσσα)"
+ "Auto: the language of the game (Profile > Language)": "Αυτόματα: η γλώσσα του παιχνιδιού (Προφίλ > Γλώσσα)",
+ "Welcome to MXB TrackTalk": "Καλώς ήρθες στο MXB TrackTalk",
+ "Setup": "Ρύθμιση",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Μίλα με τους αναβάτες κοντά σου στον ίδιο server - όσο πιο κοντά, τόσο πιο δυνατά. Είναι απενεργοποιημένο μέχρι να το ενεργοποιήσεις εδώ.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Ο ήχος πηγαίνει κρυπτογραφημένος από αναβάτη σε αναβάτη. Περισσότερα (ένταση, εμβέλεια, φίλτρα, λίστα φωνής): οι άλλες σελίδες, οποτεδήποτε με F8 > MXB TrackTalk.",
+ "Windows default": "Προεπιλογή των Windows"
 }

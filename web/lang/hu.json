@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in hu (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  beállítások: F8",
  " - {0} rider(s) connected": " - {0} versenyző csatlakozott",
  " - an ad (muted)": " - reklám (elnémítva)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - minden téma megtartja a saját csevegőmegjelenését. A kezdőértékek a témából jönnek (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (a szerver nincs a listában)",
  " · Mic off": " · Mikrofon ki",
  " · Muted": " · Némítva",
- " close  ·  + / - range": " bezár  ·  + / - hatótáv",
  " in range": " hatótávon belül",
  " installed - reloading ...": " telepítve - újratöltés ...",
  " is being downloaded and installed.": " letöltése és telepítése folyamatban.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - minden téma megtartja a saját csevegőmegjelenését. A kezdőértékek a témából jönnek (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - majd add meg itt a Client ID-ját.",
- "{0} close  ·  + / - range": "{0} bezár  ·  + / - hatótáv",
  "{0} ms; slowest: ": "{0} ms; leglassabb: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Hang hatótávja",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Mi kerül elküldésre: Beállítások > Plugins > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Ki hol versenyez, élő köridők és pozíciók, Steam-avatarok",
  "Your interface": "A felületed",
- "Auto: the language of the game (Profile > Language)": "Auto: a játék nyelve (Profil > Nyelv)"
+ "Auto: the language of the game (Profile > Language)": "Auto: a játék nyelve (Profil > Nyelv)",
+ "Welcome to MXB TrackTalk": "Üdv az MXB TrackTalkban",
+ "Setup": "Beállítás",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Beszélj a közeledben lévő versenyzőkkel ugyanazon a szerveren - minél közelebb vannak, annál hangosabban. Ki van kapcsolva, amíg itt be nem kapcsolod.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "A hang titkosítva megy versenyzőtől versenyzőig. Továbbiak (hangerő, hatótáv, szűrők, hanglista): a többi oldal, bármikor az F8 > MXB TrackTalk alatt.",
+ "Windows default": "Windows alapértelmezett"
 }

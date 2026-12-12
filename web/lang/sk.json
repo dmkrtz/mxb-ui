@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in sk (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  nastavenia: F8",
  " - {0} rider(s) connected": " - pripojených jazdcov: {0}",
  " - an ad (muted)": " - reklama (stlmené)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - každá téma má vlastný vzhľad chatu. Východiskové hodnoty pochádzajú z témy (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (server sa v zozname nenašiel)",
  " · Mic off": " · Mikr. vyp.",
  " · Muted": " · Stlmený",
- " close  ·  + / - range": " zavrieť  ·  + / - dosah",
  " in range": " v dosahu",
  " installed - reloading ...": " nainštalované - načítava sa znova ...",
  " is being downloaded and installed.": " sa sťahuje a inštaluje.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - každá téma má vlastný vzhľad chatu. Východiskové hodnoty pochádzajú z témy (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - potom sem zadaj jeho Client ID.",
- "{0} close  ·  + / - range": "{0} zavrieť  ·  + / - dosah",
  "{0} ms; slowest: ": "{0} ms; najpomalšie: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Dosah hlasu",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Čo sa odosiela: Nastavenia > Pluginy > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kto kde jazdí, živé časy kôl a pozície, avatary Steam",
  "Your interface": "Tvoje rozhranie",
- "Auto: the language of the game (Profile > Language)": "Auto: jazyk hry (Profil > Jazyk)"
+ "Auto: the language of the game (Profile > Language)": "Auto: jazyk hry (Profil > Jazyk)",
+ "Welcome to MXB TrackTalk": "Vitaj v MXB TrackTalk",
+ "Setup": "Nastavenie",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Hovor s jazdcami vo svojej blízkosti na rovnakom serveri - čím bližšie, tým hlasnejšie. Je vypnutý, kým ho tu nezapneš.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Zvuk ide šifrovane od jazdca k jazdcovi. Viac (hlasitosť, dosah, filtre, hlasový zoznam): ostatné stránky, kedykoľvek cez F8 > MXB TrackTalk.",
+ "Windows default": "Predvolené Windows"
 }

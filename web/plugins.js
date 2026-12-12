@@ -121,6 +121,16 @@
     want = { p: pluginId, g: pageId }; openFloat();
   }
   function closeFloat() { if (hasWebview) sendFn("float\t0"); else setFloat(false); }
+  // a plugin's own request for its window (mxbui_plugin_api.h ShowWindow): waits for the main menu with nothing of ours in front
+  var wanted = null;
+  function wantWindow(id, pg) { wanted = { id: String(id || ""), page: String(pg || "") }; rerender(); }
+  function tryWanted(st, busy) {
+    if (!wanted || floating || busy) return;
+    var mainMenu = !!st && (st.dialogs || []).some(function (d) { return d.visible && !d.blocked && /^main_menu$/i.test(d.name); });
+    if (!mainMenu || !plugins.some(function (p) { return p.id === wanted.id; })) return;
+    var w = wanted; wanted = null;
+    setTimeout(function () { openFor(w.id, w.page); }, 0);   // (not inside the render that asked)
+  }
   // undocked: title = move, corner = resize (the dialog is built again with the new rectangle)
   var sdrag = null;
   function hitItem(name, e) {
@@ -374,6 +384,8 @@
     isSide: function () { return floating && side; },
     floatDialog: floatDialog,
     openFor: openFor,
+    want: wantWindow,
+    tryWanted: tryWanted,
     padCapture: padCapture,
     keyIcon: keyIcon,   // ({vk, pad, text}) -> HTML of the binding's icon (pluginhud.js: the TrackTalk card)
     decorate: decorate,

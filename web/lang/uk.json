@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in uk (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  налаштування: F8",
  " - {0} rider(s) connected": " - гонщиків підключено: {0}",
  " - an ad (muted)": " - реклама (без звуку)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - кожна тема має власний вигляд чату. Початкові значення беруться з теми (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (сервер не знайдено в списку)",
  " · Mic off": " · Мік. вимк.",
  " · Muted": " · Заглушено",
- " close  ·  + / - range": " закрити  ·  + / - радіус",
  " in range": " у радіусі",
  " installed - reloading ...": " встановлено - перезавантаження ...",
  " is being downloaded and installed.": " завантажується та встановлюється.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - кожна тема має власний вигляд чату. Початкові значення беруться з теми (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - потім введіть тут його Client ID.",
- "{0} close  ·  + / - range": "{0} закрити  ·  + / - радіус",
  "{0} ms; slowest: ": "{0} мс; найповільніший: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Дальність голосу",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Що надсилається: Налаштування > Плагіни > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Хто де їде, час кіл і позиції онлайн, аватари Steam",
  "Your interface": "Твій інтерфейс",
- "Auto: the language of the game (Profile > Language)": "Авто: мова гри (Профіль > Мова)"
+ "Auto: the language of the game (Profile > Language)": "Авто: мова гри (Профіль > Мова)",
+ "Welcome to MXB TrackTalk": "Ласкаво просимо до MXB TrackTalk",
+ "Setup": "Налаштування",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Говори з гонщиками поруч на тому ж сервері - що ближче вони, то гучніше. Вимкнено, доки ти не ввімкнеш його тут.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Звук іде від гонщика до гонщика в зашифрованому вигляді. Більше (гучність, дальність, фільтри, голосовий список): інші сторінки, будь-коли через F8 > MXB TrackTalk.",
+ "Windows default": "За замовчуванням Windows"
 }
