@@ -210,6 +210,9 @@
     if (window.MXBWelcome) own = own.concat(window.MXBWelcome.dialogs(st));   // welcome dialog of a new installation (welcome.js)
     if (window.MXBReport) own = own.concat(window.MXBReport.dialogs());   // "Report a problem": the theme's popups, on top of everything
     if (window.MXBPluginHud) own = own.concat(window.MXBPluginHud.dialogs(st));   // other plugins' live status card while riding (MXB TrackTalk)
+    // a plugin asked for its window (ShowWindow - e.g. MXB TrackTalk's first setup): opened in the main menu once no popup / modal of
+    // ours is in front (the welcome dialog, the update question, a notice)
+    if (window.MXBPlugins && window.MXBPlugins.tryWanted) window.MXBPlugins.tryWanted(st, own.some(function (d) { return d.popup || d.modal; }));
     // our popups / modals always on top of our other dialogs (the MXB-Mods widget sat above the update question's dimmed background)
     own = own.filter(function (d) { return !(d.popup || d.modal); }).concat(own.filter(function (d) { return d.popup || d.modal; }));
     // riding (mtrack*): the game types into its chat itself (its own "chat open" state ends only with its own Enter / Esc), the page only
@@ -574,6 +577,7 @@
         else if (m.type === "themes" && window.MXBMenus) window.MXBMenus.themes(m.list, m.current);   // installed themes
     else if (m.type === "plugins" && window.MXBMenus) window.MXBMenus.plugins(m.list);            // other plugins with settings (page "Plugins")
     else if (m.type === "plugin" && window.MXBMenus) window.MXBMenus.plugin(m.h, m.json);        // a plugin's settings description
+    else if (m.type === "plugwin" && window.MXBPlugins && window.MXBPlugins.want) window.MXBPlugins.want(m.id, m.page);   // a plugin asks for its window (ShowWindow)
     else if (m.type === "float" && window.MXBMenus) window.MXBMenus.float(m.open, m.plugin, m.side);
     else if (m.type === "update" && window.MXBMenus) window.MXBMenus.update_(m);   // self-update: state / question
     else if (m.type === "badge" && window.MXBBadge) window.MXBBadge.set(m);   // version badge (Ctrl+V): badge.js   // floating plugin settings window (key / pause menu)

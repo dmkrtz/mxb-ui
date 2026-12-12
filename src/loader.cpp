@@ -67,7 +67,7 @@ static bool Exists(const std::wstring& p) { return GetFileAttributesW(p.c_str())
 // Settings of other plugins (mxbui_plugin_api.h). The page "Plugins" shows them; the core passes the page's events in
 // and fetches the messages for the page every frame (ExtFlush).
 // ---------------------------------------------------------------------------
-struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; };
+struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; std::string win; bool winReq = false; };
 static CRITICAL_SECTION g_extCs; static bool g_extCsInit = false;
 static std::vector<ExtPlugin> g_ext; static int g_extNext = 1, g_extShown = 0; static bool g_extListDirty = false;
 struct ExtLock { ExtLock() { EnterCriticalSection(&g_extCs); } ~ExtLock() { LeaveCriticalSection(&g_extCs); } };
@@ -131,7 +131,18 @@ static void ExtSetCallback(int h, MXBUI_EventFn fn, void* user) {
     if (fn && fn != e->fn) ExtPin((const void*)fn);
     e->fn = fn; e->user = user;
 }
-static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback };
+// API 2: the plugin asks for MXB-UI's plugin window on one of its pages (the page opens it in the main menu when nothing is in front)
+static int ExtShowWindow(int h, const char* page) {
+    if (!g_extCsInit) return 0;
+    std::string pg = page ? page : "";
+    if (pg.size() > 64) return 0;
+    for (char c : pg) if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) return 0;
+    ExtLock l; ExtPlugin* e = ExtFind(h); if (!e) return 0;
+    e->win = pg; e->winReq = true;
+    LogL("plugin settings: \"%s\" asks for the plugin window (page \"%s\")", e->id.c_str(), pg.c_str());
+    return 1;
+}
+static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow };
 
 // page -> plugin: "plugin\t<handle>\t<event json>" (the page builds the JSON; only size and target are checked)
 static void HostExtFromPage(const char* msg) {
@@ -174,6 +185,10 @@ static void HostExtFlush(int pageReady, void (*post)(const char*, void*), void (
             std::string js = "{\"type\":\"plugin\",\"h\":" + std::to_string(e.h) + ",\"json\":"; JsonStr(js, e.json); js += "}";
             if (dump) dump(e.id.c_str(), e.json.data(), e.json.size(), ctx);
             out.push_back(js); e.dirty = false;
+        }
+        for (auto& e : g_ext) if (e.winReq) {   // (after the description: the page knows the plugin's pages when it opens the window)
+            std::string js = "{\"type\":\"plugwin\",\"h\":" + std::to_string(e.h) + ",\"id\":"; JsonStr(js, e.id); js += ",\"page\":"; JsonStr(js, e.win); js += "}";
+            out.push_back(js); e.winReq = false;
         }
     }
     for (auto& js : out) post(js.c_str(), ctx);

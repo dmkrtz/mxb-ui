@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in et (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  seaded: F8",
  " - {0} rider(s) connected": " - {0} sõitjat ühendatud",
  " - an ad (muted)": " - reklaam (vaigistatud)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - iga teema säilitab oma vestluse välimuse. Algväärtused tulevad teemast (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (serverit ei leitud nimekirjast)",
  " · Mic off": " · Mikker väljas",
  " · Muted": " · Vaigistatud",
- " close  ·  + / - range": " sulge  ·  + / - ulatus",
  " in range": " ulatuses",
  " installed - reloading ...": " paigaldatud - laen uuesti ...",
  " is being downloaded and installed.": " laaditakse alla ja paigaldatakse.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - iga teema säilitab oma vestluse välimuse. Algväärtused tulevad teemast (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - sisesta siis selle Client ID siia.",
- "{0} close  ·  + / - range": "{0} sulge  ·  + / - ulatus",
  "{0} ms; slowest: ": "{0} ms; aeglaseim: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Hääle ulatus",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Mida saadetakse: Seaded > Pluginad > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kes kus sõidab, reaalajas ringiajad ja positsioonid, Steami avatarid",
  "Your interface": "Sinu liides",
- "Auto: the language of the game (Profile > Language)": "Auto: mängu keel (Profiil > Keel)"
+ "Auto: the language of the game (Profile > Language)": "Auto: mängu keel (Profiil > Keel)",
+ "Welcome to MXB TrackTalk": "Tere tulemast MXB TrackTalki",
+ "Setup": "Seadistamine",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Räägi sõitjatega enda lähedal samas serveris - mida lähemal, seda valjemini. See on väljas, kuni lülitad selle siin sisse.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Heli liigub krüpteeritult sõitjalt sõitjale. Rohkem (helitugevus, ulatus, filtrid, häälnimekiri): teised lehed, igal ajal F8 > MXB TrackTalk kaudu.",
+ "Windows default": "Windowsi vaikimisi"
 }

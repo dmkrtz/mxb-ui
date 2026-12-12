@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in fi (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  asetukset: F8",
  " - {0} rider(s) connected": " - {0} ajajaa yhdistetty",
  " - an ad (muted)": " - mainos (mykistetty)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - jokainen teema säilyttää oman chat-ulkoasunsa. Alkuarvot tulevat teemasta (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (palvelinta ei löytynyt listasta)",
  " · Mic off": " · Mikki pois",
  " · Muted": " · Mykistetty",
- " close  ·  + / - range": " sulje  ·  + / - kantama",
  " in range": " kantamalla",
  " installed - reloading ...": " asennettu - ladataan uudelleen ...",
  " is being downloaded and installed.": " ladataan ja asennetaan.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - jokainen teema säilyttää oman chat-ulkoasunsa. Alkuarvot tulevat teemasta (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - syötä sitten sen Client ID tähän.",
- "{0} close  ·  + / - range": "{0} sulje  ·  + / - kantama",
  "{0} ms; slowest: ": "{0} ms; hitain: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Äänen kantama",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Mitä lähetetään: Asetukset > Lisäosat > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kuka ajaa missä, live-kierrosajat ja sijoitukset, Steam-avatarit",
  "Your interface": "Käyttöliittymäsi",
- "Auto: the language of the game (Profile > Language)": "Auto: pelin kieli (Profiili > Kieli)"
+ "Auto: the language of the game (Profile > Language)": "Auto: pelin kieli (Profiili > Kieli)",
+ "Welcome to MXB TrackTalk": "Tervetuloa MXB TrackTalkiin",
+ "Setup": "Käyttöönotto",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Puhu lähelläsi oleville kuljettajille samalla palvelimella - mitä lähempänä, sitä kovempaa. Se on pois päältä, kunnes kytket sen tästä päälle.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Ääni kulkee salattuna kuljettajalta toiselle. Lisää (äänenvoimakkuus, kantama, suodattimet, puhelista): muut sivut, milloin tahansa F8 > MXB TrackTalk.",
+ "Windows default": "Windowsin oletus"
 }

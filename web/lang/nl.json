@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in nl (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  instellingen: F8",
  " - {0} rider(s) connected": " - {0} rijder(s) verbonden",
  " - an ad (muted)": " - een advertentie (gedempt)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - elk thema houdt zijn eigen chatlook. Startwaarden komen van het thema (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (de server stond niet in de lijst)",
  " · Mic off": " · Mic uit",
  " · Muted": " · Gedempt",
- " close  ·  + / - range": " sluiten  ·  + / - bereik",
  " in range": " binnen bereik",
  " installed - reloading ...": " geïnstalleerd - herlaadt ...",
  " is being downloaded and installed.": " wordt gedownload en geïnstalleerd.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - elk thema houdt zijn eigen chatlook. Startwaarden komen van het thema (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - vul dan hier de Client ID in.",
- "{0} close  ·  + / - range": "{0} sluiten  ·  + / - bereik",
  "{0} ms; slowest: ": "{0} ms; langzaamste: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Spraakbereik",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Wat wordt verzonden: Instellingen > Plugins > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Wie waar rijdt, live rondetijden en posities, Steam-avatars",
  "Your interface": "Jouw interface",
- "Auto: the language of the game (Profile > Language)": "Auto: de taal van het spel (Profiel > Taal)"
+ "Auto: the language of the game (Profile > Language)": "Auto: de taal van het spel (Profiel > Taal)",
+ "Welcome to MXB TrackTalk": "Welkom bij MXB TrackTalk",
+ "Setup": "Instellen",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Praat met de rijders bij jou in de buurt op dezelfde server - hoe dichterbij, hoe luider. Het staat uit tot je het hier aanzet.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Het geluid gaat versleuteld van rijder naar rijder. Meer (volume, bereik, filters, de stemlijst): de andere pagina's, altijd via F8 > MXB TrackTalk.",
+ "Windows default": "Windows-standaard"
 }

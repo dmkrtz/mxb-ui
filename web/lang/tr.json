@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in tr (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  ayarlar: F8",
  " - {0} rider(s) connected": " - {0} sürücü bağlı",
  " - an ad (muted)": " - bir reklam (sessiz)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - her temanın kendi sohbet görünümü var. Başlangıç değerleri temadan gelir (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (sunucu listede bulunamadı)",
  " · Mic off": " · Mik. kapalı",
  " · Muted": " · Sessiz",
- " close  ·  + / - range": " kapat  ·  + / - menzil",
  " in range": " menzilde",
  " installed - reloading ...": " kuruldu - yeniden yükleniyor ...",
  " is being downloaded and installed.": " indiriliyor ve kuruluyor.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - her temanın kendi sohbet görünümü var. Başlangıç değerleri temadan gelir (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - sonra Client ID'sini buraya girin.",
- "{0} close  ·  + / - range": "{0} kapat  ·  + / - menzil",
  "{0} ms; slowest: ": "{0} ms; en yavaş: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Ses menzili",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Ne gönderilir: Ayarlar > Eklentiler > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kim nerede sürüyor, canlı tur süreleri ve konumlar, Steam avatarları",
  "Your interface": "Arayüzün",
- "Auto: the language of the game (Profile > Language)": "Otomatik: oyunun dili (Profil > Dil)"
+ "Auto: the language of the game (Profile > Language)": "Otomatik: oyunun dili (Profil > Dil)",
+ "Welcome to MXB TrackTalk": "MXB TrackTalk'a hoş geldin",
+ "Setup": "Kurulum",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Aynı sunucuda yakınındaki sürücülerle konuş - ne kadar yakınsa o kadar yüksek. Burada açana kadar kapalıdır.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Ses sürücüden sürücüye şifreli gider. Daha fazlası (ses düzeyi, menzil, filtreler, ses listesi): diğer sayfalar, her zaman F8 > MXB TrackTalk ile.",
+ "Windows default": "Windows varsayılanı"
 }

@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in sr (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  podešavanja: F8",
  " - {0} rider(s) connected": " - povezanih vozača: {0}",
  " - an ad (muted)": " - reklama (utišano)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - svaka tema ima svoj izgled chata. Početne vrednosti dolaze iz teme (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (server nije pronađen na listi)",
  " · Mic off": " · Mikr. isklj.",
  " · Muted": " · Utišan",
- " close  ·  + / - range": " zatvori  ·  + / - domet",
  " in range": " u dometu",
  " installed - reloading ...": " instalirano - ponovo učitavanje ...",
  " is being downloaded and installed.": " se preuzima i instalira.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - svaka tema ima svoj izgled chata. Početne vrednosti dolaze iz teme (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - zatim ovde upiši njegov Client ID.",
- "{0} close  ·  + / - range": "{0} zatvori  ·  + / - domet",
  "{0} ms; slowest: ": "{0} ms; najsporije: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Domet glasa",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Šta se šalje: Podešavanja > Dodaci > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Ko vozi gde, vremena krugova i pozicije uživo, Steam avatari",
  "Your interface": "Tvoj interfejs",
- "Auto: the language of the game (Profile > Language)": "Auto: jezik igre (Profil > Jezik)"
+ "Auto: the language of the game (Profile > Language)": "Auto: jezik igre (Profil > Jezik)",
+ "Welcome to MXB TrackTalk": "Dobro došao u MXB TrackTalk",
+ "Setup": "Podešavanje",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Pričaj sa vozačima u blizini na istom serveru - što su bliže, to su glasniji. Isključen je dok ga ovde ne uključiš.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Zvuk ide šifrovano od vozača do vozača. Više (jačina, domet, filteri, glasovna lista): ostale stranice, bilo kada sa F8 > MXB TrackTalk.",
+ "Windows default": "Podrazumevano u Windowsu"
 }

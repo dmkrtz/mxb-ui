@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in ro (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  setări: F8",
  " - {0} rider(s) connected": " - {0} pilot(i) conectat(ți)",
  " - an ad (muted)": " - o reclamă (mut)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - fiecare temă își păstrează propriul stil de chat. Valorile inițiale vin din temă (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (serverul nu a fost găsit în listă)",
  " · Mic off": " · Microfon oprit",
  " · Muted": " · Mut",
- " close  ·  + / - range": " închide  ·  + / - rază",
  " in range": " în rază",
  " installed - reloading ...": " instalat - se reîncarcă ...",
  " is being downloaded and installed.": " se descarcă și se instalează.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - fiecare temă își păstrează propriul stil de chat. Valorile inițiale vin din temă (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - apoi introdu aici Client ID-ul.",
- "{0} close  ·  + / - range": "{0} închide  ·  + / - rază",
  "{0} ms; slowest: ": "{0} ms; cel mai lent: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Raza vocii",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Ce se trimite: Setări > Plugins > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Cine merge unde, timpi pe tur și poziții live, avatare Steam",
  "Your interface": "Interfața ta",
- "Auto: the language of the game (Profile > Language)": "Auto: limba jocului (Profil > Limbă)"
+ "Auto: the language of the game (Profile > Language)": "Auto: limba jocului (Profil > Limbă)",
+ "Welcome to MXB TrackTalk": "Bine ai venit la MXB TrackTalk",
+ "Setup": "Configurare",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Vorbește cu piloții din apropiere pe același server - cu cât sunt mai aproape, cu atât mai tare. Este oprit până îl pornești aici.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Sunetul merge criptat de la pilot la pilot. Mai mult (volum, rază, filtre, lista vocală): celelalte pagini, oricând cu F8 > MXB TrackTalk.",
+ "Windows default": "Implicit Windows"
 }

@@ -147,28 +147,30 @@
     items.forEach(function (it, k) {
       if (!it || typeof it !== "object") return;
       var n = "pi_" + k, off = it.enabled === false, tip = it.tooltip ? String(it.tooltip) : "";
-      var lbl = (it.modified ? "* " : "")   /* the game font has no bullet */ + String(it.label || "");
+      // (the label translated as a whole before it is broken into lines: "Microphone device" became "Mikrofon" + "device:")
+      var lbl = (it.modified ? "* " : "")   /* the game font has no bullet */ + (root.MXB && root.MXB.tr ? root.MXB.tr(String(it.label || "")) : String(it.label || ""));
       var put = function (list, h) { list.forEach(function (e) { e._row = y; e._h = h || ROW; out.push(e); }); y += h || ROW; };
       var common = function (e) { if (off) e.disabled = 1; if (tip) e.tooltip = tip; e._item = k; return e; };
       var label = function () {
         if (!stacked) {   // long labels: the first lines as rows of their own, the last one next to the control
           var ll = wrapPx(lbl + (lbl ? ":" : ""), labelW - 6, 20);
-          ll.slice(0, -1).forEach(function (l, i) { put([common(text(n + "_label" + (i + 1), l, area.x + 10, 0, labelW, off ? GRAY : BLACK))], 22); });
-          return common(text(n + "_label", ll[ll.length - 1], area.x + 10, 0, labelW, off ? GRAY : BLACK));
+          ll.slice(0, -1).forEach(function (l, i) { put([common(Object.assign(text(n + "_label" + (i + 1), l, area.x + 10, 0, labelW, off ? GRAY : BLACK), { noTranslate: 1 }))], 22); });
+          return common(Object.assign(text(n + "_label", ll[ll.length - 1], area.x + 10, 0, labelW, off ? GRAY : BLACK), { noTranslate: 1 }));
         }
         // stacked: the label's lines as rows of their own (put now), the control follows in the next row
-        wrapPx(lbl + (lbl ? ":" : ""), labelW - 6, 20).forEach(function (l, i) { put([common(text(n + "_label" + (i ? i : ""), l, area.x + 10, 0, labelW, off ? GRAY : BLACK))], 24); });
+        wrapPx(lbl + (lbl ? ":" : ""), labelW - 6, 20).forEach(function (l, i) { put([common(Object.assign(text(n + "_label" + (i ? i : ""), l, area.x + 10, 0, labelW, off ? GRAY : BLACK), { noTranslate: 1 }))], 24); });
         return null;
       };
       var row = function (list, h) { put(list.filter(Boolean), h); };
       switch (it.type) {
         case "heading": put([heading(n, String(it.label || ""), area.x, 0, area.w)], it === items[0] ? ROW : ROW + 10); break;
-        case "note": wrapPx(it.text, area.w - 24, 20).forEach(function (l, i) { put([text(n + "_" + i, l, area.x + 10, 0, area.w - 20, GRAY)], 24); }); break;
+        // (translated as a whole first, then broken into lines - a line alone is no known text)
+        case "note": wrapPx(root.MXB && root.MXB.tr ? root.MXB.tr(String(it.text || "")) : it.text, area.w - 24, 20).forEach(function (l, i) { put([Object.assign(text(n + "_" + i, l, area.x + 10, 0, area.w - 20, GRAY), { noTranslate: 1 })], 24); }); break;
         case "toggle": {
           // the check box text starts 25 px right of the box; further lines align with it
           var tw = (narrow ? area.w - 20 : labelW + cw), tl = wrapPx(lbl, tw - 36, 20);
-          put([common(checkbox(n, tl[0], !!it.value, area.x + 10, 0, tw))], tl.length > 1 ? 24 : ROW);
-          tl.slice(1).forEach(function (l, i) { put([common(text(n + "_more" + i, l, area.x + 40, 0, tw - 30, off ? GRAY : 0xFF3C3C3C))], i === tl.length - 2 ? ROW : 24); });
+          put([common(Object.assign(checkbox(n, tl[0], !!it.value, area.x + 10, 0, tw), { noTranslate: 1 }))], tl.length > 1 ? 24 : ROW);
+          tl.slice(1).forEach(function (l, i) { put([common(Object.assign(text(n + "_more" + i, l, area.x + 40, 0, tw - 30, off ? GRAY : 0xFF3C3C3C), { noTranslate: 1 }))], i === tl.length - 2 ? ROW : 24); });
           break;
         }
         case "choice": {
@@ -185,11 +187,13 @@
           break;
         }
         case "meter": {   // a live level (0..100) as a bar like the game's input displays; mark = a threshold line (e.g. voice activation)
-          var mv = Math.max(0, Math.min(100, +it.value || 0)), bw = cw - 110, fill = Math.round(bw * mv / 100);
+          // (the text right of the bar: wider for a longer one - "TrackTalk ist aus" - the bar gives way)
+          var mtx = it.text !== undefined ? String(root.MXB && root.MXB.tr ? root.MXB.tr(String(it.text)) : it.text) : "", tw = Math.max(100, Math.min(Math.round(cw / 2), mtx.length * 13));
+          var mv = Math.max(0, Math.min(100, +it.value || 0)), bw = cw - tw - 10, fill = Math.round(bw * mv / 100);
           var parts = [base({ type: T.DARKBOX, name: n + "_bar", color: 0xFF6E6E6E, rect: R(cx, 6, bw, 10) })];
           if (fill > 0) parts.push(base({ type: T.DARKBOX, name: n + "_fill", color: it.on ? 0xFF3CB450 : 0xFF283CF0, raw: 1, rect: R(cx, 6, fill, 10) }));   // (raw: the level colour is the content - dark themes must not convert it)   // (green while it would send)
           if (it.mark !== undefined && it.mark !== null) parts.push(base({ type: T.DARKBOX, name: n + "_mark", color: BLACK, rect: R(cx + Math.round(bw * Math.max(0, Math.min(100, +it.mark)) / 100) - 1, 2, 3, 18) }));
-          parts.push(text(n + "_value", it.text !== undefined ? String(it.text) : mv + " %", cx + cw - 100, 0, 100, GRAY));
+          parts.push(Object.assign(text(n + "_value", it.text !== undefined ? mtx : mv + " %", cx + cw - tw, 0, tw, GRAY), { noTranslate: 1 }));
           row([label()].concat(parts.map(common)));
           break;
         }
@@ -211,7 +215,7 @@
           // column (left-aligned) - a button without a surface, the whole column clickable; plugins.js (decorate) shows the
           // key / pad icon instead of the text
           var cap = o.capture === it.id;
-          var kl = common(text(n + "_label", lbl, area.x + 10, 0, labelW, off ? GRAY : BLACK));
+          var kl = common(Object.assign(text(n + "_label", lbl, area.x + 10, 0, labelW, off ? GRAY : BLACK), { noTranslate: 1 }));
           var kb = common(button(n, cap ? "Press a key / button" : String(it.text || "-"), cx, 0, cw, { s1: "", s2: "", s3: "", c1: GRAY, c2: BLACK, c3: 0xFFB42D2D, px: 0.00313, py: 0, align: 0, rect: R(cx, 0, cw, 20) }));
           row([kl, kb]); break;
         }

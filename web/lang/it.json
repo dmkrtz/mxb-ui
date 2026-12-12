@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in it (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  impostazioni: F8",
  " - {0} rider(s) connected": " - {0} pilota/i connesso/i",
  " - an ad (muted)": " - una pubblicità (muto)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - ogni tema mantiene il proprio stile chat. I valori iniziali vengono dal tema (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (server non trovato nell'elenco)",
  " · Mic off": " · Mic spento",
  " · Muted": " · Muto",
- " close  ·  + / - range": " chiudi  ·  + / - portata",
  " in range": " nel raggio",
  " installed - reloading ...": " installato - ricarico ...",
  " is being downloaded and installed.": " viene scaricato e installato.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - ogni tema mantiene il proprio stile chat. I valori iniziali vengono dal tema (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - poi inserisci qui il suo Client ID.",
- "{0} close  ·  + / - range": "{0} chiudi  ·  + / - portata",
  "{0} ms; slowest: ": "{0} ms; il più lento: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Portata della voce",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Cosa viene inviato: Impostazioni > Plugin > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Chi corre dove, tempi sul giro e posizioni live, avatar Steam",
  "Your interface": "La tua interfaccia",
- "Auto: the language of the game (Profile > Language)": "Auto: la lingua del gioco (Profilo > Lingua)"
+ "Auto: the language of the game (Profile > Language)": "Auto: la lingua del gioco (Profilo > Lingua)",
+ "Welcome to MXB TrackTalk": "Benvenuto in MXB TrackTalk",
+ "Setup": "Configurazione",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Parla con i piloti vicini a te sullo stesso server: più sono vicini, più forte li senti. È disattivato finché non lo attivi qui.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "L'audio passa da pilota a pilota, cifrato. Altro (volume, portata, filtri, elenco voci): le altre pagine, in qualsiasi momento con F8 > MXB TrackTalk.",
+ "Windows default": "Predefinito di Windows"
 }

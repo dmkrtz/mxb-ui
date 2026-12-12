@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in da (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  indstillinger: F8",
  " - {0} rider(s) connected": " - {0} kører(e) forbundet",
  " - an ad (muted)": " - en reklame (dæmpet)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - hvert tema beholder sit eget chatudseende. Startværdier kommer fra temaet (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (serveren blev ikke fundet på listen)",
  " · Mic off": " · Mik. slukket",
  " · Muted": " · Dæmpet",
- " close  ·  + / - range": " luk  ·  + / - rækkevidde",
  " in range": " inden for rækkevidde",
  " installed - reloading ...": " installeret - genindlæser ...",
  " is being downloaded and installed.": " hentes og installeres.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - hvert tema beholder sit eget chatudseende. Startværdier kommer fra temaet (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - indtast så dets Client ID her.",
- "{0} close  ·  + / - range": "{0} luk  ·  + / - rækkevidde",
  "{0} ms; slowest: ": "{0} ms; langsomst: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Stemmerækkevidde",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Hvad der sendes: Indstillinger > Plugins > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Hvem der kører hvor, live omgangstider og positioner, Steam-avatarer",
  "Your interface": "Din grænseflade",
- "Auto: the language of the game (Profile > Language)": "Auto: spillets sprog (Profil > Sprog)"
+ "Auto: the language of the game (Profile > Language)": "Auto: spillets sprog (Profil > Sprog)",
+ "Welcome to MXB TrackTalk": "Velkommen til MXB TrackTalk",
+ "Setup": "Opsætning",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Tal med kørerne i nærheden på samme server - jo tættere de er, jo højere. Det er slået fra, indtil du slår det til her.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Lyden går krypteret fra kører til kører. Mere (lydstyrke, rækkevidde, filtre, stemmelisten): de andre sider, når som helst med F8 > MXB TrackTalk.",
+ "Windows default": "Windows-standard"
 }

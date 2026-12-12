@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in lv (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  iestatījumi: F8",
  " - {0} rider(s) connected": " - pievienojušies {0} braucēji",
  " - an ad (muted)": " - reklāma (izslēgta skaņa)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - katra tēma saglabā savu tērzēšanas izskatu. Sākumvērtības nāk no tēmas (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (serveris sarakstā netika atrasts)",
  " · Mic off": " · Mikrofons izslēgts",
  " · Muted": " · Izslēgta skaņa",
- " close  ·  + / - range": " aizvērt  ·  + / - darbības rādiuss",
  " in range": " darbības rādiusā",
  " installed - reloading ...": " instalēts - ielādē no jauna ...",
  " is being downloaded and installed.": " tiek lejupielādēts un instalēts.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - katra tēma saglabā savu tērzēšanas izskatu. Sākumvērtības nāk no tēmas (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - pēc tam ievadi tās Client ID šeit.",
- "{0} close  ·  + / - range": "{0} aizvērt  ·  + / - darbības rādiuss",
  "{0} ms; slowest: ": "{0} ms; lēnākais: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Balss darbības rādiuss",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Kas tiek sūtīts: Iestatījumi > Spraudņi > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kas kur brauc, tiešraides apļu laiki un pozīcijas, Steam avatari",
  "Your interface": "Tava saskarne",
- "Auto: the language of the game (Profile > Language)": "Auto: spēles valoda (Profils > Valoda)"
+ "Auto: the language of the game (Profile > Language)": "Auto: spēles valoda (Profils > Valoda)",
+ "Welcome to MXB TrackTalk": "Laipni lūdzam MXB TrackTalk",
+ "Setup": "Iestatīšana",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Runā ar braucējiem sev tuvumā tajā pašā serverī - jo tuvāk, jo skaļāk. Tas ir izslēgts, līdz tu to šeit ieslēdz.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Skaņa iet šifrēta no braucēja pie braucēja. Vairāk (skaļums, diapazons, filtri, balss saraksts): pārējās lapas, jebkurā laikā ar F8 > MXB TrackTalk.",
+ "Windows default": "Windows noklusējums"
 }

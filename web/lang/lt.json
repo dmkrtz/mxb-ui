@@ -1,6 +1,5 @@
 {
  "_info": "MXB-UI texts in lt (key: the English text; tools/i18n.js)",
- "  ·  settings: F8": "  ·  nustatymai: F8",
  " - {0} rider(s) connected": " - prisijungė {0} lenktynininkai",
  " - an ad (muted)": " - reklama (garsas išjungtas)",
  " - every theme keeps its own chat look. Start values come from the theme (": " - kiekviena tema išlaiko savo pokalbių išvaizdą. Pradinės reikšmės imamos iš temos (",
@@ -20,7 +19,6 @@
  " (the server was not found in the list)": " (serverio sąraše nerasta)",
  " · Mic off": " · Mikrofonas išjungtas",
  " · Muted": " · Nutildyta",
- " close  ·  + / - range": " uždaryti  ·  + / - veikimo spindulys",
  " in range": " veikimo spinduliu",
  " installed - reloading ...": " įdiegta - įkeliama iš naujo ...",
  " is being downloaded and installed.": " atsisiunčiamas ir diegiamas.",
@@ -36,7 +34,6 @@
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - kiekviena tema išlaiko savo pokalbių išvaizdą. Pradinės reikšmės imamos iš temos (",
  "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} - then enter its Client ID here.": "{0} - tada įvesk jos Client ID čia.",
- "{0} close  ·  + / - range": "{0} uždaryti  ·  + / - veikimo spindulys",
  "{0} ms; slowest: ": "{0} ms; lėčiausias: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Balso veikimo spindulys",
@@ -941,5 +938,10 @@
  "What is sent: Settings > Plugins > MXB-UI > Online": "Kas siunčiama: Nustatymai > Papildiniai > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kas kur lenktyniauja, tiesioginiai ratų laikai ir pozicijos, Steam avatarai",
  "Your interface": "Tavo sąsaja",
- "Auto: the language of the game (Profile > Language)": "Auto: žaidimo kalba (Profilis > Kalba)"
+ "Auto: the language of the game (Profile > Language)": "Auto: žaidimo kalba (Profilis > Kalba)",
+ "Welcome to MXB TrackTalk": "Sveiki atvykę į MXB TrackTalk",
+ "Setup": "Sąranka",
+ "Talk to the riders near you on the same server - the closer they are, the louder. It is off until you switch it on here.": "Kalbėk su netoliese esančiais raiteliais tame pačiame serveryje - kuo arčiau, tuo garsiau. Jis išjungtas, kol jo čia neįjungsi.",
+ "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Garsas keliauja užšifruotas nuo raitelio iki raitelio. Daugiau (garsumas, nuotolis, filtrai, balso sąrašas): kiti puslapiai, bet kada per F8 > MXB TrackTalk.",
+ "Windows default": "Windows numatytasis"
 }

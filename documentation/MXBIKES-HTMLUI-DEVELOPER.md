@@ -900,6 +900,7 @@ void Shutdown(void) { if (ui) ui->Unregister(h); }
 | `Poll(h, buf, size)` | alternative to the callback: next event, 0 = none, -n = buffer too small |
 | `IsShown(h)` | 1 while the page shows your plugin (publish only then if describing is expensive) |
 | `Unregister(h)` | in Shutdown |
+| `ShowWindow(h, page)` | API 2 (check `api->version >= 2`): asks MXB-UI to open its plugin window on your plugin at that page, e.g. a first-start setup page. MXB-UI opens it in the main menu once nothing else is in front (its welcome dialog, an update question). Use it rarely - MXB TrackTalk asks once, on a new installation |
 | `MXBUI_DataDir(name, out, size)` | `<folder of your .dlo>\<name>_data\` - see "Where settings are stored" |
 
 **Optional by design - three ways to use it.** MXB-UI is never a requirement of the interface itself: without it
