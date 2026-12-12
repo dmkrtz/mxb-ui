@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.53 - 2026-12-12
+- Italic text no longer loses the corner of its first letter (the slant reaching out of its box: "Design:", "Sprache:" in the welcome dialog, and everywhere else a text starts at the edge of its box).
+- Game check boxes with a longer translation run on like in the game instead of being cut ("Schaltvorspannung").
+- MXB TrackTalk / MXB Runtime Fixes deleted or disabled right after installing MXB-UI: the first update no longer brings them back (only MXB-UI's own updates install them again when they are there).
+
 ### 1.0.52 - 2026-12-12
 - Welcome dialog in a new order: what you get first, then Online Services and Updates; your interface on the right. A check box text over two lines: the second line in line with the first.
 

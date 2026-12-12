@@ -118,7 +118,8 @@ body.preview .w-button, body.preview .w-tab, body.preview .w-check { cursor: poi
 .w-text { overflow: hidden; }
 /* the game's own dialogs: a text longer than its box runs on like in the game instead of being cut (German "Abstimmungen deaktiviert",
    "Strecke zurücksetzen" in a 200 px box) - own pages keep their boxes */
-.g-dlg:not(.own) > .g-item.w-text, .g-dlg:not(.own) > .g-item.w-button { overflow: visible; }
+.g-dlg:not(.own) > .g-item.w-text, .g-dlg:not(.own) > .g-item.w-button, .g-dlg:not(.own) > .g-item.w-check { overflow: visible; }
+/* (also the game's check boxes: German "Schaltvorspannung" was cut to "Schaltvorspannun") */
 .g-item.w-text[data-item="ID_GUID" i] { overflow: visible; white-space: nowrap; }   /* (the GUID was cut off - its box is sized for the game's narrower font; the game does not clip it either, there is room up to the copy button) */
 /* "Menus" (menus.js): while the plugin page is open, the game's active tab looks inactive and the page lies above */
 body.mx-menus-open .g-dlg[data-name="idd_options" i] .w-tab.active:not(.mx-own-tab) { background: var(--bg1) !important; --text: var(--text1) !important; }
@@ -769,3 +770,7 @@ body.mx-browser #mx-voicelist, body.mx-browser #mx-mods { display: none !importa
   animation: mx-spin 0.9s linear infinite; box-sizing: border-box;
 }
 @keyframes mx-spin { to { transform: rotate(360deg); } }
+/* Italic game fonts reach out of their own box (the slant: the bottom left of the first letter, the top right of the last one, the
+   descenders): boxes that cut their text keep cutting, but a few pixels outside their edge - nothing of a letter that fits is lost
+   ("Design:", "Sprache:" lost the corner of their first letter). overflow: clip instead of hidden (nothing in them scrolls) */
+.w-text, .w-button, .w-tab, .w-check, .w-pull .value, .drop .opt, .w-spin .spin-text { overflow: clip; overflow-clip-margin: .3em; }   /* (.3em = about 6 px, it scales with the screen: Chromium takes no calc() here - it became 0) */
