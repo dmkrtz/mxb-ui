@@ -94,8 +94,8 @@ if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
             & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $uzip -Version $ver -Notes $Notes -MinLoader $minLoader -Name 'update-preview' | Select-Object -Last 1
             if ($Channel -eq 'stable') { & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $uzip -Version $ver -Notes $Notes -MinLoader $minLoader -Name 'update' | Select-Object -Last 1 }
             "Channel: $Channel"
-            # MXB TrackTalk: its own package and descriptions - MXB-UI's update window offers it (its MXBUI_UpdateInfo), without
-            # MXB-UI it updates itself from them (voice\src\ttupdate.h)
+            # MXB TrackTalk: its own package and descriptions - MXB-UI's update window offers it (its MXBUI_UpdateInfo); updates only
+            # through MXB-UI
             if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
                 $ttVer = [regex]::Match((Get-Content -Raw (Join-Path $root 'voice\src\tracktalk.cpp')), '#define PV_VERSION "([0-9.]+)"').Groups[1].Value
                 $tstage = Join-Path $env:TEMP ('tracktalk-update-' + [guid]::NewGuid().ToString('N'))
