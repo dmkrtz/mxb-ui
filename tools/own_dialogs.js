@@ -64,7 +64,7 @@ function template(dlg, what, src) {
   fs.writeFileSync(f, lines.join("\n") + "\n");
   console.log("template:", f);
 }
-template(menus, "the plugin's own settings page (tab \"Menus\" in the game's Settings)", "menus-dialog.js");
+template(menus, "the plugin's own settings page (tab \"Interface\" in the game's Settings)", "menus-dialog.js");
 template(plugins, "the settings of other plugins (tab \"Plugins\" in the game's Settings)", "plugins-dialog.js");
 const SB = require(path.join(web, "scenebutton.js"));
 template(SB.build(), "the \"Scene\" button of the 3D menus: main menu next to the viewer ring, bike selection bottom left, viewer bottom right (opens the side menu MXB-UI > Scene)", "scenebutton.js");

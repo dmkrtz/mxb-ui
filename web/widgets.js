@@ -1585,6 +1585,8 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove("mx-fresh"); }); });
   }
   function renderDialog(dlg, container, ctx, z) {
+    // own texts (own dialogs, own items in the game's dialogs) in the interface language (i18n.js)
+    if (window.MXB && window.MXB.localizeDialog) window.MXB.localizeDialog(dlg);
     var t = template(dlg.name);
     if (t.state === "loading") return false;   // template arrives shortly (local, a few ms)
     // small popups (exit, errors, questions, our own) all use the theme's one popup look - unless the theme designed

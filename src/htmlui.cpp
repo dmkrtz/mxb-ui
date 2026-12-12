@@ -2812,6 +2812,10 @@ static void PushStrings() {
     int nl = G.gLangCount ? rd<int>(A(G.gLangCount)) : 0;
     const char* cur = (G.gLangNames && idx >= 0 && idx < nl && nl < 64) ? (const char*)A(G.gLangNames + 100 * idx) : "english";
     JsonStr(s, cur, 100);
+    {   // the Windows display language ("de-DE"): MXB-UI's own texts follow it while the game is in English (i18n.js)
+        wchar_t loc[LOCALE_NAME_MAX_LENGTH] = {};
+        if (LCIDToLocaleName(MAKELCID(GetUserDefaultUILanguage(), SORT_DEFAULT), loc, LOCALE_NAME_MAX_LENGTH, 0) > 0) { s += L",\"sys\":\""; for (const wchar_t* q = loc; *q; ++q) if (iswalnum(*q) || *q == L'-') s += *q; s += L"\""; }
+    }
     s += L",\"langs\":[";
     for (int i = 0; i < nl && i < 64; i++) { if (i) s += L","; JsonStr(s, (const char*)A(G.gLangNames + 100 * i), 100); }
     s += L"],\"map\":{";
