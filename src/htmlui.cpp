@@ -39,6 +39,7 @@
 #include "host.h"
 #include "sigs.h"
 #include "modules/modhost.h"   // optional modules (src/modules)
+#include "modules/ytedge.h"    // (the ad / tracking addresses the WebView never loads: kBlockedUrls)
 
 // ---------------------------------------------------------------------------
 // IIDs (mingw does not know the WebView2 IIDs -> copied from WebView2.h)
@@ -55,6 +56,9 @@ static const IID kIID_MsgRecv  = {0x57213f19,0x00e6,0x49fa,{0x8e,0x07,0x89,0x8e,
 static const IID kIID_NavDone  = {0xd33a35bf,0x1c49,0x4f98,{0x93,0xab,0x00,0x6e,0x05,0x33,0xfe,0x1c}};
 static const IID kIID_CapDone  = {0x697e05e9,0x3d8f,0x45fa,{0x96,0xf4,0x8f,0xfe,0x1e,0xde,0xda,0xf5}};
 static const IID kIID_DCompDev = {0xc37ea93a,0xe7aa,0x450d,{0xb1,0x6f,0x97,0x46,0xcb,0x04,0x07,0xf3}};
+static const IID kIID_WV2_13   = {0xf75f09a8,0x667e,0x4983,{0x88,0xd6,0xc8,0x77,0x3f,0x31,0x5e,0x84}};
+static const IID kIID_Profile3 = {0xb188e659,0x5685,0x4e05,{0xbd,0xba,0xfc,0x64,0x0e,0x0f,0x19,0x92}};
+static const IID kIID_ResReq   = {0xab00b74c,0x15f1,0x4646,{0x80,0xe8,0xe7,0x63,0x41,0xd2,0x5d,0x71}};
 
 // ---------------------------------------------------------------------------
 // Global state
@@ -1329,6 +1333,19 @@ struct NavStartHandler : HandlerBase<ICoreWebView2NavigationStartingEventHandler
     }
 };
 
+// YouTube's / Google's ad and tracking addresses (modules/ytedge.h kBlockedUrls): answered 403, never loaded - the music module's
+// embedded YouTube player plays without them
+struct BlockHandler : HandlerBase<ICoreWebView2WebResourceRequestedEventHandler> {
+    BlockHandler() : HandlerBase(kIID_ResReq) {}
+    HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2*, ICoreWebView2WebResourceRequestedEventArgs* a) override {
+        static std::atomic<int> n{0};
+        ICoreWebView2WebResourceResponse* r = nullptr;
+        if (a && g_env && SUCCEEDED(g_env->CreateWebResourceResponse(nullptr, 403, L"Blocked", L"", &r)) && r) { a->put_Response(r); r->Release(); }
+        const int k = ++n; if (k == 1 || k % 100 == 0) Log("privacy: %d ad / tracking request(s) blocked", k);
+        return S_OK;
+    }
+};
+
 struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControllerCompletedHandler> {
     int gen = g_gen;
     CompDone() : HandlerBase(kIID_CompDone) {}
@@ -1402,6 +1419,22 @@ struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControll
             w3->Release();
         }
         EventRegistrationToken tok;
+        {   // privacy: Edge's strict tracking prevention for this WebView, and the ad / tracking addresses blocked (YouTube in the music module)
+            ICoreWebView2_13* w13 = nullptr;
+            if (SUCCEEDED(g_wv->QueryInterface(kIID_WV2_13, (void**)&w13)) && w13) {
+                ICoreWebView2Profile* pr = nullptr;
+                if (SUCCEEDED(w13->get_Profile(&pr)) && pr) {
+                    ICoreWebView2Profile3* p3 = nullptr;
+                    if (SUCCEEDED(pr->QueryInterface(kIID_Profile3, (void**)&p3)) && p3) { p3->put_PreferredTrackingPreventionLevel(COREWEBVIEW2_TRACKING_PREVENTION_LEVEL_STRICT); p3->Release(); }
+                    pr->Release();
+                }
+                w13->Release();
+            }
+            int nf = 0;
+            for (const char* u : ytedge::kBlockedUrls) if (SUCCEEDED(g_wv->AddWebResourceRequestedFilter(U2W(u).c_str(), COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL))) nf++;
+            BlockHandler* bh = new BlockHandler(); g_wv->add_WebResourceRequested(bh, &tok); bh->Release();
+            Log("privacy: strict tracking prevention, %d ad / tracking filters", nf);
+        }
         MsgHandler* mh = new MsgHandler(); g_wv->add_WebMessageReceived(mh, &tok); mh->Release();
         NavHandler* nh = new NavHandler(); g_wv->add_NavigationCompleted(nh, &tok); nh->Release();
         NavStartHandler* ns = new NavStartHandler(); g_wv->add_NavigationStarting(ns, &tok); ns->Release();

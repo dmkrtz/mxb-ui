@@ -12,6 +12,8 @@
 // A small script on every page of it keeps the volume at 0 until a fade-in (also during
 // ads), skips ads when YouTube allows it, loops a single video and, on YouTube's cookie
 // page, picks "reject all".
+// Private: Edge runs InPrivate (no cookies, history or sign-in are kept - it starts empty every time; Edge's strict tracking
+// prevention applies there) and loads nothing of the ad / tracking addresses in ytedge.h (kBlockedUrls). No YouTube sign-in.
 #include <windows.h>
 #include <winhttp.h>
 
@@ -21,6 +23,7 @@
 #include <vector>
 
 #include "life.h"
+#include "ytedge.h"
 
 void logf(const char* fmt, ...);
 
@@ -43,7 +46,6 @@ int g_id = 0;
 std::string g_scriptId;
 std::string g_lastJs;                // the controller of the last play (set again when the page lacks it)
 std::atomic<bool> g_active{false};   // something was handed over (for the exit fade)
-std::atomic<bool> g_login{false};    // the user signs in to YouTube: the window is shown
 std::string g_targetId;              // our tab (never another one of that Edge)
 
 std::wstring widen(const std::string& s) {
@@ -197,17 +199,6 @@ void parkWindows(HANDLE job) {
                 const LONG ex = GetWindowLongW(w, GWL_EXSTYLE);
                 RECT r;
                 GetWindowRect(w, &r);
-                if (g_login) {   // signing in: a normal window in the middle of the screen, in front
-                    if (r.left < -30000) {
-                        ShowWindow(w, SW_HIDE);
-                        SetWindowLongW(w, GWL_EXSTYLE, (ex & ~(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) | WS_EX_APPWINDOW);
-                        const int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-                        SetWindowPos(w, HWND_TOP, (sw - 520) / 2, (sh - 720) / 2, 520, 720, 0);
-                        ShowWindow(w, SW_SHOWNORMAL);
-                        SetForegroundWindow(w);
-                    }
-                    return TRUE;
-                }
                 if (!(ex & WS_EX_TOOLWINDOW) || r.left > -30000) {
                     ShowWindow(w, SW_HIDE);
                     SetWindowLongW(w, GWL_EXSTYLE, (ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) & ~WS_EX_APPWINDOW);
@@ -228,7 +219,7 @@ bool launchLocked() {
     if (exe.empty()) { logf("youtube: no Edge / Chrome found"); return false; }
     DeleteFileA((g_profile + "\\DevToolsActivePort").c_str());   // (a stale one of an earlier Edge)
     g_port = 0;
-    std::wstring cmd = L"\"" + exe + L"\" --user-data-dir=\"" + widen(g_profile) + L"\" --remote-debugging-port=0" +
+    std::wstring cmd = L"\"" + exe + L"\" --user-data-dir=\"" + widen(g_profile) + L"\" --remote-debugging-port=0 --inprivate" +
                        L" --app=about:blank --autoplay-policy=no-user-gesture-required --no-first-run --no-default-browser-check"
                        L" --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
                        L" --disable-extensions --disable-sync --disable-features=msImplicitSignin,msEdgeSyncConsent"   // (an own, bare profile: no synced extensions / tabs)
@@ -272,8 +263,7 @@ bool connectLocked(int waitMs) {
                 const std::string id = jsonField(obj, "id"), url = jsonField(obj, "url");
                 // (newer Edge opens "--app=about:blank" as edge://newtab/: that is our tab too, 2026-12-07)
                 if (g_targetId.empty() ? !(url.rfind("about:blank", 0) == 0 || url.rfind("edge://newtab", 0) == 0 || url.rfind("chrome://newtab", 0) == 0 ||
-                                           url.find("youtube.com") != std::string::npos ||
-                                           url.find("accounts.google.") != std::string::npos)
+                                           url.find("youtube.com") != std::string::npos)
                                        : id != g_targetId) continue;
                 g_targetId = id;
                 const std::string ws = jsonField(obj, "webSocketDebuggerUrl");
@@ -424,6 +414,13 @@ bool play(const std::string& url, int volume, bool loop, bool shuffle) {
     if (!connectLocked(15000)) return false;
     std::string out;
     if (!g_scriptId.empty()) cdpLocked("Page.removeScriptToEvaluateOnNewDocument", "{\"identifier\":" + jsonQuote(g_scriptId) + "}", out);
+    // the ad / tracking addresses: never loaded (ytedge.h)
+    {
+        std::string urls;
+        for (const char* u : kBlockedUrls) urls += (urls.empty() ? "" : ",") + jsonQuote(u);
+        cdpLocked("Network.enable", "{}", out); out.clear();
+        cdpLocked("Network.setBlockedURLs", "{\"urls\":[" + urls + "]}", out); out.clear();
+    }
     // YouTube's cookie question, answered "reject all" in advance (the script does it on the page too)
     cdpLocked("Network.setCookie", "{\"name\":\"SOCS\",\"value\":\"CAI\",\"domain\":\".youtube.com\",\"path\":\"/\",\"secure\":true}", out);
     std::string js = replaceAll(kController, "%VOL%", std::to_string(volume < 0 ? 0 : volume > 100 ? 100 : volume));
@@ -468,55 +465,14 @@ std::string stateJson() {
     if (!connectLocked(0)) return "{\"running\":true,\"s\":{\"ready\":false}}";
     std::string s = evalLocked("JSON.stringify(window.__mxb ? __mxb.state() : { ready: false, yt: location.hostname.endsWith('youtube.com') && !location.hostname.startsWith('consent.') })");
     // a YouTube page without our controller (it did not get the script added for new pages): set it in now
-    if (!g_login && s.find("\"yt\":true") != std::string::npos && !g_lastJs.empty()) { evalLocked(g_lastJs + ";1"); logf("youtube: controller set into the page"); }
+    if (s.find("\"yt\":true") != std::string::npos && !g_lastJs.empty()) { evalLocked(g_lastJs + ";1"); logf("youtube: controller set into the page"); }
     return std::string("{\"running\":true,\"s\":") + (s.empty() || s[0] != '{' ? "{\"ready\":false}" : s) + "}";
-}
-// YouTube sign-in (Premium: no ads): Google's sign-in page in that Edge, shown; the user signs in.
-bool login() {
-    std::lock_guard<std::mutex> lk(g_mx);
-    if (!launchLocked()) return false;
-    g_login = true;
-    parkWindows(theJob());
-    if (!connectLocked(15000)) { g_login = false; return false; }
-    std::string out;
-    evalLocked("window.__mxb && __mxb.pause(), 1");
-    g_active = false;
-    // our player script stays off Google's sign-in page: removed before it is opened (added again by the next play)
-    if (!g_scriptId.empty()) { cdpLocked("Page.removeScriptToEvaluateOnNewDocument", "{\"identifier\":" + jsonQuote(g_scriptId) + "}", out); g_scriptId.clear(); }
-    out.clear();
-    return cdpLocked("Page.navigate", "{\"url\":\"https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com%2F\"}", out);
-}
-// Signed in to YouTube in that Edge? (its login cookie)
-bool signedInLocked() {
-    std::string out;
-    if (!cdpLocked("Network.getCookies", "{\"urls\":[\"https://www.youtube.com/\"]}", out)) return false;
-    return out.find("\"SAPISID\"") != std::string::npos || out.find("\"__Secure-3PAPISID\"") != std::string::npos;
-}
-// The sign-in is over (the user says so): window away again; signed in?
-bool loginDone() {
-    std::lock_guard<std::mutex> lk(g_mx);
-    g_login = false;
-    if (!runningLocked() || !connectLocked(3000)) return false;
-    const bool ok = signedInLocked();
-    std::string out;
-    cdpLocked("Page.navigate", "{\"url\":\"about:blank\"}", out);
-    logf("youtube: sign-in %s", ok ? "ok" : "not signed in");
-    return ok;
-}
-// Signs out of YouTube there (all of that Edge's cookies).
-void logout() {
-    std::lock_guard<std::mutex> lk(g_mx);
-    if (!launchLocked() || !connectLocked(15000)) return;
-    std::string out;
-    cdpLocked("Network.clearBrowserCookies", "{}", out);
-    logf("youtube: signed out");
 }
 void stop() {
     std::lock_guard<std::mutex> lk(g_mx);
     closeWsLocked();
     if (HANDLE job = theJob()) TerminateJobObject(job, 0);
     g_active = false;
-    g_login = false;
     g_targetId.clear();
     g_port = 0;
 }

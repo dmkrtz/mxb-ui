@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.57 - 2026-12-12
+- YouTube plays privately: no YouTube sign-in any more; the ad and tracking addresses of YouTube / Google are never loaded (MXB-UI's WebView also uses Edge's strict tracking prevention); videos YouTube does not allow embedded play in a hidden Microsoft Edge InPrivate window that keeps nothing (no cookies, no history).
+- Game check boxes inside a theme's layout run on as well ("Schaltvorspannung" was still cut in 1.0.53).
+
 ### 1.0.56 - 2026-12-12
 - MXB TrackTalk 1.0.18: leaving a server, switching TrackTalk off or closing the game frees your race number in the voice service at once (before: after up to 10 minutes).
 

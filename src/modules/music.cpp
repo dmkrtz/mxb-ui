@@ -44,7 +44,6 @@ bool g_started = false;              // autostart done (once per game start)
 std::atomic<bool> g_exiting{false};
 // YouTube over Edge
 std::atomic<bool> g_edge{false};     // YouTube plays in the hidden Edge now
-std::atomic<int> g_ytLogin{0};       // 1: the sign-in window is open
 // Spotify
 std::atomic<bool> g_spotifyOurs{false};      // Spotify plays because of us (else: never touch it)
 std::atomic<bool> g_spotifyPagePlaying{false};
@@ -294,7 +293,8 @@ void edgePlay(const std::string& url) {
         if (!ytedge::play(url, vol, loop, shuf)) { std::lock_guard<std::recursive_mutex> lk(g_mx); g_error = "YouTube over Microsoft Edge did not start (is Edge installed?)"; g_edge = false; dirty(); }
     });
 }
-bool ytSignedIn() { return geti("ytedge", 0) != 0; }
+// (no YouTube sign-in any more - YouTube in Edge is always private: the old setting "ytedge" is ignored)
+bool ytSignedIn() { return false; }
 void ytCmd(const char* c, int v = 0) { const std::string s = c; life::spawn([s, v] { ytedge::cmd(s, v); }); }
 
 // ---- Spotify (the old plugin.cpp's glue, 1:1)
@@ -727,17 +727,8 @@ std::string page() {
             for (const auto& e : h) o.push_back(e.n.empty() ? e.u : e.n);
             j += item("choice", "mu_recent", "Recent", ",\"value\":0" + opts(o), true, "Play one of the last links again") + ",";
         }
-        j += heading("YouTube account (optional)") + ",";
-        if (g_ytLogin == 1) {
-            j += note("Sign in to YouTube in the window that opened (Microsoft Edge), then press Done.") + ",";
-            j += item("button", "mu_ytdone", "Done", "", true, "") + ",";
-        } else if (ytSignedIn()) {
-            j += note("Signed in: YouTube plays on youtube.com (hidden), with YouTube Premium without ads.") + ",";
-            j += item("button", "mu_ytout", "Sign out of YouTube", "", true, "") + ",";
-        } else {
-            j += note("Videos YouTube does not allow embedded play on youtube.com in a hidden Microsoft Edge: ads are muted and skipped where possible, the cookie question is answered \"reject all\".") + ",";
-            j += item("button", "mu_ytin", "Sign in to YouTube", "", true, "With YouTube Premium: no ads") + ",";
-        }
+        j += heading("Privacy") + ",";
+        j += note("YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.") + ",";
     } else if (src == "spotify") {
         if (!spotifyHasClient()) {
             j += note("Spotify needs your own (free) Spotify app: developer.spotify.com/dashboard > Create app > Web API. Redirect URI: " + spotify::redirectUri() + " - then enter its Client ID here.") + ",";
@@ -845,9 +836,6 @@ bool event(const std::string& type, const std::string& id, double v, double dir,
             if (ytSignedIn()) edgePlay(h[i].u); else { edgeLeave(); server::broadcast("music", playJson("play", true)); }
         }
     }
-    else if (type == "press" && id == "mu_ytin") { g_ytLogin = 1; life::spawn([] { if (!ytedge::login()) { g_ytLogin = 0; dirty(); } }); }
-    else if (type == "press" && id == "mu_ytdone") { life::spawn([] { const bool ok = ytedge::loginDone(); set("ytedge", ok ? "1" : "0"); g_ytLogin = 0; dirty(); }); }
-    else if (type == "press" && id == "mu_ytout") { set("ytedge", "0"); edgeLeave(); life::spawn([] { ytedge::logout(); dirty(); }); }
     // Spotify
     else if (type == "set" && id == "mu_spclient") { spotify::setClientId(text); }   // (never logged)
     else if (type == "press" && id == "mu_splogin") { spotify::login(); }
