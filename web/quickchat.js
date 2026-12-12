@@ -21,7 +21,7 @@
 
   function esc(s) { return String(s === undefined ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function post(m) { if (root.chrome && root.chrome.webview) root.chrome.webview.postMessage(m); }
-  function ic(n) { return root.MXBPad ? root.MXBPad.icon(n) : "<b>" + n.toUpperCase() + "</b>"; }   // Xbox / PlayStation (Settings > Menus)
+  function ic(n) { return root.MXBPad ? root.MXBPad.icon(n) : "<b>" + n.toUpperCase() + "</b>"; }   // Xbox / PlayStation (Settings > Interface)
   function texts() { var c = root.MXBChat && root.MXBChat.cfg(); return c && c.qcText && c.qcText.length === 16 ? c.qcText : DEF; }
   function autoPages() { return Math.max(1, Math.ceil(auto.length / 4)); }
   function msgsOf(g) {   // [up, left, right, down]

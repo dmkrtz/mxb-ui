@@ -94,7 +94,7 @@
       items.push(text("mx_wel_fs" + i, f[2], L + 54, y + 25, CWl - 54, GRAY, 0.018));
     });
     items.push(text("mx_wel_keys", "F9: the game's own menus  -  Alt+Shift+F: report a problem", L, P.y + 532, CWl, GRAY, 0.018));
-    items.push(text("mx_wel_keys2", "Updates itself (Stable / Preview)  -  Online: F8 > MXB-UI > Online", L, P.y + 554, CWl, GRAY, 0.018));
+    items.push(text("mx_wel_keys2", "Updates itself (Stable / Preview) - asks before it installs", L, P.y + 554, CWl, GRAY, 0.018));
     // right: the theme in three views
     var pw = CWr, ph = Math.round(pw * 9 / 16), py = P.y + 145;
     items.push(base({ type: T.BITMAP, name: "mx_wel_preview", url: "themes/" + current + "/preview-" + (view + 1) + ".jpg", rect: R(Rx, py, pw, ph) }));
@@ -112,7 +112,8 @@
     items.push(text("mx_wel_online_label", "Online Services:", Rx, fy + 96, lw));
     items.push(pull("mx_wel_online", ONLINE, st ? 2 - Math.max(0, Math.min(2, st.online == null ? 2 : st.online)) : 0, Rx + lw, fy + 96, pw - lw));
     items.push(text("mx_wel_online_note", ONLINE_NOTE[st ? Math.max(0, Math.min(2, st.online == null ? 2 : st.online)) : 2], Rx, fy + 122, pw, GRAY, 0.016));
-    items.push(text("mx_wel_later", "Everything can be changed later in Settings > Menus.", L, P.y + P.h - 80, CWl, GRAY, 0.018));
+    items.push(text("mx_wel_later", "Theme, background and updates: Settings > Interface", L, P.y + P.h - 102, CWl, GRAY, 0.018));
+    items.push(text("mx_wel_later2", "Online Services: F8 > MXB-UI > Online", L, P.y + P.h - 80, CWl, GRAY, 0.018));
     // bottom: the modals' button bar (like the game's exit question) - "Let's ride" at its right end, like "No" / "Cancel"
     items.push(base({ type: T.DARKBOX, name: "mx_wel_bar", color: 0x7F000000, rect: R(P.x + 10, P.y + P.h - 40, P.w - 20, 30) }));
     // the main action (id_start): Start / Options / Menu on the controller, like "Start" in the bike selection - not B

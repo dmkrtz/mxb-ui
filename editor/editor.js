@@ -281,7 +281,7 @@
     "Riding (HUD)": "Riding", "Riding online (HUD)": "Riding online" };
   const PAGE_NAMES = { main_menu: "Main menu", exit_confirm: "Exit confirmation", graphic_options: "Graphics", input_options: "Input",
     input2_options: "Input 2", input3_options: "Input 3", misc_options: "Misc", others_options: "Others", "switch": "Switch (confirm)",
-    wait_control: "Press a key", mxbui_options: "Menus", mxbui_plugins: "Plugins", mxbui_scene: "Scene button", viewer: "Viewer",
+    wait_control: "Press a key", mxbui_options: "Interface", mxbui_plugins: "Plugins", mxbui_scene: "Scene button", viewer: "Viewer",
     setup_save: "Save setup (list + form)", export_save: "Export (list)", trainer_add: "Add (list)", setup_copyfrom: "Copy from (list)", setup_shared: "Shared setups (list)", replay_save: "Save replay (list)", mx_popup_message: "Message (1 button)", mx_popup_question: "Question (2 buttons)", mx_popup_three: "Three buttons", mx_popup_form: "Form (password)", options: "Frame (tab bar)", bestlaps: "Frame", testing_setup: "Frame", track_image: "Track image",
     testing_pit: "Frame", garage: "Garage frame", replay: "Controls", replay_classification: "Classification", server_browser: "Frame",
     multi_pit: "Pit frame", race_info: "Race info", race_setup: "Race setup frame", straightrhythm_pit: "Pit frame", straightrhythm_testing_pit: "Testing pit frame", testingday_pit: "Pit frame",
@@ -1382,7 +1382,7 @@
     const name = themeName(), files = [];
     files.push({ name: name + "/theme.css", data: '@import url("../' + S.base + '/theme.css");\n/* Theme "' + name + '" - made with the MXB-UI editor */\n' + themeCss("export") });
     Object.keys(S.res.files).forEach((p) => files.push({ name: name + "/" + p, data: dataUrlBytes(S.res.files[p]) }));
-    // theme.json: base theme + the details shown in the game's Settings > Menus; preview.png: the picture shown there
+    // theme.json: base theme + the details shown in the game's Settings > Interface; preview.png: the picture shown there
     const tj = {}; if (S.base !== "original") tj.extends = S.base;
     INFO_KEYS.forEach((k) => { const v = String(S.info[k] || "").trim(); if (v) tj[k] = v; });
     if (Object.keys(tj).length) files.push({ name: name + "/theme.json", data: JSON.stringify(tj, null, 1) + "\n" });
@@ -1390,7 +1390,7 @@
     Object.keys(S.dialogs).forEach((n) => { const d = S.dialogs[n]; if (isModified(d)) files.push({ name: name + "/dialogs/" + n + ".html", data: resolveRefs(strip(d.html), "export") }); });
     files.push({ name: name + "/editor-project.json", data: snapshot() });
     files.push({ name: name + "/README.txt", data: "Theme \"" + name + "\" for MXB-UI\r\n\r\nInstall: copy this folder to <MX Bikes>\\plugins\\mxb-ui_data\\web\\themes\\" + name +
-      "\r\nthen choose it in the game: Settings > Menus (or set  theme=" + name + "  in <MX Bikes>\\plugins\\mxb-ui_data\\htmlui.ini).\r\nEdit again: https://dmkrtz.github.io/mxb-ui/editor/ -> Import theme.\r\n" });
+      "\r\nthen choose it in the game: Settings > Interface (or set  theme=" + name + "  in <MX Bikes>\\plugins\\mxb-ui_data\\htmlui.ini).\r\nEdit again: https://dmkrtz.github.io/mxb-ui/editor/ -> Import theme.\r\n" });
     return { name, files };
   }
   // ------------------------------------------------------------------ projects: save/open in the browser, project file
@@ -1565,7 +1565,7 @@
 
   // ------------------------------------------------------------------ header, undo, keys
   function syncHeader() { $("#theme-name").value = S.name; $("#theme-base").value = S.base; $("#extra-css").value = S.css || ""; syncInfo(); }
-  // ---- theme details (theme.json) and preview picture (preview.png, 16:9) - shown in the game's Settings > Menus
+  // ---- theme details (theme.json) and preview picture (preview.png, 16:9) - shown in the game's Settings > Interface
   const INFO_KEYS = ["description", "author", "version", "game"];
   function syncInfo() {
     INFO_KEYS.forEach((k) => { const el = $("#info-" + k); if (el) el.value = (S.info || {})[k] || ""; });

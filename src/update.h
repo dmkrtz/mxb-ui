@@ -569,7 +569,7 @@ static void CopyTree(const std::wstring& src, const std::wstring& dst, bool only
 // the player's own themes live in the installation (plugins\mxb_htmlui_data\web\themes - "Open theme folder"); an update runs from its
 // own folder: they are taken over from there - new and changed files, and themes deleted there go here too (only the ones that
 // came from the installation, marked .from-installation; the update's own themes stay). At the start, when the theme list is
-// asked for (Settings > Menus) and before "Reload interface".
+// asked for (Settings > Interface) and before "Reload interface".
 static void SyncThemes(const char* why) {
     if (g_coreDir == g_assetDir) return;   // (running from the installation: its themes folder is the one)
     const std::wstring from = g_assetDir + L"web\\themes\\", here = g_webDir + L"themes\\";

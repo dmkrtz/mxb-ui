@@ -83,7 +83,7 @@
     if (upd.state === "ready" && Date.now() - installing.at > 20000) { installing = null; return []; }   // (installed, but no reload came: the Menus page / a notice says the rest)
     if (installing.failed) {
       var f = window.MXBPopup.build({ name: "idd_mxbui_updating", handle: 0x7f00a00c, title: "The update could not be installed",
-        lines: [installing.failed, "MXB-UI keeps running as it is. Settings > Menus: Check again."], buttons: [{ name: "mx_upd_failok", text: "OK" }] });
+        lines: [installing.failed, "MXB-UI keeps running as it is. Settings > Interface: Check again."], buttons: [{ name: "mx_upd_failok", text: "OK" }] });
       f.onAct = function (n) { if (n === "mx_upd_failok") { installing = null; request(); } return true; };
       return [f];
     }
@@ -153,7 +153,7 @@
 
   // ================================================================== the pages
   var PAGES = [
-    { key: "menus", tab: "Menus", item: "mx_menus_tab", name: window.MXBMenusDialog.NAME, dialog: menusDialog,
+    { key: "menus", tab: "Interface", item: "mx_menus_tab", name: window.MXBMenusDialog.NAME, dialog: menusDialog,
       open: function () { loadThemes(); if (!EDITOR && window.chrome && window.chrome.webview) sendFn("update	open"); if (!EDITOR && window.chrome && window.chrome.webview) { sendFn("themes"); setTimeout(themesPoll, 0); } },   // themes copied in while the game runs show up at once   // checks again if the last check is old
       close: function () {} },
     { key: "plugins", tab: "Plugins", item: "mx_plugins_tab", name: window.MXBPlugins.NAME, dialog: function () { return window.MXBPlugins.dialog(); },

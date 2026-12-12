@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.44 - 2026-12-12
+- The settings tab "Menus" is called "Interface".
+- Welcome dialog: where to change things later is said correctly (theme, background and updates: Settings > Interface; Online Services: F8 > MXB-UI > Online).
+
 ### 1.0.43 - 2026-12-11
 - Clear roles: MXB TrackTalk runs the voice chat on its own - MXB TrackTalk 1.0.14 always gets its voice room itself, also with MXB-UI (connected about 10 s after joining, as before). MXB-UI no longer hands out voice tokens (the export MXBUI_VoiceInfo is gone); its Online Services are only for the live server browser, live values and avatars. MXB-UI still shows TrackTalk in its views (riders in voice, talking, range - read from TrackTalk) and the TrackTalk riders per server in the server browser.
 - Welcome dialog and Online page: the texts say what Online Services are for without TrackTalk.

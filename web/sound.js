@@ -25,7 +25,7 @@
   // ---- "modern": MXB-UI's own samples (the plugin loads them into the game's sample table in memory and lets the game play them)
   var MODERN = { "ui_button_over.wav": "hover", "ui_button_click.wav": "click", "ui_tab.wav": "tab", "ui_checkbox.wav": "click",
                  "ui_button_radiobox.wav": "click", "ui_pullswitch.wav": "open", "ui_slider.wav": "tick" };
-  // Route of MXB-UI's own sounds, chosen in Settings > Menus: "game" (default) - the game plays them like
+  // Route of MXB-UI's own sounds, chosen in Settings > Interface: "game" (default) - the game plays them like
   // its own samples (same audio output as the game: per-app routing like SteelSeries Sonar keeps them on the game's channel);
   // "page" - fallback: the page plays the files itself (WebView: a separate app for the audio mixer). The game's own samples
   // always go through the game.

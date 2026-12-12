@@ -1,5 +1,5 @@
 /* Controller button icons for hints on our own pages (quick chat, on-screen keyboard, ...): Xbox or PlayStation (Kenney "Input Prompts", CC0)
- * (Settings > Menus > Controller > Button icons; kept in localStorage like the on-screen keyboard settings).
+ * (Settings > Interface > Controller > Button icons; kept in localStorage like the on-screen keyboard settings).
  *   MXBPad.icon("a")   HTML of a button icon: a b x y lb rb lt rt view menu dpad up down left right
  *   MXBPad.word("a")   its name as plain text ("A" / "Cross") - for texts drawn in the game's font
  *   MXBPad.set("auto" | "xbox" | "ps"), MXBPad.mode() (the setting), MXBPad.get() (the icons in use: "xbox" | "ps")
