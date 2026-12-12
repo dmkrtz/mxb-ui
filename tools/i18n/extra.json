@@ -1,1 +1,7 @@
-{ "_info": "texts the scan does not find (single words in lower case, texts made at runtime) - English: \"\"", "active": "" }
+{
+ "_info": "texts the scan does not find (single words in lower case, texts made at runtime) - English: \"\"",
+ "active": "",
+ "Game plugins are loaded only when MX Bikes starts - restart the game to use it.": "",
+ "{0} was updated.": "",
+ "{0} were updated.": ""
+}

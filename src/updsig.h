@@ -48,15 +48,18 @@ inline bool Sha256FileHex(const std::wstring& path, std::string& hex) {
 }
 
 // signature: base64 of r|s (64 bytes) over the exact bytes of the signed data
-inline bool VerifySignature(const void* data, size_t n, const char* b64) {
-    if (!b64) return false;
+// key: a BCRYPT_ECCPUBLIC_BLOB (P-256: "ECS1", 32, x, y) - MXB-UI's own key, or another plugin's (MXBUI_UpdateInfo "key")
+inline bool VerifySignatureKey(const void* data, size_t n, const char* b64, const unsigned char* keyBlob, size_t keyLen);
+inline bool VerifySignature(const void* data, size_t n, const char* b64) { return VerifySignatureKey(data, n, b64, kUpdatePubKey, sizeof kUpdatePubKey); }
+inline bool VerifySignatureKey(const void* data, size_t n, const char* b64, const unsigned char* keyBlob, size_t keyLen) {
+    if (!b64 || !keyBlob || keyLen != 72) return false;
     BYTE sig[128]; DWORD sigLen = sizeof sig;
     std::string s(b64); while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) s.pop_back();
     if (!CryptStringToBinaryA(s.c_str(), (DWORD)s.size(), CRYPT_STRING_BASE64, sig, &sigLen, nullptr, nullptr) || sigLen != 64) return false;
     unsigned char hash[32]; if (!Sha256(data, n, hash)) return false;
     BCRYPT_ALG_HANDLE alg = nullptr; BCRYPT_KEY_HANDLE key = nullptr; bool ok = false;
     if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_ECDSA_P256_ALGORITHM, nullptr, 0) != 0) return false;
-    if (BCryptImportKeyPair(alg, nullptr, BCRYPT_ECCPUBLIC_BLOB, &key, (PUCHAR)kUpdatePubKey, sizeof kUpdatePubKey, 0) == 0) {
+    if (BCryptImportKeyPair(alg, nullptr, BCRYPT_ECCPUBLIC_BLOB, &key, (PUCHAR)keyBlob, (ULONG)keyLen, 0) == 0) {
         ok = BCryptVerifySignature(key, nullptr, hash, 32, sig, 64, 0) == 0;
         BCryptDestroyKey(key);
     }

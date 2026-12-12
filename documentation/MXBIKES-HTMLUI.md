@@ -70,6 +70,11 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   restart. Every version found is offered as a pop-up in the main menu, unless you chose "Later" (until the game is
   closed) or "Skip" (saved in `settings.ini`). The pop-up takes no input in its first second and puts the focus on
   "Later", so a key press meant for the menu never installs anything.
+* **Plugins update in the same window**: MXB TrackTalk, MXB Runtime Fixes - and any other plugin that uses MXB-UI's update
+  interface (`MXBUI_UpdateInfo`, see the developer documentation) - are checked together with MXB-UI. One window lists
+  everything that has an update, with a tick each: "Install selected", "Later", "Skip these versions". MXB-UI checks each
+  plugin's signed description and download and replaces only that plugin's own files; a plugin file the game has loaded is
+  used from the next game start (a notice says so). The channel (Stable / Preview) is the same for all.
   Settings > Interface > Updates shows the installed version, the status, "Check now", "Auto check: On/Off" and, while an
   update is offered, "Install <version> now". An update is downloaded, checked (signed by the author - anything
   else is refused), installed into `%LOCALAPPDATA%\MXBikesHtmlUI\versions\` and loaded at once, the game keeps running.

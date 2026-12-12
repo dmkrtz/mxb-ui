@@ -10,6 +10,8 @@
 #pragma once
 #include <winhttp.h>
 #include "updsig.h"
+#include <set>
+#include <map>
 
 namespace update {
 
@@ -58,7 +60,7 @@ static int IntervalMin() {
 }
 static std::string Skipped() {
     if (g_userIni.empty()) return "";
-    wchar_t b[32]; GetPrivateProfileStringW(L"htmlui", L"update_skip", L"", b, 32, g_userIni.c_str());
+    wchar_t b[512]; GetPrivateProfileStringW(L"htmlui", L"update_skip", L"", b, 512, g_userIni.c_str());
     return W2U(b);
 }
 static void Set(State s, const std::string& err = "") { Lock l; state = s; error = err; changed = true; }
@@ -317,22 +319,202 @@ static bool Install(const std::string& json, const std::string& sig, std::string
     Lock l; readyDir = fin;
     return true;
 }
+// --- other plugins' updates (the update interface for plugins, mxbui_plugin_api.h "Updates"): every loaded plugin may export
+// MXBUI_UpdateInfo - a JSON text with its id, name, version, where its signed update description lies (Stable / Preview), the
+// key that signs it (empty = MXB-UI's own key, for the official plugins) and which files in the game's plugins folder are its
+// own. MXB-UI reads them at every check (so they survive its own reload), checks them like its own update, shows all offers in
+// one window, and replaces the files of the plugins the player ticked: only the files the plugin named, never through a reparse
+// point; a file the game has loaded is moved aside (<name>.old) and the new one is used from the next game start. Afterwards it
+// calls the plugin's optional export MXBUI_UpdateApplied(version) (e.g. MXB TrackTalk takes its new core at once).
+struct PlugSrc {
+    std::string id, name, version, stable, preview; std::vector<unsigned char> key; std::vector<std::wstring> files; std::wstring module;
+    std::string offer, notes, json, sig, url, status;
+};
+static std::vector<PlugSrc> plugs;          // (Lock) the plugins found at the last check
+static std::map<std::string, std::string> plugDone;   // (Lock) id -> version installed in this game session (no new offer for it)
+static std::string plugSel;                 // (Lock) "update\tinstall\t<ids>": the ticked ids ("," separated); empty = all offered
+static bool PlugName(const std::wstring& n) {
+    if (n.empty() || n.size() > 64 || n == L"." || n == L"..") return false;
+    for (wchar_t c : n) if (!(iswalnum(c) || c == L'.' || c == L'-' || c == L'_')) return false;
+    std::wstring l = n; for (auto& c : l) c = towlower(c);
+    return l.rfind(L"mxb_htmlui", 0) != 0 && l.find(L"..") == std::wstring::npos;   // (never MXB-UI's own files)
+}
+static bool KeyFromHex(const std::string& h, std::vector<unsigned char>& out) {
+    out.clear();
+    if (h.empty()) return true;   // (MXB-UI's own key)
+    std::vector<unsigned char> b;
+    for (size_t i = 0; i + 1 < h.size(); i += 2) { char t[3] = { h[i], h[i + 1], 0 }; char* e; long v = strtol(t, &e, 16); if (*e) return false; b.push_back((unsigned char)v); }
+    if (b.size() == 64) { const unsigned char hdr[8] = { 0x45, 0x43, 0x53, 0x31, 0x20, 0, 0, 0 }; out.assign(hdr, hdr + 8); out.insert(out.end(), b.begin(), b.end()); return true; }
+    if (b.size() == 72 && b[0] == 0x45 && b[1] == 0x43 && b[2] == 0x53 && b[3] == 0x31) { out = b; return true; }
+    return false;
+}
+static bool ParsePlugin(const std::string& j, const std::wstring& module, PlugSrc& p, std::string& why) {
+    p.id = upd::JsonStr(j, "id"); p.name = upd::JsonStr(j, "name"); p.version = upd::JsonStr(j, "version");
+    p.stable = upd::JsonStr(j, "stable"); p.preview = upd::JsonStr(j, "preview"); p.module = module;
+    if (p.id.empty() || p.id.size() > 32) { why = "id"; return false; }
+    for (char c : p.id) if (!(islower((unsigned char)c) || isdigit((unsigned char)c) || c == '-' || c == '_')) { why = "id"; return false; }
+    if (p.id == "mxb-ui") { why = "id"; return false; }
+    if (p.name.empty()) p.name = p.id; if (p.name.size() > 64) p.name.resize(64);
+    if (upd::VersionKey(p.version) < 0) { why = "version"; return false; }
+    if (p.stable.rfind("https://", 0) != 0 || (!p.preview.empty() && p.preview.rfind("https://", 0) != 0)) { why = "https"; return false; }
+    if (!KeyFromHex(upd::JsonStr(j, "key"), p.key)) { why = "key"; return false; }
+    size_t a = j.find("\"files\":["), e = a == std::string::npos ? a : j.find(']', a);
+    if (e == std::string::npos) { why = "files"; return false; }
+    for (size_t q = j.find('"', a + 9); q != std::string::npos && q < e; ) {
+        size_t r = j.find('"', q + 1); if (r == std::string::npos || r > e) break;
+        const std::wstring f = U2W(j.substr(q + 1, r - q - 1));
+        if (!PlugName(f)) { why = "file name"; return false; }
+        p.files.push_back(f); q = j.find('"', r + 1);
+    }
+    if (p.files.empty() || p.files.size() > 16) { why = "files"; return false; }
+    return true;
+}
+// every loaded module that exports MXBUI_UpdateInfo (a 0-terminated UTF-8 JSON text); one entry per id, the highest version
+// (a plugin that swaps its code while the game runs may keep an older module loaded)
+static std::vector<PlugSrc> ScanPlugins() {
+    std::vector<PlugSrc> out;
+    HMODULE mods[512]; DWORD need = 0;
+    typedef BOOL (WINAPI* FnEnum)(HANDLE, HMODULE*, DWORD, LPDWORD);
+    static FnEnum en = (FnEnum)(void*)GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "K32EnumProcessModules");
+    if (!en || !en(GetCurrentProcess(), mods, sizeof mods, &need)) return out;
+    for (DWORD i = 0; i < need / sizeof(HMODULE) && i < 512; i++) {
+        const char* info = (const char*)(void*)GetProcAddress(mods[i], "MXBUI_UpdateInfo");
+        if (!info || IsBadReadPtr(info, 16)) continue;
+        std::string j(info, strnlen(info, 4096));
+        wchar_t path[MAX_PATH] = L""; GetModuleFileNameW(mods[i], path, MAX_PATH);
+        std::wstring mod = path; mod = mod.substr(mod.find_last_of(L"\\/") + 1);
+        PlugSrc p; std::string why;
+        if (!ParsePlugin(j, mod, p, why)) { static std::set<std::string> said; if (said.insert(W2U(mod) + why).second) Log("update: %s - MXBUI_UpdateInfo not usable (%s)", W2U(mod).c_str(), why.c_str()); continue; }
+        bool merged = false;
+        for (auto& o : out) if (o.id == p.id) { if (upd::VersionKey(p.version) > upd::VersionKey(o.version)) o = p; merged = true; }
+        if (!merged) out.push_back(p);
+    }
+    return out;
+}
+static void CheckPlugins() {
+    std::vector<PlugSrc> list = ScanPlugins();
+    const bool pre = Channel() == "preview";
+    const std::wstring bust = L"?t=" + std::to_wstring(GetTickCount64());
+    for (auto& p : list) {
+        p.url = pre && !p.preview.empty() ? p.preview : p.stable;
+        std::vector<unsigned char> j, s; std::string err;
+        if (!HttpGet(U2W(p.url) + bust, j, 1 << 20, false, err) || !HttpGet(U2W(p.url) + L".sig" + bust, s, 4096, false, err)) {
+            p.status = err.find("404") != std::string::npos ? "no " + std::string(pre ? "Preview" : "Stable") + " release" : "not reachable";
+            continue;
+        }
+        std::string json(j.begin(), j.end()), sig(s.begin(), s.end());
+        const bool ok = p.key.empty() ? upd::VerifySignature(json.data(), json.size(), sig.c_str())
+                                      : upd::VerifySignatureKey(json.data(), json.size(), sig.c_str(), p.key.data(), p.key.size());
+        if (!ok) { p.status = "signature invalid"; Log("update: %s - signature invalid, ignored", p.id.c_str()); continue; }
+        const std::string v = upd::JsonStr(json, "version");
+        std::string done; { Lock l; auto it = plugDone.find(p.id); if (it != plugDone.end()) done = it->second; }
+        const long long have = (std::max)(upd::VersionKey(p.version), upd::VersionKey(done));
+        if (upd::VersionKey(v) > have) { p.offer = v; p.notes = upd::JsonStr(json, "notes"); p.json = json; p.sig = sig; p.status = "available"; Log("update: %s %s available (installed %s)", p.id.c_str(), v.c_str(), p.version.c_str()); }
+        else p.status = done.empty() ? "up to date" : "installed " + done;
+    }
+    Lock l; plugs = list; changed = true;
+}
+static bool PlugSelected(const std::string& sel, const std::string& id) {
+    if (sel.empty()) return true;
+    return ("," + sel + ",").find("," + id + ",") != std::string::npos;
+}
+// downloads, checks and puts one plugin's files into the game's plugins folder; restart = a file in use was moved aside
+static bool InstallPlugin(const PlugSrc& p, std::string& err, bool& restart) {
+    const std::string file = upd::JsonStr(p.json, "file"), sha = upd::JsonStr(p.json, "sha256");
+    const long long size = upd::JsonNum(p.json, "size");
+    if (!SafeName(file) || sha.size() != 64 || size <= 0 || size > (64ll << 20)) { err = "update description incomplete"; return false; }
+    std::vector<unsigned char> zip;
+    if (!HttpGet(Sibling(U2W(p.url), file), zip, (size_t)size + 1, false, err)) return false;
+    unsigned char h[32];
+    if ((long long)zip.size() != size || !upd::Sha256(zip.data(), zip.size(), h) || upd::Hex(h, 32) != sha) { err = "download damaged (checksum)"; return false; }
+    std::wstring plug = g_pluginDir; while (!plug.empty() && (plug.back() == L'\\' || plug.back() == L'/')) plug.pop_back();
+    const DWORD pa = GetFileAttributesW(plug.c_str());
+    if (plug.empty() || pa == INVALID_FILE_ATTRIBUTES || (pa & FILE_ATTRIBUTE_REPARSE_POINT)) { err = "plugins folder not usable"; return false; }
+    const std::wstring vers = g_dataDir + L"versions\\", dir = vers + L".plugin-" + U2W(p.id) + L"\\", zf = vers + L".plugin-" + U2W(p.id) + L".zip";
+    CreateDirectoryW(vers.c_str(), nullptr); RemoveTree(dir); CreateDirectoryW(dir.c_str(), nullptr);
+    if (!WriteBytes(zf, zip.data(), zip.size())) { err = "cannot write to " + W2U(vers); return false; }
+    bool ok = Extract(zf, dir, err); DeleteFileW(zf.c_str());
+    int copied = 0;
+    if (ok) {
+        WIN32_FIND_DATAW fd; HANDLE hf = FindFirstFileW((dir + L"*").c_str(), &fd);
+        if (hf != INVALID_HANDLE_VALUE) {
+            do {
+                std::wstring n = fd.cFileName; if (n == L"." || n == L"..") continue;
+                bool own = false; for (auto& f : p.files) if (!_wcsicmp(f.c_str(), n.c_str())) own = true;
+                if (!own || (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) { Log("update: %s - %ls is not one of its files, left out", p.id.c_str(), n.c_str()); continue; }
+                const std::wstring to = plug + L"\\" + n;
+                const bool dlo = n.size() > 4 && !_wcsicmp(n.c_str() + n.size() - 4, L".dlo");
+                if (dlo && SamePlugin(dir + n, to)) { copied++; continue; }
+                if (GetFileAttributesW(to.c_str()) != INVALID_FILE_ATTRIBUTES) DeleteOld(to, 0);
+                if (!CopyTree(dir + n, to, 0)) { ok = false; err = "could not replace " + W2U(n); continue; }
+                copied++;
+                if (dlo && GetModuleHandleW(n.c_str())) restart = true;   // (a loaded plugin: the new file from the next game start)
+            } while (FindNextFileW(hf, &fd));
+            FindClose(hf);
+        }
+        if (ok && !copied) { ok = false; err = "the package has none of its files"; }
+    }
+    RemoveTree(dir);
+    if (!ok) return false;
+    // the update's own word: "restart": true in its description = the game must restart for it (e.g. a new loader)
+    if (p.json.find("\"restart\":true") != std::string::npos) restart = true;
+    {   // the plugin's own follow-up (optional): int MXBUI_UpdateApplied(version) - 0 = taken over while the game runs (hotload),
+        // 1 = the game must restart for it. E.g. TrackTalk takes its new core at once
+        typedef int (*FnApplied)(const char*);
+        for (auto& f : p.files) if (HMODULE m = GetModuleHandleW(f.c_str())) {
+            if (auto fn = (FnApplied)(void*)GetProcAddress(m, "MXBUI_UpdateApplied")) { if (fn(p.offer.c_str()) == 1) restart = true; }
+            else if (auto rl = (void (*)())(void*)GetProcAddress(m, "TrackTalk_Reload")) rl();   // (TrackTalk up to 1.0.14)
+        }
+    }
+    return true;
+}
+// the ticked plugins (worker thread); a restart note for the main menu when a loaded plugin file was replaced
+static void InstallPlugins(const std::string& sel) {
+    std::vector<PlugSrc> list; { Lock l; list = plugs; }
+    std::string restartNames;
+    for (auto& p : list) {
+        if (p.offer.empty() || !PlugSelected(sel, p.id)) continue;
+        { Lock l; for (auto& q : plugs) if (q.id == p.id) q.status = "installing"; changed = true; }
+        std::string err; bool restart = false;
+        const bool ok = InstallPlugin(p, err, restart);
+        Log("update: %s %s %s%s", p.name.c_str(), p.offer.c_str(), ok ? "installed" : "NOT installed: ", ok ? (restart ? " - used from the next game start" : "") : err.c_str());
+        Lock l;
+        for (auto& q : plugs) if (q.id == p.id) { q.status = ok ? (restart ? "installed - restart the game" : "installed") : "failed: " + err; if (ok) q.offer.clear(); }
+        if (ok) plugDone[p.id] = p.offer;
+        if (ok && restart) restartNames += (restartNames.empty() ? "" : ", ") + p.name;
+        changed = true;
+    }
+    if (!restartNames.empty()) {
+        const std::wstring note = U2W(restartNames + " " + std::string(restartNames.find(',') == std::string::npos ? "was" : "were") + " updated.");
+        SetEnvironmentVariableW(L"MXBUI_RESTART_NOTE", note.c_str()); SetEnvironmentVariableW(L"MXBUI_RESTART_ACK", nullptr);
+    }
+}
+// what the window offers: "mxb-ui:1.0.48,tracktalk:1.0.15" (Later / Skip remember exactly this)
+static std::string OfferKey() {
+    std::string k; Lock l;
+    if (state == Available && !offerVersion.empty()) k = "mxb-ui:" + offerVersion;
+    for (auto& p : plugs) if (!p.offer.empty()) k += (k.empty() ? "" : ",") + p.id + ":" + p.offer;
+    return k;
+}
 static DWORD WINAPI Work(LPVOID p) {
     bool install = p != nullptr;
-    std::string json, sig, err;
-    if (install) { Lock l; json = offerJson; sig = offerSig; }
+    std::string json, sig, err, sel;
+    if (install) { Lock l; json = offerJson; sig = offerSig; sel = plugSel; }
     if (!install || json.empty()) {
         Set(Checking);
         bool fetched = Fetch(json, sig, err);
+        CheckPlugins();   // (the other plugins' updates - also when MXB-UI's own description could not be fetched)
         { SYSTEMTIME t; GetLocalTime(&t); char hm[8]; snprintf(hm, sizeof hm, "%02u:%02u", t.wHour, t.wMinute); Lock l; lastCheck = GetTickCount64(); checkedAt = hm; }
         if (!fetched) { Set(Failed, err); return 0; }
     }
     std::string v = upd::JsonStr(json, "version");
     { Lock l; offerVersion = v; offerNotes = upd::JsonStr(json, "notes"); offerJson = json; offerSig = sig; }
+    // the ticked plugins first: MXB-UI's own install ends with a reload of the core
+    if (install) InstallPlugins(sel);
     if (upd::VersionKey(v) <= upd::VersionKey(MXBUI_VERSION)) { Set(None); return 0; }
     long long minLoader = upd::JsonNum(json, "min_loader");
     if (minLoader > (g_hostp ? g_hostp->loaderVersion : 0)) { Set(NeedsInstaller); return 0; }
-    if (!install) { Set(Available); return 0; }
+    if (!install || !PlugSelected(sel, "mxb-ui")) { Set(Available); return 0; }
     if (!Install(json, sig, err)) { Set(Failed, err); return 0; }
     Set(Ready);
     return 0;
@@ -399,22 +581,29 @@ static void Post() {
     { Lock l; s = kStateName[state]; v = offerVersion; n = offerNotes; e = error; pr = progress; at = checkedAt; changed = false; }
     auto js = [](const std::string& t) { std::string o = "\""; for (unsigned char c : t) { if (c == '"' || c == '\\') { o += '\\'; o += (char)c; } else if (c == '\n') o += "\\n"; else if (c >= 0x20) o += (char)c; } return o + "\""; };
     // "Later" holds until the game ends - kept in the process environment, so it survives a reload of the core
-    wchar_t later[32] = L""; GetEnvironmentVariableW(L"MXBUI_UPDATE_LATER", later, 32);
-    // the question (pop-up in the main menu) for every offered version the player has not put off ("Later", until the
-    // game ends) or skipped - whichever check found it (it should always come as a pop-up)
-    bool prompt = s == "available" && v != Skipped() && v != W2U(later);
+    wchar_t later[512] = L""; GetEnvironmentVariableW(L"MXBUI_UPDATE_LATER", later, 512);
+    // the question (pop-up in the main menu) for every offer - MXB-UI's and the other plugins' together - the player has not put
+    // off ("Later", until the game ends) or skipped - whichever check found it (it should always come as a pop-up)
+    const std::string key = OfferKey();
+    bool prompt = !key.empty() && s != "downloading" && s != "installing" && s != "ready" && key != Skipped() && key != W2U(later);
+    std::string pl = "[";
+    { Lock l; for (auto& p : plugs) { if (pl.size() > 1) pl += ","; pl += "{\"id\":" + js(p.id) + ",\"name\":" + js(p.name) + ",\"current\":" + js(p.version) + ",\"version\":" + js(p.offer) + ",\"notes\":" + js(p.notes) + ",\"status\":" + js(p.status) + ",\"restart\":" + (p.json.find("\"restart\":true") != std::string::npos ? "true" : "false") + "}"; } }
+    pl += "]";
     std::string m = "{\"type\":\"update\",\"state\":" + js(s) + ",\"current\":" + js(MXBUI_VERSION) + ",\"version\":" + js(v) +
                     ",\"notes\":" + js(n) + ",\"error\":" + js(e) + ",\"progress\":" + std::to_string(pr) + ",\"mode\":" + js(mode) + ",\"interval\":" + std::to_string(IntervalMin()) + ",\"channel\":" + js(Channel()) +
-                    ",\"checked\":" + js(at) + ",\"silent\":" + (silent ? "true" : "false") + ",\"prompt\":" + (prompt ? "true" : "false") + "}";
+                    ",\"checked\":" + js(at) + ",\"silent\":" + (silent ? "true" : "false") + ",\"prompt\":" + (prompt ? "true" : "false") + ",\"plugins\":" + pl + "}";
     PostJs(U2W(m).c_str());
 }
 static void FromPage(const std::string& s) {   // "update\t<check|install|later|skip|mode|channel>\t[value]"
     std::string a = s.substr(7), val; size_t t = a.find('\t'); if (t != std::string::npos) { val = a.substr(t + 1); a.resize(t); }
     std::string offerVersion; { Lock l; offerVersion = update::offerVersion; }   // the worker thread may write it meanwhile
     if (a == "check") { silent = false; Run(false); Log("update: check requested"); }
-    else if (a == "install") { silent = false; Log("update: install %s requested", offerVersion.c_str()); Run(true); }
-    else if (a == "later") SetEnvironmentVariableW(L"MXBUI_UPDATE_LATER", U2W(offerVersion).c_str());
-    else if (a == "skip") { WriteUserSetting(L"update_skip", U2W(offerVersion).c_str()); Log("update: %s skipped", offerVersion.c_str()); }
+    else if (a == "install") {   // value: the ticked ids ("mxb-ui,tracktalk"), none = everything offered
+        { Lock l; plugSel = val; }
+        silent = false; Log("update: install requested (%s)", val.empty() ? "everything offered" : val.c_str()); Run(true);
+    }
+    else if (a == "later") SetEnvironmentVariableW(L"MXBUI_UPDATE_LATER", U2W(OfferKey()).c_str());
+    else if (a == "skip") { const std::string k = OfferKey(); WriteUserSetting(L"update_skip", U2W(k).c_str()); Log("update: %s skipped", k.c_str()); }
     else if (a == "mode") {   // "off", "30" or "1" (minutes between the checks during play)
         WriteUserSetting(L"update_check", val == "off" ? L"off" : L"start");
         if (val == "1" || val == "30") WriteUserSetting(L"update_interval", U2W(val).c_str());
@@ -423,7 +612,7 @@ static void FromPage(const std::string& s) {   // "update\t<check|install|later|
     else if (a == "channel") {   // "stable" or "preview": check again on the new channel (an offer from the old one no longer counts)
         if (Busy()) { Post(); return; }
         WriteUserSetting(L"update_channel", val == "preview" ? L"preview" : L"stable");
-        { Lock l; offerVersion.clear(); offerNotes.clear(); offerJson.clear(); offerSig.clear(); }
+        { Lock l; offerVersion.clear(); offerNotes.clear(); offerJson.clear(); offerSig.clear(); for (auto& q : plugs) q.offer.clear(); }
         Log("update: channel %s", Channel().c_str());
         silent = false; Run(false);
     }
