@@ -68,11 +68,22 @@
     var items = [
       base({ type: T.DARKBOX, name: "ID_DARKBOX", color: PANEL, rect: R(x0, y0, w, h) }),   // (like main_menu's panel - square, flush)
       text("mxm_title", "MXB-Mods", x0 + pad, y0 + 14, 200, LIGHT, { fs: 0.03333, rect: R(x0 + pad, y0 + 14, 200, 32) }),
-      text("mxm_kicker", "Community content", x0 + pad + 190, y0 + 24, 240, DIM, { fs: 0.01778 })
     ];
-    var tw = 130, bw = 250, tx = right - pad - bw - 16 - FEEDS.length * tw;
+    // the header in one row without overlaps, in every language and also narrow (while "Now playing" sits bottom right): the browse
+    // button as wide as its text (German "mxb-mods.com durchsuchen" was cut at 250); not enough room - only "mxb-mods.com", narrower
+    // tabs, and the kicker goes before anything overlaps (estimated widths: ~12.5 px per character of the game font at this size)
+    var tr = root.MXB && root.MXB.tr ? root.MXB.tr : function (s) { return s; };
+    var estW = function (s, px) { return Math.round(String(s).length * px); };
+    var titleEnd = x0 + pad + 185, kick = tr("Community content"), kickEnd = x0 + pad + 190 + estW(kick, 9.5);
+    var browse = tr("Browse mxb-mods.com"), bw = Math.max(250, estW(browse, 12.5) + 24), tw = 130;
+    var tabsMin = 0; FEEDS.forEach(function (f) { tabsMin = Math.max(tabsMin, estW(tr(f[1]), 12.5) + 16); });
+    var tabX = function () { return right - pad - bw - 16 - FEEDS.length * tw; };
+    if (tabX() < titleEnd + 10) { browse = "mxb-mods.com"; bw = estW(browse, 12.5) + 24; }
+    if (tabX() < titleEnd + 10) tw = Math.max(tabsMin, Math.floor((right - pad - bw - 16 - titleEnd - 10) / FEEDS.length));
+    var tx = tabX();
+    if (tx >= kickEnd + 10) items.push(Object.assign(text("mxm_kicker", kick, x0 + pad + 190, y0 + 24, Math.min(240, tx - 10 - (x0 + pad + 190)), DIM, { fs: 0.01778 }), { noTranslate: 1 }));
     FEEDS.forEach(function (f, i) { items.push(textButton("mxm_tab_" + f[0], f[1], tx + i * tw, y0 + 14, tw, o.feed === f[0], { align: 2 })); });
-    items.push(textButton("mxm_browse", "Browse mxb-mods.com", right - pad - bw, y0 + 14, bw, false, { align: 1, tooltip: "The whole site in the game's browser" }));
+    items.push(Object.assign(textButton("mxm_browse", browse, right - pad - bw, y0 + 14, bw, false, { align: 1, tooltip: "The whole site in the game's browser" }), { noTranslate: 1 }));
     var list = o.items || [];
     for (var i = 0; i < n; i++) {
       var it = list[i], x = x0 + pad + i * (cw + gap), ch = h - 60 - padB;

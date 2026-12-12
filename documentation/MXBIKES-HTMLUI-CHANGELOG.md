@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.58 - 2026-12-12
+- Music: the start playlist plays again at the game start, with "Now playing". Its start command came before the interface had loaded and was lost - messages of the modules now wait until the page is ready.
+- MXB-Mods in the main menu: its header no longer overlaps while "Now playing" makes it narrower (shorter browse button, narrower tabs); the browse button is as wide as its text in every language.
+
 ### 1.0.57 - 2026-12-12
 - YouTube plays privately: no YouTube sign-in any more; the ad and tracking addresses of YouTube / Google are never loaded (MXB-UI's WebView also uses Edge's strict tracking prevention); videos YouTube does not allow embedded play in a hidden Microsoft Edge InPrivate window that keeps nothing (no cookies, no history).
 - Game check boxes inside a theme's layout run on as well ("Schaltvorspannung" was still cut in 1.0.53).
