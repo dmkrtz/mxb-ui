@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.45 - 2026-12-12
+- The tabs Interface and Plugins follow the game's language (German: Oberfläche); German texts with proper umlauts.
+
 ### 1.0.44 - 2026-12-12
 - The settings tab "Menus" is called "Interface".
 - Welcome dialog: where to change things later is said correctly (theme, background and updates: Settings > Interface; Online Services: F8 > MXB-UI > Online).

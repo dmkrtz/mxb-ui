@@ -12,5 +12,7 @@
     "htmlui.sub.id_profiles": "Rider profile",
     "htmlui.sub.id_bike": "Bike and gear",
     "htmlui.sub.id_settings": "Graphics, controls, sound",
-    "htmlui.pad_cancel_binding": "Controller: Xbox button = cancel"
+    "htmlui.pad_cancel_binding": "Controller: Xbox button = cancel",
+    "htmlui.tab_interface": "Interface",
+    "htmlui.tab_plugins": "Plugins"
 }
