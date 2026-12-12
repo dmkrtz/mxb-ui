@@ -347,8 +347,16 @@ Sub-button (`b1`/`b2`): `{rect, hover, down, s1, s2, s3}`. Scrollbar `sb`: `{rec
 { "type": "strings", "lang": "english", "langs": ["english", "deutsch", ...], "map": { "settings": "Settings", ... } }
 ```
 Arrives at startup and whenever the game switches language. Key = text ID in lowercase. In `web\i18n.js`:
-`MXB.t("textid")` returns the text (custom texts from `web\lang\<language>.json` take precedence). Multi-line game texts
-separate lines with `/r`.
+`MXB.t("textid")` returns the game's text. Multi-line game texts separate lines with `/r`. Since 1.0.47 the message also has
+`"sys": "de-DE"` (the Windows display language).
+
+MXB-UI's own texts: `MXB.tr("English text")` gives them in the interface language (`MXB.uiLang()`: the player's choice, else
+the game's language file by name or content, else Windows, else English); own dialogs (`own: true`, or items with `own`)
+are translated when drawn (`MXB.localizeDialog`, widgets.js), the own views that build HTML (TAB view, quick chat, keyboard,
+hints, badges, voice list) by a MutationObserver. Packs: `web/lang/<code>.json` (`{ "English": "translation" }`, keys with
+`{0}` are templates), `web/lang/index.json` = the packs offered. Texts without a translation are logged once each
+(`i18n: missing (<code>) "..."`). Tools: `node tools/i18n.js scan | check | prune | todo <code> | merge <code> <file>`;
+`node test/i18n_test.js`.
 
 ### 4.3 `inputs` – input values (only while the input display is visible)
 

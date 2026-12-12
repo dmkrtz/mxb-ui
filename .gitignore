@@ -31,3 +31,7 @@ __pycache__/
 mxbmods_key.h
 # machine-specific paths (tools\LocalSettings.ps1)
 /local.settings.json
+
+# translation work files (tools/i18n.js todo / translators)
+/tools/i18n/todo-*.json
+/tools/i18n/tr-*.json

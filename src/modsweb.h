@@ -46,8 +46,8 @@ static bool Mods(const std::wstring& u) { const std::wstring h = HostOf(u); retu
 static bool Allowed(const std::wstring& u) {
     if (Mods(u) || u == L"about:blank") return true;
     const std::wstring h = HostOf(u);
-    // logins the site may use
-    if (h == L"discord.com" || h == L"accounts.google.com" || h == L"steamcommunity.com") return true;
+    // (no other site's sign-in in this window: mxb-mods.com signs in with a code from the player's own browser - Discord, Google
+    // or Steam pages go to the default browser like every other outside link)
     // the file hosts the mods' download buttons lead to (the files are not on mxb-mods.com - e.g. MediaFire)
     static const wchar_t* kHosts[] = { L"mediafire.com", L"drive.google.com", L"drive.usercontent.google.com", L"docs.google.com", L"mega.nz",
                                        L"dropbox.com", L"dropboxusercontent.com", L"onedrive.live.com", L"1drv.ms", L"github.com", L"githubusercontent.com" };

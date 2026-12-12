@@ -183,9 +183,17 @@ Enabling more pages: add them to `pages` in `htmlui.ini` (for page names see the
 * Game texts come **live from the game**: the plugin reads the text table loaded by the game (active language from the
   profile, `ui\<language>.str` or `ui.pkz`) and sends it to the HTML; if the language is changed in the game, the HTML follows automatically.
   No language is hard-coded in the HTML; new language files from the game work without any changes.
-* MXB-UI's own texts: `web\lang\<language>.json` (file name = name of the game's language file, e.g. `deutsch.json`),
-  default `english.json`. Order: own language -> game text -> own English default -> ID.
-* Usage: `<span data-str="settings"></span>`, `data-str-placeholder`, `data-str-title`; in JS `MXB.t("id")`.
+* MXB-UI's own texts (its pages, popups, the welcome dialog, the settings pages of MXB-UI, MXB TrackTalk and MXB Runtime
+  Fixes) come in 27 languages: English, German, Dutch, Danish, Swedish, Norwegian, French, Spanish, Italian, Portuguese,
+  Romanian, Polish, Czech, Slovak, Slovenian, Croatian, Serbian, Russian, Ukrainian, Bulgarian, Greek, Turkish, Hungarian,
+  Finnish, Estonian, Latvian and Lithuanian (`web\lang\<code>.json`). Which one: **Settings > Interface > MXB-UI
+  language** - **Auto** (default) takes the game's language file (by its name: `deutsch`, `German`, `de`, `de-DE`,
+  `francais` ...; a modded file with any other name by its words), and while the game is in English (its default) the
+  Windows display language; a language without a pack: English. Quick chat messages stay as they are (they go to the chat).
+* For developers: the English text is the key (`MXB.tr(text)`, templates with `{0}`); `tools\i18n.js` finds every own
+  text (`scan`), lists what a language still needs (`todo <code>`) and checks the packs (`check`) - see
+  `tools\i18n\TRANSLATING.md`. Game texts by ID: `<span data-str="settings"></span>`, `data-str-placeholder`,
+  `data-str-title`; in JS `MXB.t("id")`.
 * Tested: language in the profile set to German -> plugin sends `deutsch, 705 Texte`, settings show Eingabe/Grafik/Sonstiges/Zurueck/Fertig (German for Input/Graphics/Misc/Back/Done).
 
 ## Version resilience (standalone, Steam, future updates, dedicated)

@@ -16,6 +16,7 @@
   var EDITOR = /[?&]editor(&|$)/.test(location.search);
   // self-update (plugin -> {"type":"update",...}): state for the "Updates" section, and the question at start
   var upd = { state: "idle", current: "", mode: "start" }, promptOpen = false, promptShown = false, promptDone = {};
+  var creditsOpen = false;   // "Credits & licenses" (a popup over the Interface page)
   // UI editor: no plugin sends the state - a sample like in the game (version from version.txt, written by Build-Editor)
   if (EDITOR) {
     upd = { state: "none", current: "", mode: "start", interval: 30, channel: "stable", checked: "12:00" };
@@ -52,15 +53,17 @@
     else if (item === "mx_reload") { remember(); if (window.chrome && window.chrome.webview) sendFn("reload"); else location.reload(); }
     else if (item === "mx_classic") sendFn("native");
     else if (item === "mx_theme_folder") { sendFn("themesfolder"); themesPoll(); }
-    else if (item === "mx_snd_route" && window.MXBSound) { window.MXBSound.setRoute(window.MXBSound.route() === "page" ? "game" : "page"); request(); }
-    else if (item === "mx_osk_on" && window.MXBOsk) { window.MXBOsk.setEnabled(!window.MXBOsk.enabled()); request(); }
-    else if (item === "mx_pad_icons" && window.MXBPad) { var m = window.MXBPad.mode(); window.MXBPad.set({ auto: "xbox", xbox: "ps", ps: "ps4" }[m] || "auto"); request(); }   // Auto -> Xbox -> PS5 -> PS4
-    else if (item === "mx_osk_layout" && window.MXBOsk) { var L = ["auto", "en", "de"]; window.MXBOsk.setLayout(L[(L.indexOf(window.MXBOsk.layout()) + 1) % 3]); request(); }
+    else if (item === "mx_snd_route" && action === "pick" && window.MXBSound) { window.MXBSound.setRoute(+value === 1 ? "page" : "game"); request(); }
+    else if (item === "mx_lang" && action === "pick" && window.MXB && window.MXB.setUiLang) { var ll = window.MXB.uiLangs(), i = +value; window.MXB.setUiLang(i <= 0 ? "auto" : (ll[i - 1] || ["auto"])[0]); request(); }
+    else if (item === "mx_osk_on" && action === "pick" && window.MXBOsk) { window.MXBOsk.setEnabled(+value === 0); request(); }
+    else if (item === "mx_pad_icons" && action === "pick" && window.MXBPad) { window.MXBPad.set(["auto", "xbox", "ps", "ps4"][+value] || "auto"); request(); }   // Auto / Xbox / PS5 / PS4
+    else if (item === "mx_osk_layout" && action === "pick" && window.MXBOsk) { window.MXBOsk.setLayout(["auto", "en", "de"][+value] || "auto"); request(); }
+    else if (item === "mx_credits") { creditsOpen = true; request(); }   // "Credits & licenses": a window of its own
     else if (item === "mx_report") sendFn("report\topen");   // "Report a problem" (report.js; the plugin opens the window)
     else if (item === "mx_upd_check") sendFn("update\tcheck");
     else if (item === "mx_upd_install") { sendFn("update\tinstall"); startInstalling(); }
-    else if (item === "mx_upd_channel") sendFn("update\tchannel\t" + (upd.channel === "preview" ? "stable" : "preview"));   // Stable <-> Preview
-    else if (item === "mx_upd_mode") sendFn("update\tmode\t" + (upd.mode === "off" ? "30" : upd.interval === 1 ? "off" : "1"));   // 30 min -> 1 min -> off
+    else if (item === "mx_upd_channel" && action === "pick") sendFn("update\tchannel\t" + (+value === 1 ? "preview" : "stable"));   // Stable / Preview
+    else if (item === "mx_upd_mode" && action === "pick") sendFn("update\tmode\t" + (["off", "1", "30"][+value] || "30"));   // Off / 1 min / 30 min
     return true;
   }
   var promptSince = 0;
@@ -118,6 +121,7 @@
     menusArea = areaOf();
     if (sel < 0 || sel >= names.length) sel = Math.max(0, names.indexOf(current));
     var d = window.MXBMenusDialog.build({ themes: names, current: current, desc: desc, info: info[names[sel]] || null, sel: sel, update: upd, area: menusArea, soundRoute: window.MXBSound && window.MXBSound.route ? window.MXBSound.route() : "game",
+      lang: window.MXB && window.MXB.uiLangs ? { choice: window.MXB.uiLangChoice(), list: window.MXB.uiLangs(), ui: window.MXB.uiLang() } : null,
       osk: window.MXBOsk ? { on: window.MXBOsk.enabled(), layout: window.MXBOsk.layout(), eff: window.MXBOsk.effectiveLayout(), icons: window.MXBPad ? window.MXBPad.get() : "xbox", iconMode: window.MXBPad ? window.MXBPad.mode() : "auto" } : null });
     d.onAct = menusAct;
     return d;
@@ -247,6 +251,11 @@
       if (!wasShown) promptSince = Date.now();
       var q = window.MXBMenusDialog.prompt(upd); q.onAct = promptAct; out.push(q);
     }
+    if (creditsOpen && OPEN === "menus" && !EDITOR) {
+      var c = window.MXBMenusDialog.credits();
+      c.onAct = function (item) { if (item === "mx_cred_close") { creditsOpen = false; request(); } return true; };
+      out.push(c);
+    } else creditsOpen = false;
     return out.concat(installDialogs());   // (on every page: over everything until the reload)
   }
   // after rendering: tab states, the game's own settings page hidden while one of ours is shown
@@ -320,7 +329,7 @@
       if (fs._k !== fk) { fs._k = fk; fs.innerHTML = window.MXBPad.icon("a") + window.MXBPad.icon("b"); }
     }
     var gen = document.getElementById("generic"); if (!gen) return;
-    var keep = ["idd_home", "idd_options", window.MXBMenusDialog.PROMPT].concat(PAGES.map(function (p) { return p.name.toLowerCase(); }));
+    var keep = ["idd_home", "idd_options", window.MXBMenusDialog.PROMPT, window.MXBMenusDialog.CREDITS].concat(PAGES.map(function (p) { return p.name.toLowerCase(); }));
     Array.prototype.forEach.call(gen.querySelectorAll(".g-dlg"), function (d) {
       var n = (d.dataset.name || "").toLowerCase();
       // (popups stay: "Report a problem" opened by the page's button, a notice of the plugin - the report window
@@ -361,7 +370,8 @@
     // Esc: a prompt / the floating window close. Our page inside the Settings ("Menus" / "Plugins") is NOT closed here: false = Esc
     // goes on like on a game tab (content -> tabs, then the game leaves the Settings; the page comes back with the Settings)
     close: function () {
-      if (promptShown) promptAct("mx_upd_plater");
+      if (creditsOpen) { creditsOpen = false; request(); }
+      else if (promptShown) promptAct("mx_upd_plater");
       else if (window.MXBPlugins.isFloating()) window.MXBPlugins.closeFloat();
       else if (OPEN && optsH) return false;
       else if (OPEN) open(null);
