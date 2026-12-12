@@ -187,7 +187,7 @@
     // Theme (full width): the list left, preview + details + Apply right
     var lw = Math.round(W * 0.55), ix = L + lw + 20, iw = W - lw - 20;
     // Interface | Controller (two columns), Updates (full width), Credits & licenses | Report a problem (the last row)
-    var midY = y + 280, updY = midY + 200, botY = Math.min(updY + 105, bot - 38), half = Math.floor((W - 20) / 2);
+    var midY = y + 280, updY = midY + 200, botY = bot - 38, half = Math.floor((W - 20) / 2);
     return {
       h: HANDLE, name: NAME, visible: 1, modal: 0, blocked: 0, own: true,
       items: [
