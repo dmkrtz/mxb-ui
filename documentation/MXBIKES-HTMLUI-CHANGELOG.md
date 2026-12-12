@@ -72,6 +72,7 @@ All notable changes to MXB-UI, newest first, in three parts:
 ### Unreleased
 - Better chat no longer searches the game's memory for Steam IDs: Steam names and avatars come for you (Steam tells your own ID) and for MXB-UI riders who show themselves through Online Services (each sends only his own). A test as a spectator on a full server found no other rider's ID there anyway.
 - Interface page: Credits & licenses and Report a problem at the bottom edge.
+- The game's own dialogs: a text longer than its box runs on like in the game instead of being cut (German "Abstimmungen deaktiviert", "Strecke zurücksetzen"); the values "On" / "Off" that the game writes in English in every language follow MXB-UI's language (German: An / Aus).
 
 ### 1.0.47 - 2026-12-12
 - MXB-UI speaks your language: all its own texts - pages, popups, the welcome dialog, the settings pages of MXB-UI, MXB TrackTalk and MXB Runtime Fixes - in 27 languages (English, German, Dutch, Danish, Swedish, Norwegian, French, Spanish, Italian, Portuguese, Romanian, Polish, Czech, Slovak, Slovenian, Croatian, Serbian, Russian, Ukrainian, Bulgarian, Greek, Turkish, Hungarian, Finnish, Estonian, Latvian, Lithuanian). Auto follows the game's language file (also modded ones like German, de, de-DE, francais ...), and while the game is in English the Windows language; Settings > Interface > MXB-UI language chooses one. Quick chat messages stay as they are.

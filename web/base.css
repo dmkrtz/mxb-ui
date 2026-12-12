@@ -116,6 +116,9 @@ body.mx-idle #stage { visibility: hidden; }   /* frozen by the plugin (riding): 
 .w-button, .w-tab, .w-check { margin: 0; padding: 0; border: 0; font: inherit; color: inherit; background: none; overflow: hidden; cursor: none; }
 body.preview .w-button, body.preview .w-tab, body.preview .w-check { cursor: pointer; }
 .w-text { overflow: hidden; }
+/* the game's own dialogs: a text longer than its box runs on like in the game instead of being cut (German "Abstimmungen deaktiviert",
+   "Strecke zurücksetzen" in a 200 px box) - own pages keep their boxes */
+.g-dlg:not(.own) > .g-item.w-text, .g-dlg:not(.own) > .g-item.w-button { overflow: visible; }
 .g-item.w-text[data-item="ID_GUID" i] { overflow: visible; white-space: nowrap; }   /* (the GUID was cut off - its box is sized for the game's narrower font; the game does not clip it either, there is room up to the copy button) */
 /* "Menus" (menus.js): while the plugin page is open, the game's active tab looks inactive and the page lies above */
 body.mx-menus-open .g-dlg[data-name="idd_options" i] .w-tab.active:not(.mx-own-tab) { background: var(--bg1) !important; --text: var(--text1) !important; }

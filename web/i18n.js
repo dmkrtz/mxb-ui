@@ -160,9 +160,15 @@
     if (it.entries && it.type !== T_LIST && !it.noTranslate) it.entries = it.entries.map(function (e) { return typeof e === "string" ? tr(e) : e; });
     if (it.cols) it.cols.forEach(function (c) { if (c && typeof c.label === "string") c.label = tr(c.label); });
   }
+  // the game writes a few values in English whatever its language (event info: "On" / "Off") - these, and only these, are
+  // translated in the game's own dialogs too
+  var GAME_VALUES = { On: 1, Off: 1 };
   function localizeDialog(dlg) {
     if (!dlg || ui === "en" || !dlg.items) return dlg;
-    dlg.items.forEach(function (it) { if (dlg.own || it.own) localizeItem(it); });
+    dlg.items.forEach(function (it) {
+      if (dlg.own || it.own) localizeItem(it);
+      else if (it && it.type === 10 && typeof it.text === "string" && GAME_VALUES[it.text]) it.text = tr(it.text);
+    });
     return dlg;
   }
 
