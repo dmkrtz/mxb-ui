@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.56 - 2026-12-12
+- MXB TrackTalk 1.0.18: leaving a server, switching TrackTalk off or closing the game frees your race number in the voice service at once (before: after up to 10 minutes).
+
 ### 1.0.55 - 2026-12-12
 - MXB TrackTalk 1.0.17: off on a new installation. At its first start MXB-UI opens its setup window in the main menu (after the welcome dialog): what TrackTalk is, switch it on, microphone, how to talk, push-to-talk key, live level, Done. Players who already use it see nothing new. Without MXB-UI: hold the card key (I) on the track for a second to switch it on or off.
 - Plugin interface 2: `ShowWindow` - a plugin may ask once for MXB-UI's plugin window on one of its pages (e.g. a first-start setup).
