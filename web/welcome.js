@@ -16,7 +16,7 @@
 (function (root) {
   "use strict";
   var NAME = "idd_mxbui_welcome", HANDLE = 0x7f00a012;
-  var T = { BUTTON: 1, PULL: 9, TEXT: 10, BITMAP: 11, DARKBOX: 12 };
+  var T = { BUTTON: 1, TAB: 2, PULL: 9, TEXT: 10, BITMAP: 11, DARKBOX: 12 };
   var R = function (x, y, w, h) { return [x / 1600, (x + w) / 1600, y / 900, (y + h) / 900]; };
   var BLACK = 0xFF000000, GRAY = 0xFF505050, LIGHT = 0xFFF0F0F0;
   var BG = ["Game default (grey)", "Black", "Graphite", "Night blue", "Warm dark"];
@@ -93,30 +93,32 @@
       items.push(text("mx_wel_f" + i, f[1], L + 54, y + 1, CWl - 54, BLACK, 0.024));
       items.push(text("mx_wel_fs" + i, f[2], L + 54, y + 25, CWl - 54, GRAY, 0.018));
     });
-    items.push(text("mx_wel_keys", "F9: the game's own menus  -  Alt+Shift+F: report a problem", L, P.y + 532, CWl, GRAY, 0.018));
-    items.push(text("mx_wel_keys2", "Updates itself (Stable / Preview) - asks before it installs", L, P.y + 554, CWl, GRAY, 0.018));
-    // right: the theme in three views
-    var pw = CWr, ph = Math.round(pw * 9 / 16), py = P.y + 145;
+    items.push(text("mx_wel_keys", "F9: the game's own menus  -  Alt+Shift+F: report a problem", L, P.y + 530, CWl, GRAY, 0.018));
+    // right: the theme in three views - tabs like the game's (tabh1 / tabh2) right on top of the picture
+    var pw = CWr, th = 28, tw = Math.floor(pw / 3), py = P.y + 145 + th, ph = Math.round(pw * 9 / 16);
+    VIEWS.forEach(function (v, i) {
+      items.push(base({ type: T.TAB, name: "mx_wel_view" + i, group: 0, active: i === view ? 1 : 0, text: v, s1: "tabh1.tga", s2: "tabh2.tga",
+        c1: LIGHT, c2: BLACK, px: 0.00625, py: 0.00556, rect: R(Rx + i * tw, P.y + 145, i === 2 ? pw - 2 * tw : tw, th) }));
+    });
     items.push(base({ type: T.BITMAP, name: "mx_wel_preview", url: "themes/" + current + "/preview-" + (view + 1) + ".jpg", rect: R(Rx, py, pw, ph) }));
-    var bw = Math.floor((pw - 20) / 3);
-    VIEWS.forEach(function (v, i) { items.push(Object.assign(button("mx_wel_view" + i, v, Rx + i * (bw + 10), py + ph + 8, bw, 26, i === view), { align: 2 })); });   // (a row of three: centred)
-    var fy = py + ph + 48;
+    var fy = py + ph + 16;
     var lw = 190;   // (label column)
     items.push(text("mx_wel_theme_label", "Theme:", Rx, fy, lw));
     items.push(pull("mx_wel_theme", names.map(function (t) { return t + (desc[t] ? " - " + desc[t] : ""); }), sel, Rx + lw, fy, pw - lw));
-    items.push(text("mx_wel_bg_label", "Menu background:", Rx, fy + 32, lw));
-    items.push(st && st.customBg ? pull("mx_wel_bg", ["Your own (misc\\bg) - left as it is"], 0, Rx + lw, fy + 32, pw - lw, true)
-                                 : pull("mx_wel_bg", BG, Math.max(0, Math.min(4, st ? st.bg || 0 : 0)), Rx + lw, fy + 32, pw - lw));
-    items.push(text("mx_wel_upd_label", "Updates:", Rx, fy + 64, lw));
-    items.push(pull("mx_wel_channel", ["Stable - tested releases (recommended)", "Preview - every new version first"], st && st.channel === "preview" ? 1 : 0, Rx + lw, fy + 64, pw - lw));
-    items.push(text("mx_wel_online_label", "Online Services:", Rx, fy + 96, lw));
-    items.push(pull("mx_wel_online", ONLINE, st ? 2 - Math.max(0, Math.min(2, st.online == null ? 2 : st.online)) : 0, Rx + lw, fy + 96, pw - lw));
-    items.push(text("mx_wel_online_note", ONLINE_NOTE[st ? Math.max(0, Math.min(2, st.online == null ? 2 : st.online)) : 2], Rx, fy + 122, pw, GRAY, 0.016));
-    items.push(text("mx_wel_later", "Theme, background and updates: Settings > Interface", L, P.y + P.h - 102, CWl, GRAY, 0.018));
-    items.push(text("mx_wel_later2", "Online Services: F8 > MXB-UI > Online", L, P.y + P.h - 80, CWl, GRAY, 0.018));
+    items.push(text("mx_wel_bg_label", "Menu background:", Rx, fy + 30, lw));
+    items.push(st && st.customBg ? pull("mx_wel_bg", ["Your own (misc\\bg) - left as it is"], 0, Rx + lw, fy + 30, pw - lw, true)
+                                 : pull("mx_wel_bg", BG, Math.max(0, Math.min(4, st ? st.bg || 0 : 0)), Rx + lw, fy + 30, pw - lw));
+    items.push(text("mx_wel_upd_label", "Updates:", Rx, fy + 60, lw));
+    items.push(pull("mx_wel_channel", ["Stable - tested releases (recommended)", "Preview - every new version first"], st && st.channel === "preview" ? 1 : 0, Rx + lw, fy + 60, pw - lw));
+    items.push(text("mx_wel_online_label", "Online Services:", Rx, fy + 90, lw));
+    var on = st ? Math.max(0, Math.min(2, st.online == null ? 2 : st.online)) : 2;
+    items.push(pull("mx_wel_online", ONLINE, 2 - on, Rx + lw, fy + 90, pw - lw));
+    items.push(text("mx_wel_online_note", ONLINE_NOTE[on], Rx, fy + 116, pw, GRAY, 0.016));
     // bottom: the modals' button bar (like the game's exit question) - "Let's ride" at its right end, like "No" / "Cancel"
     items.push(base({ type: T.DARKBOX, name: "mx_wel_bar", color: 0x7F000000, rect: R(P.x + 10, P.y + P.h - 40, P.w - 20, 30) }));
     // the main action (id_start): Start / Options / Menu on the controller, like "Start" in the bike selection - not B
+    // (where to change it later - in the bar, so the dialog itself stays clear)
+    items.push(text("mx_wel_later", "Change it later: Settings > Interface  -  Online Services: Settings > Plugins > MXB-UI > Online", P.x + 30, P.y + P.h - 35, P.w - 300, LIGHT, 0.018));
     items.push(barButton("id_start", "Let's ride", P.x + P.w - 10 - 200, P.y + P.h - 40, 200, 1));
     return { h: HANDLE, name: NAME, visible: 1, modal: 1, blocked: 0, own: true, chassis: true, items: items, onAct: onAct };
   }

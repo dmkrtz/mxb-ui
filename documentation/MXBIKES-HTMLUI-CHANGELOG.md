@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.46 - 2026-12-12
+- Welcome dialog tidied up: the three preview views are tabs on top of the picture, the choices sit closer together, and where to change things later is one line in the bottom bar (Online Services: Settings > Plugins > MXB-UI > Online).
+
 ### 1.0.45 - 2026-12-12
 - The tabs Interface and Plugins follow the game's language (German: Oberfläche); German texts with proper umlauts.
 
