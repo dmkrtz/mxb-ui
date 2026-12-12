@@ -1002,6 +1002,19 @@ Known: plugging a controller in or out while a menu is shown costs one frame of 
 
 ## 15. Updates and hot reload
 
+**Other plugins' updates (since 1.0.48).** A plugin that exports `MXBUI_UpdateInfo` (a JSON text - macro
+`MXBUI_UPDATE_INFO` in `mxbui_plugin_api.h`, where the format is described) is updated through MXB-UI: at every check
+`update.h` scans the loaded modules for the export (so it survives MXB-UI's own reload; one entry per id, the highest
+version), fetches the plugin's description for the player's channel, checks its signature (the plugin's `key`, or MXB-UI's
+key when it has none) and puts every newer version into the update message (`"plugins": [{id, name, current, version,
+notes, status}]`). The page shows MXB-UI's and the plugins' offers in one window with a tick each (`menus-dialog.js`
+`prompt`); "Install selected" sends `update\tinstall\t<ids>` (`mxb-ui` = MXB-UI itself). The plugins are installed first:
+download, SHA-256, unpacked to `versions\.plugin-<id>\`, and only the top-level entries named in `files` are copied into the
+game's plugins folder (no `mxb_htmlui*`, no junctions; a loaded file is moved to `<name>.old` - restart notice). Then the
+plugin's optional export `MXBUI_UpdateApplied(version)` is called (MXB TrackTalk: takes its new core at once). Later / Skip
+remember the whole offer ("mxb-ui:1.0.48,tracktalk:1.0.15"). MXB TrackTalk and MXB Runtime Fixes no longer ride along in
+MXB-UI's package: `tracktalk-update(-preview).json` and `fixes-update(-preview).json` in the `updates` release.
+
 The plugin has two parts:
 
 | File | Role |

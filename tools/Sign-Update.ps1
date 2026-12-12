@@ -12,8 +12,8 @@
   .\tools\Sign-Update.ps1 -Zip <siteRoot>\download\mxb-ui-update-0.9.1.zip -Version 0.9.1 -Notes 'Faster start'
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Version, [string]$Notes = '', [int]$MinLoader = 1, [ValidateSet('update', 'update-preview', 'tracktalk-update', 'tracktalk-update-preview')][string]$Name = 'update',
-      [string]$Key = '', [string]$CoreEntry = 'mxbui_core.dll')   # (MXB TrackTalk's own package: -CoreEntry mxb_tracktalk_data/tracktalk_core.dll)
+param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Version, [string]$Notes = '', [int]$MinLoader = 1, [ValidateSet('update', 'update-preview', 'tracktalk-update', 'tracktalk-update-preview', 'fixes-update', 'fixes-update-preview')][string]$Name = 'update',
+      [string]$Key = '', [string]$CoreEntry = 'mxbui_core.dll', [switch]$Restart)   # -Restart: this version needs the game restarted ("restart":true - MXB-UI says so before installing)   # (MXB TrackTalk's own package: -CoreEntry mxb_tracktalk_data/tracktalk_core.dll)
 Set-StrictMode -Version Latest
 if (-not $Key) { . (Join-Path $PSScriptRoot 'LocalSettings.ps1'); $sec = Get-LocalSetting secrets; if (-not $sec) { throw 'set the local setting secrets or pass -Key' }; $Key = Join-Path $sec 'mxbui-update-signing.key' }
 $ErrorActionPreference = 'Stop'
@@ -32,7 +32,7 @@ try {
 } finally { $z.Dispose() }
 function J([string]$s) { '"' + ($s -replace '\\', '\\' -replace '"', '\"' -replace "`r?`n", '\n') + '"' }
 $json = '{"version":' + (J $Version) + ',"file":' + (J $zipItem.Name) + ',"sha256":' + (J $sha) + ',"core_sha256":' + (J $coreSha) + ',"size":' + $zipItem.Length +
-        ',"min_loader":' + $MinLoader + ',"date":' + (J (Get-Date -Format 'yyyy-MM-dd')) + ',"notes":' + (J $Notes) + '}'
+        ',"min_loader":' + $MinLoader + ',"date":' + (J (Get-Date -Format 'yyyy-MM-dd')) + ',"notes":' + (J $Notes) + $(if ($Restart) { ',"restart":true' } else { '' }) + '}'
 $bytes = (New-Object Text.UTF8Encoding $false).GetBytes($json)
 
 $blob = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($Key), $null, [Security.Cryptography.DataProtectionScope]::CurrentUser)

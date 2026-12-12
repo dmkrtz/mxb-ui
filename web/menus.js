@@ -61,26 +61,35 @@
     else if (item === "mx_credits") { creditsOpen = true; request(); }   // "Credits & licenses": a window of its own
     else if (item === "mx_report") sendFn("report\topen");   // "Report a problem" (report.js; the plugin opens the window)
     else if (item === "mx_upd_check") sendFn("update\tcheck");
-    else if (item === "mx_upd_install") { sendFn("update\tinstall"); startInstalling(); }
+    else if (item === "mx_upd_install") { sendFn("update\tinstall"); startInstalling(window.MXBMenusDialog.offers(upd).some(function (x) { return x.id === "mxb-ui"; })); }   // (everything on offer)
     else if (item === "mx_upd_channel" && action === "pick") sendFn("update\tchannel\t" + (+value === 1 ? "preview" : "stable"));   // Stable / Preview
     else if (item === "mx_upd_mode" && action === "pick") sendFn("update\tmode\t" + (["off", "1", "30"][+value] || "30"));   // Off / 1 min / 30 min
     return true;
   }
   var promptSince = 0;
-  function promptAct(item) {
+  var updSel = {};   // the update window's ticks: id -> false = unticked (all ticked by default)
+  function offerKey(m) { return window.MXBMenusDialog.offers(m || upd).map(function (x) { return x.id + ":" + x.version; }).join(","); }
+  function promptAct(item, action, value) {
     // the first second after it appeared: no input (a press meant for the menu must not install or dismiss it)
     if (Date.now() - promptSince < 1000) return true;
-    if (item === "mx_upd_pinstall") { sendFn("update\tinstall"); startInstalling(); }
+    var ck = /^mx_upd_ck_(.+)$/.exec(item || "");
+    if (ck) { updSel[ck[1]] = !(updSel[ck[1]] !== false); request(); return true; }   // (a tick: toggled)
+    if (item === "mx_upd_pinstall") {
+      var ids = window.MXBMenusDialog.offers(upd).map(function (x) { return x.id; }).filter(function (id) { return updSel[id] !== false; });
+      if (!ids.length) return true;   // (nothing ticked: nothing to do)
+      sendFn("update\tinstall\t" + ids.join(",")); startInstalling(ids.indexOf("mxb-ui") >= 0);
+    }
     else if (item === "mx_upd_pskip") sendFn("update\tskip");
     else if (item === "mx_upd_plater") sendFn("update\tlater");
     else if (!/^mx_upd_p(later)$/.test(item)) return true;
-    promptOpen = false; promptDone[upd.version] = true; request();
+    promptOpen = false; promptDone[offerKey()] = true; request();
     return true;
   }
   // "Install now": a window over everything until MXB-UI has reloaded (the question closed at once and the menus could be used -
   // then the interface reloaded under the player's hands); a failed update says why
   var installing = null;   // null | {at, failed: "" | error}
-  function startInstalling() { installing = { at: Date.now(), failed: "" }; request(); }
+  // ui: MXB-UI itself is among them (it reloads at the end); only plugins: the window goes when they are done
+  function startInstalling(ui) { installing = { at: Date.now(), failed: "", ui: ui !== false }; request(); }
   function installDialogs() {
     if (!installing || EDITOR) return [];
     if (upd.state === "ready" && Date.now() - installing.at > 20000) { installing = null; return []; }   // (installed, but no reload came: the Menus page / a notice says the rest)
@@ -91,7 +100,8 @@
       return [f];
     }
     var d = window.MXBPopup.build({ name: "idd_mxbui_updating", handle: 0x7f00a00c, title: "Installing the update",
-      lines: ["MXB-UI " + (upd.version || "") + " is being downloaded and installed.", "MXB-UI restarts by itself in a moment - please wait.", "\u200b"],   // (an empty last line: the turning ring sits there)
+      lines: installing.ui ? ["MXB-UI " + (upd.version || "") + " is being downloaded and installed.", "MXB-UI restarts by itself in a moment - please wait.", "\u200b"]
+                           : ["The updates are being downloaded and installed - please wait.", "\u200b"],   // (an empty last line: the turning ring sits there)
       buttons: [{ name: "mx_upd_wait", text: upd.state === "downloading" && upd.progress > 0 ? "Downloading ... " + upd.progress + " %" : "Please wait ..." }] });
     d.items.forEach(function (it) { if (it.name === "mx_upd_wait") it.disabled = 1; });
     d.onAct = function () { return true; };   // (nothing to press - B / Esc do nothing either: an own dialog without Cancel)
@@ -99,12 +109,16 @@
   }
   function setUpdate(m) {
     upd = m;
+    var plugBusy = (m.plugins || []).some(function (p) { return p.status === "installing"; });
     if (installing && !installing.failed) {
+      var plugFail = (m.plugins || []).filter(function (p) { return /^failed/.test(p.status || ""); })[0];
       if (m.state === "error") installing.failed = m.error || "unknown error";
-      else if (!/^(available|downloading|installing|ready|checking)$/.test(m.state) && Date.now() - installing.at > 3000) installing = null;   // (nothing to install after all)
+      else if (!installing.ui && !plugBusy && Date.now() - installing.at > 2000) installing = plugFail ? { at: installing.at, failed: plugFail.name + ": " + plugFail.status.replace(/^failed: /, ""), ui: false } : null;   // (plugins only: done)
+      else if (installing.ui && !/^(available|downloading|installing|ready|checking)$/.test(m.state) && Date.now() - installing.at > 3000) installing = null;   // (nothing to install after all)
     }
-    if (m.prompt && !promptDone[m.version]) promptOpen = true;
-    if (promptOpen && !/^(available|downloading|installing)$/.test(m.state)) promptOpen = false;   // done or failed: the Menus page tells the rest
+    var anyOffer = window.MXBMenusDialog.offers(m).length > 0;
+    if (m.prompt && anyOffer && !promptDone[offerKey(m)]) promptOpen = true;
+    if (promptOpen && (!anyOffer || /^(downloading|installing|ready)$/.test(m.state) || plugBusy)) promptOpen = false;   // done or failed: the Interface page tells the rest
     request();
   }
   // the page's area from the theme's template (element "mx_menus_area"), like the Plugins page's "mx_items_area"
@@ -249,7 +263,7 @@
     if (promptOpen && st.page === "home/main_menu" && !EDITOR) {   // the update question: a pop-up in the main menu only
       promptShown = true;
       if (!wasShown) promptSince = Date.now();
-      var q = window.MXBMenusDialog.prompt(upd); q.onAct = promptAct; out.push(q);
+      var q = window.MXBMenusDialog.prompt(upd, updSel); q.onAct = promptAct; out.push(q);
     }
     if (creditsOpen && OPEN === "menus" && !EDITOR) {
       var c = window.MXBMenusDialog.credits();

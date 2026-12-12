@@ -71,16 +71,11 @@ if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
         New-Item -ItemType Directory -Force -Path $ustage | Out-Null
         try {
             Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui_data\mxbui_core.dll') -Destination $ustage
-    if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {   # MXB TrackTalk rides along: the updater copies plugins\ into the game's plugins folder (src\update.h)
-        New-Item -ItemType Directory -Force -Path (Join-Path $ustage 'plugins') | Out-Null
-        Copy-Item -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo') -Destination (Join-Path $ustage 'plugins')
-        Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui.dlo') -Destination (Join-Path $ustage 'plugins')   # (the loader: version 5 knows the new folder name mxb_htmlui_data)
-        Copy-Item -LiteralPath (Join-Path $dist 'mxb_tracktalk_data') -Destination (Join-Path $ustage 'plugins') -Recurse
-    }
-    if (Test-Path -LiteralPath (Join-Path $dist 'mxb_fixes.dlo')) {   # MXB Runtime Fixes rides along the same way (used from the next game start)
-        New-Item -ItemType Directory -Force -Path (Join-Path $ustage 'plugins') | Out-Null
-        Copy-Item -LiteralPath (Join-Path $dist 'mxb_fixes.dlo') -Destination (Join-Path $ustage 'plugins')
-    }
+    # (the loader comes along: the updater copies plugins\ into the game's plugins folder - src\update.h. MXB TrackTalk and
+    # MXB Runtime Fixes no longer ride along: they have packages of their own below, and MXB-UI's update window offers them
+    # separately - the player ticks what to install)
+    New-Item -ItemType Directory -Force -Path (Join-Path $ustage 'plugins') | Out-Null
+    Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui.dlo') -Destination (Join-Path $ustage 'plugins')
             Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui_data\web') -Destination $ustage -Recurse
             # third-party licences (MinHook BSD-2: the notice travels with the binary)
             if (Test-Path -LiteralPath (Join-Path $dist 'mxb_htmlui_data\licenses')) { Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui_data\licenses') -Destination $ustage -Recurse }
@@ -99,8 +94,8 @@ if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
             & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $uzip -Version $ver -Notes $Notes -MinLoader $minLoader -Name 'update-preview' | Select-Object -Last 1
             if ($Channel -eq 'stable') { & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $uzip -Version $ver -Notes $Notes -MinLoader $minLoader -Name 'update' | Select-Object -Last 1 }
             "Channel: $Channel"
-            # MXB TrackTalk alone (players without MXB-UI): its own package and descriptions - its core updates itself from them
-            # (voice\src\ttupdate.h); with MXB-UI installed MXB-UI updates it (the package above)
+            # MXB TrackTalk: its own package and descriptions - MXB-UI's update window offers it (its MXBUI_UpdateInfo), without
+            # MXB-UI it updates itself from them (voice\src\ttupdate.h)
             if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
                 $ttVer = [regex]::Match((Get-Content -Raw (Join-Path $root 'voice\src\tracktalk.cpp')), '#define PV_VERSION "([0-9.]+)"').Groups[1].Value
                 $tstage = Join-Path $env:TEMP ('tracktalk-update-' + [guid]::NewGuid().ToString('N'))
@@ -116,6 +111,22 @@ if (Test-Path -LiteralPath (Join-Path $dist 'mxb_tracktalk.dlo')) {
                     if ($Channel -eq 'stable') { & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $tzip -Version $ttVer -Notes $ttNotes -Name 'tracktalk-update' -CoreEntry 'mxb_tracktalk_data/tracktalk_core.dll' | Select-Object -Last 1 }
                     Get-Item -LiteralPath $tzip | Select-Object Name, Length
                 } finally { Remove-Item -LiteralPath $tstage -Recurse -Force -ErrorAction SilentlyContinue }
+            }
+            # MXB Runtime Fixes: the same way (fixes-update(-preview).json + its ZIP with mxb_fixes.dlo at the top)
+            if (Test-Path -LiteralPath (Join-Path $dist 'mxb_fixes.dlo')) {
+                $fxVer = [regex]::Match((Get-Content -Raw (Join-Path $root 'fixes\src\common.h')), '#define MXB_FIXES_VERSION "([0-9.]+)"').Groups[1].Value
+                $fstage = Join-Path $env:TEMP ('fixes-update-' + [guid]::NewGuid().ToString('N'))
+                New-Item -ItemType Directory -Force -Path $fstage | Out-Null
+                try {
+                    Copy-Item -LiteralPath (Join-Path $dist 'mxb_fixes.dlo') -Destination $fstage
+                    $fzip = Join-Path $Out "fixes-update-$fxVer.zip"
+                    if (Test-Path -LiteralPath $fzip) { Remove-Item -LiteralPath $fzip }
+                    [IO.Compression.ZipFile]::CreateFromDirectory($fstage, $fzip, 'Optimal', $false)
+                    $fxNotes = "MXB Runtime Fixes $fxVer - see its changelog"
+                    & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $fzip -Version $fxVer -Notes $fxNotes -Name 'fixes-update-preview' -CoreEntry 'mxb_fixes.dlo' | Select-Object -Last 1
+                    if ($Channel -eq 'stable') { & (Join-Path $root 'tools\Sign-Update.ps1') -Zip $fzip -Version $fxVer -Notes $fxNotes -Name 'fixes-update' -CoreEntry 'mxb_fixes.dlo' | Select-Object -Last 1 }
+                    Get-Item -LiteralPath $fzip | Select-Object Name, Length
+                } finally { Remove-Item -LiteralPath $fstage -Recurse -Force -ErrorAction SilentlyContinue }
             }
             Get-Item -LiteralPath $uzip | Select-Object Name, Length
         } finally { Remove-Item -LiteralPath $ustage -Recurse -Force -ErrorAction SilentlyContinue }

@@ -69,7 +69,13 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### Unreleased
+### 1.0.49 - 2026-12-12
+- The restart window after plugin updates in every language (also when several plugins were updated).
+
+### 1.0.48 - 2026-12-12
+- Restart or not, decided in one place: a plugin's update can say it needs a restart (shown before installing), a plugin can report after installing whether it took the update over while the game runs, and a replaced plugin file the game has loaded counts too. If any installed update needs it, ONE restart window ("Restart now" / "Later") names them all.
+- MXB TrackTalk 1.0.15 and MXB Runtime Fixes 1.0.4 announce themselves to the update window.
+- One update window for all plugins: MXB-UI checks MXB TrackTalk, MXB Runtime Fixes and any plugin that uses its new update interface (`MXBUI_UpdateInfo` in mxbui_plugin_api.h) together with itself, and lists every update with a tick - "Install selected", "Later", "Skip these versions". Settings > Interface > Updates shows plugin updates too. MXB TrackTalk and MXB Runtime Fixes no longer come inside MXB-UI's update: each has its own signed package, and you choose.
 - Better chat no longer searches the game's memory for Steam IDs: Steam names and avatars come for you (Steam tells your own ID) and for MXB-UI riders who show themselves through Online Services (each sends only his own). A test as a spectator on a full server found no other rider's ID there anyway.
 - Interface page: Credits & licenses and Report a problem at the bottom edge.
 - The game's own dialogs: a text longer than its box runs on like in the game instead of being cut (German "Abstimmungen deaktiviert", "Strecke zurücksetzen"); the values "On" / "Off" that the game writes in English in every language follow MXB-UI's language (German: An / Aus).

@@ -97,14 +97,15 @@
   function updates(u, X, y, W) {
     u = u || {};
     var busy = /^(checking|downloading|installing|ready)$/.test(u.state || ""), x = X + 10;
-    var avail = u.state === "available", showNotes = !!u.notes && /^(available|downloading|installing|installer)$/.test(u.state || "");
+    var offs = offers(u), avail = offs.length > 0 && !busy, showNotes = !!u.notes && /^(available|downloading|installing|installer)$/.test(u.state || "");
+    var plugOnly = avail && u.state !== "available";   // (only plugins have an update)
     var color = u.state === "error" && u.silent ? 0xFF505050 : (UPD_COLOR[u.state] || 0xFF505050);
     var bw = 240, cw = 220, mw = 260, gap = 20, rx = X + W - bw, cx = rx - gap - cw, mx = cx - gap - mw, sx = x + 230, sw = mx - gap - sx;
     var modes = ["Off", "1 min", "30 min"], mode = u.mode === "off" ? 0 : u.interval === 1 ? 1 : 2;
     return [
       heading("mx_upd_head", "Updates", X, y, W),
       Object.assign(text("mx_upd_installed", "MXB-UI " + (u.current || "?"), x, y + 38, 210), { fs: 0.02667 }),
-      Object.assign(text("mx_upd_status", updStatus(u), sx, y + 34, sw, color), { fs: 0.02444 }),
+      Object.assign(text("mx_upd_status", plugOnly ? tr("Update available:") + " " + offs.map(function (x) { return x.name + " " + x.version; }).join(", ") : updStatus(u), sx, y + 34, sw, plugOnly ? UPD_COLOR.available : color), { fs: 0.02444 }),
       Object.assign(text("mx_upd_checked", u.checked ? tr("Checked ") + u.checked : "", sx + 10, y + 58, sw - 10, 0xFF505050), { fs: 0.01778 }),
       Object.assign(text("mx_upd_notes", showNotes ? shortNotes(u.notes, Math.round(sw / 11.5)) : "", sx, y + 58, sw, 0xFF505050), { hidden: showNotes ? 0 : 1 }),
       // auto check | channel | check now - on the right; with an update: install it (over the check-now button)
@@ -112,7 +113,7 @@
       // Stable = only tested and confirmed releases (default), Preview = every release (update.h Channel)
       pull("mx_upd_channel", ["Channel: Stable", "Channel: Preview"], u.channel === "preview" ? 1 : 0, cx, y + 40, cw, { disabled: busy ? 1 : 0 }),
       Object.assign(button("mx_upd_check", "Check now", rx, y + 35, bw), { align: 2, disabled: busy ? 1 : 0, hidden: avail ? 1 : 0 }),
-      Object.assign(button("mx_upd_install", "Install " + (u.version || "") + " now", rx, y + 35, bw), { align: 2, hidden: avail ? 0 : 1 })
+      Object.assign(button("mx_upd_install", offs.length > 1 ? tr("Install all") : tr("Install") + " " + (offs[0] ? offs[0].version : ""), rx, y + 35, bw), { align: 2, hidden: avail ? 0 : 1 })
     ];
   }
   // Interface: the language of MXB-UI's own texts (i18n.js), where its sounds play, reload / classic interface
@@ -172,12 +173,29 @@
   }
   // the question at start: a box over the menu, like the game's message boxes
   var PROMPT = "idd_mxbui_update", PROMPT_HANDLE = 0x7f00a004;   // own handle (0x7f00a003 = floating window)
-  function prompt(u) {   // a popup like the game's (popup.js): same look as "Exit?" / errors in every theme
-    return root.MXBPopup.build({ name: PROMPT, handle: PROMPT_HANDLE, title: "Update available",
-      lines: ["MXB-UI " + (u.version || "") + " is available (installed: " + (u.current || "?") + ")", "Installed and loaded without restarting the game"],
+  // everything on offer: MXB-UI itself and the plugins that use MXB-UI's update interface (update.h "other plugins' updates")
+  function offers(u) {
+    var o = [];
+    if (u.state === "available" && u.version) o.push({ id: "mxb-ui", name: "MXB-UI", version: u.version, current: u.current, notes: u.notes });
+    (u.plugins || []).forEach(function (p) { if (p.version) o.push({ id: p.id, name: p.name, version: p.version, current: p.current, notes: p.notes, restart: !!p.restart }); });
+    return o;
+  }
+  // the question: one window for all updates, a tick per plugin (sel: id -> false when the player unticked it)
+  function prompt(u, sel) {   // a popup like the game's (popup.js): same look as "Exit?" / errors in every theme
+    var o = offers(u), one = o.length === 1, ui = o.some(function (x) { return x.id === "mxb-ui"; });
+    var notes = [];
+    o.forEach(function (x) { var l = noteList(x.notes); if (l.length) notes.push((one ? "" : x.name + " " + x.version + ":\n") + l.map(function (n) { return "- " + n; }).join("\n")); });
+    var lines = one ? [tr(o[0].name) + " " + o[0].version + " " + tr("is available") + " (" + tr("installed:") + " " + (o[0].current || "?") + ")"]
+                    : [tr("Choose what to update:")];
+    var rs = o.filter(function (x) { return x.restart; });
+    lines.push(rs.length ? tr("The game must be restarted for:") + " " + rs.map(function (x) { return x.name; }).join(", ")
+                         : ui ? tr("MXB-UI is installed and reloaded without restarting the game") : tr("A plugin the game has loaded is used from the next game start"));
+    return root.MXBPopup.build({ name: PROMPT, handle: PROMPT_HANDLE, title: one ? "Update available" : "Updates available",
+      lines: lines,
+      checks: one ? null : { cols: 1, items: o.map(function (x) { return { name: "mx_upd_ck_" + x.id, text: x.name + " " + x.version + "  (" + tr("installed:") + " " + (x.current || "?") + ")" + (x.restart ? "  - " + tr("restart needed") : ""), checked: !(sel && sel[x.id] === false) }; }) },
       // the changelog: a box of its own with one point per line, so it reads as what is new
-      memo: noteList(u.notes).length ? { name: "mx_upd_pnotes", text: "What's new:\n" + noteList(u.notes).map(function (l) { return "- " + l; }).join("\n"), rows: Math.min(8, noteList(u.notes).length + 2) } : null,
-      buttons: [{ name: "mx_upd_pinstall", text: "Install now" }, { name: "mx_upd_plater", text: "Later" }, { name: "mx_upd_pskip", text: "Skip version" }] });
+      memo: notes.length ? { name: "mx_upd_pnotes", text: tr("What's new:") + "\n" + notes.join("\n\n"), rows: Math.min(10, notes.join("\n").split("\n").length + 2) } : null,
+      buttons: [{ name: "mx_upd_pinstall", text: one ? "Install now" : "Install selected" }, { name: "mx_upd_plater", text: "Later" }, { name: "mx_upd_pskip", text: one ? "Skip version" : "Skip these versions" }] });
   }
   function build(o) {
     o = Object.assign({ themes: ["original"], current: "original", desc: {}, info: null, sel: 0 }, o || {});
@@ -201,6 +219,6 @@
       ])
     };
   }
-  root.MXBMenusDialog = { NAME: NAME, HANDLE: HANDLE, AREA: AREA, build: build, prompt: prompt, PROMPT: PROMPT, credits: creditsPopup, CREDITS: CREDITS_POPUP };
+  root.MXBMenusDialog = { NAME: NAME, HANDLE: HANDLE, AREA: AREA, build: build, prompt: prompt, offers: offers, PROMPT: PROMPT, credits: creditsPopup, CREDITS: CREDITS_POPUP };
   if (typeof module !== "undefined") module.exports = root.MXBMenusDialog;   // node: editor build (tools/own_dialogs.js)
 })(typeof window !== "undefined" ? window : globalThis);
