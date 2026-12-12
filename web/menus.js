@@ -153,10 +153,10 @@
 
   // ================================================================== the pages
   var PAGES = [
-    { key: "menus", tab: "Interface", item: "mx_menus_tab", name: window.MXBMenusDialog.NAME, dialog: menusDialog,
+    { key: "menus", tab: "Interface", tabId: "htmlui.tab_interface", item: "mx_menus_tab", name: window.MXBMenusDialog.NAME, dialog: menusDialog,
       open: function () { loadThemes(); if (!EDITOR && window.chrome && window.chrome.webview) sendFn("update	open"); if (!EDITOR && window.chrome && window.chrome.webview) { sendFn("themes"); setTimeout(themesPoll, 0); } },   // themes copied in while the game runs show up at once   // checks again if the last check is old
       close: function () {} },
-    { key: "plugins", tab: "Plugins", item: "mx_plugins_tab", name: window.MXBPlugins.NAME, dialog: function () { return window.MXBPlugins.dialog(); },
+    { key: "plugins", tab: "Plugins", tabId: "htmlui.tab_plugins", item: "mx_plugins_tab", name: window.MXBPlugins.NAME, dialog: function () { return window.MXBPlugins.dialog(); },
       open: function () { window.MXBPlugins.onOpen(); }, close: function () { window.MXBPlugins.onClose(); } }
   ];
   var byKey = function (k) { return PAGES.filter(function (p) { return p.key === k; })[0]; };
@@ -193,7 +193,9 @@
     PAGES.forEach(function (p, i) {
       var it = opts.items.filter(function (q) { return q.name === p.item; })[0];
       if (!it) { it = {}; opts.items.push(it); }
-      Object.assign(it, last, { name: p.item, text: p.tab, textid: "", hidden: 0, disabled: 0, active: shownKey === p.key ? 1 : 0,
+      // (the tab's text in the game's language: web/lang)
+      Object.assign(it, last, { name: p.item, text: window.MXB && window.MXB.t ? window.MXB.t(p.tabId, p.tab) : p.tab, textid: "",
+        hidden: 0, disabled: 0, active: shownKey === p.key ? 1 : 0,
         rect: [x0 + i * w, x0 + (i + 1) * w, last.rect[2], last.rect[2] + h], own: 1 });
     });
   }
