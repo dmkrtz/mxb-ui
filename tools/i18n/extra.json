@@ -3,5 +3,14 @@
  "active": "",
  "Game plugins are loaded only when MX Bikes starts - restart the game to use it.": "",
  "{0} was updated.": "",
- "{0} were updated.": ""
+ "{0} were updated.": "",
+ "installed:": "",
+ "{0} - see its changelog": "",
+ "{0} - see the MXB-UI changelog": "",
+ "never": "",
+ "{0} deg": "",
+ "{0} (default)": "",
+ "Version {0}  -  by {1}": "",
+ "Xbox button: cancel \"assign a control\"": "",
+ "PS button: cancel \"assign a control\"": ""
 }

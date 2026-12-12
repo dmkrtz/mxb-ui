@@ -148,7 +148,7 @@
       .concat(row("mx_pad_icons", "Button icons", iconNames, Math.max(0, icons.indexOf(k.iconMode || "auto")), x, y + 110, w))
       .concat([
         Object.assign(text("mx_osk_note", wd("a") + "  " + tr("Open keyboard") + "     " + wd("y") + "  " + tr("Search") + "     " + wd("view") + "  " + tr("Layout"), x, y + 155, w, 0xFF505050), { align: 2,
-          tooltip: "Settings > Input: stick, triggers and " + wd("lb") + "/" + wd("rb") + " only test the controls. " + (/^ps/.test(k.icons || "") ? "PS" : "Xbox") + " button: cancel \"assign a control\"" })
+          tooltip: tr("Settings > Input: stick, triggers and ") + wd("lb") + "/" + wd("rb") + tr(" only test the controls. ") + tr((/^ps/.test(k.icons || "") ? "PS" : "Xbox") + " button: cancel \"assign a control\"") })
       ]);
   }
   // credits: third-party content that the whole plugin uses (credit the authors properly) - in a window of their own
@@ -184,7 +184,8 @@
   function prompt(u, sel) {   // a popup like the game's (popup.js): same look as "Exit?" / errors in every theme
     var o = offers(u), one = o.length === 1, ui = o.some(function (x) { return x.id === "mxb-ui"; });
     var notes = [];
-    o.forEach(function (x) { var l = noteList(x.notes); if (l.length) notes.push((one ? "" : x.name + " " + x.version + ":\n") + l.map(function (n) { return "- " + n; }).join("\n")); });
+    // (each line in the interface language where it is a known text - e.g. the plugins' "<name> - see its changelog")
+    o.forEach(function (x) { var l = noteList(x.notes); if (l.length) notes.push((one ? "" : x.name + " " + x.version + ":\n") + l.map(function (n) { return "- " + tr(n); }).join("\n")); });
     var lines = one ? [tr(o[0].name) + " " + o[0].version + " " + tr("is available") + " (" + tr("installed:") + " " + (o[0].current || "?") + ")"]
                     : [tr("Choose what to update:")];
     var rs = o.filter(function (x) { return x.restart; });
@@ -194,7 +195,9 @@
       lines: lines,
       checks: one ? null : { cols: 1, items: o.map(function (x) { return { name: "mx_upd_ck_" + x.id, text: x.name + " " + x.version + "  (" + tr("installed:") + " " + (x.current || "?") + ")" + (x.restart ? "  - " + tr("restart needed") : ""), checked: !(sel && sel[x.id] === false) }; }) },
       // the changelog: a box of its own with one point per line, so it reads as what is new
-      memo: notes.length ? { name: "mx_upd_pnotes", text: tr("What's new:") + "\n" + notes.join("\n\n"), rows: Math.min(10, notes.join("\n").split("\n").length + 2) } : null,
+      // the window grows with what is new (at least 4 lines, at most 16 - then the box scrolls), never smaller than 300 px
+      memo: notes.length ? { name: "mx_upd_pnotes", text: tr("What's new:") + "\n" + notes.join("\n\n"), rows: Math.max(4, Math.min(16, notes.join("\n").split("\n").length + 2)) } : null,
+      minHeight: 300,
       buttons: [{ name: "mx_upd_pinstall", text: one ? "Install now" : "Install selected" }, { name: "mx_upd_plater", text: "Later" }, { name: "mx_upd_pskip", text: one ? "Skip version" : "Skip these versions" }] });
   }
   function build(o) {

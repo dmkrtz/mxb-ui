@@ -552,6 +552,17 @@ static bool DialogsSupported() {
 // open chat (an input field) and chat/message lines that have text. A dialog with only pictures (the reset hint) stays
 // with the game, so the HTML layer is off and frozen while riding.
 static bool RidePage(const std::string& p) { return p.rfind("mtrack", 0) == 0; }
+// A new installation: Online Services send nothing until the player has chosen in the welcome dialog (agreed, anonymous or off) -
+// the player's settings.ini says welcome=1 until then (read again every 2 s: any thread)
+static bool OnlineConsentPending() {
+    static std::atomic<ULONGLONG> at{0}; static std::atomic<bool> pending{true};
+    const ULONGLONG now = GetTickCount64();
+    if (now - at.load() > 2000) {
+        at = now;
+        pending = !g_userIni.empty() && GetPrivateProfileIntW(L"htmlui", L"welcome", 0, g_userIni.c_str()) == 1;
+    }
+    return pending.load();
+}
 #include "online.h"   // module "Online Services" (presence heartbeat to servers.mxb-mods.com)
 #include "serverlist.h"   // module "Online Services": the game's server list to servers.mxb-mods.com
 #include "pluginhud.h"    // other plugins' live status cards over the game (MXB TrackTalk), drawn in the theme

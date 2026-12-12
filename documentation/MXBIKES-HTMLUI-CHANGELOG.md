@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.50 - 2026-12-12
+- Welcome dialog, rearranged: left Online Services - what they are for, how you show up (public / anonymous / off) and a box you tick to agree ("Let's ride" stays locked until you agree or choose Off, and a new installation sends nothing before), then the update channel and what you get; right your interface - preview, theme, background and now the language.
+- Update window: grows with what is new (with a minimum size), every text in your language, also in the dark themes.
+- Translations: tooltips and values of the settings pages ("76 deg (default)", "1 degree per click ..."), labels with a colon, the thank-you line.
+
 ### 1.0.49 - 2026-12-12
 - The restart window after plugin updates in every language (also when several plugins were updated).
 
