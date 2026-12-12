@@ -278,7 +278,7 @@ static void VoiceCounts() {   // game thread, from Frame
 }
 // once per UI frame (game thread)
 static void Frame() {
-    const bool on = modhost::onlineListOn();
+    const bool on = modhost::onlineListOn() && !OnlineConsentPending();   // (a new installation: nothing before the welcome dialog's choice)
     static bool was = false;
     if (on != was) { was = on; if (on) Hook(); s_capture = on; }
     std::string st; { std::lock_guard<std::mutex> g(s_qMx); st = s_status; }

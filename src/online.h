@@ -244,7 +244,7 @@ static std::string Body(std::string& sig, std::string& guidOut) {
 }
 // once per UI frame (game thread)
 static void Frame() {
-    const bool on = modhost::onlineOn();
+    const bool on = modhost::onlineOn() && !OnlineConsentPending();   // (a new installation: nothing before the welcome dialog's choice)
     if (modhost::onlineTakeDelete()) {
         betterchat::DiagOwnId(true);
         const std::string guid = !s_sentGuid.empty() ? s_sentGuid : (betterchat::g_ownSid ? GuidOf(betterchat::g_ownSid) : "");

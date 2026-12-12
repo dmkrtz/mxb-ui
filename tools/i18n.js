@@ -66,7 +66,7 @@ function joinAdjacent(src, lits) {
 
 // ---------------------------------------------------------------- is it a text a player reads?
 const BAD = [/^[a-z0-9_.\-]+$/, /^[A-Z0-9_]+$/, /\t/, /^[{[<#./\\]/, /:\/\//, /\.(js|json|png|tga|svg|css|html?|ini|dll|dlo|exe|jpg|wav|mp3|txt|log|fnt|otf|str|pkz)\b/i,
-  /^[a-z]+[A-Z]\w*$/, /^\w+\(/, /[;{}]$/, /^(GET|POST|PUT|DELETE|HEAD)$/, /^#[0-9a-f]{3,8}$/i, /^\d/, /^%/, /^[a-z]+:[a-z]/, /\bpx\b/, /^-?\d+(\.\d+)?$/,
+  /^[a-z]+[A-Z]\w*$/, /^\w+\(/, /[;{}]$/, /^(GET|POST|PUT|DELETE|HEAD)$/, /^#[0-9a-f]{3,8}$/i, /^\d[\d\s.,:%x+\-]*$/, /^\d+[a-z]+$/i, /^%/, /^[a-z]+:[a-z]/, /\bpx\b/, /^-?\d+(\.\d+)?$/,
   /^(true|false|null|undefined|auto|none|hidden|block|flex|inline|absolute|relative|fixed|center|left|right|top|bottom|bold|normal|pointer)$/i,
   /^(click|select|pick|dbl|inc|dec|change|keydown|keyup|mousedown|mouseup|wheel|input|focus|blur|load|error|message|resize)$/i];
 function isText(s) {
@@ -82,7 +82,7 @@ function isText(s) {
   if (/[=&]\w+=/.test(t) || /\$\{/.test(t)) return false;
   return /\s/.test(t) || /^[A-Z][a-z]/.test(t) || /^[A-Z]{2,}[a-z]/.test(t);
 }
-const SKIP_LINE = /\b(Log|logf|LogLine|console\.(log|warn|error)|throw|Error\(|OutputDebugString|fprintf|snprintf\(b|printf|swprintf|logLine|dbg|debug\()|log\(\s*["']|\bLog\(|status\(\s*"log/;
+const SKIP_LINE = /\b(Log|logf|LogLine|console\.(log|warn|error)|throw|Error\(|OutputDebugString|fprintf|logLine|dbg|debug\()|log\(\s*["']|\bLog\(|status\(\s*"log/;
 
 // ---------------------------------------------------------------- templates: "a" + x + "b" -> "a{0}b"
 function templatesOf(src, lits) {

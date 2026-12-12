@@ -134,7 +134,9 @@
     if (out === undefined) {
       out = text;
       var lead = /^\s*/.exec(text)[0], trail = /\s*$/.exec(text)[0], core = text.trim();
+      var colon = /^(.*?)\s*:$/.exec(core);   // ("Rotate:" - a label the page puts a colon after: the text is "Rotate")
       if (core !== text && pack[core] !== undefined) out = lead + pack[core] + trail;
+      else if (colon && pack[colon[1]] !== undefined) out = lead + pack[colon[1]] + ":" + trail;
       else for (var i = 0; i < templates.length; i++) {
         var m = templates[i].re.exec(text);
         if (!m) continue;
@@ -154,7 +156,7 @@
     // (no "done" mark: a dialog may keep an item and change its English text - a translated text is not a key, so a second
     // pass leaves it as it is)
     if (!it) return;
-    if (it.type !== T_EDIT && it.type !== T_LIST && typeof it.text === "string") it.text = tr(it.text);
+    if (it.type !== T_EDIT && it.type !== T_LIST && !it.noTranslate && typeof it.text === "string") it.text = tr(it.text);   // (noTranslate: names, or a text translated already)
     if (typeof it.tooltip === "string") it.tooltip = tr(it.tooltip);
     if (typeof it.label === "string") it.label = tr(it.label);
     if (it.entries && it.type !== T_LIST && !it.noTranslate) it.entries = it.entries.map(function (e) { return typeof e === "string" ? tr(e) : e; });
