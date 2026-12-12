@@ -5,8 +5,8 @@ The entire interface is HTML and CSS. A **theme is a folder**:
 ```
 themes/<name>/
   theme.css          Look: colors, radii, fonts, spacing (required - folders without it are not listed)
-  theme.json         optional: "extends" (base theme) and the details shown in Settings > Menus
-  preview.png        optional: 16:9 picture shown in Settings > Menus
+  theme.json         optional: "extends" (base theme) and the details shown in Settings > Interface
+  preview.png        optional: 16:9 picture shown in Settings > Interface
   ui.html            global parts from ui.ui: mouse pointer, tooltip, guide box (optional - if missing, "original" is used)
   dialogs/*.html     Layout: one file per game dialog (optional - missing ones come from "original")
 ```
@@ -62,12 +62,12 @@ or tick **only this element** to change just this one.
    This makes everything look like the original to begin with.
    If the theme should build on MXB-UI's improvements: `@import url("../original-mxbui/theme.css");` and a file
    `theme.json` containing `{ "extends": "original-mxbui" }` – then missing dialogs and `ui.html` are looked up there first, then in `original`.
-`theme.json` also describes the theme for the game's Settings > Menus: `"description"`, `"author"`, `"version"`, `"game"`
+`theme.json` also describes the theme for the game's Settings > Interface: `"description"`, `"author"`, `"version"`, `"game"`
 (the game version it was made for). A `preview.png` in the theme folder (16:9, e.g. 640 x 360 - a picture of the main
 menu with your theme) is shown there next to these details. The UI editor writes both (tab "Theme CSS" > Theme info).
 2. Change the look: in `theme.css`, override only what should be different (see below).
    Change the layout: copy the dialog's file from `original/dialogs/` to `my-theme/dialogs/` and edit it.
-3. In the game: Settings > Menus, pick `my-theme`, Apply (or double-click) - the interface reloads at once; while
+3. In the game: Settings > Interface, pick `my-theme`, Apply (or double-click) - the interface reloads at once; while
    working on it, "Reload interface" there loads your changes. The choice is saved in `<game save path>\mxb-ui\settings.ini`
    and overrides `theme=` in `plugins\mxb_htmlui_data\htmlui.ini` (that is only the installation's default).
    Without the game: open `index.html?theme=my-theme` in the browser. `test\Render-Preview.ps1` shows a recorded page.
@@ -126,7 +126,7 @@ A dialog file looks like this:
 Everything on this page can also be done visually: **https://dmkrtz.github.io/mxb-ui/editor/** - pick a recorded game
 page, move/resize elements, edit every attribute, change theme variables, replace/remove game graphics and fonts, add
 your own images, fonts, action buttons and live values, and export the theme as a ZIP (unpack into
-`plugins\mxb_htmlui_data\web\themes\`, then choose it in Settings > Menus). The original game graphics and fonts are included in the editor.
+`plugins\mxb_htmlui_data\web\themes\`, then choose it in Settings > Interface). The original game graphics and fonts are included in the editor.
 
 **Context dialogs:** only the dialog a page is named after is editable; dialogs below/around it (e.g. the pit page under`idd_chatswitch`) are dimmed and locked. The small "edit" link next to such a dialog in the element list opens it for editing (for this page).
 
@@ -222,7 +222,7 @@ move/resize the area, the page is arranged inside it (Plugins: plugin and profil
 plugin's rows right, footer buttons and status at the bottom). Older Plugins templates that place every element
 themselves (`mx_items_area`, `mx_footer` ...) still work.
 
-Previews: `preview.png` (16:9, the Menus page) and `preview-1.jpg` .. `preview-3.jpg` (main menu, settings, bike
+Previews: `preview.png` (16:9, the Interface page) and `preview-1.jpg` .. `preview-3.jpg` (main menu, settings, bike
 selection - the welcome dialog of a new installation). For the shipped themes `tools\Make-ThemePreviews.ps1` renders them
 from the real interface; an own theme can bring its own pictures with these names.
 
@@ -233,7 +233,7 @@ The plugin settings window (`idd_mxbui_window`: F8, the Scene button, the pause 
 
 `idd_mxbui_nowplaying` is the "Now playing" note of the music module (bottom right, at every new song, about 7 s, longer while the mouse is on it): `mxn_title` (heading with the source), `mxn_cover` (album picture: Spotify's, YouTube's video picture, an mp3's own picture or the folder's cover.jpg / folder.jpg), `mxn_track`, `mxn_artist`, `mxn_time`, the timeline `mxn_seek` (the replay page's slider, drag = jump; `mxn_bar` behind it) and the replay page's icon buttons `mxn_prev` (rwend), `mxn_toggle` (play), `mxn_next` (ffend), and `mxn_settings` (opens the F8 menu on MXB-UI's page Music) with the plugin's own icon `settings-gear` (not in the game's ui.pkz: `--sprite-settings-gear1/2/3` = normal / mouse over / pressed, 56 x 32 like the replay buttons; `base.css` has a default, a theme may replace it with a colour, gradient or image - `original-html` draws it as a mask like its other icons). Template: `dialogs/idd_mxbui_nowplaying.html` - move or restyle it like any other dialog.
 
-Besides the game's dialogs there are the plugin's own: `idd_mxbui_options` is the "Menus" page in the game's Settings:
+Besides the game's dialogs there are the plugin's own: `idd_mxbui_options` is the "Interface" page in the game's Settings:
 theme table and details (`mx_theme_*`), `mx_apply`, `mx_reload`, `mx_classic`, the Updates section (`mx_upd_head`,
 `mx_upd_installed`, `mx_upd_status`, `mx_upd_notes`, `mx_upd_check`, `mx_upd_mode`, `mx_upd_install` - all always in
 the template, hidden while not needed) and the Controller section (`mx_pad_head`, `mx_osk_on`, `mx_osk_layout`,
@@ -450,7 +450,7 @@ Every label uses `--text`. If not set, this is the color from the game (`--text1
 | `.w-edit` | `input`/`textarea`; history (chat) `.log` with `.log-lines .line` | `:focus` |
 | `.w-pull` | `.value`, `.arrow`; dropdown `.drop > .opt`; search hint `.pull-hint` (opened with the gamepad) | `.search`, `.searching`, `.off`, `.opt.sel` |
 | `.w-list` | Canvas + `.scrollbar` > `.up`, `.track` > `.knob`, `.down` | `.off`, `.scrollbar.inactive`, `.scrollbar.drag` |
-| `.w-text`, `.w-bitmap`, `.w-dark` | Text (`.has-back`), image/area (`.panel`, `.native`, `.w-image` = theme preview on the Menus page), darkening | |
+| `.w-text`, `.w-bitmap`, `.w-dark` | Text (`.has-back`), image/area (`.panel`, `.native`, `.w-image` = theme preview on the Interface page), darkening | |
 | `.w-monitor` | Input display: `.mon-lean`, `.mon-bar.throttle/.brake/.rearbrake/.clutch`, `.mon-pad` | |
 | `.w-bitmap.custom` | Drawn by the game (key displays, gearbox diagram, tire wear, replay telemetry): `svg.draw` with `.fill` (area), `.frame` (border) and `.line` (line), `.draw-text .txt` (label); color in each case `--fill` | `.active` (something is currently drawn) |
 

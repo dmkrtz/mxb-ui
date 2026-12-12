@@ -636,7 +636,7 @@ body.mx-cursor-hidden #cursor { display: none; }
 #mx-qchat .qc-text, #mx-players .pv-name, #mx-players .pv-bike, #mx-players .pv-dm-how, #mx-players .pv-sub, #mx-players .pv-title {
   padding: .25em .3em; margin: -.25em -.3em; }   /* (also the descenders of g / p / y below and the accents above) */
 
-/* Settings > Menus: A / B (Cross / Circle) of the icon set in use inside the "Button icons" button (menus.js) */
+/* Settings > Interface: A / B (Cross / Circle) of the icon set in use inside the "Button icons" button (menus.js) */
 .g-item[data-item="mx_pad_icons" i] .mx-btn-faces { position: absolute; right: calc(10 * var(--u)); top: 0; bottom: 0; display: flex; align-items: center; gap: calc(4 * var(--u)); pointer-events: none; }
 .g-item[data-item="mx_pad_icons" i] .mx-btn-faces img.pad-ic.pad-img { width: var(--prompt-size); height: var(--prompt-size); margin: 0; }
 

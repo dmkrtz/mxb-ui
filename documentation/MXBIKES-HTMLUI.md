@@ -21,13 +21,13 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   and `mxb-ui` in the game's profile folder, `Documents\PiBoSo\MX Bikes\mxb-ui`, for your settings, music and downloads).
   MXB TrackTalk (`mxb_tracktalk.dlo`, `mxb_tracktalk_data`) and MXB Runtime Fixes (`mxb_fixes.dlo`, `mxb_fixes`) come
   with MXB-UI and are removed the same way.
-  The download is always the newest release (Preview); the game then follows the channel chosen in Settings > Menus.
+  The download is always the newest release (Preview); the game then follows the channel chosen in Settings > Interface.
 * First start after installing: a welcome dialog in the main menu explains MXB-UI and offers the first choices (theme,
   menu background, update channel); "Let's ride" closes it for good (player's settings.ini `welcome=0`).
 * Development: `Tools\mxb-ui\Deploy.ps1` (`-Check`, `-Uninstall`) installs the build into all installations found (standalone `C:\Program Files\MX Bikes`, Steam folder from the registry; to override: `Tools\mxb-ui\deploy.json` with `{"gameDirs": ["..."]}`). Close the game first.
 * In the game: the main menu appears as HTML. **F9** switches to the original UI and back (key set in `htmlui.ini`).
-  Settings > Menus > "Classic interface" does the same.
-* **Settings > Menus** (extra tab after the game's tabs): the plugin's own settings page, works with mouse, keyboard and gamepad:
+  Settings > Interface > "Classic interface" does the same.
+* **Settings > Interface** (extra tab after the game's tabs): the plugin's own settings page, works with mouse, keyboard and gamepad:
   * **Theme:** table of all installed themes (folders with a `theme.css`, also ones added later) with a 16:9 preview and
     the theme's details (description, author, version, game version it was made for). Apply / double-click: saved for
     your Windows user in `<game save path>\mxb-ui\settings.ini` (normally `Documents\PiBoSo\MX Bikes\mxb-ui\settings.ini`),
@@ -50,7 +50,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   D-pad/stick move, A type, B cancel, X delete, Y space, LB/RB cursor, LT Shift (twice = caps lock), RT symbols,
   View/Share switch the layout, Start done. A dropdown opened with the gamepad shows its list first (D-pad, LT/RT = 10
   entries, A picks, hint "Y: search"); **Y** - or up past the first entry - searches it with the keyboard.
-  Settings > Menus > Controller: keyboard on/off, layout Auto (game language) / English / Deutsch. Mouse and a real keyboard keep working.
+  Settings > Interface > Controller: keyboard on/off, layout Auto (game language) / English / Deutsch. Mouse and a real keyboard keep working.
 * **PlayStation and other controllers**: besides Xbox/XInput pads the menu also understands DualShock 4, DualSense
   (cross = A, circle = B, square = X, triangle = Y, L1/R1, L2/R2, Share = View, Options = Start) and generic DirectInput
   pads (buttons in the usual order A B X Y LB RB View Start, D-pad, left stick; no LT/RT).
@@ -66,11 +66,11 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   "Auto check" on it also checks every 30 minutes (default) or every minute (to try it; the button cycles
   30 min / 1 min / Off) while you are in the menus (never on a track, in the pit box or on a server), when you come back
   to the main menu from a track or server (if the last check is older than 10 minutes, 1 with "1 min") and
-  when you open Settings > Menus (older than 5 minutes) - a version released while the game runs is found without a
+  when you open Settings > Interface (older than 5 minutes) - a version released while the game runs is found without a
   restart. Every version found is offered as a pop-up in the main menu, unless you chose "Later" (until the game is
   closed) or "Skip" (saved in `settings.ini`). The pop-up takes no input in its first second and puts the focus on
   "Later", so a key press meant for the menu never installs anything.
-  Settings > Menus > Updates shows the installed version, the status, "Check now", "Auto check: On/Off" and, while an
+  Settings > Interface > Updates shows the installed version, the status, "Check now", "Auto check: On/Off" and, while an
   update is offered, "Install <version> now". An update is downloaded, checked (signed by the author - anything
   else is refused), installed into `%LOCALAPPDATA%\MXBikesHtmlUI\versions\` and loaded at once, the game keeps running.
   Never while riding. An update that needs a newer loader is not installed in the game; the page then points to the full
@@ -133,7 +133,7 @@ C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\themes\    Themes: <name>\
 `plugins_key` (F8; floating plugin window while riding, `off` = none), `start_html` (1; 0 = classic UI at start),
 `pages` (pages for MXB-UI, `*` = all – for development only; without the line only `home/main_menu`),
 `devtools` (0; 1 = right-click "Inspect", F12), `perf` (0; timing measurements in the log), `url` (an old host `mxbui.local` is changed to `mxbui.example`),
-`theme` (installation default, folder `web\themes\<name>\`, empty = original; the choice in Settings > Menus overrides it),
+`theme` (installation default, folder `web\themes\<name>\`, empty = original; the choice in Settings > Interface overrides it),
 `update_url` (signed update description, default `https://github.com/dmkrtz/mxb-ui/releases/download/updates/update.json`, `off` = no update checks).
 
 Installed updates: `%LOCALAPPDATA%\MXBikesHtmlUI\versions\<x.y.z>\` (core + `web\`; the game graphics and your own themes

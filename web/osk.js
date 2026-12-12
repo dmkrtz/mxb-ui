@@ -4,7 +4,7 @@
  * MXBOsk.open({ input, title, onClose })  edits an <input>/<textarea> live (its own "input" events fire as with typing),
  *                                         Done = Enter on the field (commit), Cancel = Esc on the field (old text back)
  * MXBOsk.isOpen()   MXBOsk.input(name)    gamepad/keys while open (nav.js routes them here)
- * MXBOsk.enabled()  MXBOsk.layout()       settings (Settings > Menus): on/off, layout auto/en/de - kept in localStorage
+ * MXBOsk.enabled()  MXBOsk.layout()       settings (Settings > Interface): on/off, layout auto/en/de - kept in localStorage
  *
  * Gamepad: D-pad/stick move, A type, B cancel, X delete, Y space, LB/RB cursor, LT Shift, RT symbols,
  *          View/Share switch layout, Start Done. Mouse clicks and the real keyboard work as well.

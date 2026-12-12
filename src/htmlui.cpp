@@ -1079,7 +1079,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("theme\t", 0) == 0) SetTheme(U2W(s.substr(6)));
             else if (s.rfind("modal\t", 0) == 0) { g_ownModal = s.substr(6); if (g_ownModal.size() > 60) g_ownModal.resize(60); }   // one of our popups on top (update, notice, welcome ...) or none
             else if (s == "themes") { SyncThemes("theme list"); PostThemes(); }
-            else if (s == "themesfolder") {   // "Open theme folder" (Settings > Menus): where the player puts his themes - the installation's
+            else if (s == "themesfolder") {   // "Open theme folder" (Settings > Interface): where the player puts his themes - the installation's
                 const std::wstring dir = g_assetDir + L"web\\themes";
                 CreateDirectoryW(dir.c_str(), nullptr);
                 detached::Open(dir); Log("theme folder opened");

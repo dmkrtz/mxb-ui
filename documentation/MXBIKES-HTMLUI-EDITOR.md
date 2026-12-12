@@ -351,7 +351,7 @@ under Projects first. Without changes it simply switches.
 
 ### 5.2 Theme info
 
-Shown in the game under **Settings > Menus**:
+Shown in the game under **Settings > Interface**:
 
 | Field | Exported as |
 |---|---|
@@ -555,7 +555,7 @@ Test-mode changes.
 
 1. Unpack the ZIP into `<MX Bikes>\plugins\mxb_htmlui_data\web\themes\` so that you get
    `...\themes\<name>\theme.css`.
-2. In the game choose the theme under **Settings > Menus**
+2. In the game choose the theme under **Settings > Interface**
    (or set `theme=<name>` in `<MX Bikes>\plugins\mxb_htmlui_data\htmlui.ini`).
 
 To change it later: open the editor, **Import theme** (or Projects -> Open project file) with the ZIP.
@@ -568,7 +568,7 @@ Besides the recorded game dialogs the page list contains the plugin's own dialog
 
 | Page | Dialog | What it is |
 |---|---|---|
-| `Settings - idd_mxbui_options` | `idd_mxbui_options` | The **Menus** page in the game's Settings (themes, Interface, Updates, Controller, Credits). Generated: move / resize the panel and the area `mx_menus_area`, the page is laid out inside it. |
+| `Settings - idd_mxbui_options` | `idd_mxbui_options` | The **Interface** page in the game's Settings (themes, Interface, Updates, Controller, Credits). Generated: move / resize the panel and the area `mx_menus_area`, the page is laid out inside it. |
 | `Settings - idd_mxbui_plugins` | `idd_mxbui_plugins` | The **Plugins** page: settings of other plugins, shown with sample data. The rows are laid out inside the element `mx_items_area` - move/resize it to place them. |
 | `MXB-UI - idd_mxbui_window` | `idd_mxbui_window` | The plugin settings window (menus and riding; F8, Scene button, pause menu), **view only**: it is built from code and filled by the plugins, shown with sample data; it follows the standard dialog / popup look and the layout entry of Global styles. |
 
