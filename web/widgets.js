@@ -1603,6 +1603,7 @@
     // own dialogs that are modal but laid out by their own code (the welcome dialog): the navigation keeps the focus inside them and
     // B / Esc press their Cancel / Close like in the popups (nav.js candidates, padicons.js modal)
     D.root.classList.toggle("own-modal", !!(dlg.own && dlg.modal));
+    D.root.classList.toggle("own", !!dlg.own);   // (the game's dialogs: texts are not clipped, like in the game - base.css)
     if (D.root.parentNode !== container) container.appendChild(D.root);
     D.root.classList.toggle("mx-chassis", !!dlg.chassis || fixedModal);   // own dialogs with the modal chassis (plugin window, widgets)
     if (t.state === "ok" && !D.hosts) {
