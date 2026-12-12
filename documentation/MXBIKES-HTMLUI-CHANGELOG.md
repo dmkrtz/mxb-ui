@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.54 - 2026-12-12
+- MXB TrackTalk 1.0.16: updates only through MXB-UI's update window. Without MXB-UI it no longer downloads or installs anything by itself (its settings keep working: the TrackTalk card with I on the track); a new version then comes from GitHub or mxb-mods.com.
+
 ### 1.0.53 - 2026-12-12
 - Italic text no longer loses the corner of its first letter (the slant reaching out of its box: "Design:", "Sprache:" in the welcome dialog, and everywhere else a text starts at the edge of its box).
 - Game check boxes with a longer translation run on like in the game instead of being cut ("Schaltvorspannung").
