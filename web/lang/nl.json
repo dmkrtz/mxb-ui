@@ -860,7 +860,6 @@
  "active": "actief",
  "Author": "Auteur",
  "Auto check: {0}": "Automatische controle: {0}",
- "Auto: the game's language, else Windows'": "Auto: taal van het spel, anders Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Gebouwd met MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Knoppictogrammen",
  "Channel: Preview": "Kanaal: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Vink het vakje aan - of kies Uit - om door te gaan",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Wat wordt verzonden: Instellingen > Plugins > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Wie waar rijdt, live rondetijden en posities, Steam-avatars",
- "Your interface": "Jouw interface"
+ "Your interface": "Jouw interface",
+ "Auto: the language of the game (Profile > Language)": "Auto: de taal van het spel (Profiel > Taal)"
 }

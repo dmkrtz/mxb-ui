@@ -860,7 +860,6 @@
  "active": "aktiivne",
  "Author": "Autor",
  "Auto check: {0}": "Automaatkontroll: {0}",
- "Auto: the game's language, else Windows'": "Auto: mängu keel, muidu Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Ehitatud MinGW-w64-ga: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Nupuikoonid",
  "Channel: Preview": "Kanal: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Märgi ruut - või vali Väljas - jätkamiseks",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Mida saadetakse: Seaded > Pluginad > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kes kus sõidab, reaalajas ringiajad ja positsioonid, Steami avatarid",
- "Your interface": "Sinu liides"
+ "Your interface": "Sinu liides",
+ "Auto: the language of the game (Profile > Language)": "Auto: mängu keel (Profiil > Keel)"
 }

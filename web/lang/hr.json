@@ -860,7 +860,6 @@
  "active": "aktivno",
  "Author": "Autor",
  "Auto check: {0}": "Auto provjera: {0}",
- "Auto: the game's language, else Windows'": "Auto: jezik igre, inače Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Izgrađeno s MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Ikone gumba",
  "Channel: Preview": "Kanal: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Označi okvir - ili odaberi Isklj. - za nastavak",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Što se šalje: Postavke > Dodaci > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Tko vozi gdje, vremena krugova i pozicije uživo, Steam avatari",
- "Your interface": "Tvoje sučelje"
+ "Your interface": "Tvoje sučelje",
+ "Auto: the language of the game (Profile > Language)": "Auto: jezik igre (Profil > Jezik)"
 }

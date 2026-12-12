@@ -149,7 +149,7 @@
     var lsel = 0; langs.forEach(function (e, i) { if (e[0] === lc) lsel = i + 1; });
     items.push(text("mx_wel_lang_label", "Language:", Rx, fy + 60, lw));
     items.push(Object.assign(pull("mx_wel_lang", ["Auto - " + ((langs.filter(function (e) { return e[0] === lui; })[0] || ["en", "English"])[1])].concat(langs.map(function (e) { return e[1]; })), lsel, Rx + lw, fy + 60, pw - lw),
-      { noTranslate: 1, tooltip: "Auto: the game's language, else Windows'" }));
+      { noTranslate: 1, tooltip: "Auto: the language of the game (Profile > Language)" }));
     // bottom: the modals' button bar (like the game's exit question) - "Let's ride" at its right end, like "No" / "Cancel";
     // where to change it later in the bar, so the dialog itself stays clear
     items.push(base({ type: T.DARKBOX, name: "mx_wel_bar", color: 0x7F000000, rect: R(P.x + 10, P.y + P.h - 40, P.w - 20, 30) }));

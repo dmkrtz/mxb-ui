@@ -860,7 +860,6 @@
  "active": "aktīvs",
  "Author": "Autors",
  "Auto check: {0}": "Automātiskā pārbaude: {0}",
- "Auto: the game's language, else Windows'": "Auto: spēles valoda, citādi Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Būvēts ar MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Pogu ikonas",
  "Channel: Preview": "Kanāls: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Atzīmē rūtiņu - vai izvēlies Izslēgts - lai turpinātu",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Kas tiek sūtīts: Iestatījumi > Spraudņi > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kas kur brauc, tiešraides apļu laiki un pozīcijas, Steam avatari",
- "Your interface": "Tava saskarne"
+ "Your interface": "Tava saskarne",
+ "Auto: the language of the game (Profile > Language)": "Auto: spēles valoda (Profils > Valoda)"
 }

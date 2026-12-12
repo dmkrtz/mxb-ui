@@ -860,7 +860,6 @@
  "active": "attivo",
  "Author": "Autore",
  "Auto check: {0}": "Controllo auto: {0}",
- "Auto: the game's language, else Windows'": "Auto: lingua del gioco, altrimenti Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Compilato con MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Icone pulsanti",
  "Channel: Preview": "Canale: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Spunta la casella - o scegli Spento - per continuare",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Cosa viene inviato: Impostazioni > Plugin > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Chi corre dove, tempi sul giro e posizioni live, avatar Steam",
- "Your interface": "La tua interfaccia"
+ "Your interface": "La tua interfaccia",
+ "Auto: the language of the game (Profile > Language)": "Auto: la lingua del gioco (Profilo > Lingua)"
 }

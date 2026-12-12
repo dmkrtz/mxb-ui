@@ -124,7 +124,7 @@
     var lsel = 0; l.list.forEach(function (e, i) { if (e[0] === l.choice) lsel = i + 1; });
     var bw = Math.floor((w - 20) / 2);
     return [heading("mx_ui_head", "Interface", X, y, W)]
-      .concat(row("mx_lang", "MXB-UI language", langs, lsel, x, y + 40, w, { noTranslate: 1, tooltip: "Auto: the game's language, else Windows'" }))
+      .concat(row("mx_lang", "MXB-UI language", langs, lsel, x, y + 40, w, { noTranslate: 1, tooltip: "Auto: the language of the game (Profile > Language)" }))
       // MXB-UI's own menu sounds: played by the game (default) or by the page (fallback) - web/sound.js
       .concat(row("mx_snd_route", "Menu sounds", ["Through the game", "Through the browser"], o.soundRoute === "page" ? 1 : 0, x, y + 75, w,
                   { tooltip: o.soundRoute === "page" ? "Fallback: the interface plays them - may use another audio output" : "Like the game's own sounds - same audio output" }))

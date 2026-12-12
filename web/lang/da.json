@@ -860,7 +860,6 @@
  "active": "aktiv",
  "Author": "Forfatter",
  "Auto check: {0}": "Automatisk tjek: {0}",
- "Auto: the game's language, else Windows'": "Auto: spillets sprog, ellers Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "Bygget med MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Knapikoner",
  "Channel: Preview": "Kanal: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Sæt kryds - eller vælg Fra - for at fortsætte",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Hvad der sendes: Indstillinger > Plugins > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Hvem der kører hvor, live omgangstider og positioner, Steam-avatarer",
- "Your interface": "Din grænseflade"
+ "Your interface": "Din grænseflade",
+ "Auto: the language of the game (Profile > Language)": "Auto: spillets sprog (Profil > Sprog)"
 }

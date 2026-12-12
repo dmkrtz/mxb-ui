@@ -860,7 +860,6 @@
  "active": "etkin",
  "Author": "Yazar",
  "Auto check: {0}": "Otomatik kontrol: {0}",
- "Auto: the game's language, else Windows'": "Otomatik: oyun dili, yoksa Windows",
  "Built with MinGW-w64: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)": "MinGW-w64 ile derlendi: libgcc / libstdc++ (GCC Runtime Library Exception), winpthreads (MIT)",
  "Button icons": "Tuş simgeleri",
  "Channel: Preview": "Kanal: Preview",
@@ -941,5 +940,6 @@
  "Tick the box - or choose Off - to continue": "Devam etmek için kutuyu işaretle - veya Kapalı seç",
  "What is sent: Settings > Plugins > MXB-UI > Online": "Ne gönderilir: Ayarlar > Eklentiler > MXB-UI > Online",
  "Who rides where, live lap times and positions, Steam avatars": "Kim nerede sürüyor, canlı tur süreleri ve konumlar, Steam avatarları",
- "Your interface": "Arayüzün"
+ "Your interface": "Arayüzün",
+ "Auto: the language of the game (Profile > Language)": "Otomatik: oyunun dili (Profil > Dil)"
 }

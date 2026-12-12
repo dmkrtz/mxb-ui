@@ -192,9 +192,9 @@ Enabling more pages: add them to `pages` in `htmlui.ini` (for page names see the
   Fixes) come in 27 languages: English, German, Dutch, Danish, Swedish, Norwegian, French, Spanish, Italian, Portuguese,
   Romanian, Polish, Czech, Slovak, Slovenian, Croatian, Serbian, Russian, Ukrainian, Bulgarian, Greek, Turkish, Hungarian,
   Finnish, Estonian, Latvian and Lithuanian (`web\lang\<code>.json`). Which one: **Settings > Interface > MXB-UI
-  language** - **Auto** (default) takes the game's language file (by its name: `deutsch`, `German`, `de`, `de-DE`,
-  `francais` ...; a modded file with any other name by its words), and while the game is in English (its default) the
-  Windows display language; a language without a pack: English. Quick chat messages stay as they are (they go to the chat).
+  language** - **Auto** (default) takes the game's language (Profile > Language: the language file by its name - `deutsch`,
+  `German`, `de`, `de-DE`, `francais` ... - or a modded file with any other name by its words). The game in English = MXB-UI
+  in English; a language without a pack: English; only a file that cannot be recognised at all: the Windows language. Quick chat messages stay as they are (they go to the chat).
 * For developers: the English text is the key (`MXB.tr(text)`, templates with `{0}`); `tools\i18n.js` finds every own
   text (`scan`), lists what a language still needs (`todo <code>`) and checks the packs (`check`) - see
   `tools\i18n\TRANSLATING.md`. Game texts by ID: `<span data-str="settings"></span>`, `data-str-placeholder`,

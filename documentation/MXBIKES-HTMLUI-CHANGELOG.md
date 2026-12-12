@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.51 - 2026-12-12
+- Language "Auto" follows the game (Profile > Language): the game in English = MXB-UI in English, whatever language Windows has. A language without a translation: English. Only a language file that cannot be recognised at all falls back to the Windows language.
+
 ### 1.0.50 - 2026-12-12
 - Welcome dialog, rearranged: left Online Services - what they are for, how you show up (public / anonymous / off) and a box you tick to agree ("Let's ride" stays locked until you agree or choose Off, and a new installation sends nothing before), then the update channel and what you get; right your interface - preview, theme, background and now the language.
 - Update window: grows with what is new (with a minimum size), every text in your language, also in the dark themes.

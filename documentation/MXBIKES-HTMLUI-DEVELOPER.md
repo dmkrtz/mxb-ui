@@ -351,7 +351,8 @@ Arrives at startup and whenever the game switches language. Key = text ID in low
 `"sys": "de-DE"` (the Windows display language).
 
 MXB-UI's own texts: `MXB.tr("English text")` gives them in the interface language (`MXB.uiLang()`: the player's choice, else
-the game's language file by name or content, else Windows, else English); own dialogs (`own: true`, or items with `own`)
+the game's language file by name or content - English when the game is in English; Windows only for a file that cannot be
+recognised; else English); own dialogs (`own: true`, or items with `own`)
 are translated when drawn (`MXB.localizeDialog`, widgets.js), the own views that build HTML (TAB view, quick chat, keyboard,
 hints, badges, voice list) by a MutationObserver. Packs: `web/lang/<code>.json` (`{ "English": "translation" }`, keys with
 `{0}` are templates), `web/lang/index.json` = the packs offered. Texts without a translation are logged once each
