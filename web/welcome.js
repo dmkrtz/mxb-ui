@@ -3,9 +3,9 @@
  * after a possible update question) when the plugin has just written its htmlui.ini - a new installation.
  * Layout (two columns, in the game's style):
  *   title + thank you
- *   left  "Online Services": what they are for, how you show up (public / anonymous / off) and a box to tick - a conscious
- *         choice: "Let's ride" stays locked until it is ticked or Off is chosen, and nothing is sent before (the plugin:
- *         OnlineConsentPending); "Updates": the channel; "What you get": the features, icons with their names
+ *   left  "What you get": the features, icons with their names; "Online Services": what they are for, how you show up
+ *         (public / anonymous / off) and a box to tick - a conscious choice: "Let's ride" stays locked until it is ticked or
+ *         Off is chosen, and nothing is sent before (the plugin: OnlineConsentPending); "Updates": the channel
  *   right "Your interface": preview of the theme with three views (tabs; the theme's preview-1..3.jpg, made by
  *         tools/Make-ThemePreviews.ps1), theme (applied at once: the page reloads into it and the dialog comes back), menu
  *         background (locked with an own one installed: misc\bg), language of MXB-UI's texts (i18n.js)
@@ -91,7 +91,7 @@
   // only in the main menu, nothing of the game on top of it (exit question ...)
   function inMainMenu(gs) { return !!gs && (gs.dialogs || []).some(function (d) { return d.visible && !d.blocked && /^main_menu$/i.test(d.name); }); }
   function build() {
-    var P = { x: 180, y: 95, w: 1240, h: 710 }, L = P.x + 30, Rx = P.x + 640, CWl = 570, CWr = 570, lw = 190, lwl = 180;   // (label columns right / left)
+    var P = { x: 180, y: 95, w: 1240, h: 710 }, L = P.x + 30, Rx = P.x + 640, CWl = 570, CWr = 570, lw = 190, lwl = 165;   // (label columns right / left)
     var names = themes || [current], sel = Math.max(0, names.indexOf(current));
     var on = st ? Math.max(0, Math.min(2, st.online == null ? 2 : st.online)) : 2, agreed = !!(st && st.agreed), ready = agreed || on === 0;
     var items = [
@@ -103,25 +103,8 @@
     // the thank-you line: one or two lines, whatever the language makes of it
     wrap(tr("Thank you for installing MXB-UI ") + (st && st.version || "") + tr(" - the MX Bikes interface, rebuilt. A few quick choices and you are on track."), 104).slice(0, 2)
       .forEach(function (l, i) { items.push(Object.assign(text("mx_wel_sub" + (i || ""), l, L, P.y + 66 + i * 22, P.w - 60, GRAY, 0.02), { noTranslate: 1 })); });
-    // ---- left: Online Services (a conscious choice), Updates, what you get
+    // ---- left: what you get, Online Services (a conscious choice), Updates
     var y = P.y + 115;
-    items.push(heading("mx_wel_online_head", "Online Services", L, y, CWl));
-    // (translated first, then broken into lines - each line is no key of its own; at most 3 lines)
-    wrap(tr(ONLINE_WHY), 66).slice(0, 3).forEach(function (l, i) { items.push(Object.assign(text("mx_wel_why" + i, l, L, y + 30 + i * 20, CWl, GRAY, 0.018), { noTranslate: 1 })); });
-    items.push(text("mx_wel_online_label", "Show me as:", L, y + 100, lwl));
-    items.push(pull("mx_wel_online", ONLINE, 2 - on, L + lwl, y + 100, CWl - lwl));
-    // the box to tick: its sentence may take two lines in a language (the second line under the text, the box stays one)
-    var agreeLines = wrap(tr("I agree to send live data to MXB-UI's Online Services"), 56).slice(0, 2);
-    items.push(Object.assign(check("mx_wel_agree", agreeLines[0], agreed, L, y + 132, CWl), { hidden: on === 0 ? 1 : 0, noTranslate: 1 }));
-    if (agreeLines[1]) items.push(Object.assign(text("mx_wel_agree2", agreeLines[1], L + 30, y + 154, CWl - 30, 0xFF3C3C3C, 0.02), { hidden: on === 0 ? 1 : 0, noTranslate: 1 }));
-    var hy = y + (agreeLines[1] && on !== 0 ? 180 : 158);
-    items.push(Object.assign(text("mx_wel_agree_hint", ready ? (on === 0 ? "Off: nothing is sent - live rider lists and avatars stay empty" : "What is sent: Settings > Plugins > MXB-UI > Online")
-                                                             : "Tick the box - or choose Off - to continue", L, hy, CWl, ready ? GRAY : 0xFF1A50D0, 0.018)));
-    y += 205;
-    items.push(heading("mx_wel_upd_head", "Updates", L, y, CWl));
-    items.push(text("mx_wel_upd_label", "Channel:", L, y + 32, lwl));
-    items.push(pull("mx_wel_channel", ["Stable - tested releases (recommended)", "Preview - every new version first"], st && st.channel === "preview" ? 1 : 0, L + lwl, y + 32, CWl - lwl));
-    y += 75;
     items.push(heading("mx_wel_get", "What you get", L, y, CWl));
     FEATURES.forEach(function (f, i) {   // two columns: icon and name (the long lines are on the pages themselves)
       var fx = L + (i % 2) * Math.floor(CWl / 2), fy = y + 32 + Math.floor(i / 2) * 42;
@@ -130,6 +113,24 @@
       items.push(Object.assign(text("mx_wel_f" + i, nm, fx + 42, fy + 6, Math.floor(CWl / 2) - 46, BLACK, nm.length > 24 ? 0.017 : 0.02), { tooltip: f[2], noTranslate: 1 }));
     });
     items.push(text("mx_wel_keys", "F9: the game's own menus  -  Alt+Shift+F: report a problem", L, y + 165, CWl, GRAY, 0.018));
+    y += 195;
+    items.push(heading("mx_wel_online_head", "Online Services", L, y, CWl));
+    // (translated first, then broken into lines - each line is no key of its own; at most 3 lines)
+    wrap(tr(ONLINE_WHY), 66).slice(0, 3).forEach(function (l, i) { items.push(Object.assign(text("mx_wel_why" + i, l, L, y + 30 + i * 20, CWl, GRAY, 0.018), { noTranslate: 1 })); });
+    items.push(text("mx_wel_online_label", "Show me as:", L, y + 100, lwl));
+    items.push(pull("mx_wel_online", ONLINE, 2 - on, L + lwl, y + 100, CWl - lwl));
+    // the box to tick: its sentence may take two lines in a language (the second line under the text, the box stays one)
+    var agreeLines = wrap(tr("I agree to send live data to MXB-UI's Online Services"), 56).slice(0, 2);
+    items.push(Object.assign(check("mx_wel_agree", agreeLines[0], agreed, L, y + 132, CWl), { hidden: on === 0 ? 1 : 0, noTranslate: 1 }));
+    if (agreeLines[1]) items.push(Object.assign(text("mx_wel_agree2", agreeLines[1], L + 26, y + 154, CWl - 26, 0xFF3C3C3C, 0.02), { hidden: on === 0 ? 1 : 0, noTranslate: 1 }));
+    var hy = y + (agreeLines[1] && on !== 0 ? 180 : 158);
+    items.push(Object.assign(text("mx_wel_agree_hint", ready ? (on === 0 ? "Off: nothing is sent - live rider lists and avatars stay empty" : "What is sent: Settings > Plugins > MXB-UI > Online")
+                                                             : "Tick the box - or choose Off - to continue", L, hy, CWl, ready ? GRAY : 0xFF1A50D0, 0.018)));
+    y += 205;
+    items.push(heading("mx_wel_upd_head", "Updates", L, y, CWl));
+    items.push(text("mx_wel_upd_label", "Channel:", L, y + 32, lwl));
+    items.push(pull("mx_wel_channel", ["Stable - tested releases (recommended)", "Preview - every new version first"], st && st.channel === "preview" ? 1 : 0, L + lwl, y + 32, CWl - lwl));
+    y += 75;
     // ---- right: the interface - the theme in three views (tabs like the game's right on top of the picture), theme, background,
     // the language of MXB-UI's texts
     items.push(heading("mx_wel_choices", "Your interface", Rx, P.y + 115, CWr));

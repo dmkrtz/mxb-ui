@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.52 - 2026-12-12
+- Welcome dialog in a new order: what you get first, then Online Services and Updates; your interface on the right. A check box text over two lines: the second line in line with the first.
+
 ### 1.0.51 - 2026-12-12
 - Language "Auto" follows the game (Profile > Language): the game in English = MXB-UI in English, whatever language Windows has. A language without a translation: English. Only a language file that cannot be recognised at all falls back to the Windows language.
 
