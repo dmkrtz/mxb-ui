@@ -11,7 +11,7 @@
   "use strict";
   var PLAYER = "https://mxbplayer.example";
   var frame = null, ready = false, pending = [], lib = [], popup = true, lastKey = "";
-  var np = null, npUntil = 0, npTimer = 0, rerender = function () {};
+  var np = null, npUntil = 0, npTimer = 0, npPos = 0, rerender = function () {};
   function send(s) { if (root.chrome && root.chrome.webview) root.chrome.webview.postMessage(s); }
   function player() {
     if (frame) return frame;
@@ -94,7 +94,7 @@
   function dialogs() {
     if (!np || !np.shown || !root.MXBNowPlayingDialog) return [];
     if (root.MXBPlugins && root.MXBPlugins.isFloating() && !root.MXBPlugins.isSide()) return [];
-    var d = root.MXBNowPlayingDialog.build(Object.assign({}, np, { t: now() })); d.onAct = onAct;
+    var d = root.MXBNowPlayingDialog.build(Object.assign({}, np, { t: now(), pos: npPos })); d.onAct = onAct;
     return [d];
   }
   var lastSent = "";
@@ -115,6 +115,7 @@
     if (m.ask) return true;                       // (Spotify plays elsewhere: the question is on the settings page)
     if (!m.cmd) return true;
     if (m.popup != null && (m.cmd === "play" || m.cmd === "start")) popup = !!m.popup;
+    if (m.cmd === "nppos") { npPos = +m.v === 1 ? 1 : 0; rerender(); return true; }   // ("Now playing": 0 top right, 1 bottom right)
     if (m.cmd === "popup") { popup = !!m.on; if (!popup && np) { np.shown = false; rerender(); } return true; }
     if (m.cmd === "stop" && np && np.source !== "spotify") { np.shown = false; rerender(); }
     if (m.cmd === "stop" && !frame) return true;
@@ -123,5 +124,5 @@
     toPlayer(c);
     return true;
   }
-  root.MXBMusic = { msg: msg, dialogs: dialogs, init: function (r) { rerender = r || rerender; } };
+  root.MXBMusic = { msg: msg, dialogs: dialogs, bottom: function () { return npPos === 1; }, init: function (r) { rerender = r || rerender; } };
 })(typeof window !== "undefined" ? window : globalThis);

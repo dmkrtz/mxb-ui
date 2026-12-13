@@ -278,7 +278,6 @@
  "Floating": "Schwebend",
  "Font": "Schrift",
  "For the chat lines, the chat window and the quick chat": "Für die Chat-Zeilen, das Chat-Fenster und den Schnell-Chat",
- "Forget the Client ID": "Client-ID vergessen",
  "Forward": "Vor",
  "Freeze": "Einfrieren",
  "From your app's settings on developer.spotify.com": "Aus den Einstellungen deiner App auf developer.spotify.com",
@@ -780,7 +779,6 @@
  "Update failed: ": "Update fehlgeschlagen: ",
  "update incomplete (web)": "Update unvollständig (Web)",
  "Updates": "Updates",
- "Use another Spotify app": "Andere Spotify-App verwenden",
  "use strict": "use strict",
  "Use the current playlist at game start": "Aktuelle Playlist beim Spielstart verwenden",
  "Verdana": "Verdana",
@@ -938,5 +936,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Der Ton geht verschlüsselt von Fahrer zu Fahrer. Mehr (Lautstärke, Reichweite, Filter, Sprachliste): die anderen Seiten, jederzeit mit F8 > MXB TrackTalk.",
  "Windows default": "Windows-Standard",
  "Privacy": "Datenschutz",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube spielt privat: keine Anmeldung, Werbe- und Tracking-Adressen werden blockiert. Videos, die YouTube nicht eingebettet erlaubt, laufen auf youtube.com in einem versteckten privaten Microsoft-Edge-Fenster, das nichts speichert."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube spielt privat: keine Anmeldung, Werbe- und Tracking-Adressen werden blockiert. Videos, die YouTube nicht eingebettet erlaubt, laufen auf youtube.com in einem versteckten privaten Microsoft-Edge-Fenster, das nichts speichert.",
+ "Forget your own Client ID": "Eigene Client ID vergessen",
+ "Own Spotify app (optional)": "Eigene Spotify-App (optional)",
+ "Position": "Position",
+ "Use MXB-UI's Spotify app again": "Wieder die Spotify-App von MXB-UI verwenden",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Nur wenn Spotify dich nicht anmelden lässt: die Client ID deiner eigenen App auf developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "Wo „Now playing“ erscheint"
 }

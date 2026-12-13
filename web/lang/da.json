@@ -264,7 +264,6 @@
  "Floating": "Svævende",
  "Font": "Skrifttype",
  "For the chat lines, the chat window and the quick chat": "Til chatlinjerne, chatvinduet og hurtigchatten",
- "Forget the Client ID": "Glem Client ID",
  "Forward": "Frem",
  "Freeze": "Frys",
  "From your app's settings on developer.spotify.com": "Fra din apps indstillinger på developer.spotify.com",
@@ -766,7 +765,6 @@
  "Update failed: ": "Opdatering mislykkedes: ",
  "update incomplete (web)": "opdatering ufuldstændig (web)",
  "Updates": "Opdateringer",
- "Use another Spotify app": "Brug en anden Spotify-app",
  "use strict": "use strict",
  "Use the current playlist at game start": "Brug den aktuelle playliste ved spilstart",
  "Verdana": "Verdana",
@@ -939,5 +937,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Lyden går krypteret fra kører til kører. Mere (lydstyrke, rækkevidde, filtre, stemmelisten): de andre sider, når som helst med F8 > MXB TrackTalk.",
  "Windows default": "Windows-standard",
  "Privacy": "Privatliv",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube afspilles privat: ingen login, reklame- og sporingsadresser blokeres. Videoer, som YouTube ikke tillader indlejret, afspilles på youtube.com i et skjult privat Microsoft Edge-vindue, der ikke gemmer noget."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube afspilles privat: ingen login, reklame- og sporingsadresser blokeres. Videoer, som YouTube ikke tillader indlejret, afspilles på youtube.com i et skjult privat Microsoft Edge-vindue, der ikke gemmer noget.",
+ "Forget your own Client ID": "Glem dit eget Client ID",
+ "Own Spotify app (optional)": "Egen Spotify-app (valgfri)",
+ "Position": "Placering",
+ "Use MXB-UI's Spotify app again": "Brug MXB-UI's Spotify-app igen",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Kun hvis Spotify ikke lader dig logge ind: Client ID for din egen app på developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "Hvor \"Now playing\" vises"
 }

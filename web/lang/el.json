@@ -264,7 +264,6 @@
  "Floating": "Πλωτό",
  "Font": "Γραμματοσειρά",
  "For the chat lines, the chat window and the quick chat": "Για τις γραμμές chat, το παράθυρο chat και το γρήγορο chat",
- "Forget the Client ID": "Διαγραφή του Client ID",
  "Forward": "Μπροστά",
  "Freeze": "Πάγωμα",
  "From your app's settings on developer.spotify.com": "Από τις ρυθμίσεις της εφαρμογής σας στο developer.spotify.com",
@@ -766,7 +765,6 @@
  "Update failed: ": "Η ενημέρωση απέτυχε: ",
  "update incomplete (web)": "ελλιπής ενημέρωση (web)",
  "Updates": "Ενημερώσεις",
- "Use another Spotify app": "Χρήση άλλης εφαρμογής Spotify",
  "use strict": "use strict",
  "Use the current playlist at game start": "Χρήση της τρέχουσας playlist στην εκκίνηση του παιχνιδιού",
  "Verdana": "Verdana",
@@ -939,5 +937,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Ο ήχος πηγαίνει κρυπτογραφημένος από αναβάτη σε αναβάτη. Περισσότερα (ένταση, εμβέλεια, φίλτρα, λίστα φωνής): οι άλλες σελίδες, οποτεδήποτε με F8 > MXB TrackTalk.",
  "Windows default": "Προεπιλογή των Windows",
  "Privacy": "Απόρρητο",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "Το YouTube παίζει ιδιωτικά: χωρίς σύνδεση, οι διευθύνσεις διαφημίσεων και παρακολούθησης αποκλείονται. Τα βίντεο που το YouTube δεν επιτρέπει να ενσωματωθούν παίζουν στο youtube.com σε ένα κρυφό ιδιωτικό παράθυρο του Microsoft Edge που δεν κρατά τίποτα."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "Το YouTube παίζει ιδιωτικά: χωρίς σύνδεση, οι διευθύνσεις διαφημίσεων και παρακολούθησης αποκλείονται. Τα βίντεο που το YouTube δεν επιτρέπει να ενσωματωθούν παίζουν στο youtube.com σε ένα κρυφό ιδιωτικό παράθυρο του Microsoft Edge που δεν κρατά τίποτα.",
+ "Forget your own Client ID": "Ξέχασε το δικό σου Client ID",
+ "Own Spotify app (optional)": "Δική σου εφαρμογή Spotify (προαιρετικά)",
+ "Position": "Θέση",
+ "Use MXB-UI's Spotify app again": "Χρήση ξανά της εφαρμογής Spotify του MXB-UI",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Μόνο αν το Spotify δεν σε αφήνει να συνδεθείς: το Client ID της δικής σου εφαρμογής στο developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "Πού εμφανίζεται το \"Now playing\""
 }

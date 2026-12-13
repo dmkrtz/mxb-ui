@@ -264,7 +264,6 @@
  "Floating": "Plávajúci",
  "Font": "Písmo",
  "For the chat lines, the chat window and the quick chat": "Pre riadky chatu, okno chatu a rýchly chat",
- "Forget the Client ID": "Zabudnúť Client ID",
  "Forward": "Vpred",
  "Freeze": "Zamrznutie",
  "From your app's settings on developer.spotify.com": "Z nastavení tvojej aplikácie na developer.spotify.com",
@@ -766,7 +765,6 @@
  "Update failed: ": "Aktualizácia zlyhala: ",
  "update incomplete (web)": "aktualizácia neúplná (web)",
  "Updates": "Aktualizácie",
- "Use another Spotify app": "Použiť inú aplikáciu Spotify",
  "use strict": "use strict",
  "Use the current playlist at game start": "Pri štarte hry použiť aktuálny playlist",
  "Verdana": "Verdana",
@@ -939,5 +937,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Zvuk ide šifrovane od jazdca k jazdcovi. Viac (hlasitosť, dosah, filtre, hlasový zoznam): ostatné stránky, kedykoľvek cez F8 > MXB TrackTalk.",
  "Windows default": "Predvolené Windows",
  "Privacy": "Súkromie",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube hrá súkromne: bez prihlásenia, adresy reklám a sledovania sú blokované. Videá, ktoré YouTube nedovolí vložiť, hrajú na youtube.com v skrytom súkromnom okne Microsoft Edge, ktoré nič neukladá."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube hrá súkromne: bez prihlásenia, adresy reklám a sledovania sú blokované. Videá, ktoré YouTube nedovolí vložiť, hrajú na youtube.com v skrytom súkromnom okne Microsoft Edge, ktoré nič neukladá.",
+ "Forget your own Client ID": "Zabudnúť vlastné Client ID",
+ "Own Spotify app (optional)": "Vlastná aplikácia Spotify (voliteľné)",
+ "Position": "Pozícia",
+ "Use MXB-UI's Spotify app again": "Znova použiť aplikáciu Spotify od MXB-UI",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Len ak ťa Spotify nenechá prihlásiť: Client ID tvojej vlastnej aplikácie na developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "Kde sa zobrazí \"Now playing\""
 }

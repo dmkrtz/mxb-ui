@@ -264,7 +264,6 @@
  "Floating": "Plaukiojantis",
  "Font": "Šriftas",
  "For the chat lines, the chat window and the quick chat": "Pokalbio eilutėms, pokalbio langui ir greitajam pokalbiui",
- "Forget the Client ID": "Pamiršti Client ID",
  "Forward": "Pirmyn",
  "Freeze": "Užšaldyti",
  "From your app's settings on developer.spotify.com": "Iš tavo programėlės nustatymų developer.spotify.com",
@@ -766,7 +765,6 @@
  "Update failed: ": "Atnaujinimas nepavyko: ",
  "update incomplete (web)": "atnaujinimas nepilnas (internetas)",
  "Updates": "Atnaujinimai",
- "Use another Spotify app": "Naudoti kitą Spotify programėlę",
  "use strict": "use strict",
  "Use the current playlist at game start": "Naudoti dabartinį grojaraštį paleidus žaidimą",
  "Verdana": "Verdana",
@@ -939,5 +937,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Garsas keliauja užšifruotas nuo raitelio iki raitelio. Daugiau (garsumas, nuotolis, filtrai, balso sąrašas): kiti puslapiai, bet kada per F8 > MXB TrackTalk.",
  "Windows default": "Windows numatytasis",
  "Privacy": "Privatumas",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube groja privačiai: be prisijungimo, reklamos ir sekimo adresai blokuojami. Vaizdo įrašai, kurių YouTube neleidžia įterpti, groja youtube.com paslėptame privačiame Microsoft Edge lange, kuris nieko neišsaugo."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube groja privačiai: be prisijungimo, reklamos ir sekimo adresai blokuojami. Vaizdo įrašai, kurių YouTube neleidžia įterpti, groja youtube.com paslėptame privačiame Microsoft Edge lange, kuris nieko neišsaugo.",
+ "Forget your own Client ID": "Pamiršti savo Client ID",
+ "Own Spotify app (optional)": "Sava Spotify programa (nebūtina)",
+ "Position": "Padėtis",
+ "Use MXB-UI's Spotify app again": "Vėl naudoti MXB-UI Spotify programą",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Tik jei Spotify neleidžia prisijungti: tavo programos Client ID svetainėje developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "Kur rodomas \"Now playing\""
 }

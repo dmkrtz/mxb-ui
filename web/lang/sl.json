@@ -264,7 +264,6 @@
  "Floating": "Plavajoče",
  "Font": "Pisava",
  "For the chat lines, the chat window and the quick chat": "Za vrstice klepeta, okno klepeta in hitri klepet",
- "Forget the Client ID": "Pozabi Client ID",
  "Forward": "Naprej",
  "Freeze": "Zamrznitev",
  "From your app's settings on developer.spotify.com": "Iz nastavitev tvoje aplikacije na developer.spotify.com",
@@ -766,7 +765,6 @@
  "Update failed: ": "Posodobitev ni uspela: ",
  "update incomplete (web)": "posodobitev nepopolna (web)",
  "Updates": "Posodobitve",
- "Use another Spotify app": "Uporabi drugo aplikacijo Spotify",
  "use strict": "use strict",
  "Use the current playlist at game start": "Ob zagonu igre uporabi trenutni seznam predvajanja",
  "Verdana": "Verdana",
@@ -939,5 +937,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Zvok gre šifrirano od voznika do voznika. Več (glasnost, doseg, filtri, glasovni seznam): druge strani, kadar koli s F8 > MXB TrackTalk.",
  "Windows default": "Privzeto v Windows",
  "Privacy": "Zasebnost",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube se predvaja zasebno: brez prijave, naslovi oglasov in sledenja so blokirani. Videi, ki jih YouTube ne dovoli vdelati, se predvajajo na youtube.com v skritem zasebnem oknu Microsoft Edge, ki ničesar ne shrani."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube se predvaja zasebno: brez prijave, naslovi oglasov in sledenja so blokirani. Videi, ki jih YouTube ne dovoli vdelati, se predvajajo na youtube.com v skritem zasebnem oknu Microsoft Edge, ki ničesar ne shrani.",
+ "Forget your own Client ID": "Pozabi lastni Client ID",
+ "Own Spotify app (optional)": "Lastna aplikacija Spotify (neobvezno)",
+ "Position": "Položaj",
+ "Use MXB-UI's Spotify app again": "Spet uporabi aplikacijo Spotify od MXB-UI",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Samo če te Spotify ne pusti prijaviti: Client ID tvoje lastne aplikacije na developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "Kje se prikaže \"Now playing\""
 }

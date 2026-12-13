@@ -264,7 +264,6 @@
  "Floating": "Lebegő",
  "Font": "Betűtípus",
  "For the chat lines, the chat window and the quick chat": "A csevegősorokhoz, a csevegőablakhoz és a gyors csevegéshez",
- "Forget the Client ID": "Client ID elfelejtése",
  "Forward": "Előre",
  "Freeze": "Befagyasztás",
  "From your app's settings on developer.spotify.com": "A developer.spotify.com-on lévő appod beállításaiból",
@@ -766,7 +765,6 @@
  "Update failed: ": "A frissítés sikertelen: ",
  "update incomplete (web)": "a frissítés hiányos (web)",
  "Updates": "Frissítések",
- "Use another Spotify app": "Másik Spotify-app használata",
  "use strict": "use strict",
  "Use the current playlist at game start": "A jelenlegi lista használata játékindításkor",
  "Verdana": "Verdana",
@@ -939,5 +937,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "A hang titkosítva megy versenyzőtől versenyzőig. Továbbiak (hangerő, hatótáv, szűrők, hanglista): a többi oldal, bármikor az F8 > MXB TrackTalk alatt.",
  "Windows default": "Windows alapértelmezett",
  "Privacy": "Adatvédelem",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "A YouTube privát módban szól: nincs bejelentkezés, a hirdetési és követő címek le vannak tiltva. Azok a videók, amelyeket a YouTube nem enged beágyazni, a youtube.com-on szólnak egy rejtett, semmit nem mentő privát Microsoft Edge-ablakban."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "A YouTube privát módban szól: nincs bejelentkezés, a hirdetési és követő címek le vannak tiltva. Azok a videók, amelyeket a YouTube nem enged beágyazni, a youtube.com-on szólnak egy rejtett, semmit nem mentő privát Microsoft Edge-ablakban.",
+ "Forget your own Client ID": "Saját Client ID elfelejtése",
+ "Own Spotify app (optional)": "Saját Spotify-alkalmazás (nem kötelező)",
+ "Position": "Helyzet",
+ "Use MXB-UI's Spotify app again": "Újra az MXB-UI Spotify-alkalmazásának használata",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Csak ha a Spotify nem enged bejelentkezni: a saját alkalmazásod Client ID-ja a developer.spotify.com oldalon (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "Hol jelenik meg a \"Now playing\""
 }
