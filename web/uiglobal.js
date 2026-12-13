@@ -88,6 +88,7 @@
     mouse.x = (e.clientX - r.left) / u; mouse.y = (e.clientY - r.top) / u;
     var el = e.target && e.target.closest ? e.target.closest(".g-item") : null;
     if (el && !el._tip) el = null;
+    if (el && el._tipHit && !el._tipHit(e)) el = null;   // (a list: only over its column header)
     if (el !== hoverEl) { hoverEl = el; hoverSince = Date.now(); hideTip(); clearTimeout(timer); if (el) timer = setTimeout(showTip, 1000); }
   }
   function hideTip() { tipShown = false; if (tipEl) tipEl.hidden = true; }
