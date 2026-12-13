@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.77 - 2026-12-13
+- Server browser, World tab: the game (and the whole PC) froze while the list filled, up to a reload of the page. Since 1.0.71 every letter of a list was drawn with its own soft-edge filter - thousands of filter passes per redraw. Each text is now drawn once with the soft edges and only copied after that (same look; tested: 175 frames/s instead of 9 with 25 s stalls).
+
 ### 1.0.76 - 2026-12-13
 - TAB player view: new **Mic** column with MXB TrackTalk - mute a rider for you with its microphone button, M or the controller's X (riders without TrackTalk show "-"). The same setting as 0 % on TrackTalk's Riders page.
 - MXB TrackTalk 1.0.20: voice range 5-50 m (was 10-100 m), default 30 m; the TAB view, the card and the settings use the same limits.
