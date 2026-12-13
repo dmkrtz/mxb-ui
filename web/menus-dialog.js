@@ -57,9 +57,9 @@
       base({ type: T.TEXT, name: "mx_theme_title", text: t, color: 0xFF000000, back: 0, px: 0.00125, py: 0, rect: R(x, y, w, 30), fs: 0.03 }),
       Object.assign(text("mx_theme_desc", i.description || "", x0, y + ph + 8, w0, 0xFF505050), { hidden: 1 })
     ].concat(line("mx_theme_author", "Author", i.author, 0), line("mx_theme_version", "Version", i.version, 1), line("mx_theme_game", "Made for", i.game, 2), [
-      Object.assign(button("mx_apply", "Apply", x0, y + ph + 20, bw), { align: 2 }),
+      Object.assign(button("mx_apply", "Apply", x0, y + 200, bw), { align: 2 }),   // (bottom edge = the theme list's: y + 230)
       // your own themes: copy a theme's folder there - the list follows by itself (while this page is open)
-      Object.assign(button("mx_theme_folder", "Open theme folder", x0 + bw + 20, y + ph + 20, w0 - bw - 20), { align: 2 })
+      Object.assign(button("mx_theme_folder", "Open theme folder", x0 + bw + 20, y + 200, w0 - bw - 20), { align: 2 })
     ]);
   }
   // a row: label left, dropdown right (like the game's own settings rows)
@@ -97,7 +97,7 @@
   function updates(u, X, y, W) {
     u = u || {};
     var busy = /^(checking|downloading|installing|ready)$/.test(u.state || ""), x = X + 10;
-    var offs = offers(u), avail = offs.length > 0 && !busy, showNotes = !!u.notes && /^(available|downloading|installing|installer)$/.test(u.state || "");
+    var offs = offers(u), avail = offs.length > 0 && !busy;
     var plugOnly = avail && u.state !== "available";   // (only plugins have an update)
     var color = u.state === "error" && u.silent ? 0xFF505050 : (UPD_COLOR[u.state] || 0xFF505050);
     var bw = 240, cw = 220, mw = 260, gap = 20, rx = X + W - bw, cx = rx - gap - cw, mx = cx - gap - mw, sx = x + 230, sw = mx - gap - sx;
@@ -107,7 +107,8 @@
       Object.assign(text("mx_upd_installed", "MXB-UI " + (u.current || "?"), x, y + 38, 210), { fs: 0.02667 }),
       Object.assign(text("mx_upd_status", plugOnly ? tr("Update available:") + " " + offs.map(function (x) { return x.name + " " + x.version; }).join(", ") : updStatus(u), sx, y + 34, sw, plugOnly ? UPD_COLOR.available : color), { fs: 0.02444 }),
       Object.assign(text("mx_upd_checked", u.checked ? tr("Checked ") + u.checked : "", sx + 10, y + 58, sw - 10, 0xFF505050), { fs: 0.01778 }),
-      Object.assign(text("mx_upd_notes", showNotes ? shortNotes(u.notes, Math.round(sw / 11.5)) : "", sx, y + 58, sw, 0xFF505050), { hidden: showNotes ? 0 : 1 }),
+      // (the notes are not shown here any more: one cut line on top of "Checked ..." was unreadable - the update window shows them in full)
+      Object.assign(text("mx_upd_notes", "", sx, y + 58, sw, 0xFF505050), { hidden: 1 }),
       // auto check | channel | check now - on the right; with an update: install it (over the check-now button)
       pull("mx_upd_mode", modes.map(function (m) { return "Auto check: " + m; }), mode, mx, y + 40, mw),
       // Stable = only tested and confirmed releases (default), Preview = every release (update.h Channel)

@@ -306,6 +306,8 @@
   var wheelAcc = {};
   document.addEventListener("wheel", function (e) {
     if (!shown || !lastBuilt || !lastBuilt.maxScroll) return;
+    // an open dropdown takes the wheel itself (its list scrolls) - the rows behind it stay where they are
+    if (window.MXBGeneric && window.MXBGeneric.openPull && window.MXBGeneric.openPull()) return;
     var h = floating ? document.querySelector('.g-dlg[data-name="' + fname() + '" i] .g-item[data-item="mxf_area" i]')
                      : document.querySelector('.g-dlg[data-name="' + D.NAME + '" i] .g-item[data-item="mx_items_area" i]'); if (!h) return;
     var r = h.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
