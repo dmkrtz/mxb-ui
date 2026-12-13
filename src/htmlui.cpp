@@ -1074,8 +1074,17 @@ static HWND LayerHwnd() { return g_ovl ? g_ovl : g_hwnd; }
 static LRESULT CALLBACK OverlayProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (m == WM_NCHITTEST) return HTTRANSPARENT;
     if (m == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
+    // (it must never keep the keyboard: activated or focused anyway - straight back to the game window, which reads the keys -
+    // reported: with layer_window=2 / 3 neither the arrows nor Esc worked)
+    if ((m == WM_ACTIVATE && LOWORD(w) != WA_INACTIVE) || m == WM_SETFOCUS) {
+        HWND o = GetWindow(h, GW_OWNER);
+        if (o && IsWindow(o)) { SetForegroundWindow(o); SetFocus(o); }
+        return 0;
+    }
     return DefWindowProcW(h, m, w, l);
 }
+// the game is in front: its window, or our layer window over it (it is the game's own)
+static bool GameFront() { const HWND f = GetForegroundWindow(); return f && (f == g_hwnd || (g_ovl && f == g_ovl)); }
 static bool FillsMonitor() {
     if (!g_hwnd || IsIconic(g_hwnd)) return false;
     if (GetWindowLongW(g_hwnd, GWL_STYLE) & WS_CAPTION) return false;
@@ -1101,8 +1110,9 @@ static void OverlayTick() {   // every frame (cheap): borderless full screen -> 
     if (!g_dcDev || !g_dcVisual || !g_hwnd) return;
     static ULONGLONG next = 0; const ULONGLONG now = GetTickCount64();
     if (g_ovl) PlaceOverlay();
+    if (g_ovl && GetForegroundWindow() == g_ovl) { SetForegroundWindow(g_hwnd); SetFocus(g_hwnd); Log("Layer window had the focus - back to the game"); }
     if (g_ovl && g_cfg.layerWindow == 3) {   // (topmost only while the game is in front - never over other programs)
-        static int top = -1; const int want = GetForegroundWindow() == g_hwnd ? 1 : 0;
+        static int top = -1; const int want = GameFront() ? 1 : 0;
         if (want != top) { top = want; SetWindowPos(g_ovl, want ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); }   // (not topmost: as an owned window it stays above the game)
     }
     if (now < next) return;
@@ -2083,7 +2093,7 @@ static void PlayerViewEsc() {
     HookGamePeek(); HookKeyStates();
     if (RidePage(g_lastPage)) dimouse::padDiag(true);   // (diagnosis lines on the track, a few per session)
     { static ULONGLONG next = 0; if (g_pageReady && GetTickCount64() >= next) { next = GetTickCount64() + 3000; dimouse::hookGameDevices(g_base); } }   // (the game's own devices, see dimouse)
-    const bool fg = g_hwnd && GetForegroundWindow() == g_hwnd;
+    const bool fg = g_hwnd && GameFront();
     static PvHold hold;
     const bool keep = hold.step(fg && (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0, "Esc");
     g_escOurs = keep;                       // (the window messages / key state of a held Esc after the switch: not for the game)
@@ -2122,7 +2132,7 @@ static void QuickChatTrigger(DWORD bits) {
     if (g_qcOpen || !allowed) { since = 0; fired = false; showPill(false, 0); return; }
     const DWORD want = 1u << modhost::chatValue("qcbtn");   // XInput D-pad: up 1, down 2, left 4, right 8
     // keyboard (page "Chat": qckb): the arrow key of the same direction held alone - off by default, keyboard riders steer with the arrows
-    if (modhost::chatValue("qckb") && g_hwnd && GetForegroundWindow() == g_hwnd) {
+    if (modhost::chatValue("qckb") && g_hwnd && GameFront()) {
         auto k = [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
         bits |= (k(VK_UP) ? 1u : 0) | (k(VK_DOWN) ? 2u : 0) | (k(VK_LEFT) ? 4u : 0) | (k(VK_RIGHT) ? 8u : 0);
     }
@@ -2202,7 +2212,7 @@ static void PollPad() {
     static bool holdAfterBind = false;
     if (NavBlocked()) holdAfterBind = true;
     dimouse::padBindArm(AnyVisibleDialog("idd_wait_control"));   // (the game side of the same - dimouse)
-    const bool polling = (g_active || qcWatch) && g_htmlMode && g_hwnd && (anyFocus || GetForegroundWindow() == g_hwnd) && !NavBlocked();
+    const bool polling = (g_active || qcWatch) && g_htmlMode && g_hwnd && (anyFocus || GameFront()) && !NavBlocked();
     if (!polling) { dimouse::padMask(0); dimouse::padPass(false); dimouse::padBlockView(false); dimouse::padBlockNav(false); g_xiMask = 0; g_xiForce = 0; g_xiBlock = false; g_xiBlockNav = false; }   // (the player view's button is only held back while it is watched)
     if (polling) {
         bool xinUsed = false;
@@ -2544,13 +2554,13 @@ static void PerFrame() {
     // Toggle key (only when the game is in the foreground)
     bool down = (GetAsyncKeyState(g_cfg.toggleVk) & 0x8000) != 0;
     if (g_cfg.toggleCtrl) down = down && (GetAsyncKeyState(VK_CONTROL) & 0x8000);
-    if (down && !g_keyWasDown && GetForegroundWindow() == g_hwnd) SetMode(!g_htmlMode);
+    if (down && !g_keyWasDown && GameFront()) SetMode(!g_htmlMode);
     g_keyWasDown = down;
     {   // floating plugin settings window
         static bool fWas = false;
         const bool f = g_cfg.floatVk && (GetAsyncKeyState(g_cfg.floatVk) & 0x8000) != 0;
         // only on the track (riding, pause menu): in the menus the settings are under Settings > Plugins
-        if (f && !fWas && GetForegroundWindow() == g_hwnd && g_pageReady && (RidePage(g_lastPage) || g_floatOpen || modhost::wantsFloat())) SetFloat(!g_floatOpen, "key");
+        if (f && !fWas && GameFront() && g_pageReady && (RidePage(g_lastPage) || g_floatOpen || modhost::wantsFloat())) SetFloat(!g_floatOpen, "key");
         fWas = f;
     }
 
@@ -2762,7 +2772,7 @@ static void NoticeText(const char* item, const char* text) {
 }
 static bool KeyEdge(int vk) {   // newly pressed since the last call (only with the game in the foreground)
     static bool was[256] = {};
-    bool down = (GetAsyncKeyState(vk) & 0x8000) != 0 && GetForegroundWindow() == g_hwnd;
+    bool down = (GetAsyncKeyState(vk) & 0x8000) != 0 && GameFront();
     bool edge = down && !was[vk & 255]; was[vk & 255] = down; return edge;
 }
 static void CompatNotice() {
