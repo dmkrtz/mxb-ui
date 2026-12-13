@@ -231,7 +231,10 @@
         }
         case "button": {
           var bt = o.confirm === it.id ? "Click again: " + String(it.confirm || "") : String(it.label || "");
-          if (narrow) { put([common(button(n, bt, area.x + 10, -5, area.w - 20))], ROW + 6); lastBtn = null; break; }   // full width, text centred
+          if (narrow) {   // full width; a text longer than that gets a smaller font instead of being cut ("...usblenden und Bike jetzt umkreisen")
+            var nw = area.w - 20, nneed = Math.round(textW(trT(bt), 20)) + 30;
+            put([common(button(n, bt, area.x + 10, -5, nw, nneed > nw ? { fs: Math.max(0.015, 0.02222 * nw / nneed), noTranslate: 1, text: trT(bt) } : null))], ROW + 6); lastBtn = null; break;
+          }
           // as wide as its (translated) text needs - never cut; "inline": next to the button before in the same row while it fits
           var need = Math.round(textW(trT(bt), 20)) + 44, right = area.x + area.w - 30;
           if (it.inline && lastBtn && lastBtn.x + 10 + need <= right) {
@@ -338,12 +341,15 @@
     var areaTop = tabs ? 74 + L.tab + 8 : 100, bottom = 34;   // rows below the tabs, the footer note under the rows
     var area = { x: w.x + L.pad, y: w.y + areaTop, w: w.w - 2 * L.pad, h: w.h - areaTop - bottom };
     o.area = area;   // (elements as in the game: spinners with the arrows on the left, no box - the mockup's boxed steppers were dropped)
+    var trH = function (t) { return root.MXB && root.MXB.tr ? root.MXB.tr(t) : t; };
+    var hb = { close: Math.max(100, Math.round(textW(trH("Close"), 20)) + 28), dock: Math.max(100, Math.round(textW(trH(undocked ? "Dock" : "Undock"), 20)) + 28) };
     var items = [
       base({ type: T.BITMAP, name: "ID_BITMAP", sprite: "dialog440x470.tga", rect: R(w.x, w.y, w.w, w.h) }),
       base(Object.assign({ type: T.TEXT, name: "mxf_title", text: "Plugin settings", color: BLACK, back: 0, px: 0.00625, py: 0, rect: R(w.x, w.y + 8, w.w, 24) }, undocked ? { tooltip: "Drag to move" } : {})),
-      button("mxf_close", "Close", w.x + w.w - 110, w.y + 40, 100),
-      button("mxf_dock", undocked ? "Dock" : "Undock", w.x + w.w - 220, w.y + 40, 100, { tooltip: undocked ? "Back to the right edge" : "A window you can move and resize" }),
-      pull("mx_plugin_pick", plugins.length ? pickNames(plugins) : ["(none)"], plugins.length ? pickIndex(plugins, o.plugin) : 0, w.x + 10, w.y + 45, w.w - 240, plugins.length ? {} : { disabled: 1 }),
+      // (Close / Undock as wide as their translated text - "Abdocken" ran over its button's left edge; the dropdown takes the rest)
+      button("mxf_close", "Close", w.x + w.w - 10 - hb.close, w.y + 40, hb.close),
+      button("mxf_dock", undocked ? "Dock" : "Undock", w.x + w.w - 20 - hb.close - hb.dock, w.y + 40, hb.dock, { tooltip: undocked ? "Back to the right edge" : "A window you can move and resize" }),
+      pull("mx_plugin_pick", plugins.length ? pickNames(plugins) : ["(none)"], plugins.length ? pickIndex(plugins, o.plugin) : 0, w.x + 10, w.y + 45, w.w - 40 - hb.close - hb.dock, plugins.length ? {} : { disabled: 1 }),
       base({ type: T.BITMAP, name: "mxf_area", rect: R(area.x, area.y, area.w, area.h) })
     ];
     if (undocked) items.push(base({ type: T.BITMAP, name: "mxf_grip", rect: R(w.x + w.w - 20, w.y + w.h - 20, 18, 18), tooltip: "Drag to resize" }));

@@ -12,30 +12,6 @@
   --sprite-settings-gear1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23bebebe'/%3E%3Cpath fill='%23505050' fill-rule='evenodd' d='M36.43 14.32 L39.42 14.65 L39.42 17.35 L36.43 17.68 L35.15 20.78 L37.03 23.12 L35.12 25.03 L32.78 23.15 L29.68 24.43 L29.35 27.42 L26.65 27.42 L26.32 24.43 L23.22 23.15 L20.88 25.03 L18.97 23.12 L20.85 20.78 L19.57 17.68 L16.58 17.35 L16.58 14.65 L19.57 14.32 L20.85 11.22 L18.97 8.88 L20.88 6.97 L23.22 8.85 L26.32 7.57 L26.65 4.58 L29.35 4.58 L29.68 7.57 L32.78 8.85 L35.12 6.97 L37.03 8.88 L35.15 11.22ZM24.40 16.00 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   --sprite-settings-gear2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23e6e6e6'/%3E%3Cpath fill='%23505050' fill-rule='evenodd' d='M36.43 14.32 L39.42 14.65 L39.42 17.35 L36.43 17.68 L35.15 20.78 L37.03 23.12 L35.12 25.03 L32.78 23.15 L29.68 24.43 L29.35 27.42 L26.65 27.42 L26.32 24.43 L23.22 23.15 L20.88 25.03 L18.97 23.12 L20.85 20.78 L19.57 17.68 L16.58 17.35 L16.58 14.65 L19.57 14.32 L20.85 11.22 L18.97 8.88 L20.88 6.97 L23.22 8.85 L26.32 7.57 L26.65 4.58 L29.35 4.58 L29.68 7.57 L32.78 8.85 L35.12 6.97 L37.03 8.88 L35.15 11.22ZM24.40 16.00 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   --sprite-settings-gear3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23f02828'/%3E%3Cpath fill='%23e6e6e6' fill-rule='evenodd' d='M36.43 14.32 L39.42 14.65 L39.42 17.35 L36.43 17.68 L35.15 20.78 L37.03 23.12 L35.12 25.03 L32.78 23.15 L29.68 24.43 L29.35 27.42 L26.65 27.42 L26.32 24.43 L23.22 23.15 L20.88 25.03 L18.97 23.12 L20.85 20.78 L19.57 17.68 L16.58 17.35 L16.58 14.65 L19.57 14.32 L20.85 11.22 L18.97 8.88 L20.88 6.97 L23.22 8.85 L26.32 7.57 L26.65 4.58 L29.35 4.58 L29.68 7.57 L32.78 8.85 L35.12 6.97 L37.03 8.88 L35.15 11.22ZM24.40 16.00 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  /* MXB-UI settings bar of the main menu (music.js / nowplaying-dialog.js): 1 normal / 2 mouse over / 3 pressed - themes replace
-   * --sprite-mx-gear / mx-music (dark tiles), mx-prev / mx-play / mx-pause / mx-next / mx-volume (plain icons), mx-knob */
-  --sprite-mx-gear1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='4' fill='%23141414' stroke='%237a7a7a'/%3E%3Cpath fill='%23e6e6e6' fill-rule='evenodd' d='M14 6h4l.5 2.6 1.7.7 2.2-1.5 2.8 2.8-1.5 2.2.7 1.7 2.6.5v4l-2.6.5-.7 1.7 1.5 2.2-2.8 2.8-2.2-1.5-1.7.7L18 26h-4l-.5-2.6-1.7-.7-2.2 1.5-2.8-2.8 1.5-2.2-.7-1.7L5 18v-4l2.6-.5.7-1.7-1.5-2.2 2.8-2.8 2.2 1.5 1.7-.7zM16 12.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-gear2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='4' fill='%232a2a2a' stroke='%23b4b4b4'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M14 6h4l.5 2.6 1.7.7 2.2-1.5 2.8 2.8-1.5 2.2.7 1.7 2.6.5v4l-2.6.5-.7 1.7 1.5 2.2-2.8 2.8-2.2-1.5-1.7.7L18 26h-4l-.5-2.6-1.7-.7-2.2 1.5-2.8-2.8 1.5-2.2-.7-1.7L5 18v-4l2.6-.5.7-1.7-1.5-2.2 2.8-2.8 2.2 1.5 1.7-.7zM16 12.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-gear3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='4' fill='%23f02828' stroke='%23f02828'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M14 6h4l.5 2.6 1.7.7 2.2-1.5 2.8 2.8-1.5 2.2.7 1.7 2.6.5v4l-2.6.5-.7 1.7 1.5 2.2-2.8 2.8-2.2-1.5-1.7.7L18 26h-4l-.5-2.6-1.7-.7-2.2 1.5-2.8-2.8 1.5-2.2-.7-1.7L5 18v-4l2.6-.5.7-1.7-1.5-2.2 2.8-2.8 2.2 1.5 1.7-.7zM16 12.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-music1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='4' fill='%23141414' stroke='%237a7a7a'/%3E%3Cpath fill='%23e6e6e6' d='M12.5 10 23.5 8v11.6a2.8 2.8 0 1 1-1.7-2.6V11.6l-7.6 1.5v8.5a2.8 2.8 0 1 1-1.7-2.6z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-music2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='4' fill='%232a2a2a' stroke='%23b4b4b4'/%3E%3Cpath fill='%23ffffff' d='M12.5 10 23.5 8v11.6a2.8 2.8 0 1 1-1.7-2.6V11.6l-7.6 1.5v8.5a2.8 2.8 0 1 1-1.7-2.6z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-music3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='4' fill='%23f02828' stroke='%23f02828'/%3E%3Cpath fill='%23ffffff' d='M12.5 10 23.5 8v11.6a2.8 2.8 0 1 1-1.7-2.6V11.6l-7.6 1.5v8.5a2.8 2.8 0 1 1-1.7-2.6z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-prev1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%233c3c3c' d='M8 8h3v16H8zM24 8v16L12 16z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-prev2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d04646' d='M8 8h3v16H8zM24 8v16L12 16z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-prev3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f02828' d='M8 8h3v16H8zM24 8v16L12 16z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-play1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%233c3c3c' d='M10 7v18l15-9z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-play2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d04646' d='M10 7v18l15-9z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-play3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f02828' d='M10 7v18l15-9z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-pause1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%233c3c3c' d='M10 8h4v16h-4zM18 8h4v16h-4z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-pause2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d04646' d='M10 8h4v16h-4zM18 8h4v16h-4z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-pause3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f02828' d='M10 8h4v16h-4zM18 8h4v16h-4z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-next1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%233c3c3c' d='M21 8h3v16h-3zM8 8v16l12-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-next2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d04646' d='M21 8h3v16h-3zM8 8v16l12-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-next3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f02828' d='M21 8h3v16h-3zM8 8v16l12-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-volume1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%233c3c3c' d='M6 13h5l6-5v16l-6-5H6z'/%3E%3Cpath fill='none' stroke='%233c3c3c' stroke-width='2' stroke-linecap='round' d='M20.5 12.5a5 5 0 0 1 0 7M23.5 9.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-volume2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d04646' d='M6 13h5l6-5v16l-6-5H6z'/%3E%3Cpath fill='none' stroke='%23000000' stroke-width='2' stroke-linecap='round' d='M20.5 12.5a5 5 0 0 1 0 7M23.5 9.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-volume3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f02828' d='M6 13h5l6-5v16l-6-5H6z'/%3E%3Cpath fill='none' stroke='%23f02828' stroke-width='2' stroke-linecap='round' d='M20.5 12.5a5 5 0 0 1 0 7M23.5 9.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  --sprite-mx-knob: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 32'%3E%3Crect x='1' y='4' width='14' height='24' rx='4' fill='%23f4f4f4' stroke='%238a8a8a'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   /* "pause" (own as well: the game's play button is play/pause in one) - the Now playing toggle while a song plays */
   --sprite-pause1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23bebebe'/%3E%3Cpath fill='%23505050' d='M20 5h5v22h-5zM31 5h5v22h-5z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   --sprite-pause2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Crect width='56' height='32' fill='%23e6e6e6'/%3E%3Cpath fill='%23505050' d='M20 5h5v22h-5zM31 5h5v22h-5z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
@@ -842,14 +818,47 @@ body.mx-showcase .mx-np-note:not(.np-ask) { opacity: 0; }
 .lbl.bmp.mx-run { animation-name: mx-run-x; }
 .lbl.mx-run { animation: mx-run var(--run-t, 6s) ease-in-out infinite; }
 
-/* MXB-UI settings bar (idd_mxbui_bar): its volume slider has a small round knob on a thin line (the mockup) - not the theme's wide
-   slider knob; the track is the bar's own line (mxb_volbar) */
-.g-dlg[data-name="idd_mxbui_bar" i] .w-slider .knob {
-  min-width: 0 !important; min-height: 0 !important; width: calc(14 * var(--u)) !important; height: calc(14 * var(--u)) !important;
-  top: 50% !important; translate: 0 -50%; border-radius: 50%;
-  background: #f4f4f4 !important; box-shadow: 0 0 0 calc(1 * var(--u)) #7a7a7a, 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, .35);
-}
-.g-dlg[data-name="idd_mxbui_bar" i] .w-slider .track { background: transparent !important; box-shadow: none !important; border: 0 !important; }
 
 /* chat switched off on the server (betterchat.js, the game's "Chat Disabled"): the pit's chat field cannot be used */
 body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { pointer-events: none; opacity: .45; }
+
+/* MXB-UI settings bar of the main menu (music.js barUpdate): real HTML in a flex row, top right. The music strip in the theme's modal
+   chassis (--m-back / --panel-back, --m-round, --m-shadow, --m-border, --m-text-color) and the game's table font; the title takes the
+   free space and ends in "...", nothing overlaps. The tiles (note, gear) are dark like the mockup. Themes may set --bar-tile-back,
+   --bar-tile-fg, --bar-tile-border, --bar-accent, --bar-height. */
+#mx-bar { position: absolute; top: calc(var(--u) * 9); right: calc(var(--u) * 8); z-index: 35; display: flex; align-items: stretch;
+  gap: calc(var(--u) * 8); height: calc(var(--u) * var(--bar-height, 46)); pointer-events: auto; user-select: none; }
+#mx-bar[hidden], #mx-bar .mb-music, #mx-bar.music-off .mb-note, #mx-bar.has-song .mb-note { display: none; }
+#mx-bar.has-song .mb-music { display: flex; }
+#mx-bar .mb-music { align-items: center; gap: calc(var(--u) * 10); min-width: 0; max-width: calc(var(--u) * 560);
+  padding: calc(var(--u) * 4) calc(var(--u) * 10) calc(var(--u) * 4) calc(var(--u) * 4); box-sizing: border-box;
+  background: var(--m-back, var(--panel-back, rgba(190, 180, 170, .941))); border-radius: var(--m-round, var(--panel-round, calc(var(--u) * 8)));
+  box-shadow: var(--m-shadow, none); border: var(--m-border, 0); color: var(--m-text-color, var(--scheme-text, #282828)); }
+#mx-bar .mb-cover { flex: none; align-self: stretch; aspect-ratio: 1; border-radius: calc(var(--u) * 4);
+  background: center / cover no-repeat, rgba(0, 0, 0, .15); }
+#mx-bar .mb-text { flex: 1 1 auto; min-width: calc(var(--u) * 80); max-width: calc(var(--u) * 240); display: flex; flex-direction: column; justify-content: center; line-height: 1.12; }
+#mx-bar .mb-text > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mx-bar .mb-text small { font-size: calc(var(--u) * 11); opacity: .65; }
+#mx-bar .mb-text b { font-size: calc(var(--u) * 16); font-weight: inherit; }
+#mx-bar .mb-text span { font-size: calc(var(--u) * 12); opacity: .65; }
+#mx-bar .mb-text span:empty { display: none; }
+#mx-bar .mb-ctrl { flex: none; display: flex; gap: calc(var(--u) * 2); }
+#mx-bar .mb-btn { flex: none; width: calc(var(--u) * 30); height: calc(var(--u) * 30); padding: 0; border: 0; border-radius: calc(var(--u) * 4);
+  display: grid; place-items: center; background: transparent; color: inherit; cursor: pointer; }
+#mx-bar .mb-btn svg { width: 70%; height: 70%; fill: currentColor; }
+#mx-bar svg .w { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#mx-bar .mb-btn:hover, #mx-bar .mb-btn.nav-focus { color: var(--bar-accent, #d04646); }
+#mx-bar .mb-btn:active { color: var(--bar-accent-down, #f02828); }
+#mx-bar .mb-vol { flex: none; display: flex; align-items: center; width: calc(var(--u) * 96); height: 100%; --p: 0%; border-radius: calc(var(--u) * 4); }
+#mx-bar .mb-vol.nav-focus { outline: calc(var(--u) * 2) solid var(--bar-accent, #d04646); outline-offset: calc(var(--u) * 2); }
+#mx-bar .mb-vol.nav-edit { outline-color: #3cb450; }
+#mx-bar .mb-vol input { -webkit-appearance: none; appearance: none; width: 100%; height: calc(var(--u) * 4); margin: 0; border-radius: 99px; cursor: pointer;
+  background: linear-gradient(to right, currentColor var(--p), rgba(127, 127, 127, .45) var(--p)); outline: none; }
+#mx-bar .mb-vol input::-webkit-slider-thumb { -webkit-appearance: none; width: calc(var(--u) * 14); height: calc(var(--u) * 14); border-radius: 50%;
+  background: #f4f4f4; box-shadow: 0 0 0 calc(var(--u) * 1) #7a7a7a, 0 calc(var(--u) * 1) calc(var(--u) * 2) rgba(0, 0, 0, .35); }
+#mx-bar .mb-tile { flex: none; height: 100%; aspect-ratio: 1; padding: 0; display: grid; place-items: center; cursor: pointer; box-sizing: border-box;
+  background: var(--bar-tile-back, #141414); color: var(--bar-tile-fg, #e6e6e6); border: calc(var(--u) * 1) solid var(--bar-tile-border, #7a7a7a);
+  border-radius: var(--bar-tile-round, var(--m-round, calc(var(--u) * 6))); box-shadow: var(--m-shadow, none); }
+#mx-bar .mb-tile svg { width: 62%; height: 62%; fill: currentColor; }
+#mx-bar .mb-tile:hover, #mx-bar .mb-tile.nav-focus { background: var(--bar-tile-hover, #2a2a2a); border-color: var(--bar-tile-border-hover, #b4b4b4); }
+#mx-bar .mb-tile.on, #mx-bar .mb-tile:active { background: var(--bar-accent-down, #f02828); border-color: var(--bar-accent-down, #f02828); color: #fff; }

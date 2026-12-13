@@ -707,7 +707,6 @@
  "The player view needs the full installer once (new loader) - download it from the MXB-UI page": "Pogled igralcev enkrat potrebuje celoten namestitveni program (nov nalagalnik) - prenesi ga s strani MXB-UI",
  "The rider's Steam picture in front of the name - yours and those of MXB-UI riders with Online Services": "Steam slika voznika pred imenom - tvoja in voznikov MXB-UI z Online Services",
  "The riders with TrackTalk on your server. Saved by rider name; 100% = normal, 0% = muted.": "Vozniki s TrackTalk na tvojem strežniku. Shranjeno po imenu voznika; 100% = normalno, 0% = utišano.",
- "The scene of the ": "Prizor: ",
  "the service answered ": "storitev je odgovorila ",
  "The service keeps it only in memory: it ends 3 minutes after the last message. Public players: for 24 hours only the time 'last seen'. Details: servers.mxb-mods.com": "Storitev hrani to samo v pomnilniku: konča se 3 minute po zadnjem sporočilu. Javni igralci: 24 ur samo čas 'nazadnje viden'. Podrobnosti: servers.mxb-mods.com",
  "The start playlist below, else the last one played": "Začetni seznam predvajanja spodaj, sicer zadnji predvajani",
@@ -958,5 +957,8 @@
  "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: prizor, glasba, klepet ... (F8)",
  "Now Playing": "Zdaj se predvaja",
  "Play music": "Predvajaj glasbo",
- "Sound on": "Zvok vklopljen"
+ "Sound on": "Zvok vklopljen",
+ "The scene of the main menu: every change shows at once and is saved for this menu.": "Prizor glavnega menija: vsaka sprememba se pokaže takoj in se shrani za ta meni.",
+ "The scene of the bike selection: every change shows at once and is saved for this menu.": "Prizor izbire motorja: vsaka sprememba se pokaže takoj in se shrani za ta meni.",
+ "The scene of the viewer: every change shows at once and is saved for this menu.": "Prizor pregledovalnika: vsaka sprememba se pokaže takoj in se shrani za ta meni."
 }

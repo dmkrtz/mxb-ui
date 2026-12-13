@@ -115,15 +115,7 @@
     np.t = +p.t || 0; np.d = +p.d || np.d; np.at = Date.now(); if (p.playing != null) np.playing = !!p.playing;
   }
   function onAct(name, action, value) {
-    // the settings bar: the gear opens / closes MXB-UI's side menu (scene, music, chat ...), the note starts the music
-    if (name === "mxb_gear") {
-      if (root.MXBPlugins && root.MXBPlugins.isFloating()) root.MXBPlugins.closeFloat(); else if (root.MXBPlugins && root.MXBPlugins.openFor) root.MXBPlugins.openFor("mxb-ui", "scene");
-      return true;
-    }
-    if (name === "mxb_music") { send("music\t" + JSON.stringify({ cmd: "toggle" })); return true; }
-    if (name === "mxb_mute") { setVol(+vol > 0 ? 0 : (muted || 10), +vol > 0 ? vol : null); return true; }
-    if ((name === "mxn_vol" || name === "mxb_vol") && action === "set") { setVol(+value || 0, null); return true; }   // (the volume slider)
-    if (name === "mxb_prev" || name === "mxb_next" || name === "mxb_toggle") name = "mxn_" + name.slice(4);
+    if (name === "mxn_vol" && action === "set") { setVol(+value || 0, null); return true; }   // (the box's volume slider)
     if (name === "mxn_prev" || name === "mxn_next" || name === "mxn_toggle") {
       send("music\t" + JSON.stringify({ cmd: name.slice(4) }));
       if (name === "mxn_toggle" && np) { np.t = now(); np.at = Date.now(); np.playing = !np.playing; rerender(); }
@@ -157,15 +149,81 @@
     var ds = (st.dialogs || []).filter(function (d) { return d.visible; });
     return ds.some(function (d) { return /^main_menu$/i.test(d.name || ""); }) && !ds.some(function (d) { return d.modal; });
   }
-  // the dialogs for this render (app.js adds them to the own dialogs): the settings bar in the main menu, else the "Now playing" box
-  function dialogs(st) {
-    var D = root.MXBNowPlayingDialog; if (!D) return [];
-    inMenu = mainMenu(st);
-    var side = !!(root.MXBPlugins && root.MXBPlugins.isFloating());
-    if (inMenu) {
-      var b = D.bar({ music: musicOn, song: np, vol: vol, sideOpen: side }); b.onAct = onAct;
-      return [b];
+  // ---- the MXB-UI settings bar of the main menu: real HTML (flex) in the look of the theme - its modal surface (--m-back, --m-round,
+  // --m-shadow, --m-border, --m-text-color) and the game's table font; base.css #mx-bar. Fits its content: a long title is cut with "...",
+  // nothing overlaps. Controller: the buttons are in the keyboard / pad navigation (nav.js), the volume like a slider (A, then left/right).
+  var ICON = {
+    prev: '<svg viewBox="0 0 32 32"><path d="M8 8h3v16H8zM24 8v16L12 16z"/></svg>',
+    next: '<svg viewBox="0 0 32 32"><path d="M21 8h3v16h-3zM8 8v16l12-8z"/></svg>',
+    play: '<svg viewBox="0 0 32 32"><path d="M10 7v18l15-9z"/></svg>',
+    pause: '<svg viewBox="0 0 32 32"><path d="M10 8h4v16h-4zM18 8h4v16h-4z"/></svg>',
+    vol: '<svg viewBox="0 0 32 32"><path d="M6 13h5l6-5v16l-6-5H6z"/><path class="w" d="M20.5 12.5a5 5 0 0 1 0 7M23.5 9.5a9 9 0 0 1 0 13"/></svg>',
+    mute: '<svg viewBox="0 0 32 32"><path d="M6 13h5l6-5v16l-6-5H6z"/><path class="w" d="M21 12l7 8M28 12l-7 8"/></svg>',
+    note: '<svg viewBox="0 0 32 32"><path d="M12.5 10 23.5 8v11.6a2.8 2.8 0 1 1-1.7-2.6V11.6l-7.6 1.5v8.5a2.8 2.8 0 1 1-1.7-2.6z"/></svg>',
+    gear: '<svg viewBox="0 0 32 32"><path fill-rule="evenodd" d="M14 6h4l.5 2.6 1.7.7 2.2-1.5 2.8 2.8-1.5 2.2.7 1.7 2.6.5v4l-2.6.5-.7 1.7 1.5 2.2-2.8 2.8-2.2-1.5-1.7.7L18 26h-4l-.5-2.6-1.7-.7-2.2 1.5-2.8-2.8 1.5-2.2-.7-1.7L5 18v-4l2.6-.5.7-1.7-1.5-2.2 2.8-2.8 2.2 1.5 1.7-.7zM16 12.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z"/></svg>'
+  };
+  var bar = null;
+  function barAct(a) {
+    if (a === "gear") { if (root.MXBPlugins && root.MXBPlugins.isFloating()) root.MXBPlugins.closeFloat(); else if (root.MXBPlugins && root.MXBPlugins.openFor) root.MXBPlugins.openFor("mxb-ui", "scene"); return; }
+    if (a === "note") { send("music\t" + JSON.stringify({ cmd: "toggle" })); return; }
+    if (a === "mute") { setVol(+vol > 0 ? 0 : (muted || 10), +vol > 0 ? vol : null); return; }
+    onAct("mxn_" + a, "press");
+  }
+  function barMake() {
+    if (bar && bar.isConnected) return bar;
+    var stage = document.getElementById("stage") || document.body;
+    bar = document.createElement("div"); bar.id = "mx-bar";
+    bar.innerHTML = '<div class="mb-music"><i class="mb-cover"></i><div class="mb-text"><small></small><b></b><span></span></div>' +
+      '<div class="mb-ctrl"><button class="mb-btn" mx-act data-a="prev">' + ICON.prev + '</button><button class="mb-btn" mx-act data-a="toggle"></button>' +
+      '<button class="mb-btn" mx-act data-a="next">' + ICON.next + '</button></div>' +
+      '<div class="mb-vol" mx-act mx-step><input type="range" min="0" max="100" step="1" tabindex="-1"></div>' +
+      '<button class="mb-btn mb-mute" mx-act data-a="mute"></button></div>' +
+      '<button class="mb-tile mb-note" mx-act data-a="note">' + ICON.note + '</button>' +
+      '<button class="mb-tile mb-gear" mx-act data-a="gear">' + ICON.gear + '</button>';
+    bar.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-a]"); if (b) barAct(b.getAttribute("data-a")); });
+    var range = bar.querySelector(".mb-vol input");
+    range.addEventListener("input", function () { bar.querySelector(".mb-vol").style.setProperty("--p", range.value + "%"); });
+    range.addEventListener("change", function () { setVol(+range.value, null); });
+    var vw = bar.querySelector(".mb-vol");
+    vw._step = function (d) { setVol((+vol || 0) + (Math.abs(d) >= 10 ? d : d * 5), null); };   // (pad: 5 % per step, 10 with LT / RT)
+    stage.appendChild(bar);
+    return bar;
+  }
+  function barUpdate(show) {
+    if (!show) { if (bar) bar.hidden = true; return; }
+    var b = barMake(); b.hidden = false;
+    var F = root.MXB && root.MXB.tableFont ? root.MXB.tableFont() : null;
+    if (F) { b.style.fontFamily = F.family; b.style.fontWeight = F.weight; }
+    var song = musicOn && np && np.title ? np : null;
+    b.classList.toggle("has-song", !!song); b.classList.toggle("music-off", !musicOn);
+    b.querySelector(".mb-gear").classList.toggle("on", !!(root.MXBPlugins && root.MXBPlugins.isFloating()));
+    b.querySelector(".mb-gear").title = tr("MXB-UI: scene, music, chat ... (F8)");
+    b.querySelector(".mb-note").title = tr("Play music");
+    if (song) {
+      var c = b.querySelector(".mb-cover"), art = song.cover || "";
+      if (c._art !== art) { c._art = art; c.style.backgroundImage = art ? 'url("' + String(art).replace(/"/g, "%22") + '")' : ""; c.classList.toggle("img", !!art); }
+      b.querySelector(".mb-text small").textContent = tr("Now Playing");
+      b.querySelector(".mb-text b").textContent = song.title; b.querySelector(".mb-text b").title = song.title;
+      b.querySelector(".mb-text span").textContent = song.artist || "";
+      var t = b.querySelector('[data-a="toggle"]'), playing = song.playing !== false;
+      if (t._p !== playing) { t._p = playing; t.innerHTML = playing ? ICON.pause : ICON.play; }
+      t.title = tr(playing ? "Pause" : "Play");
+      b.querySelector('[data-a="prev"]').title = tr("Previous song"); b.querySelector('[data-a="next"]').title = tr("Next song");
+      var v = Math.max(0, Math.min(100, Math.round(+vol || 0))), r = b.querySelector(".mb-vol input");
+      if (document.activeElement !== r) r.value = v;
+      b.querySelector(".mb-vol").style.setProperty("--p", v + "%"); b.querySelector(".mb-vol").title = tr("Volume") + ": " + v + " %";
+      var m = b.querySelector(".mb-mute"), mu = v === 0;
+      if (m._m !== mu) { m._m = mu; m.innerHTML = mu ? ICON.mute : ICON.vol; }
+      m.title = tr(mu ? "Sound on" : "Mute");
     }
+  }
+  // the dialogs for this render (app.js adds them to the own dialogs): the "Now playing" box; the settings bar is HTML (barUpdate)
+  function dialogs(st) {
+    var D = root.MXBNowPlayingDialog;
+    inMenu = mainMenu(st);
+    barUpdate(inMenu);
+    if (!D || inMenu) return [];
+    var side = !!(root.MXBPlugins && root.MXBPlugins.isFloating());
     if (!np || !np.shown || npMode === 0 || (side && !(root.MXBPlugins.isSide && root.MXBPlugins.isSide()))) return [];
     var d = D.build(Object.assign({}, np, { t: now(), pos: npMode === 2 ? 1 : 0 })); d.onAct = onAct;
     return [d];

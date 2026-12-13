@@ -707,7 +707,6 @@
  "The player view needs the full installer once (new loader) - download it from the MXB-UI page": "Prehľad hráčov vyžaduje raz plný inštalátor (nový loader) - stiahni ho zo stránky MXB-UI",
  "The rider's Steam picture in front of the name - yours and those of MXB-UI riders with Online Services": "Steam obrázok jazdca pred menom - tvoj a jazdcov MXB-UI s Online Services",
  "The riders with TrackTalk on your server. Saved by rider name; 100% = normal, 0% = muted.": "Jazdci s TrackTalk na tvojom serveri. Uložené podľa mena jazdca; 100% = normálne, 0% = stlmený.",
- "The scene of the ": "Scéna: ",
  "the service answered ": "služba odpovedala ",
  "The service keeps it only in memory: it ends 3 minutes after the last message. Public players: for 24 hours only the time 'last seen'. Details: servers.mxb-mods.com": "Služba to drží len v pamäti: skončí 3 minúty po poslednej správe. Verejní hráči: 24 hodín len čas 'naposledy videný'. Podrobnosti: servers.mxb-mods.com",
  "The start playlist below, else the last one played": "Štartovací playlist nižšie, inak naposledy hraný",
@@ -958,5 +957,8 @@
  "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: scéna, hudba, chat ... (F8)",
  "Now Playing": "Práve hrá",
  "Play music": "Prehrať hudbu",
- "Sound on": "Zvuk zapnúť"
+ "Sound on": "Zvuk zapnúť",
+ "The scene of the main menu: every change shows at once and is saved for this menu.": "Scéna hlavného menu: každá zmena sa prejaví hneď a uloží sa pre toto menu.",
+ "The scene of the bike selection: every change shows at once and is saved for this menu.": "Scéna výberu motorky: každá zmena sa prejaví hneď a uloží sa pre toto menu.",
+ "The scene of the viewer: every change shows at once and is saved for this menu.": "Scéna prehliadača: každá zmena sa prejaví hneď a uloží sa pre toto menu."
 }

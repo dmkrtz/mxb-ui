@@ -25,7 +25,7 @@
       // unicodeRange = what the game font really has (ASCII + Latin-1): its box glyphs for typographic quotes / dashes / bullets
       // (code page 1252 0x80-0x9F) and everything it lacks (Cyrillic, Greek ...) come from the fallback font instead - password
       // dots, O'Neal with a typographic apostrophe, names in other scripts
-      var ff = new FontFace("MXB-" + name, "url(img/fonts/" + name + ".otf)", { unicodeRange: "U+0020-007E, U+00A1-00FF" });
+      var ff = new FontFace("MXB-" + name, "url(img/fonts/" + name + ".otf)", { unicodeRange: "U+0020-007E, U+00C0-00FF" });
       ff.load().then(function (x) { document.fonts.add(x); f.vector = "MXB-" + name; f.vecDone = true; cache = {}; fitCache = {}; if (f.ready) waiters.forEach(function (cb) { cb(); }); })
         .catch(function () { f.vecDone = true; waiters.forEach(function (cb) { cb(); }); });
     }

@@ -707,7 +707,6 @@
  "The player view needs the full installer once (new loader) - download it from the MXB-UI page": "Для перегляду гравців потрібен повний інсталятор (новий завантажувач) - завантажте його зі сторінки MXB-UI",
  "The rider's Steam picture in front of the name - yours and those of MXB-UI riders with Online Services": "Картинка Steam гонщика перед іменем - ваша та гонщиків MXB-UI з Online Services",
  "The riders with TrackTalk on your server. Saved by rider name; 100% = normal, 0% = muted.": "Гонщики з TrackTalk на вашому сервері. Зберігається за іменем гонщика; 100% = звичайно, 0% = без звуку.",
- "The scene of the ": "Сцена: ",
  "the service answered ": "сервіс відповів ",
  "The service keeps it only in memory: it ends 3 minutes after the last message. Public players: for 24 hours only the time 'last seen'. Details: servers.mxb-mods.com": "Сервіс зберігає це лише в пам'яті: воно закінчується через 3 хвилини після останнього повідомлення. Публічні гравці: лише час «востаннє в мережі» на 24 години. Докладніше: servers.mxb-mods.com",
  "The start playlist below, else the last one played": "Стартовий плейлист нижче, інакше останній з тих, що грали",
@@ -958,5 +957,8 @@
  "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: сцена, музика, чат ... (F8)",
  "Now Playing": "Зараз грає",
  "Play music": "Увімкнути музику",
- "Sound on": "Звук увімк."
+ "Sound on": "Звук увімк.",
+ "The scene of the main menu: every change shows at once and is saved for this menu.": "Сцена головного меню: кожна зміна видна одразу й зберігається для цього меню.",
+ "The scene of the bike selection: every change shows at once and is saved for this menu.": "Сцена вибору мотоцикла: кожна зміна видна одразу й зберігається для цього меню.",
+ "The scene of the viewer: every change shows at once and is saved for this menu.": "Сцена перегляду: кожна зміна видна одразу й зберігається для цього меню."
 }

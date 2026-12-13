@@ -707,7 +707,6 @@
  "The player view needs the full installer once (new loader) - download it from the MXB-UI page": "Spēlētāju skatam vienreiz nepieciešams pilnais instalētājs (jauns ielādētājs) - lejupielādē to no MXB-UI lapas",
  "The rider's Steam picture in front of the name - yours and those of MXB-UI riders with Online Services": "Braucēja Steam attēls pirms vārda - tavs un MXB-UI braucēju ar Online Services",
  "The riders with TrackTalk on your server. Saved by rider name; 100% = normal, 0% = muted.": "Braucēji ar TrackTalk tavā serverī. Saglabāts pēc braucēja vārda; 100% = normāli, 0% = izslēgta skaņa.",
- "The scene of the ": "Aina: ",
  "the service answered ": "pakalpojums atbildēja ",
  "The service keeps it only in memory: it ends 3 minutes after the last message. Public players: for 24 hours only the time 'last seen'. Details: servers.mxb-mods.com": "Pakalpojums to glabā tikai atmiņā: tas beidzas 3 minūtes pēc pēdējās ziņas. Publiskie spēlētāji: 24 stundas tikai laiks 'pēdējo reizi redzēts'. Detaļas: servers.mxb-mods.com",
  "The start playlist below, else the last one played": "Zemāk esošais sākuma saraksts, citādi pēdējais atskaņotais",
@@ -958,5 +957,8 @@
  "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: aina, mūzika, tērzēšana ... (F8)",
  "Now Playing": "Pašlaik skan",
  "Play music": "Atskaņot mūziku",
- "Sound on": "Skaņa ieslēgta"
+ "Sound on": "Skaņa ieslēgta",
+ "The scene of the main menu: every change shows at once and is saved for this menu.": "Galvenās izvēlnes aina: katra izmaiņa redzama uzreiz un tiek saglabāta šai izvēlnei.",
+ "The scene of the bike selection: every change shows at once and is saved for this menu.": "Motocikla izvēles aina: katra izmaiņa redzama uzreiz un tiek saglabāta šai izvēlnei.",
+ "The scene of the viewer: every change shows at once and is saved for this menu.": "Skatītāja aina: katra izmaiņa redzama uzreiz un tiek saglabāta šai izvēlnei."
 }

@@ -22,7 +22,7 @@
   var resumeNav = false;   // the navigation was on when a binding dialog switched it off (afterRender)
   var afterReload = null;   // {item, until}: the control to focus once it is there after the page reloaded (first())
   var ctx = { send: function () {} }, cur = null, navMode = false, dropEl = null, dropIdx = -1, memory = {}, lastPage = "", blocked = false, rideLock = false;
-  var SEL = ".g-item.w-button, .g-item.w-tab, .g-item.w-check, .g-item.w-spin, .g-item.w-slider, .g-item.w-pull, .g-item.w-list, .g-item.w-edit, #generic [mx-act], #main-menu button[data-item]";
+  var SEL = ".g-item.w-button, .g-item.w-tab, .g-item.w-check, .g-item.w-spin, .g-item.w-slider, .g-item.w-pull, .g-item.w-list, .g-item.w-edit, #generic [mx-act], #main-menu button[data-item], #mx-bar:not([hidden]) [mx-act]";
 
   // ------------------------------------------------------------------ candidates
   function visible(el) { var r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== "hidden"; }
@@ -57,7 +57,7 @@
   function isSlider(el) { return !!(el && el.classList.contains("w-slider")); }
   // every control with a value that left/right change: slider, arrow field (spin), dropdown with arrows - changed only
   // in edit mode (green ring), entered with A ("every input only when it is active")
-  function isValue(el) { return !!el && (isSlider(el) || el.classList.contains("w-spin") || (el.classList.contains("w-pull") && !!el._hasArrows)); }
+  function isValue(el) { return !!el && (isSlider(el) || el.classList.contains("w-spin") || (el.classList.contains("w-pull") && !!el._hasArrows) || el.hasAttribute("mx-step")); }
   // lists (tables) the same way: A enters them (green ring), then up/down page the rows, A opens/applies the selected
   // row, B or left/right leave them - otherwise a table catches every up/down
   function isList(el) { return !!(el && el.classList.contains("w-list")); }
@@ -73,7 +73,7 @@
   }
   // the MXB-Mods widget of the main menu: never chosen by itself (Esc from Settings put the ring on its "Trending" tab) - only when
   // the player navigates into it
-  function isWidget(el) { var d = el && el.closest && el.closest(".g-dlg"); return !!(d && /^idd_mxbui_mods/i.test(d.dataset.name || "")); }
+  function isWidget(el) { var d = el && el.closest && el.closest(".g-dlg"); return !!(d && /^idd_mxbui_mods/i.test(d.dataset.name || "")) || !!(el && el.closest && el.closest("#mx-bar")); }   // (also MXB-UI's settings bar, music.js)
   function first(list) {
     var own = list.filter(function (el) { return !isWidget(el); });
     if (own.length) list = own;
@@ -222,6 +222,7 @@
     b._pressT = setTimeout(function () { b.classList.remove("pressed"); }, 140);
   }
   function change(el, d) {   // left/right on value controls; returns false when the control has no value
+    if (el.hasAttribute("mx-step") && el._step) { el._step(d); return true; }   // (own HTML value controls: the settings bar's volume)
     var it = el._it;
     if (el.classList.contains("w-slider") && it) {
       var v = Math.max(0, Math.min(it.count, Math.round(it.value || 0) + d));

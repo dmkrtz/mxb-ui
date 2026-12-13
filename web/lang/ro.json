@@ -707,7 +707,6 @@
  "The player view needs the full installer once (new loader) - download it from the MXB-UI page": "Vederea jucătorilor are nevoie o dată de instalatorul complet (loader nou) - descarcă-l de pe pagina MXB-UI",
  "The rider's Steam picture in front of the name - yours and those of MXB-UI riders with Online Services": "Poza Steam a pilotului în fața numelui - a ta și ale piloților MXB-UI cu Online Services",
  "The riders with TrackTalk on your server. Saved by rider name; 100% = normal, 0% = muted.": "Piloții cu TrackTalk de pe serverul tău. Salvat după numele pilotului; 100% = normal, 0% = mut.",
- "The scene of the ": "Scena de la ",
  "the service answered ": "serviciul a răspuns ",
  "The service keeps it only in memory: it ends 3 minutes after the last message. Public players: for 24 hours only the time 'last seen'. Details: servers.mxb-mods.com": "Serviciul o păstrează doar în memorie: se încheie la 3 minute după ultimul mesaj. Jucători publici: 24 de ore doar ora „văzut ultima dată”. Detalii: servers.mxb-mods.com",
  "The start playlist below, else the last one played": "Lista de pornire de mai jos, altfel ultima redată",
@@ -958,5 +957,8 @@
  "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: scenă, muzică, chat ... (F8)",
  "Now Playing": "Acum rulează",
  "Play music": "Redă muzică",
- "Sound on": "Sunet pornit"
+ "Sound on": "Sunet pornit",
+ "The scene of the main menu: every change shows at once and is saved for this menu.": "Scena meniului principal: fiecare modificare se vede imediat și se salvează pentru acest meniu.",
+ "The scene of the bike selection: every change shows at once and is saved for this menu.": "Scena alegerii motocicletei: fiecare modificare se vede imediat și se salvează pentru acest meniu.",
+ "The scene of the viewer: every change shows at once and is saved for this menu.": "Scena vizualizatorului: fiecare modificare se vede imediat și se salvează pentru acest meniu."
 }

@@ -707,7 +707,6 @@
  "The player view needs the full installer once (new loader) - download it from the MXB-UI page": "Oyuncu görünümü bir kez tam yükleyici gerektirir (yeni yükleyici) - MXB-UI sayfasından indirin",
  "The rider's Steam picture in front of the name - yours and those of MXB-UI riders with Online Services": "İsmin önünde sürücünün Steam resmi - sizinki ve Online Services'lı MXB-UI sürücülerininki",
  "The riders with TrackTalk on your server. Saved by rider name; 100% = normal, 0% = muted.": "Sunucunuzdaki TrackTalk'lı sürücüler. Sürücü adıyla kaydedilir; %100 = normal, %0 = sessiz.",
- "The scene of the ": "Sahnesi: ",
  "the service answered ": "hizmet yanıtladı: ",
  "The service keeps it only in memory: it ends 3 minutes after the last message. Public players: for 24 hours only the time 'last seen'. Details: servers.mxb-mods.com": "Hizmet bunu yalnızca bellekte tutar: son mesajdan 3 dakika sonra biter. Herkese açık oyuncular: yalnızca 24 saat 'son görülme' zamanı. Ayrıntılar: servers.mxb-mods.com",
  "The start playlist below, else the last one played": "Aşağıdaki başlangıç çalma listesi, yoksa en son çalınan",
@@ -958,5 +957,8 @@
  "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: sahne, müzik, sohbet ... (F8)",
  "Now Playing": "Şimdi çalıyor",
  "Play music": "Müzik çal",
- "Sound on": "Ses açık"
+ "Sound on": "Ses açık",
+ "The scene of the main menu: every change shows at once and is saved for this menu.": "Ana menünün sahnesi: her değişiklik hemen görünür ve bu menü için kaydedilir.",
+ "The scene of the bike selection: every change shows at once and is saved for this menu.": "Motor seçiminin sahnesi: her değişiklik hemen görünür ve bu menü için kaydedilir.",
+ "The scene of the viewer: every change shows at once and is saved for this menu.": "Görüntüleyicinin sahnesi: her değişiklik hemen görünür ve bu menü için kaydedilir."
 }

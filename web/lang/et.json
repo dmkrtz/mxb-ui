@@ -707,7 +707,6 @@
  "The player view needs the full installer once (new loader) - download it from the MXB-UI page": "Mängijavaade vajab ühe korra täielikku paigaldajat (uus laadur) - laadi see alla MXB-UI lehelt",
  "The rider's Steam picture in front of the name - yours and those of MXB-UI riders with Online Services": "Sõitja Steami pilt nime ees - sinu oma ja Online Servicesi kasutavate MXB-UI sõitjate omad",
  "The riders with TrackTalk on your server. Saved by rider name; 100% = normal, 0% = muted.": "TrackTalki kasutavad sõitjad sinu serveris. Salvestatud sõitja nime järgi; 100% = tavaline, 0% = vaigistatud.",
- "The scene of the ": "Stseen: ",
  "the service answered ": "teenus vastas ",
  "The service keeps it only in memory: it ends 3 minutes after the last message. Public players: for 24 hours only the time 'last seen'. Details: servers.mxb-mods.com": "Teenus hoiab seda ainult mälus: see lõpeb 3 minutit pärast viimast sõnumit. Avalikud mängijad: 24 tunni jooksul ainult aeg 'viimati nähtud'. Üksikasjad: servers.mxb-mods.com",
  "The start playlist below, else the last one played": "Alumine alustamise esitusloend, muidu viimati mängitud",
@@ -958,5 +957,8 @@
  "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: stseen, muusika, vestlus ... (F8)",
  "Now Playing": "Praegu mängib",
  "Play music": "Esita muusikat",
- "Sound on": "Heli sisse"
+ "Sound on": "Heli sisse",
+ "The scene of the main menu: every change shows at once and is saved for this menu.": "Peamenüü stseen: iga muudatus on kohe näha ja salvestatakse selle menüü jaoks.",
+ "The scene of the bike selection: every change shows at once and is saved for this menu.": "Mootorratta valiku stseen: iga muudatus on kohe näha ja salvestatakse selle menüü jaoks.",
+ "The scene of the viewer: every change shows at once and is saved for this menu.": "Vaaturi stseen: iga muudatus on kohe näha ja salvestatakse selle menüü jaoks."
 }
