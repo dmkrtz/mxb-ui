@@ -138,10 +138,18 @@
     var chars = Math.max(20, Math.floor((area.w - 20) / 11));   // characters per line of the game font (about 11 px)
     var labelChars = Math.max(10, Math.floor((labelW - 10) / 11));
     // steppers in the window: a light box with the arrows at its ends and the value centred (◀ value ▶)
-    var stepper = function (n, txt) {
-      if (!o.boxed) return [spin(n, txt, cx, 0, cw)];
-      return [base({ type: T.DARKBOX, name: n + "_box", color: 0xFFDCDCDC, rect: R(cx, 0, cw, 20) }),
-        spin(n, txt, cx, 0, cw, { layout: 1, align: 2, px: 0, b2: { rect: R(cx + cw - 20, 0, 20, 20), hover: 0, down: 0, s1: "arrow_rg1.tga", s2: "arrow_rg2.tga", s3: "arrow_rg3.tga" } })];
+    // controls as wide as their text needs (translated; ~12.5 px per character of the game font) - from the usual width up to the
+    // area's right edge; what still does not fit runs back and forth in its field (widgets.js: a text wider than its field)
+    var trT = function (t) { return root.MXB && root.MXB.tr ? root.MXB.tr(String(t)) : String(t); };
+    var growW = function (texts, extra) {
+      var need = 0; (texts || []).forEach(function (t) { need = Math.max(need, Math.round(trT(t).length * 12.5)); });
+      return Math.max(cw, Math.min(need + (extra || 0), area.x + area.w - 30 - cx));
+    };
+    var stepper = function (n, txt, all) {
+      var sw = stacked ? cw : growW(all || [txt], 70);   // (the arrows and the space before the text)
+      if (!o.boxed) return [spin(n, txt, cx, 0, sw)];
+      return [base({ type: T.DARKBOX, name: n + "_box", color: 0xFFDCDCDC, rect: R(cx, 0, sw, 20) }),
+        spin(n, txt, cx, 0, sw, { layout: 1, align: 2, px: 0, b2: { rect: R(cx + sw - 20, 0, 20, 20), hover: 0, down: 0, s1: "arrow_rg1.tga", s2: "arrow_rg2.tga", s3: "arrow_rg3.tga" } })];
     };
     var out = [], y = 0, items = o.items || [];
     items.forEach(function (it, k) {
@@ -175,7 +183,8 @@
         }
         case "choice": {
           var opts = (it.options || []).map(String), v = Math.max(0, Math.min(opts.length - 1, +it.value || 0));
-          row([label()].concat((opts.length > 2 || it.style === "dropdown") && it.style !== "arrows" ? [common(pull(n, opts, v, cx, 0, cw))] : stepper(n, opts[v] || "").map(common)));
+          // (all options count for the width: the field keeps its size while the player steps through them)
+          row([label()].concat((opts.length > 2 || it.style === "dropdown") && it.style !== "arrows" ? [common(pull(n, opts, v, cx, 0, stacked ? cw : growW(opts, 40)))] : stepper(n, opts[v] || "", opts).map(common)));
           break;
         }
         case "number": {

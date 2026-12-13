@@ -161,6 +161,7 @@
       if (align === 2) { l.style.left = "50%"; l.style.transform = "translateX(-50%)"; }
       if (bo && bo.valign) setValign(l, fits(it, hPx, sh) ? bo.valign : null);
       l.textContent = window.MXBFont.plain(text);   // characters the game font has only as a box -> plain ones
+      runIfCut(el, l);
       return;
     }
     if (window.MXBFont.isBitmap(it.font) && text) {
@@ -189,6 +190,26 @@
     l.style.lineHeight = hPx + "px";
     if (bo && bo.valign) setValign(l, fits(it, hPx, sh) ? bo.valign : null);
     l.textContent = text;
+    runIfCut(el, l);
+  }
+  // The value of a spinner / dropdown longer than its field (a long option, a translation): instead of cut, it runs to its end and
+  // back (pauses at both ends) - measured after the layout; left-aligned while it runs
+  function runIfCut(el, l) {
+    var c = el.classList; if (!c) return;
+    if (!(c.contains("spin-text") || (c.contains("value") && !!el.parentNode && el.parentNode.classList.contains("w-pull")))) return;
+    l.classList.remove("mx-run"); l.style.removeProperty("--run");
+    requestAnimationFrame(function () {
+      if (!l.isConnected) return;
+      var avail = el.clientWidth, left = l.offsetLeft, w = l.offsetWidth;
+      if (!avail || !w) return;
+      var centred = !!l._center || l.style.transform !== "";
+      var start = centred ? 4 : Math.max(0, left), over = start + w - avail + 6;
+      if (over <= 2) return;
+      if (centred) { l.style.left = start + "px"; l.style.transform = ""; }
+      l.style.setProperty("--run", -Math.round(over) + "px");
+      l.style.setProperty("--run-t", (3 + over / 35).toFixed(1) + "s");
+      l.classList.add("mx-run");
+    });
   }
   // Text top / middle / bottom in its element (theme switch --text-valign: top | center | bottom; buttons only: --button-valign) -
   // plain CSS (base.css .lbl.va-*): the label's box is trimmed to the capital letters and the baseline (text-box: trim-both cap

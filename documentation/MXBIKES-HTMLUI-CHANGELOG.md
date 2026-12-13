@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.63 - 2026-12-13
+- Borderless window that fills the monitor (e.g. 3440x1440): the interface was invisible while the game was in front (Windows showed the game's frame directly) and only appeared with something else on top. There the interface now lives in a click-through window of its own over the game; windowed stays as it was. htmlui.ini layer_window=0 switches this off.
+- Plugin settings: arrows and dropdowns as wide as their text needs (up to the page's edge); what still does not fit runs back and forth in its field instead of being cut.
+- Quick chat overview: the direction marks are dark D-pads with the red direction, without a box (1.0.62 put them on cut grey boxes).
+
 ### 1.0.62 - 2026-12-13
 - Settings > Interface: the controller hint shows the button icons of your set (A / Y / View); Apply and Open theme folder end flush with the theme list; the Updates row no longer prints the notes over "Checked" (they are in the update window).
 - Chat > Quick chat overview: the direction marks are readable (small dark keys - the white D-pads vanished on the light list), the D-pad sits in the middle.
