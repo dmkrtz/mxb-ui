@@ -316,6 +316,11 @@ void Quad(HWND wnd) {
     glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);   // (the picture is premultiplied)
     gl.useProgram(g_prog);
     glBindTexture(GL_TEXTURE_2D, g_tex);
+    {   // the picture as big as the window (the normal case): every pixel taken exactly, no smoothing (text stays as sharp as the
+        // page drew it); only while the sizes differ (a moment during a resize) it is scaled smoothly
+        const GLint f = (g_contentW == vw && g_contentH == vh) ? GL_NEAREST : GL_LINEAR;
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, f); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, f);
+    }
     const float u = (float)g_contentW / g_texW, v = (float)g_contentH / g_texH;   // (row 0 of the picture is its top)
     glBegin(GL_QUADS);
     glTexCoord2f(0, v); glVertex2f(-1, -1);

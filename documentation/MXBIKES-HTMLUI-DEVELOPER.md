@@ -217,9 +217,9 @@ In HTML mode:
   gets every input. A page action caused by Enter, Space or pad A reaches the game only once that key is released
   (plugin, `HookUiInputImpl`, at most 2 s): otherwise the binding dialog opened while the key was still held and the
   game took exactly that key as the new binding (reported: "Lean Left" got "XInput A" with the gamepad).
-* One column: a value control without another control left/right in its row (`rowNeighbour()`, e.g. Bike Selection)
-  needs no edit mode - left/right change the value at once, a dropdown opens with the first A; the edit-mode step
-  only protects column changes.
+* Value controls (slider, arrow field, dropdown with arrows) change only in edit mode, on every page - also with one
+  column (Bike Selection): first A (green ring), then left/right; on a yellow (only focused) control left/right move the
+  focus or do nothing (since 1.0.68; before, one-column pages changed the value at once).
 * Characters the game fonts lack (all three have only a box for Windows-1252 0x80-0xA0: typographic quotes, dashes,
   ellipsis, euro, non-breaking space ...) are drawn as their plain forms (`MXBFont.plain()`, used by mask / measure /
   draw / width and the vector labels); values sent back to the game are not changed.

@@ -191,16 +191,6 @@
     });
     return best && best.el;
   }
-  // Is there another control left or right of this one in its row? (Pages with one column like "Bike Selection" have
-  // none: there a dropdown opens with the first A - the select-first step only protects column changes.)
-  function rowNeighbour(el) {
-    var a = el.getBoundingClientRect();
-    return candidates().some(function (o) {
-      if (o === el) return false;
-      var b = o.getBoundingClientRect();
-      return Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4 && (b.right <= a.left + 2 || b.left >= a.right - 2);
-    });
-  }
   // B: from the content to the page's tabs (the active one) - from the tabs it leaves the menu (Esc to the game)
   function toTabs() {
     if (!cur || cur.classList.contains("w-tab")) return false;
@@ -389,16 +379,14 @@
           var nc = el._it.cols.length, hc = el._padHead == null ? (name === "right" ? 0 : nc - 1) : Math.max(0, Math.min(nc - 1, el._padHead + (name === "right" ? 1 : -1)));
           padHead(el, hc); break;
         }
-        // one column (nothing left/right in the row, e.g. Bike Selection): left/right change the value at once - there
-        // is no column to go to; otherwise only in edit mode
-        if ((!isValue(el) || editEl === el || !rowNeighbour(el)) && change(el, name === "right" ? 1 : -1)) break;
+        // a value control (slider, arrow field, dropdown with arrows) changes only in edit mode - also in one column (Bike
+        // Selection): first A (green ring), then left/right
+        if ((!isValue(el) || editEl === el) && change(el, name === "right" ? 1 : -1)) break;
         move(name === "right" ? 1 : -1, 0); break;
-      case "bigleft": case "bigright": if (!isValue(el) || editEl === el || !rowNeighbour(el)) change(el, name === "bigright" ? 10 : -10); break;
+      case "bigleft": case "bigright": if (!isValue(el) || editEl === el) change(el, name === "bigright" ? 10 : -10); break;
       case "ok":
         if (isList(el) && editEl === el && el._padHead != null) { el._sortByUser = Date.now(); act(el, "sort", el._padHead); break; }   // sort by the chosen column
         if (el.classList.contains("w-pull") && editEl === el) { setEdit(null); ok(el, src); break; }   // dropdown with arrows: A again opens the list
-        // one column (nothing left/right in the row): the dropdown opens at once (Bike Selection)
-        if (el.classList.contains("w-pull") && !rowNeighbour(el)) { setEdit(null); ok(el, src); break; }
         if (isValue(el) || (isList(el) && editEl !== el)) setEdit(el); else ok(el, src);
         break;
       case "back": ctx.send("esc"); break;
