@@ -3502,7 +3502,7 @@ static void BadgeFrame() {   // every frame
     if (g_badgeOn < 0) g_badgeOn = f;
     if (html) {
         if (!htmlWas) g_badgeOn = f;          // coming from the game's own UI: take its state
-        else if (f) g_badgeOn ^= 1;            // the switch moved although we hold it at 0: the player pressed Ctrl+V
+        else if (f && !g_pageKbd) g_badgeOn ^= 1;   // the switch moved although we hold it at 0: the player pressed Ctrl+V (in a text field it is paste)
         *g_badgeFlag = 0;
     } else if (htmlWas) *g_badgeFlag = g_badgeOn;   // back to the game: its own badge as the player set it
     htmlWas = html;
@@ -3511,7 +3511,9 @@ static void BadgeFrame() {   // every frame
     if (g_badgeOn && GetTickCount64() >= nextText) {   // plugins can register later: look again every 2 s while shown
         nextText = GetTickCount64() + 2000;
         char pl[1024] = ""; if (g_hostp && g_hostp->ExtVersions) g_hostp->ExtVersions(pl, sizeof pl);
-        text = (g_gameVersion.empty() ? std::string("MX Bikes") : g_gameVersion) + (pl[0] ? std::string(" - ") + pl : std::string()) + " - MXB-UI " + MXBUI_VERSION;
+        // (MXB-UI is in the plugins' list itself - it registers its own settings: not a second time at the end)
+        const bool listed = strstr(pl, "MXB-UI ") != nullptr;
+        text = (g_gameVersion.empty() ? std::string("MX Bikes") : g_gameVersion) + (pl[0] ? std::string(" - ") + pl : std::string()) + (listed ? std::string() : std::string(" - MXB-UI ") + MXBUI_VERSION);
     }
     if (g_badgeOn == lastOn && text == lastText) return;
     lastOn = g_badgeOn; lastText = text;

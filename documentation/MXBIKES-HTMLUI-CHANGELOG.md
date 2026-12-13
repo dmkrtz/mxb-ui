@@ -69,6 +69,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.61 - 2026-12-13
+- Spotify sign-in: "The sign-in did not come from MXB-UI (state)" no longer happens when Connect was pressed twice or MXB-UI reloaded meanwhile (an update): the open sign-ins are kept (encrypted) until they are used. After updating, restart the game once before connecting.
+- Music: the volume setting works again (it never reached the player). Pause / play continue at once at the set volume - only the start fades in.
+- Ctrl+V in a text field pastes, without switching the version badge on. The badge sits above the bottom bar (no longer under "Done"), on its own dark surface, without MXB-UI twice.
+- MXB TrackTalk and MXB Runtime Fixes from before the update interface (TrackTalk up to 1.0.14, Runtime Fixes up to 1.0.3) are offered in the update window too - they were stuck on their version.
+
 ### 1.0.60 - 2026-12-13
 - "Now playing" is a small note bottom left again by default (like the old UI): it fades in at every new song for a few seconds. The box with the buttons stays a choice (Settings > Music > Style: top right / bottom right).
 - Spotify plays on another device when the game starts: a note bottom left asks Take it over / Leave it (before: only on the settings page).

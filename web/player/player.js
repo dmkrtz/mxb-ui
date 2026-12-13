@@ -138,7 +138,8 @@
         if (single && d.title && named !== d.title) { named = d.title; s.ytname = d.title; s.ytlink = link; }   // (a name for the history)
         return s;
       },
-      toggle: function () { if (!player) return; if (this.state().playing) player.pauseVideo(); else { fadeOnPlay = true; player.setVolume(0); player.playVideo(); } },
+      // (pause / play: at once at the set volume - only the start fades in)
+      toggle: function () { if (!player) return; if (this.state().playing) player.pauseVideo(); else { ++fadeId; fadeOnPlay = false; player.setVolume(volume); player.playVideo(); } },
       pause: function () { if (player) player.pauseVideo(); },
       resume: function () { if (!player) return; fadeOnPlay = true; player.setVolume(0); player.playVideo(); },
       next: function () { if (player) player.nextVideo(); },
@@ -165,7 +166,7 @@
       case "toggle":
         if (!src) { c.cmd = "play"; /* nothing loaded yet: start the source */ }
         else { if (src === "youtube") yt.toggle();
-               else if (audio.paused) { ++fadeId; aset(0); audio.play().then(function () { ramp(aget, aset, volume, 1500); }).catch(function () {}); }
+               else if (audio.paused) { ++fadeId; aset(volume); audio.play().catch(function () {}); }   // (at once - only the start fades in)
                else audio.pause();
                break; }
         /* falls through */
@@ -182,7 +183,8 @@
       case "pause": if (src === "youtube") yt.pause(); else audio.pause(); break;
       case "next": if (src === "youtube") yt.next(); else localNext(false); break;
       case "prev": if (src === "youtube") yt.prev(); else if (audio.currentTime > 3) audio.currentTime = 0; else playIndex(qi - 1, false); break;
-      case "volume": if (src === "youtube") yt.volume(volume); else { ++fadeId; aset(volume); } break;
+      // (the plugin sends the new volume as "v" - it was read only as "volume": the setting never reached the player)
+      case "volume": if (c.v != null) volume = Math.max(0, Math.min(100, +c.v || 0)); if (src === "youtube") yt.volume(volume); else { ++fadeId; aset(volume); } break;
       case "shuffle": shuffle = !!c.on; if (src === "youtube") yt.shuffle(shuffle); else if (queue.length) { var cur = order[qi]; mix(); var k = order.indexOf(cur); order.splice(k, 1); order.unshift(cur); qi = 0; } break;
       case "repeat": repeat = c.v || "all"; if (src === "youtube") yt.repeat(repeat); break;
       case "fade": if (src === "youtube") yt.fadeOut(c.ms || 1400); else if (!audio.paused) ramp(aget, aset, 0, c.ms || 1400, function () { audio.pause(); }); break;

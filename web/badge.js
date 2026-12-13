@@ -23,7 +23,7 @@
     var st = document.createElement("style");
     st.textContent =
       ":host{all:initial}" +
-      ".b{position:absolute;right:0;bottom:0;max-width:50%;box-sizing:border-box;text-align:right;white-space:normal;" +
+      ".b{position:absolute;right:0;bottom:0;max-width:70%;box-sizing:border-box;text-align:right;white-space:normal;" +
       "overflow-wrap:anywhere;color:#f0f0f0;font-family:'MXB-main','Arial Black',Arial,sans-serif;font-weight:400}" +
       ".b.bar{background:rgba(0,0,0,.498)}" +
       ".b[hidden]{display:none}";
@@ -38,15 +38,17 @@
     box.style.fontSize = (20 * u) + "px";
     box.style.lineHeight = (30 * u) + "px";                // one line = the bar's height
     box.style.padding = "0 " + (10 * u) + "px";
-    var bar = false;   // the page's own bottom bar: a dark box over the full width at the bottom
+    var barTop = 1;   // the page's own bottom bar (a dark box over the full width at the bottom, with "Done" ...): its top edge
     ((st && st.dialogs) || []).forEach(function (d) {
       if (!d.visible) return;
       (d.items || []).forEach(function (it) {
         var r = it.rect;
-        if (r && !it.hidden && it.type === 12 && r[2] >= 0.95 && r[3] >= 0.999 && r[0] <= 0.001 && r[1] >= 0.999) bar = true;
+        if (r && !it.hidden && it.type === 12 && r[2] >= 0.9 && r[3] >= 0.999 && r[0] <= 0.001 && r[1] >= 0.999) barTop = Math.min(barTop, r[2]);
       });
     });
-    box.classList.toggle("bar", !bar);
+    // readable everywhere: its own dark surface, and above such a bar instead of under its buttons (it was half covered by "Done")
+    box.classList.add("bar");
+    box.style.bottom = ((1 - barTop) * 900 * u) + "px";
   }
 
   window.MXBBadge = {
