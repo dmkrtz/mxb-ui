@@ -109,13 +109,13 @@
   // every state: a visible text of the game that says the chat is off (the pit's event info shows it before anyone types)
   function scan(st) {
     var hit = false;
-    if (root.document && ((st && st.dialogs) || []).some(function (d) { return d.visible && /^main_menu$/i.test(d.name || ""); })) root.document.body.classList.remove("mx-chatoff");   // (the next server decides again)
+    if (root.document && ((st && st.dialogs) || []).some(function (d) { return d.visible && /^main_menu$/i.test(d.name || ""); })) { root.document.body.classList.remove("mx-chatoff"); if (notes.length) { notes = []; version++; } }   // (the next server decides again; its notes start empty)
     // (texts and list cells - the pit's event info is a list: rows[].c[].t)
-    var cellHit = function (it) { return (it.rows || []).some(function (r) { return (r.c || []).some(function (c) { return c && isChatOff(c.t); }); }); };
+    var cellHit = function (it) { return !it.hidden && (it.rows || []).some(function (r) { return (r.c || []).some(function (c) { return c && isChatOff(c.t); }); }); };
     // (also the dialogs of the stack that are not shown right now - the event info while the pit shows its Chat tab; only on a
     // server's pages, so nothing left over from an earlier server counts)
     var onServer = /^(chat\/|pit\/|mtrack|gate_choose)/.test((st && st.page) || "");
-    if (onServer) ((st && st.dialogs) || []).forEach(function (d) { if (!hit) (d.items || []).forEach(function (it) { if (!hit && ((it.text && isChatOff(it.text)) || cellHit(it))) hit = true; }); });
+    if (onServer) ((st && st.dialogs) || []).forEach(function (d) { if (!hit) (d.items || []).forEach(function (it) { if (!hit && !it.hidden && ((it.text && isChatOff(it.text)) || cellHit(it))) hit = true; }); });   // (hidden items never: the game keeps a hidden "Chat Disabled" in idd_race_info on every server and only shows it when the chat is off - reported 2026-12-13)
     if (hit) tellChatOff();
     if (/[?&]selftest/.test(root.location ? root.location.search : "") && st && /pit/.test(st.page || "") && !scan.logged) {   // (self-test: what the pit shows about the chat)
       scan.logged = true; var seen = [];
@@ -126,23 +126,36 @@
       post("log\tchat-off scan: " + (seen.join(" | ") || "no chat text") + " (game text: " + (root.MXB && root.MXB.t ? root.MXB.t("chat_disabled", "-") : "-") + ")");
     }
   }
+  var lastLines = [];   // the game's chat lines of the last merge (a note is anchored to the newest of them)
   function merge(lineText) {
+    lastLines = lineText || [];
     chatOff(lineText);
     if (!on) return lineText;
-    var out = [];
-    (lineText || []).forEach(function (l) {
+    var out = [], pos = [];   // pos[i]: where the game's line i ended up (lines joined to the line before map to it)
+    (lineText || []).forEach(function (l, li) {
+      pos[li] = out.length;
       var prev = out[out.length - 1];
       if (l && isChatOff(l[1])) { var cl = [l[0], l[1]]; cl.rider = false; out.push(cl); return; }   // (its own line)
       // (the name alone on its line: the message is the next line, whatever its colour - unless that is a server line "! ...")
       var nameOnly = prev && prev.rider && /:\s*$/.test(prev[1]) && l[1] && !/^\s*!/.test(l[1]);
       if (prev && prev.rider && (l[0] === prev[0] || nameOnly) && l[1] && !riderOf(l[1]) && !/^\s*!/.test(l[1])) {   // (never a server line)
         prev[1] = /:\s*$/.test(prev[1]) ? prev[1].replace(/\s*$/, " ") + l[1] : prev[1] + " " + l[1];
+        pos[li] = out.length - 1;
         return;
       }
       var c = [l[0], l[1]]; c.rider = !!riderOf(l[1] || ""); out.push(c);
     });
-    notes.forEach(function (n) { out.push([null, n.t]); });   // (the own notes of this session, at the end)
-    return out;
+    // the own notes in time order: after the game line that was the newest when the note came (a line of the game that comes later -
+    // "! mox connected" - stands below it); its anchor gone from the list (scrolled out) or none at that time: on top
+    var after = {};
+    notes.forEach(function (n) {
+      var at = -1;
+      if (n.a !== null && n.a !== undefined) { var k = 0; for (var i = 0; i < (lineText || []).length; i++) { var l = lineText[i]; if (l && l[1] === n.a && ++k === n.nth) { at = pos[i]; break; } } }
+      (after[at] = after[at] || []).push([null, n.t]);
+    });
+    var res = (after[-1] || []).slice();
+    out.forEach(function (o, j) { res.push(o); if (after[j]) res.push.apply(res, after[j]); });
+    return res;
   }
 
   // settings -> CSS variables / classes (base.css)
@@ -355,7 +368,11 @@
     }
     if (m.type === "chatnote") {
       if (m.reset) notes = [];
-      if (m.text) { notes.push({ t: String(m.text), at: Date.now() }); if (notes.length > 8) notes.shift(); }
+      if (m.text) {
+        var ll = lastLines.filter(function (l) { return l && l[1]; }), a = ll.length ? ll[ll.length - 1][1] : null;
+        notes.push({ t: String(m.text), at: Date.now(), a: a, nth: a === null ? 0 : ll.filter(function (l) { return l[1] === a; }).length });
+        if (notes.length > 8) notes.shift();
+      }
       version++;
       if (root.MXBGeneric && root.MXBGeneric.onChange) root.MXBGeneric.onChange();
       return true;

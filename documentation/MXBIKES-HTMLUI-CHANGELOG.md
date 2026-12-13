@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.84 - 2026-12-13
+- Chat switched off: no more false alarm on servers with the chat on. The game keeps a hidden "Chat Disabled" line in the pit's event info on every server and only shows it when the chat is really off - MXB-UI counted the hidden line too ("Chat is disabled on this server." everywhere, the chat key blocked).
+- Better chat: MXB-UI's own notes (TrackTalk connecting / connected, chat disabled) stand in time order between the server's lines - a later line such as "! mox connected" is below them, not above. Back in the main menu they are cleared, so the next server starts with an empty chat.
+
 ### 1.0.83 - 2026-12-13
 - Theme mxbui, Display ratio (fixed shape or Game): the main menu follows it as well - its menu column hung at the window's left edge and the Now playing note at its bottom left; now both sit in the page area like the rest.
 
