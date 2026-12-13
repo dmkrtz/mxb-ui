@@ -40,6 +40,8 @@ void* g_dqc = nullptr;                 // the dispatcher queue controller the co
 ICompositor* g_compositor = nullptr;
 IContainerVisual* g_root = nullptr;
 IVisual* g_rootV = nullptr;
+IContainerVisual* g_extra = nullptr;   // the second visual (CreateExtraVisual), a child of the root over the page
+IVisual* g_extraV = nullptr;
 std::atomic<int> g_w{0}, g_h{0};       // the visual's size (= the game window's client area)
 std::atomic<bool> g_shown{false};
 std::atomic<bool> g_failed{false};
@@ -366,6 +368,25 @@ void SetSize(int w, int h) {
     g_w = w; g_h = h;
 }
 void SetShown(bool on) { g_shown = on; }
+IUnknown* CreateExtraVisual() {
+    if (g_extraV) return g_extraV;
+    if (!g_compositor || !g_root || g_failed) return nullptr;
+    HRESULT h = g_compositor->CreateContainerVisual(&g_extra);
+    if (SUCCEEDED(h)) h = g_extra->QueryInterface(__uuidof(IVisual), (void**)&g_extraV);
+    IVisualCollection* ch = nullptr;
+    if (SUCCEEDED(h)) h = g_root->get_Children(&ch);
+    if (SUCCEEDED(h)) h = ch->InsertAtTop(g_extraV);   // (over the page's own visual)
+    rel(ch);
+    if (FAILED(h)) { LOG("in-frame: second visual 0x%08lx", h); rel(g_extraV); rel(g_extra); return nullptr; }
+    LOG("in-frame: second visual ready (MXB-Mods browser)");
+    return g_extraV;
+}
+void SetExtraRect(int x, int y, int w, int h) {
+    if (!g_extraV || w <= 0 || h <= 0) return;
+    ABI::Windows::Foundation::Numerics::Vector3 o = {(float)x, (float)y, 0.f}; g_extraV->put_Offset(o);
+    ABI::Windows::Foundation::Numerics::Vector2 s = {(float)w, (float)h}; g_extraV->put_Size(s);
+}
+void SetExtraShown(bool on) { if (g_extraV) g_extraV->put_IsVisible(on ? TRUE : FALSE); }
 bool Failed() { return g_failed; }
 bool Active() { return g_rootV && !g_failed; }
 
@@ -397,7 +418,7 @@ void Shutdown() {
     if (g_ioObj && gl.dxUnregister) { gl.dxUnregister(g_ioDev, g_ioObj); g_ioObj = nullptr; }
     if (g_ioDev && gl.dxClose) { gl.dxClose(g_ioDev); g_ioDev = nullptr; }
     rel(g_shared); rel(g_staging); rel(g_rtDev); rel(g_ctx); rel(g_dev);
-    rel(g_rootV); rel(g_root); rel(g_compositor);
+    rel(g_extraV); rel(g_extra); rel(g_rootV); rel(g_root); rel(g_compositor);
     if (g_dqc) { ((IUnknown*)g_dqc)->Release(); g_dqc = nullptr; }
     g_capTried = false; g_have = false; g_tex = 0; g_texW = g_texH = 0; g_prog = 0; g_progTried = false; g_failed = false;
 }

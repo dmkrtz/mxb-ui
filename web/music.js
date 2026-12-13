@@ -190,6 +190,7 @@
     return bar;
   }
   function barUpdate(show) {
+    if (show && root.MXBModsWeb && root.MXBModsWeb.isOpen()) show = false;   // (the MXB-Mods browser has its own toolbar there - the bar lay over it)
     if (!show) { if (bar) bar.hidden = true; return; }
     var b = barMake(); b.hidden = false;
     var F = root.MXB && root.MXB.tableFont ? root.MXB.tableFont() : null;

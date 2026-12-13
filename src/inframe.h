@@ -15,4 +15,9 @@ void Draw(HDC dc);               // in the game's SwapBuffers (its GL context cu
 bool Active();                   // the visual exists and nothing failed
 bool Failed();                   // the capture / drawing could not start: the caller falls back to DirectComposition
 void Shutdown();                 // game thread
+// A second visual over the page's (game thread): another WebView renders into it - the MXB-Mods browser, which as a child window
+// was covered by the game in borderless full screen. Position / size in client pixels; nullptr = in-frame not active.
+IUnknown* CreateExtraVisual();
+void SetExtraRect(int x, int y, int w, int h);
+void SetExtraShown(bool on);
 }
