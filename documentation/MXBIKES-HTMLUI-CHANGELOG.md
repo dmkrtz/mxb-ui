@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.66 - 2026-12-13
+- Borderless full screen on a monitor at the graphics card: new test option fs_gap in htmlui.ini (fs_gap=1 with layer_window=0) - the borderless game window is made 1 pixel lower than the monitor, so the graphics driver no longer shows it directly and the interface stays visible while the game is in front.
+
 ### 1.0.65 - 2026-12-13
 - layer_window=2 / 3: the keyboard works again (arrows, Esc) - the layer window never keeps the focus, it hands it straight back to the game, and counts as the game being in front.
 
