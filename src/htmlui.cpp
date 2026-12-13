@@ -1718,6 +1718,7 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
                 if (down) SetCapture(h);
                 if (up) ReleaseCapture();
             }
+            if (modsweb::Mouse(h, m, w, data, pt)) return 0;   // (the MXB-Mods browser in the game's frame: its area is its own)
             g_comp->SendMouseInput((COREWEBVIEW2_MOUSE_EVENT_KIND)m,
                                    (COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS)LOWORD(w), data, pt);
             if (up && !(w & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON))) g_nativeCapture = false;

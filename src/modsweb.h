@@ -25,6 +25,10 @@ static HWND s_win = nullptr;
 static ICoreWebView2Environment* s_env = nullptr;
 static ICoreWebView2Controller* s_ctrl = nullptr;
 static ICoreWebView2* s_wv = nullptr;
+// with the HTML layer in the game's frame (inframe.h): the browser as a composition controller in a second visual of that layer -
+// as a child window the game covered it in borderless full screen (only the toolbar showed, the site came when the game lost focus)
+static ICoreWebView2CompositionController* s_comp = nullptr;
+static bool s_capture = false, s_inside = false;
 static bool s_open = false, s_creating = false, s_loading = false;
 static RECT s_rect = {0, 0, 0, 0};
 static double s_scale = 0;       // the HTML layer's devicePixelRatio: the browser draws at the same scale (a laptop at
@@ -80,6 +84,15 @@ static void Scale() {   // the browser renders like the HTML layer (not by the m
     }
 }
 static void Place() {
+    if (s_comp) {   // (in-frame: the second visual takes the place of the window)
+        const bool show = s_open && s_ctrl && s_rect.right > s_rect.left + 50 && s_rect.bottom > s_rect.top + 50;
+        if (show) {
+            inframe::SetExtraRect(s_rect.left, s_rect.top, s_rect.right - s_rect.left, s_rect.bottom - s_rect.top);
+            RECT b = {0, 0, s_rect.right - s_rect.left, s_rect.bottom - s_rect.top}; s_ctrl->put_Bounds(b); s_ctrl->put_IsVisible(TRUE);
+        } else if (s_ctrl) s_ctrl->put_IsVisible(FALSE);
+        inframe::SetExtraShown(show);
+        return;
+    }
     if (!s_win) return;
     const bool show = s_open && s_ctrl && s_rect.right > s_rect.left + 50 && s_rect.bottom > s_rect.top + 50;
     if (show) {
@@ -195,47 +208,40 @@ struct Accel : HandlerBase<ICoreWebView2AcceleratorKeyPressedEventHandler> {
         return S_OK;
     }
 };
-struct CtrlDone : HandlerBase<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler> {
-    CtrlDone() : HandlerBase(IID_ICoreWebView2CreateCoreWebView2ControllerCompletedHandler) {}
-    HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr, ICoreWebView2Controller* c) override {
-        s_creating = false;
-        if (FAILED(hr) || !c) { Log("mxb-mods browser: could not start (0x%08lx)", hr); s_open = false; PostState(); return S_OK; }
+static void Init(ICoreWebView2Controller* c) {   // both ways: the controller is there - settings, events, the first page
         s_ctrl = c; c->AddRef(); c->get_CoreWebView2(&s_wv);
-        if (!s_wv) { Log("mxb-mods browser: no view"); return S_OK; }
-        ICoreWebView2Settings* st = nullptr;
-        if (SUCCEEDED(s_wv->get_Settings(&st)) && st) {
-            st->put_AreDevToolsEnabled(FALSE); st->put_IsStatusBarEnabled(FALSE);
-            // the game's browser says so in its user agent (like the old MXB-WebUI): mxb-mods.com then offers "Connect Game" -
-            // a code to link the account instead of typing the password in the game
-            ICoreWebView2Settings2* st2 = nullptr;
-            if (SUCCEEDED(st->QueryInterface(IID_ICoreWebView2Settings2, (void**)&st2)) && st2) {
-                LPWSTR ua = nullptr;
-                if (SUCCEEDED(st2->get_UserAgent(&ua)) && ua) {
-                    std::wstring u = ua; CoTaskMemFree(ua);
-                    if (u.find(L"MXB-WebUI/") == std::wstring::npos) u += L" MXB-WebUI/" + U2W(MXBUI_VERSION) + L" MXB-UI/" + U2W(MXBUI_VERSION);
-                    st2->put_UserAgent(u.c_str());
-                }
-                st2->Release();
+    if (!s_wv) { Log("mxb-mods browser: no view"); return; }
+    ICoreWebView2Settings* st = nullptr;
+    if (SUCCEEDED(s_wv->get_Settings(&st)) && st) {
+        st->put_AreDevToolsEnabled(FALSE); st->put_IsStatusBarEnabled(FALSE);
+        // the game's browser says so in its user agent (like the old MXB-WebUI): mxb-mods.com then offers "Connect Game" -
+        // a code to link the account instead of typing the password in the game
+        ICoreWebView2Settings2* st2 = nullptr;
+        if (SUCCEEDED(st->QueryInterface(IID_ICoreWebView2Settings2, (void**)&st2)) && st2) {
+            LPWSTR ua = nullptr;
+            if (SUCCEEDED(st2->get_UserAgent(&ua)) && ua) {
+                std::wstring u = ua; CoTaskMemFree(ua);
+                if (u.find(L"MXB-WebUI/") == std::wstring::npos) u += L" MXB-WebUI/" + U2W(MXBUI_VERSION) + L" MXB-UI/" + U2W(MXBUI_VERSION);
+                st2->put_UserAgent(u.c_str());
             }
-            st->Release();
+            st2->Release();
         }
-        EventRegistrationToken t;
-        { NavStart* h = new NavStart(); s_wv->add_NavigationStarting(h, &t); h->Release(); }
-        { NavDone* h = new NavDone(); s_wv->add_NavigationCompleted(h, &t); h->Release(); }
-        { HistChanged* h = new HistChanged(); s_wv->add_HistoryChanged(h, &t); h->Release(); }
-        { NewWin* h = new NewWin(); s_wv->add_NewWindowRequested(h, &t); h->Release(); }
-        { Accel* h = new Accel(); s_ctrl->add_AcceleratorKeyPressed(h, &t); h->Release(); }
-        ICoreWebView2_4* w4 = nullptr;
-        if (SUCCEEDED(s_wv->QueryInterface(IID_ICoreWebView2_4, (void**)&w4)) && w4) { DlStart* h = new DlStart(); w4->add_DownloadStarting(h, &t); h->Release(); w4->Release(); }
-        else Log("mxb-mods browser: WebView2 runtime without download events - downloads use the browser's own handling");
-        s_wv->Navigate((s_pending.empty() ? std::wstring(kHome) : s_pending).c_str()); s_pending.clear();
-        Scale(); Place();
-        if (s_open) s_ctrl->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
-        Log("mxb-mods browser ready");
-        return S_OK;
+        st->Release();
     }
-};
-
+    EventRegistrationToken t;
+    { NavStart* h = new NavStart(); s_wv->add_NavigationStarting(h, &t); h->Release(); }
+    { NavDone* h = new NavDone(); s_wv->add_NavigationCompleted(h, &t); h->Release(); }
+    { HistChanged* h = new HistChanged(); s_wv->add_HistoryChanged(h, &t); h->Release(); }
+    { NewWin* h = new NewWin(); s_wv->add_NewWindowRequested(h, &t); h->Release(); }
+    { Accel* h = new Accel(); s_ctrl->add_AcceleratorKeyPressed(h, &t); h->Release(); }
+    ICoreWebView2_4* w4 = nullptr;
+    if (SUCCEEDED(s_wv->QueryInterface(IID_ICoreWebView2_4, (void**)&w4)) && w4) { DlStart* h = new DlStart(); w4->add_DownloadStarting(h, &t); h->Release(); w4->Release(); }
+    else Log("mxb-mods browser: WebView2 runtime without download events - downloads use the browser's own handling");
+    s_wv->Navigate((s_pending.empty() ? std::wstring(kHome) : s_pending).c_str()); s_pending.clear();
+    Scale(); Place();
+    if (s_open) s_ctrl->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+    Log("mxb-mods browser ready%s", s_comp ? " (in the game's frame)" : "");
+}
 static LRESULT CALLBACK HostProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (m == WM_SIZE && s_ctrl) { RECT b; GetClientRect(h, &b); s_ctrl->put_Bounds(b); }
     return DefWindowProcW(h, m, w, l);
@@ -248,14 +254,54 @@ static bool EnsureHost() {
     s_win = CreateWindowExW(0, L"MXBUIModsBrowser", L"", WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, 0, 0, 10, 10, g_hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
     return s_win != nullptr;
 }
+struct CtrlDone : HandlerBase<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler> {
+    CtrlDone() : HandlerBase(IID_ICoreWebView2CreateCoreWebView2ControllerCompletedHandler) {}
+    HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr, ICoreWebView2Controller* c) override {
+        s_creating = false;
+        if (FAILED(hr) || !c) { Log("mxb-mods browser: could not start (0x%08lx)", hr); s_open = false; PostState(); return S_OK; }
+        Init(c);
+        return S_OK;
+    }
+};
+struct CompCtrlDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControllerCompletedHandler> {
+    CompCtrlDone() : HandlerBase(IID_ICoreWebView2CreateCoreWebView2CompositionControllerCompletedHandler) {}
+    HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr, ICoreWebView2CompositionController* cc) override {
+        s_creating = false;
+        IUnknown* v = cc ? inframe::CreateExtraVisual() : nullptr;
+        ICoreWebView2Controller* c = nullptr;
+        if (SUCCEEDED(hr) && cc && v && SUCCEEDED(cc->put_RootVisualTarget(v)) && SUCCEEDED(cc->QueryInterface(IID_ICoreWebView2Controller, (void**)&c)) && c) {
+            s_comp = cc; cc->AddRef();
+            Init(c); c->Release();
+            return S_OK;
+        }
+        Log("mxb-mods browser: could not start in the game's frame (0x%08lx)", hr);
+        if (c) c->Release();
+        s_open = false; PostState();
+        return S_OK;
+    }
+};
+// the controller: in the game's frame when the HTML layer is there (inframe), else a child window of the game window
+static bool StartCtrl() {
+    if (inframe::Active()) {
+        ICoreWebView2Environment3* e3 = nullptr;
+        if (SUCCEEDED(s_env->QueryInterface(IID_ICoreWebView2Environment3, (void**)&e3)) && e3) {
+            CompCtrlDone* d = new CompCtrlDone();
+            const HRESULT h = e3->CreateCoreWebView2CompositionController(g_hwnd, d); d->Release(); e3->Release();
+            if (SUCCEEDED(h)) return true;
+            Log("mxb-mods browser: composition controller failed (0x%08lx) - child window", h);
+        }
+    }
+    if (!EnsureHost()) return false;
+    CtrlDone* d = new CtrlDone();
+    const HRESULT h2 = s_env->CreateCoreWebView2Controller(s_win, d); d->Release();
+    return SUCCEEDED(h2);
+}
 struct EnvDone : HandlerBase<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler> {
     EnvDone() : HandlerBase(IID_ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler) {}
     HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr, ICoreWebView2Environment* env) override {
-        if (FAILED(hr) || !env || !EnsureHost()) { Log("mxb-mods browser: no environment (0x%08lx)", hr); s_creating = false; s_open = false; PostState(); return S_OK; }
+        if (FAILED(hr) || !env) { Log("mxb-mods browser: no environment (0x%08lx)", hr); s_creating = false; s_open = false; PostState(); return S_OK; }
         s_env = env; env->AddRef();
-        CtrlDone* d = new CtrlDone();
-        const HRESULT h2 = s_env->CreateCoreWebView2Controller(s_win, d); d->Release();
-        if (FAILED(h2)) { Log("mxb-mods browser: could not start (0x%08lx)", h2); s_creating = false; s_open = false; PostState(); }
+        if (!StartCtrl()) { Log("mxb-mods browser: could not start"); s_creating = false; s_open = false; PostState(); }
         return S_OK;
     }
 };
@@ -263,7 +309,7 @@ static void Create() {   // the browser's own environment (WebView2Loader.dll of
     typedef HRESULT (STDAPICALLTYPE *FnCreate)(PCWSTR, PCWSTR, ICoreWebView2EnvironmentOptions*, ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler*);
     HMODULE l = GetModuleHandleW((g_assetDir + L"WebView2Loader.dll").c_str());
     FnCreate create = l ? (FnCreate)GetProcAddress(l, "CreateCoreWebView2EnvironmentWithOptions") : nullptr;
-    if (!create || !EnsureHost()) { Log("mxb-mods browser: WebView2 loader not found"); s_open = false; return; }
+    if (!create) { Log("mxb-mods browser: WebView2 loader not found"); s_open = false; return; }
     s_creating = true;
     EnvDone* e = new EnvDone();
     const HRESULT hr = create(nullptr, (g_dataDir + L"WebView2-mods").c_str(), nullptr, e); e->Release();
@@ -274,7 +320,7 @@ static void Open(const std::wstring& url) {
     s_open = true;
     if (!s_ctrl) {
         s_pending = u;
-        if (!s_creating) { if (s_env && EnsureHost()) { s_creating = true; CtrlDone* d = new CtrlDone(); if (FAILED(s_env->CreateCoreWebView2Controller(s_win, d))) { s_creating = false; s_open = false; } d->Release(); } else Create(); }
+        if (!s_creating) { if (s_env) { s_creating = true; if (!StartCtrl()) { s_creating = false; s_open = false; } } else Create(); }
     } else { if (!url.empty()) s_wv->Navigate(u.c_str()); Place(); s_ctrl->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC); }
     Log("mxb-mods browser opened");
     PostState();
@@ -282,9 +328,28 @@ static void Open(const std::wstring& url) {
 static void Close() {
     if (!s_open) return;
     s_open = false; Place();
+    if (s_capture) { s_capture = false; ReleaseCapture(); }
+    s_inside = false;
     if (g_hwnd) SetFocus(g_hwnd);
     Log("mxb-mods browser closed");
     PostState();
+}
+// game thread, the game window's mouse messages while the browser is in the game's frame: over the browser (or a drag that began
+// there) they go to it, with the point in its own coordinates. true = taken.
+static bool Mouse(HWND h, UINT m, WPARAM w, UINT32 data, POINT pt) {
+    if (!s_comp || !s_open) return false;
+    const bool in = PtInRect(&s_rect, pt) != FALSE;
+    if (!in && !s_capture) {
+        if (s_inside) { s_inside = false; POINT z = {0, 0}; s_comp->SendMouseInput(COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE, COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE, 0, z); }
+        return false;
+    }
+    s_inside = true;
+    const bool down = m == WM_LBUTTONDOWN || m == WM_RBUTTONDOWN || m == WM_MBUTTONDOWN, up = m == WM_LBUTTONUP || m == WM_RBUTTONUP || m == WM_MBUTTONUP;
+    if (down) { s_capture = true; SetCapture(h); if (s_ctrl) s_ctrl->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC); }
+    POINT p = {pt.x - s_rect.left, pt.y - s_rect.top};
+    s_comp->SendMouseInput((COREWEBVIEW2_MOUSE_EVENT_KIND)m, (COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS)LOWORD(w), data, p);
+    if (up && !(w & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON))) { s_capture = false; ReleaseCapture(); }
+    return true;
 }
 static void FromPage(const std::string& s) {   // everything after "modsweb\t"
     if (s.rfind("open\t", 0) == 0) Open(U2W(s.substr(5)));
@@ -329,6 +394,7 @@ static bool Frame(bool menus) {
 static void Stop() {   // (core unload)
     for (auto& kv : s_dl) if (kv.second.op) kv.second.op->Release();
     s_dl.clear();
+    if (s_comp) { inframe::SetExtraShown(false); s_comp->Release(); s_comp = nullptr; }
     if (s_ctrl) { s_ctrl->Close(); s_ctrl->Release(); s_ctrl = nullptr; }
     if (s_wv) { s_wv->Release(); s_wv = nullptr; }
     if (s_env) { s_env->Release(); s_env = nullptr; }

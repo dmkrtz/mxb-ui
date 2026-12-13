@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.86 - 2026-12-13
+- MXB-Mods browser in borderless full screen: the site shows again while the game has the focus (only the toolbar showed, the site came when the game lost the focus). The browser is drawn into the game's frame like the rest of MXB-UI; the mouse goes to it over its area.
+- The settings bar (music, gear) hides while the MXB-Mods browser is open - it lay over the browser's toolbar.
+- Polish: MXB-UI's own texts without Polish special letters (like the game's Polish translation - the game fonts do not have them; they showed in another font or broken, e.g. "Wyl.").
+
 ### 1.0.85 - 2026-12-13
 - MXB-UI's own texts come in the languages the MX Bikes community plays the game in: English, German, French, Spanish, Italian, Portuguese, Russian, Finnish and Polish (these have game translations on mxb-mods.com, Polish follows). The other packs were removed - with one of them chosen, MXB-UI shows English.
 - Portuguese is now Brazilian Portuguese, like the game's community translation (tela, arquivo, salvar ...).
