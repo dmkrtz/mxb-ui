@@ -189,9 +189,8 @@ Enabling more pages: add them to `pages` in `htmlui.ini` (for page names see the
   profile, `ui\<language>.str` or `ui.pkz`) and sends it to the HTML; if the language is changed in the game, the HTML follows automatically.
   No language is hard-coded in the HTML; new language files from the game work without any changes.
 * MXB-UI's own texts (its pages, popups, the welcome dialog, the settings pages of MXB-UI, MXB TrackTalk and MXB Runtime
-  Fixes) come in 27 languages: English, German, Dutch, Danish, Swedish, Norwegian, French, Spanish, Italian, Portuguese,
-  Romanian, Polish, Czech, Slovak, Slovenian, Croatian, Serbian, Russian, Ukrainian, Bulgarian, Greek, Turkish, Hungarian,
-  Finnish, Estonian, Latvian and Lithuanian (`web\lang\<code>.json`). Which one: **Settings > Interface > MXB-UI
+  Fixes) come in the languages the MX Bikes community translates the game into: English, German, French, Spanish, Italian,
+  Portuguese (Brazil), Russian, Finnish and Polish (`web\lang\<code>.json`). Which one: **Settings > Interface > MXB-UI
   language** - **Auto** (default) takes the game's language (Profile > Language: the language file by its name - `deutsch`,
   `German`, `de`, `de-DE`, `francais` ... - or a modded file with any other name by its words). The game in English = MXB-UI
   in English; a language without a pack: English; only a file that cannot be recognised at all: the Windows language. Quick chat messages stay as they are (they go to the chat).
