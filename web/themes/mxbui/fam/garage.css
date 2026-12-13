@@ -1,0 +1,49 @@
+/* Theme mxbui - family "garage": CSS for the dialogs of this family only (written by its worker).
+ * Everything lands on the original's 16:9 positions (1600 x 900 template; body content starts at x = 10, y = 120). */
+.mxl-foot.mxl-garage-foot { gap: 0; }
+.mxl-garage-gap { flex: 0 0 auto; width: calc(var(--g) * var(--u)); }
+
+/* ---- garage frame + setup forms share one grid: rows 70 / 10 / 40 / 10 / panel / tabs 30, columns 820 / free / 440 ---- */
+.mxl-body.mxl-garage-body { gap: 0; position: relative;
+  grid-template-columns: calc(820 * var(--u)) minmax(0, 1fr) calc(440 * var(--u));
+  grid-template-rows: calc(70 * var(--u)) calc(10 * var(--u)) calc(40 * var(--u)) calc(10 * var(--u)) minmax(0, 1fr) calc(30 * var(--u)); }
+.mxl-garage-bar { position: relative; box-sizing: border-box; display: grid; align-items: start; align-content: start; padding: calc(10 * var(--u));
+  grid-template-columns: calc(200 * var(--u)) calc(300 * var(--u)) calc(110 * var(--u)) calc(200 * var(--u)) calc(300 * var(--u)); row-gap: calc(10 * var(--u)); }
+.mxl-garage-bar1 { grid-column: 1 / 4; grid-row: 1; }
+.mxl-garage-bar2 { grid-column: 1 / 3; grid-row: 3; }
+.mxl-garage-tabs { grid-column: 1; grid-row: 6; }
+.mxl-garage-side { grid-column: 3; grid-row: 3 / 7; display: flex; flex-direction: column; gap: calc(10 * var(--u)); min-height: 0; }
+.mxl-garage-box { position: relative; box-sizing: border-box; padding: calc(10 * var(--u)); }
+.mxl-garage-box1 { flex: 0 0 auto; height: calc(170 * var(--u)); display: grid; grid-template-columns: calc(200 * var(--u)) calc(200 * var(--u)); column-gap: calc(20 * var(--u)); row-gap: calc(10 * var(--u)); align-content: start; }
+.mxl-garage-box2 { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
+.mxl-garage-line { display: flex; gap: calc(10 * var(--u)); align-items: flex-start; }
+.mxl-garage-tyres { display: flex; gap: calc(80 * var(--u)); margin-top: calc(10 * var(--u)); align-items: flex-start; }
+.mxl-garage-stats { display: flex; flex-direction: column; flex: 0 0 auto; width: calc(150 * var(--u)); }
+
+/* setup form panel (row 5, column 1) */
+.mxl-panel.mxl-garage-form { grid-column: 1; grid-row: 5; padding: calc(10 * var(--u)); gap: calc(20 * var(--u)); border-radius: 0; }
+.mxl-garage-sec { display: grid; grid-auto-rows: calc(20 * var(--u)); row-gap: calc(10 * var(--u)); align-items: start; position: relative; }
+.tpl [item].mxl-i.mxl-garage-h { grid-column: 1 / -1; width: calc(800 * var(--u)); }
+.tpl [item].mxl-i.mxl-garage-abs { position: absolute; right: calc(10 * var(--u)); bottom: calc(10 * var(--u)); left: auto; top: auto; width: calc(100 * var(--u)); height: calc(100 * var(--u)); }
+
+/* ---- bike choice / info / sag test: panels at the top left of the body ---- */
+.mxl-body.mxl-garage-choose { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: max-content; align-content: start; justify-items: start; }
+.mxl-garage-chooselist { width: calc(600 * var(--u)); height: calc(550 * var(--u)); display: grid; grid-template-columns: calc(200 * var(--u)) calc(380 * var(--u)); grid-auto-rows: calc(20 * var(--u)); row-gap: calc(10 * var(--u)); align-content: start; }
+.mxl-garage-trackbox { margin-top: calc(10 * var(--u)); width: calc(320 * var(--u)); height: calc(70 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
+.mxl-garage-infobox { width: calc(420 * var(--u)); height: calc(200 * var(--u)); display: grid; grid-template-columns: calc(200 * var(--u)) calc(200 * var(--u)); grid-auto-rows: calc(20 * var(--u)); row-gap: calc(10 * var(--u)); align-content: start; }
+.mxl-garage-infobox > .mxl-garage-gap20, .mxl-garage-infobox > .mxl-garage-gap20 + * { margin-top: calc(10 * var(--u)); }
+.mxl-garage-sagbox { width: calc(320 * var(--u)); height: calc(140 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
+.mxl-garage-trows { display: grid; grid-template-columns: calc(200 * var(--u)) calc(200 * var(--u)); grid-auto-rows: calc(20 * var(--u)); row-gap: calc(10 * var(--u)); }
+
+/* ---- modal dialogs, centred ---- */
+.mxl-garage-center { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.mxl-garage-modal { position: relative; box-sizing: border-box; width: calc(var(--mw) * var(--u)); height: calc(var(--mh) * var(--u)); padding: calc(10 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
+.tpl [item].mxl-i.mxl-garage-listfill { flex: 0 0 auto; }
+
+/* ---- testing ---- */
+.mxl-body.mxl-garage-tbody { gap: 0; grid-template-columns: minmax(0, 1fr) calc(940 * var(--u)); grid-template-rows: calc(50 * var(--u)) calc(10 * var(--u)) minmax(0, 1fr); }
+.mxl-garage-tbar { grid-column: 1 / 3; grid-row: 1; position: relative; display: flex; align-items: flex-start; padding: calc(10 * var(--u)); box-sizing: border-box; }
+.mxl-garage-tpanel { grid-column: 2; grid-row: 3; position: relative; box-sizing: border-box; padding: calc(10 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
+.mxl-garage-pit { display: flex; flex-direction: column; gap: calc(10 * var(--u)); margin-top: calc(30 * var(--u)); width: 100%; }
+.mxl-garage-pittabs { display: flex; flex-direction: column; width: calc(200 * var(--u)); }
+.tpl [item].mxl-garage-pittabs, .mxl-garage-pittabs > .mxl-i { height: calc(30 * var(--u)); align-self: auto; }

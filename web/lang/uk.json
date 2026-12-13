@@ -959,5 +959,9 @@
  "Only in the menus": "Лише в меню",
  "Pauses on a server and on the track; back in the menus it fades in again": "На сервері й на трасі пауза; у меню знову плавно вмикається",
  "Undock (a window you can move and resize)": "Відкріпити (вікно, яке можна рухати й змінювати розмір)",
- "Unmute": "Увімкнути звук"
+ "Unmute": "Увімкнути звук",
+ "Auto (follows the window)": "Авто (як вікно)",
+ "Game (follows the game's screen ratio)": "Гра (як співвідношення екрана гри)",
+ "Display ratio": "Співвідношення сторін",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Авто: сторінки займають усе вікно. Гра: співвідношення екрана гри (Графіка). Або фіксована форма"
 }

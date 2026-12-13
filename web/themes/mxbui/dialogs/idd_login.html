@@ -1,0 +1,14 @@
+<!-- Dialog "idd_login" (theme mxbui): Login: background, title bar, centred card (the original has no recorded positions: placed like the password card). Positions equal the original at 16:9, built with Flexbox (rows with --mt = gap to the previous row, template pixels). -->
+<div class="mxl-screen mxl-mp-modal">
+  <mx-bitmap item="ID_BITMAP" sprite="bkgrnd" class="mxl-bg"></mx-bitmap>
+  <header class="mxl-head">
+    <mx-bitmap item="ID_BITMAP1" sprite="logo_ui" class="mxl-i mxl-tall mxl-mp-logo" style="--w:320"></mx-bitmap>
+    <mx-text item="ID_TEXT2" font="main" font-size="60" text-pos="10 20" align="right" color="#f0f0f0" back="#00000000" class="mxl-i mxl-grow mxl-tall"></mx-text>  <!-- Login -->
+  </header>
+  <section class="mxl-mp-card" style="--ct:300; --ch:300;">
+    <mx-bitmap item="ID_BITMAP2" sprite="dialog600x300" class="mxl-bg"></mx-bitmap>
+    <div class="mxl-mp-r" style="--mt:0"><mx-text item="ID_TEXT" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>  <!-- License Key: --><mx-edit item="ID_KEY" font="main" font-size="26" text-pos="5 2" align="left" back="#dcdcdc" color1="#505050" color2="#000000" class="mxl-i" style="--w:340; --hh:32"></mx-edit></div>
+    <div class="mxl-mp-r" style="--mt:10"><mx-text item="ID_TEXT1" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>  <!-- Nickname: --><mx-edit item="ID_LOGIN" font="main" font-size="26" text-pos="5 2" align="left" back="#e6e6e6" color1="#3c3c3c" color2="#000000" class="mxl-i" style="--w:340; --hh:32"></mx-edit></div>
+    <div class="mxl-mp-bar"><mx-darkbox item="ID_DARKBOX1" color="#0000007f" class="mxl-bg"></mx-darkbox><mx-button item="ID_OK" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="10 5" align="left" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--w:160"></mx-button>  <!-- OK --><mx-button item="ID_DEMO" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="0 5" align="center" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--w:160"></mx-button>  <!-- Demo --><mx-button item="ID_BACK" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--w:160"></mx-button>  <!-- Back --></div>
+  </section>
+</div>

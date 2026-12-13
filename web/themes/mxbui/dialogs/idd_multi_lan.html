@@ -1,0 +1,24 @@
+<!-- Dialog "idd_multi_lan" (theme mxbui): Local tab of the server browser (panel; tabs under it come from idd_server_browser). Positions equal the original at 16:9, built with Flexbox (rows with --mt = gap to the previous row, template pixels). -->
+<div class="mxl-screen">
+  <header class="mxl-head" style="background:none"></header>
+  <div class="mxl-body mxl-has-tabs">
+    <section class="mxl-panel">
+      <mx-bitmap item="ID_BITMAP1" sprite="dialog1580x700t" class="mxl-bg"></mx-bitmap>
+      <div class="mxl-row" style="align-items:flex-end">
+        <mx-button item="id_host" sprite1="button1" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--w:200; --hh:30"></mx-button>  <!-- Host Local -->  <!-- Host Local -->
+        <div class="mxl-row" style="margin-left:auto; gap:0; align-items:flex-end">
+          <mx-checkbox item="ID_FILTEREMTPY" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--w:300; --hh:20; margin-left:calc(20 * var(--u))"></mx-checkbox>  <!-- Hide Empty -->  <!-- Hide Empty -->
+          <mx-checkbox item="ID_FILTERMISSINGCONTENTS" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--w:300; --hh:20; margin-left:calc(20 * var(--u))"></mx-checkbox>  <!-- Hide Missing Contents -->  <!-- Hide Missing Contents -->
+        </div>
+      </div>
+      <mx-list item="id_sessionlist" scrollbar="right" columns="400 32 32 80 336 160 96 64 32 192 80 56" headers="name_server d_server p_Server competitors track_server category_server length_server h_server w_server status_server ping_server rating_server" row-height="20" head-height="50" font="main" font-size="18" text-pos="2 1" align="left" head-font="main" head-font-size="18" head-text-pos="2 5" back="#dcdcdc" color1="#505050" color2="#f03c28" color3="#000000" head-back="#b4b4b4" head-color1="#000000" head-color2="#505050" head-color3="#f03c28" sort-sprites="sort1 sort2" scroll-track="scroll" scroll-knob="scroll_box" tooltip="TT_browser" grow="1" class="mxl-i mxl-grow mxl-tall" style="--w:1000"></mx-list>
+      <div class="mxl-row" style="align-items:flex-end">
+        <mx-button item="id_refreshlist" sprite1="button1" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--w:200; --hh:30"></mx-button>  <!-- Refresh -->  <!-- Refresh -->
+        <mx-button item="ID_SERVERINFO" sprite1="button1" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--w:200; --hh:30; margin-left:calc(470 * var(--u))"></mx-button>  <!-- Info -->  <!-- Info -->
+        <div class="mxl-row" style="margin-left:auto; gap:0; align-items:flex-end"><mx-text item="id_passwordtext" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>  <!-- Password: --><mx-edit item="id_password" font="main" font-size="18" text-pos="5 1" align="left" back="#dcdcdc" color1="#505050" color2="#000000" class="mxl-i" style="--w:200; --hh:20"></mx-edit></div>
+      </div>
+    </section>
+    <div></div>
+  </div>
+  <footer class="mxl-foot" style="background:none"></footer>
+</div>

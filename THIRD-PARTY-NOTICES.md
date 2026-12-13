@@ -14,6 +14,7 @@ from the player's own copy of the game (`ui.pkz`), on the player's PC (they rema
 | MinHook 1.3.3 | `third_party/minhook/` | Tsuda Kageyu | BSD 2-Clause (`third_party/minhook/LICENSE.txt`) |
 | WebView2 SDK 1.0.4370.26 (headers, `WebView2Loader.dll`) | `third_party/webview2/` | Microsoft | BSD 3-Clause (`third_party/webview2/LICENSE.txt`, `NOTICE.txt`) |
 | "Input Prompts" controller and keyboard icons | `web/pad/` | Kenney (www.kenney.nl) | CC0 (`web/pad/LICENSE-kenney-input-prompts.txt`) |
+| "Enter Sansman" Bold / Bold Italic (the typeface MX Bikes draws its menus with - used by the themes that render text as a real font; the four files are included unchanged, with the licence) | `web/fonts/enter-sansman/` | Digital Graphic Labs (www.digitalgraphiclabs.com) | Freeware: free to use, copy and distribute if not sold and all original files incl. the licence are kept (`web/fonts/enter-sansman/!license.txt`) |
 | PlayStation button icon | `web/pad/ps/guide.svg` | SVG Repo (www.svgrepo.com) | MIT (`web/pad/LICENSE-svgrepo-playstation.txt`) |
 | Track map of the online player view (approach) | `web/players.js` | thomas4f – MXBMRP3 (github.com/thomas4f/mxbmrp3) | MIT |
 | libdeflate 1.26 (decompressor: reads the player's `ui.pkz`) | `fixes/third_party/libdeflate/` | Eric Biggers | MIT (`fixes/third_party/libdeflate/COPYING`) |

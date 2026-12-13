@@ -959,5 +959,9 @@
  "Only in the menus": "Yalnızca menülerde",
  "Pauses on a server and on the track; back in the menus it fades in again": "Sunucuda ve pistte duraklar; menülere dönünce yeniden yükselir",
  "Undock (a window you can move and resize)": "Ayır (taşıyıp boyutlandırabileceğin bir pencere)",
- "Unmute": "Sesi aç"
+ "Unmute": "Sesi aç",
+ "Auto (follows the window)": "Otomatik (pencereyi izler)",
+ "Game (follows the game's screen ratio)": "Oyun (oyunun ekran oranını izler)",
+ "Display ratio": "Görüntü oranı",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Otomatik: sayfalar pencerenin tamamını kullanır. Oyun: oyunun ekran oranı (Grafik). Veya sabit bir şekil"
 }

@@ -1,0 +1,17 @@
+<div class="mxl-screen">
+  <header class="mxl-head" style="background:none">
+    <mx-text item="ID_TEXT" font="main" font-size="60" text-pos="10 20" align="right" color="#f0f0f0" back="#0000007f" class="mxl-i mxl-bg" style="--w:1600; --hh:80"></mx-text>  <!-- Gate Selection -->
+    <mx-bitmap item="ID_BITMAP" sprite="logo_ui" class="mxl-i mxl-tall" style="--w:320; --hh:80; margin-left:calc(10 * var(--u))"></mx-bitmap>
+  </header>
+  <div class="mxl-body mxl-race-std">
+    <div class="mxl-race-gate" style="position:relative; width:calc(220 * var(--u)); height:calc(40 * var(--u)); padding:calc(10 * var(--u)); box-sizing:border-box">
+      <mx-bitmap item="ID_BITMAP1" sprite="dialog220x40" class="mxl-bg"></mx-bitmap>
+      <mx-pull item="ID_CURGATE" arrows="left" opener="left" opener-sprite="switch1 switch2" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" rows="10" row-height="20" font="main" font-size="18" text-pos="5 1" align="left" color="#3c3c3c" back="#dcdcdc" drop-back="#000000" drop-color1="#ffffff" drop-color2="#f03c28" class="mxl-i" style="--w:200; --hh:20; position:relative"></mx-pull>
+    </div>
+  </div>
+  <footer class="mxl-foot">
+    <mx-darkbox item="ID_DARKBOX" color="#0000007f" class="mxl-bg"></mx-darkbox>
+    <span class="mxl-spacer"></span>
+    <mx-button item="ID_DONE" sprite2="done1" sprite3="done2" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--w:200; --hh:30"></mx-button>  <!-- Done -->
+  </footer>
+</div>

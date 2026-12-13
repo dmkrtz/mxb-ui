@@ -959,5 +959,9 @@
  "Only in the menus": "Vain valikoissa",
  "Pauses on a server and on the track; back in the menus it fades in again": "Tauolla palvelimella ja radalla; valikoissa se voimistuu taas",
  "Undock (a window you can move and resize)": "Irrota (ikkuna, jota voi siirtää ja jonka kokoa voi muuttaa)",
- "Unmute": "Poista mykistys"
+ "Unmute": "Poista mykistys",
+ "Auto (follows the window)": "Auto (seuraa ikkunaa)",
+ "Game (follows the game's screen ratio)": "Peli (seuraa pelin kuvasuhdetta)",
+ "Display ratio": "Kuvasuhde",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: sivut käyttävät koko ikkunan. Peli: pelin kuvasuhde (Grafiikka). Tai kiinteä muoto"
 }

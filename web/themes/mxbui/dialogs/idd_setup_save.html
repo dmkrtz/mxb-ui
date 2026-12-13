@@ -1,0 +1,19 @@
+<!-- Dialog "idd_setup_save" (theme mxbui): save a setup under a name. Centred card (family setups, fam/setups.css), the page behind is dimmed by the dark box. -->
+<div class="mxl-screen mxl-setups-screen">
+  <mx-darkbox item="ID_DARKBOX" color="#0000007f" class="mxl-bg"></mx-darkbox>
+  <div class="mxl-body mxl-setups-body">
+    <section class="mxl-panel mxl-setups-card mxl-setups-big">
+      <mx-bitmap item="ID_BITMAP" sprite="dialog600x600" class="mxl-bg"></mx-bitmap>
+      <mx-text item="ID_TEXT" font="main" font-size="20" text-pos="0 0" align="center" color="#000000" back="#00000000" class="mxl-i mxl-setups-w" style="--hh:20"></mx-text>    <!-- Save Setup -->
+      <mx-checkbox item="ID_COMMON" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--w:200; --hh:20"></mx-checkbox>    <!-- Common -->
+      <mx-edit item="id_setupname" font="main" font-size="18" text-pos="5 1" align="left" back="#dcdcdc" color1="#505050" color2="#000000" class="mxl-i mxl-setups-w mxl-setups-e" style="--hh:20"></mx-edit>
+      <mx-list item="id_list" scrollbar="none" columns="580" row-height="20" font="main" font-size="18" text-pos="2 1" align="left" head-font-size="0" head-text-pos="0 0" back="#dcdcdc" color1="#505050" color2="#f03c28" color3="#000000" head-back="#00000000" head-color1="#00000000" head-color2="#00000000" head-color3="#00000000" grow="1" class="mxl-i mxl-grow mxl-tall mxl-setups-list mxl-setups-q2" style=" --w:580"></mx-list>
+      <div class="mxl-row mxl-setups-bar">
+        <mx-darkbox item="ID_DARKBOX1" color="#0000007f" class="mxl-bg"></mx-darkbox>
+        <mx-button item="id_ok" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="left" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--w:160; --hh:30"></mx-button>    <!-- OK -->
+        <span class="mxl-spacer"></span>
+        <mx-button item="id_cancel" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--w:160; --hh:30"></mx-button>    <!-- Cancel -->
+      </div>
+    </section>
+  </div>
+</div>

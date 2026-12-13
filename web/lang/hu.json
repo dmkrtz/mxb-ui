@@ -959,5 +959,9 @@
  "Only in the menus": "Csak a menükben",
  "Pauses on a server and on the track; back in the menus it fades in again": "Szerveren és a pályán szünetel; a menükbe visszatérve újra felerősödik",
  "Undock (a window you can move and resize)": "Leválasztás (mozgatható, átméretezhető ablak)",
- "Unmute": "Némítás feloldása"
+ "Unmute": "Némítás feloldása",
+ "Auto (follows the window)": "Auto (az ablakot követi)",
+ "Game (follows the game's screen ratio)": "Játék (a játék képarányát követi)",
+ "Display ratio": "Megjelenítési képarány",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: az oldalak a teljes ablakot használják. Játék: a játék képaránya (Grafika). Vagy fix forma"
 }

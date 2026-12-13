@@ -959,5 +959,9 @@
  "Only in the menus": "Bara i menyerna",
  "Pauses on a server and on the track; back in the menus it fades in again": "Pausar på en server och på banan; tillbaka i menyerna tonas den in igen",
  "Undock (a window you can move and resize)": "Lossa (ett fönster du kan flytta och ändra storlek på)",
- "Unmute": "Slå på ljud"
+ "Unmute": "Slå på ljud",
+ "Auto (follows the window)": "Auto (följer fönstret)",
+ "Game (follows the game's screen ratio)": "Spel (följer spelets bildformat)",
+ "Display ratio": "Bildformat",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: sidorna använder hela fönstret. Spel: spelets bildformat (Grafik). Eller en fast form"
 }

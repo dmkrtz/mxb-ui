@@ -959,5 +959,9 @@
  "Only in the menus": "Alleen in de menu's",
  "Pauses on a server and on the track; back in the menus it fades in again": "Pauzeert op een server en op de baan; terug in de menu's komt ze weer op",
  "Undock (a window you can move and resize)": "Losmaken (een venster dat je kunt verplaatsen en schalen)",
- "Unmute": "Dempen opheffen"
+ "Unmute": "Dempen opheffen",
+ "Auto (follows the window)": "Auto (volgt het venster)",
+ "Game (follows the game's screen ratio)": "Spel (volgt de schermverhouding van het spel)",
+ "Display ratio": "Beeldverhouding",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: de pagina's gebruiken het hele venster. Spel: de schermverhouding van het spel (Graphics). Of een vaste vorm"
 }

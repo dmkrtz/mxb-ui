@@ -1,0 +1,25 @@
+<!-- Dialog "idd_host_setup" (theme mxbui): Host setup form. Positions equal the original at 16:9, built with Flexbox (rows with --mt = gap to the previous row, template pixels). -->
+<div class="mxl-screen">
+  <header class="mxl-head">
+    <mx-bitmap item="ID_BITMAP" sprite="logo_ui" class="mxl-i mxl-tall mxl-mp-logo" style="--w:320"></mx-bitmap>
+    <mx-text item="ID_TEXT" font="main" font-size="60" text-pos="10 20" align="right" color="#f0f0f0" back="#00000000" class="mxl-i mxl-grow mxl-tall"></mx-text>  <!-- Host Setup -->
+  </header>
+  <div class="mxl-body">
+    <section class="mxl-panel">
+      <mx-bitmap item="ID_BITMAP1" sprite="dialog1580x730" class="mxl-bg"></mx-bitmap>
+      <div class="mxl-mp-r" style="--mt:0"><mx-text item="id_sessionnametext" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>  <!-- Name: --><mx-edit item="id_sessionname" font="main" font-size="18" text-pos="5 1" align="left" back="#dcdcdc" color1="#505050" color2="#000000" class="mxl-i" style="--w:200; --hh:20"></mx-edit></div>
+      <div class="mxl-mp-r" style="--mt:0"><mx-text item="id_passwordtext" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>  <!-- Password: --><mx-edit item="id_password" font="main" font-size="18" text-pos="5 1" align="left" back="#dcdcdc" color1="#505050" color2="#000000" class="mxl-i" style="--w:200; --hh:20"></mx-edit></div>
+      <div class="mxl-mp-r" style="--mt:0"><mx-text item="id_maxclienttext" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>  <!-- Max Clients: --><mx-spin item="id_maxclient" arrows="left" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" font="main" font-size="20" text-pos="45 0" align="left" color="#282828" class="mxl-i" style="--w:200; --hh:20"></mx-spin></div>
+      <div class="mxl-mp-r" style="--mt:0"><mx-text item="ID_BANDWIDTH_TEXT" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>  <!-- Bandwidth: --><mx-spin item="ID_BANDWIDTH" arrows="left" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" font="main" font-size="20" text-pos="45 0" align="left" color="#282828" class="mxl-i" style="--w:200; --hh:20"></mx-spin></div>
+      <div class="mxl-mp-r" style="--mt:0"><mx-text item="ID_MAXPING_TEXT" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>  <!-- Max Ping: --><mx-spin item="ID_MAXPING" arrows="left" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" font="main" font-size="20" text-pos="45 0" align="left" color="#282828" class="mxl-i" style="--w:200; --hh:20"></mx-spin></div>
+      <div class="mxl-mp-r" style="--mt:0"><mx-text item="ID_RATING_TEXT" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>  <!-- Rating Class: --><mx-spin item="ID_RATING" arrows="left" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" font="main" font-size="20" text-pos="45 0" align="left" color="#282828" class="mxl-i" style="--w:200; --hh:20"></mx-spin></div>
+      <div class="mxl-mp-r" style="--mt:0"><mx-text item="ID_LOCATION_TEXT" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>  <!-- Location: --><mx-edit item="ID_LOCATION" font="main" font-size="18" text-pos="5 1" align="left" back="#dcdcdc" color1="#505050" color2="#000000" class="mxl-i" style="--w:200; --hh:20"></mx-edit></div>
+    </section>
+  </div>
+  <footer class="mxl-foot">
+    <mx-darkbox item="ID_DARKBOX1" color="#0000007f" class="mxl-bg"></mx-darkbox>
+    <mx-button item="id_back" sprite2="back2" sprite3="back2" font="main" font-size="20" text-pos="10 5" align="left" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--w:160"></mx-button>  <!-- Back -->  <!-- Back -->
+    <span class="mxl-spacer"></span>
+    <mx-button item="id_continue" sprite2="done2" sprite3="done2" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--w:200"></mx-button>  <!-- Continue -->  <!-- Continue -->
+  </footer>
+</div>

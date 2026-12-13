@@ -959,5 +959,9 @@
  "Only in the menus": "Samo v menijih",
  "Pauses on a server and on the track; back in the menus it fades in again": "Na strežniku in na progi je v premoru; nazaj v menijih se spet okrepi",
  "Undock (a window you can move and resize)": "Odsidraj (okno, ki ga lahko premikaš in mu spreminjaš velikost)",
- "Unmute": "Vklopi zvok"
+ "Unmute": "Vklopi zvok",
+ "Auto (follows the window)": "Samodejno (sledi oknu)",
+ "Game (follows the game's screen ratio)": "Igra (sledi razmerju zaslona igre)",
+ "Display ratio": "Razmerje prikaza",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Samodejno: strani uporabljata celotno okno. Igra: razmerje zaslona igre (Grafika). Ali fiksna oblika"
 }

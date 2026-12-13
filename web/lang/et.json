@@ -959,5 +959,9 @@
  "Only in the menus": "Ainult menüüdes",
  "Pauses on a server and on the track; back in the menus it fades in again": "Peatub serveris ja rajal; menüüdes tagasi olles kostub uuesti",
  "Undock (a window you can move and resize)": "Vabasta (aken, mida saab liigutada ja suurust muuta)",
- "Unmute": "Tühista vaigistus"
+ "Unmute": "Tühista vaigistus",
+ "Auto (follows the window)": "Auto (järgib akent)",
+ "Game (follows the game's screen ratio)": "Mäng (järgib mängu ekraanisuhet)",
+ "Display ratio": "Kuvasuhe",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: lehed kasutavad kogu akent. Mäng: mängu ekraanisuhe (Graafika). Või kindel kuju"
 }

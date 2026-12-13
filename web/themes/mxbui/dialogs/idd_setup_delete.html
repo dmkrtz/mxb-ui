@@ -1,0 +1,18 @@
+<!-- Dialog "idd_setup_delete" (theme mxbui): confirmation (text + buttons). Centred card (family setups, fam/setups.css), the page behind is dimmed by the dark box. -->
+<div class="mxl-screen mxl-setups-screen">
+  <mx-darkbox item="ID_DARKBOX" color="#0000007f" class="mxl-bg"></mx-darkbox>
+  <div class="mxl-body mxl-setups-body">
+    <section class="mxl-panel mxl-setups-card mxl-setups-small">
+      <mx-bitmap item="ID_BITMAP" sprite="dialog600x200" class="mxl-bg"></mx-bitmap>
+      <div class="mxl-setups-msg">
+        <mx-text item="ID_TEXT" font="main" font-size="20" text-pos="0 0" align="center" color="#000000" back="#00000000" class="mxl-i mxl-setups-w" style="--hh:20"></mx-text>    <!-- Delete Setup? -->
+      </div>
+      <div class="mxl-row mxl-setups-bar">
+        <mx-darkbox item="ID_DARKBOX1" color="#0000007f" class="mxl-bg"></mx-darkbox>
+        <mx-button item="id_yes" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="left" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--w:160; --hh:30"></mx-button>    <!-- YES -->
+        <span class="mxl-spacer"></span>
+        <mx-button item="id_no" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--w:160; --hh:30"></mx-button>    <!-- NO -->
+      </div>
+    </section>
+  </div>
+</div>

@@ -69,6 +69,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.79 - 2026-12-13
+- **New test theme "mxbui"** (Settings > Interface, pick it and Apply): every page rebuilt with Flexbox / Grid instead of fixed coordinates, and it looks exactly like the original at 16:9 (measured: 130 of 134 recorded pages differ by less than 0.3 % of the pixels from original-mxbui, the rest sit behind other widgets). The difference shows at other window shapes: on 21:9 / 5:4 the panels, lists and columns use the extra space, controls keep their size, the main menu column stays at the left edge. All dialogs of the game and MXB-UI's own pages (Menus, Plugins, plugin window) are done; the small widgets of the main menu (MXB-Mods, Now playing, Scene, welcome) follow.
+- **Display ratio** (Settings > Interface, themes with the fluid layout): Auto (follows the window), Game (follows the game's Screen ratio from Graphics - the value last seen there), or a fixed shape (4:3, 5:4, 16:10, 15:9, 16:9, 21:9, 32:9). The pages then use a centred area of that shape.
+- The typeface of the game's menus, "Enter Sansman" (freeware by Digital Graphic Labs), is included with its licence in web/fonts; the themes will use it as a real font.
+- Internal: tools/mxbui-shot.js renders recorded pages in any window size, compares themes pixel by pixel and audits the layout.
+
 ### 1.0.78 - 2026-12-13
 - Server browser: the explanation of the columns (D, P, Comp, Cat ...) appears only while the mouse is over the column headers - over the rows it covered the list all the time.
 

@@ -35,3 +35,6 @@ mxbmods_key.h
 # translation work files (tools/i18n.js todo / translators)
 /tools/i18n/todo-*.json
 /tools/i18n/tr-*.json
+
+# local development output (editor build with recorded states, screenshots)
+/_dev/

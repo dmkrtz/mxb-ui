@@ -959,5 +959,9 @@
  "Only in the menus": "Tikai izvēlnēs",
  "Pauses on a server and on the track; back in the menus it fades in again": "Pauzē serverī un trasē; atgriežoties izvēlnēs, atkal pieskan",
  "Undock (a window you can move and resize)": "Atdalīt (logs, ko var pārvietot un mainīt izmēru)",
- "Unmute": "Ieslēgt skaņu"
+ "Unmute": "Ieslēgt skaņu",
+ "Auto (follows the window)": "Auto (seko logam)",
+ "Game (follows the game's screen ratio)": "Spēle (seko spēles ekrāna attiecībai)",
+ "Display ratio": "Attēla attiecība",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: lapas izmanto visu logu. Spēle: spēles ekrāna attiecība (Grafika). Vai fiksēta forma"
 }

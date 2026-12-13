@@ -240,6 +240,7 @@
     // a focused input field that is gone / hidden now (the game hides its chat box after Enter) sends no blur: give the keyboard back to the game
     var fa = document.activeElement;
     if (fa && /^(INPUT|TEXTAREA)$/.test(fa.tagName) && !fa.offsetParent) { fa.blur(); send("kbd	0"); }
+    if (window.MXBRatio) window.MXBRatio.observe(st);   // the game's "Screen ratio" option (for Display ratio: Game)
     if (window.MXBGlobal) window.MXBGlobal.update(st);   // hint box (guide), tooltip
     document.body.classList.toggle("mx-viewer-ui", visibleDialogs(st).some(function (d) { return /^idd_viewer$/i.test(d.name); }));   // (modules.js help line)
     // Display only without controls (e.g. while riding: testing_hud) -> no mouse pointer, everything goes to the game

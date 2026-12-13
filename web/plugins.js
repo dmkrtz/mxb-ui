@@ -77,8 +77,9 @@
   function saveSide() { try { localStorage.setItem("mxbui.window", JSON.stringify(winCfg)); } catch (e) { /* private mode */ } }
   function clampSide() {
     var c = cfg();
-    c.w = Math.max(360, Math.min(1600, Math.round(c.w))); c.h = Math.max(300, Math.min(900, Math.round(c.h)));
-    c.x = Math.max(0, Math.min(1600 - c.w, Math.round(c.x))); c.y = Math.max(0, Math.min(900 - c.h, Math.round(c.y)));
+    var V = D.viewTpl && D.viewTpl(), VW = V ? Math.round(V.w) : 1600, VH = V ? Math.round(V.h) : 900;   // (own-flow themes: the real screen in template px)
+    c.w = Math.max(360, Math.min(VW, Math.round(c.w))); c.h = Math.max(300, Math.min(VH, Math.round(c.h)));
+    c.x = Math.max(0, Math.min(VW - c.w, Math.round(c.x))); c.y = Math.max(0, Math.min(VH - c.h, Math.round(c.y)));
   }
   function sideWin() { var c = cfg(); if (c.dock) return null; clampSide(); return { x: c.x, y: c.y, w: c.w, h: c.h }; }
   function fname() { return F.NAME; }
@@ -90,7 +91,9 @@
     return d;
   }
   function floatRoot() { return document.querySelector('.g-dlg[data-name="' + fname() + '" i]'); }
-  function stageScale() { var s = document.getElementById("stage"); return s ? s.clientWidth / 1600 : 1; }
+  function stageScale() { var V = D.viewTpl && D.viewTpl(); if (V) return V.u; var s = document.getElementById("stage"); return s ? s.clientWidth / 1600 : 1; }
+  // own-flow themes: the docked window follows the window shape (its rectangle comes from the real screen size)
+  window.addEventListener("resize", function () { if ((floating || stateMode) && D.viewTpl && D.viewTpl()) rerender(); });
   function applyOffset() {   // docked: base.css slides it in
     var r = floatRoot(); if (!r) return;
     r.style.transform = ""; r.classList.toggle("mx-docked", !!cfg().dock);
