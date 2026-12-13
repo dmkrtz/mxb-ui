@@ -805,9 +805,12 @@ body.mx-showcase .mx-np-note:not(.np-ask) { opacity: 0; }
 .g-item[data-item="mx_osk_note" i] .lbl .mx-hint-item { margin: 0 .9em; white-space: nowrap; }
 .g-item[data-item="mx_osk_note" i] .lbl img.pad-ic.pad-img { width: 1.3em; height: 1.3em; margin: -.2em .15em 0 0; }
 /* quick chat overview (page Chat): the direction marks are white D-pads with the lit direction in red - on the light list the white
-   vanished (only red specks showed): each on a small dark key; the D-pad in the middle centred in its column (it sat at its left edge) */
+   vanished: recoloured in place (no box - the rows are low): the white turns dark grey, the red stays red (invert, then turn the hue
+   back). Dark themes (light text on a dark list) keep the white. The D-pad in the middle centred in its column */
 .qc-ov-pad { justify-self: center; }
-.qc-ov-m .qc-mark { width: calc(var(--u) * 20); height: calc(var(--u) * 20); padding: calc(var(--u) * 2); box-sizing: border-box; border-radius: calc(var(--u) * 4);
-  background: rgba(20, 20, 22, .85); display: inline-flex; align-items: center; justify-content: center; }
-.qc-ov-m .qc-mark img.pad-ic.pad-img { width: 100%; height: 100%; margin: 0; filter: none; }
-.qc-ov-m .qc-mark.qc-key { background: none; padding: 0; width: auto; }
+.qc-ov-m .qc-mark img.pad-ic.pad-img { filter: invert(.85) hue-rotate(180deg) saturate(1.4); }
+.qc-ov-m .qc-mark.qc-key img { filter: none; }
+@container style(--game-colors: dark) { .qc-ov-m .qc-mark img.pad-ic.pad-img { filter: none; } }   /* (dark themes: the list is dark - white stays) */
+/* a spinner's / dropdown's value longer than its field runs to its end and back (widgets.js runIfCut) */
+@keyframes mx-run { 0%, 18% { text-indent: 0; } 45%, 62% { text-indent: var(--run, 0); } 90%, 100% { text-indent: 0; } }
+.lbl.mx-run { animation: mx-run var(--run-t, 6s) ease-in-out infinite; }
