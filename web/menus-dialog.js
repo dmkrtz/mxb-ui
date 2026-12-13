@@ -106,7 +106,7 @@
       heading("mx_upd_head", "Updates", X, y, W),
       Object.assign(text("mx_upd_installed", "MXB-UI " + (u.current || "?"), x, y + 38, 210), { fs: 0.02667 }),
       Object.assign(text("mx_upd_status", plugOnly ? tr("Update available:") + " " + offs.map(function (x) { return x.name + " " + x.version; }).join(", ") : updStatus(u), sx, y + 34, sw, plugOnly ? UPD_COLOR.available : color), { fs: 0.02444 }),
-      Object.assign(text("mx_upd_checked", u.checked ? tr("Checked ") + u.checked : "", sx + 10, y + 58, sw - 10, 0xFF505050), { fs: 0.01778 }),
+      Object.assign(text("mx_upd_checked", u.checked ? tr("Checked ") + u.checked : "", sx, y + 58, sw, 0xFF505050), { fs: 0.01778 }),
       // (the notes are not shown here any more: one cut line on top of "Checked ..." was unreadable - the update window shows them in full)
       Object.assign(text("mx_upd_notes", "", sx, y + 58, sw, 0xFF505050), { hidden: 1 }),
       // auto check | channel | check now - on the right; with an update: install it (over the check-now button)

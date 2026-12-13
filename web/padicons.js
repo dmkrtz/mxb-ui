@@ -221,7 +221,10 @@
     var onButton = function (b, name) { var s = put(b, icon(name), "pp-btn"); if (s) onButtonPlace(b, s); };
     var onButtonPlace = function (b, s) {
       var br = b.getBoundingClientRect(), txt = null;
-      Array.prototype.forEach.call(b.querySelectorAll("*"), function (n) { if (!txt && n !== s && !s.contains(n) && !n.childElementCount && /\S/.test(n.textContent)) txt = n; });
+      // the button's label: since 1.0.69 the game font is drawn as a picture (a mask, no text in the HTML) - so its .lbl element itself,
+      // else (vector font / own content) the first element with text (the prompt stood at the button's left edge, over "Yes")
+      var lb = b.querySelector(".lbl"); if (lb && !s.contains(lb) && lb.getBoundingClientRect().width > 1) txt = lb;
+      if (!txt) Array.prototype.forEach.call(b.querySelectorAll("*"), function (n) { if (!txt && n !== s && !s.contains(n) && !n.childElementCount && /\S/.test(n.textContent)) txt = n; });
       var tr = txt ? txt.getBoundingClientRect() : null, gap = br.height * 0.15, w = s.getBoundingClientRect().width;
       if (tr && tr.left - br.left < br.right - tr.right) s.style.left = (tr.right - br.left + gap) + "px";   // text on the left: after it
       else if (tr) s.style.left = Math.max(0, tr.left - br.left - gap - w) + "px";                        // text on the right / centre: before it

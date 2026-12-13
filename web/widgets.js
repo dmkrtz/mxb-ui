@@ -1298,6 +1298,7 @@
     if (d._it.search && byPad) { var hint = d._hint = document.createElement("div"); hint.className = "pull-hint"; hint.textContent = "Y: search"; d._box.appendChild(hint); }
     fill(d);
     var p = d._idx.indexOf(d._it.sel); if (p >= 0) scrollTo(d, p);   // the current value in view
+    smartDrop(d, r, sr);
     openPulls.push(d);
     if (window.MXBGeneric.onOpen) window.MXBGeneric.onOpen();
     setTimeout(function () {   // only if the list is still open (closed in the same moment: no listener left behind)
@@ -1305,6 +1306,31 @@
       document.addEventListener("mousedown", d._outside = function (e) { if (!d.contains(e.target) && !d._drop.contains(e.target)) close(d); });
     }, 0);
     d._drop.addEventListener("click", d._dropClick = function (e) { var o = e.target.closest(".opt"); if (o) pick(d, +o.dataset.i); });
+  }
+  // the open list fits its entries and the window: as wide as its longest entry (at least the field; a theme's drop-width stays the
+  // minimum), moved left when it would leave the window, and opened upwards when there is no room below (long entries were cut,
+  // the list ran out of the window at the bottom). The width is measured with the game font's metrics, calibrated on a row in view.
+  function smartDrop(d, r, sr) {
+    try {
+      var it = d._it, F = window.MXBFont, W = window.innerWidth, H = window.innerHeight, m = 4, drop = d._drop;
+      var row = null; Array.prototype.some.call(drop.querySelectorAll(".opt"), function (o) { var l = o.querySelector(".lbl"); if (l && l.getBoundingClientRect().width > 4 && it.entries[+o.dataset.i]) { row = o; return true; } return false; });
+      if (row && F && F.width) {
+        var lb = row.querySelector(".lbl"), lr = lb.getBoundingClientRect(), or = row.getBoundingClientRect(), font = it.font || "main.fnt";
+        var base = F.width(font, it.entries[+row.dataset.i], 100), k = base > 0 ? lr.width / base : 0;
+        if (k > 0) {
+          var most = 0, n = Math.min(it.entries.length, 3000);
+          for (var i = 0; i < n; i++) { var e = it.entries[i]; if (e) most = Math.max(most, F.width(font, e, 100)); }
+          var pad = (lr.left - or.left) * 2 + (drop.offsetWidth - drop.clientWidth) + 8;   // (text inset on both sides + the scrollbar)
+          var need = Math.ceil(most * k + pad), cur = drop.getBoundingClientRect().width;
+          if (need > cur) drop.style.width = Math.min(need, W - 2 * m) + "px";
+        }
+      }
+      var b = drop.getBoundingClientRect();
+      if (b.right > W - m) drop.style.left = (parseFloat(drop.style.left) - (b.right - (W - m))) + "px";   // (back into the window on the right)
+      b = drop.getBoundingClientRect();
+      if (b.left < m) drop.style.left = (parseFloat(drop.style.left) + (m - b.left)) + "px";
+      if (b.bottom > H - m && r.top - b.height >= m) drop.style.top = (r.top - sr.top - b.height) + "px";   // (no room below: above the field)
+    } catch (e) {}
   }
   function pick(d, i) { d._ctx.act(d._dlg, d._name, "pick", i); close(d); }
   function close(d) {
@@ -1628,15 +1654,53 @@
     n.y0 = Math.min.apply(null, n.kids.map(function (k) { return k.y0; })); n.y1 = Math.max.apply(null, n.kids.map(function (k) { return k.y1; }));
     n.w = n.x1 - n.x0; n.h = n.y1 - n.y0; return n;
   }
+  // free x intervals of a group of boxes inside [x0, x1]
+  function flowFree(list, x0, x1) {
+    var iv = list.map(function (b) { return [b.x0, b.x1]; }).sort(function (a, b) { return a[0] - b[0]; }), free = [], cur = x0;
+    iv.forEach(function (v) { if (v[0] - cur > FL.EPS) free.push([cur, v[0]]); cur = Math.max(cur, v[1]); });
+    if (x1 - cur > FL.EPS) free.push([cur, x1]);
+    return free;
+  }
+  function flowMeet(a, b) { var r = []; a.forEach(function (p) { b.forEach(function (q) { var l = Math.max(p[0], q[0]), h = Math.min(p[1], q[1]); if (h - l > FL.EPS) r.push([l, h]); }); }); return r; }
+  // columns side by side whose rows lie on the same heights (Interface | Controller): cut into rows first, they would become rows that
+  // cross both columns, and the columns could not grow on their own. So consecutive rows with a common free vertical band (a gutter
+  // with items left AND right of it) are joined to one block, which is cut into columns first.
+  function flowColumns(g) {
+    var X0 = Math.min.apply(null, g.map(function (r) { return Math.min.apply(null, r.map(function (b) { return b.x0; })); }));
+    var X1 = Math.max.apply(null, g.map(function (r) { return Math.max.apply(null, r.map(function (b) { return b.x1; })); }));
+    var out = [], i = 0;
+    while (i < g.length) {
+      var free = flowFree(g[i], X0, X1), j = i + 1, best = i;
+      while (j < g.length) {
+        var f2 = flowMeet(free, flowFree(g[j], X0, X1)), items = [].concat.apply([], g.slice(i, j + 1));
+        // (a gutter only counts with items on both sides)
+        var ok = f2.filter(function (v) { return items.some(function (b) { return b.x1 <= v[0] + FL.EPS; }) && items.some(function (b) { return b.x0 >= v[1] - FL.EPS; }); });
+        if (!ok.length) break;
+        free = ok; best = j; j++;
+      }
+      if (best > i) out.push({ block: [].concat.apply([], g.slice(i, best + 1)) }); else out.push({ rows: g[i] });
+      i = best + 1;
+    }
+    return out;
+  }
   function flowNode(list) {
     if (list.length === 1) return list[0];
     var g = flowCut(list, "y0", "y1"), kind = "col";
+    if (g.length >= 2) {
+      var parts = flowColumns(g);
+      if (parts.length === 1 && parts[0].block) { g = flowCut(list, "x0", "x1"); kind = "row"; }   // (the whole list: columns)
+      else return flowBox({ kind: "col", kids: parts.map(function (p) {
+        if (p.rows) return flowNode(p.rows);
+        var cols = flowCut(p.block, "x0", "x1");
+        return cols.length > 1 ? flowBox({ kind: "row", kids: cols.map(flowNode) }) : flowNode(p.block);
+      }) });
+    }
     if (g.length < 2) { g = flowCut(list, "x0", "x1"); kind = "row"; }
     if (g.length < 2) return flowBox({ kind: "abs", kids: list.slice().sort(function (p, q) { return p.idx - q.idx; }) });   // overlapping items: a cluster at the original offsets
     return flowBox({ kind: kind, kids: g.map(flowNode) });
   }
   // which parts take extra room (cached per node)
-  function flowLeafX(b) { var t = b.it.type; return t === T.LIST || t === T.PULL || t === T.EDIT || t === T.SLIDER || (t === T.TEXT && !!(b.it.back >>> 24)); }
+  function flowLeafX(b) { var t = b.it.type; return t === T.LIST || t === T.PULL || t === T.EDIT || t === T.SLIDER || (t === T.TEXT && (!!(b.it.back >>> 24) || b.w >= 400)); }   // (a wide text - a note, a centred hint - takes the width of its column)
   function flowStretch(c, p) { var rg = p.x1 - c.x1, lo = c.x0 - p.x0; return rg <= FL.REACH && (lo <= FL.REACH || flowXEl(c)); }   // child of a column: fills the width?
   function flowXEl(n) {
     if (n.xel !== undefined) return n.xel;
@@ -1658,7 +1722,7 @@
   function flowRow(n) {
     if (n._rf) return n._rf;
     var kids = n.kids, E = [], gaps = kids.map(function (k, i) { return i ? k.x0 - kids[i - 1].x1 : 0; });
-    var btn = kids.length > 1 && kids.every(function (k, i) { return k.kind === "leaf" && k.it.type === T.BUTTON && (!i || gaps[i] <= 30); });
+    var btn = kids.length > 1 && kids.every(function (k, i) { return k.kind === "leaf" && (k.it.type === T.BUTTON || flowLeafX(k)) && (!i || gaps[i] < FL.BIG); });   // (buttons and wide texts side by side: they share the width - e.g. two columns' buttons and a hint that lie on one line)
     n._rf = { E: E, spacer: -1, any: false };   // (guard for recursion)
     kids.forEach(function (k) { if (btn || flowXEl(k)) E.push(k); });
     if (!E.length) { var best = -1; gaps.forEach(function (g, i) { if (i && g >= FL.BIG && (best < 0 || g > gaps[best])) best = i; }); n._rf.spacer = best; }

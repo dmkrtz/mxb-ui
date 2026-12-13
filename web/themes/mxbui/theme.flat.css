@@ -746,7 +746,7 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 
 /* ---- Game placeholders in the flow (instead of --x/--y/--w/--h): size by the tokens or by --w / --h in template pixels ---- */
 .tpl [item].mxl-i { position: relative; left: auto; top: auto; flex: 0 0 auto; box-sizing: border-box;
-  width: calc(var(--w, 200) * var(--u)); height: calc(var(--hh, var(--mx-ctl)) * var(--u)); }   /* --w / --hh: template pixels */
+  width: calc(var(--ww, var(--w, 200)) * var(--u)); height: calc(var(--hh, var(--mx-ctl)) * var(--u)); }   /* --ww / --hh: template pixels (not --w: the engine writes the game's own rect into --w / --h of every placeholder without a fixed position) */
 .tpl [item].mxl-i.mxl-grow { flex: 1 1 0; width: auto; }
 .tpl [item].mxl-i.mxl-tall { height: auto; align-self: stretch; }               /* fills the height of its row / bar (list, bitmap, bar buttons) */
 

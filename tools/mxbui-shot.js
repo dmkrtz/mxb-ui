@@ -77,6 +77,10 @@ const AUDIT = `(function () {
       }
       await sleep(+opt.wait || 4500);
       await send("Runtime.evaluate", { expression: "(function(){var s=document.createElement('style');s.textContent=" + JSON.stringify(PREVIEW_BG) + ";document.head.appendChild(s)})()" });
+      if (opt.eval) {   // --eval "<expression>": run it in the page and print the result (measurements)
+        const ev = await send("Runtime.evaluate", { expression: String(opt.eval), returnByValue: true, awaitPromise: true });
+        console.log("  eval " + sz + ": " + (ev.result && ev.result.result ? (typeof ev.result.result.value === "string" ? ev.result.result.value : JSON.stringify(ev.result.result.value)) : JSON.stringify(ev)));
+      }
       const file = path.join(outDir, theme + "__" + st.replace(/\.json$/, "") + "__" + sz + ".png");
       const shot = await send("Page.captureScreenshot", { format: "png" });
       fs.writeFileSync(file, Buffer.from(shot.result.data, "base64"));

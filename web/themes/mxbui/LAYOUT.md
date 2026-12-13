@@ -21,14 +21,14 @@ Tokens and building blocks: `theme.css`. Original templates (the content of ever
 * **Every game item of the original template must have a placeholder in yours.** An item without placeholder is drawn at its old 16:9 position
   (a ghost on top of your layout). The preview tool lists them ("WITHOUT PLACEHOLDER"). A placeholder without a game item stays invisible - fine.
 * Copy the **attributes** of each placeholder verbatim from the original (`font-size`, `align`, `sprite`, `columns`, `headers`, `box`, `color*`,
-  `group`, `guide`, `tooltip`, `grow` ...). Only change position / size: remove `--x --y --w --h` and use the classes below instead.
+  `group`, `guide`, `tooltip`, `grow` ...). Only change position / size: remove `--x --y --w --h` and use the classes below (sizes in `--ww` / `--hh`) instead.
 * Background sprites: a game bitmap or dark box that paints a panel / bar (`mx-bitmap sprite="dialog..."`, `mx-darkbox`) becomes the FIRST child of
   its group with `class="mxl-bg"` (fills the group).
 * Own HTML (groups, headings, spacers, wrappers) is allowed; **no scripts**. Styles: only in your family's CSS file (see below) or inline.
 
 ## Placeholders in the flow
 `class="mxl-i"` puts a placeholder into the Flexbox / Grid flow. Size in template pixels (1600 x 900) through the style variables:
-`--w:200` (width, default 200) and `--hh:30` (height, default 32 = `--mx-ctl`). Additional classes: `mxl-grow` (takes the free width),
+`--ww:200` (width; NOT `--w` - the engine writes the game's rect into `--w` / `--h` of every placeholder without a fixed position, so a width in `--w` is overwritten by the game's) and `--hh:30` (height, default 32 = `--mx-ctl`). Additional classes: `mxl-grow` (takes the free width),
 `mxl-tall` (fills the height of its row / bar - bars, lists, bitmaps), `mxl-auto` (width by content - only for items that have content size, NOT for texts).
 **Items whose artwork hangs at the top** (texts, edit fields, check boxes, radio buttons) keep their original height: copy the `h` of the original
 (`--hh:20`), then the row centres them against buttons and fields. Buttons / tabs may be taller or `mxl-tall`.
