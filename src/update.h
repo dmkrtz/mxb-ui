@@ -332,6 +332,22 @@ struct PlugSrc {
 };
 static std::vector<PlugSrc> plugs;          // (Lock) the plugins found at the last check
 static std::map<std::string, std::string> plugDone;   // (Lock) id -> version installed in this game session (no new offer for it)
+// ... kept in the process environment too ("id=version;..."): MXB-UI's own update reloads the core, and the new core asked again for
+// the plugin installed a moment before (a loaded plugin still reports its old version until the game restarts) - reported 2026-12-13
+static void PlugDoneSave() {   // (Lock held)
+    std::string v; for (auto& kv : plugDone) v += kv.first + "=" + kv.second + ";";
+    SetEnvironmentVariableW(L"MXBUI_PLUG_DONE", U2W(v).c_str());
+}
+static void PlugDoneLoad() {
+    wchar_t b[1024] = L""; if (!GetEnvironmentVariableW(L"MXBUI_PLUG_DONE", b, 1024)) return;
+    const std::string v = W2U(b); size_t a = 0; Lock l;
+    while (a < v.size()) {
+        const size_t e = v.find(';', a), q = v.find('=', a);
+        if (e == std::string::npos) break;
+        if (q != std::string::npos && q < e) plugDone[v.substr(a, q - a)] = v.substr(q + 1, e - q - 1);
+        a = e + 1;
+    }
+}
 static std::string plugSel;                 // (Lock) "update\tinstall\t<ids>": the ticked ids ("," separated); empty = all offered
 static bool PlugName(const std::wstring& n) {
     if (n.empty() || n.size() > 64 || n == L"." || n == L"..") return false;
@@ -416,6 +432,7 @@ static std::vector<PlugSrc> ScanPlugins() {
     return out;
 }
 static void CheckPlugins() {
+    { static bool loaded = false; if (!loaded) { loaded = true; PlugDoneLoad(); } }
     std::vector<PlugSrc> list = ScanPlugins();
     const bool pre = Channel() == "preview";
     const std::wstring bust = L"?t=" + std::to_wstring(GetTickCount64());
@@ -504,7 +521,7 @@ static void InstallPlugins(const std::string& sel) {
         Log("update: %s %s %s%s", p.name.c_str(), p.offer.c_str(), ok ? "installed" : "NOT installed: ", ok ? (restart ? " - used from the next game start" : "") : err.c_str());
         Lock l;
         for (auto& q : plugs) if (q.id == p.id) { q.status = ok ? (restart ? "installed - restart the game" : "installed") : "failed: " + err; if (ok) q.offer.clear(); }
-        if (ok) plugDone[p.id] = p.offer;
+        if (ok) { plugDone[p.id] = p.offer; PlugDoneSave(); }
         if (ok && restart) restartNames += (restartNames.empty() ? "" : ", ") + p.name;
         changed = true;
     }

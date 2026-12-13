@@ -18,6 +18,7 @@ void frame();                                 // once per UI frame
 void swapFrame();                             // the game's SwapBuffers (GL thread, once per frame; the core's hook calls it)
 void screen(const char* topDialog);           // the top dialog changed (main_menu, idd_bikechoose, idd_viewer, ...)
 void track(bool on);                          // a track is loaded (riding) / back in the menus
+void musicAway(bool away);                    // left the main menus (server: connecting / pit / track, testing, replay) / back in them
 void beforeClick(const char* dialog, const char* item);   // the game's button is about to be clicked (camera set handoff)
 void escape();
 void gameExit();                              // the game is about to exit (it saves the profile): our camera values out

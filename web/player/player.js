@@ -65,6 +65,8 @@
   // ---- YouTube (IFrame API; ported from the old ui/youtube.js)
   var yt = (function () {
     var ready = null, player = null, jump = null, single = false, listId = "", link = "", fadeOnPlay = false, lastError = "", named = "";
+    // after a page reload: the song of before plays on alone (resumed); its playlist follows when it ends / on Next (afterList = its link)
+    var afterList = "", softIn = false;
     function parse(u) {
       u = String(u || "").trim(); var list = "", v = "";
       try {
@@ -102,7 +104,9 @@
           if (i > 0 && i !== player.getPlaylistIndex()) { player.playVideoAt(i); return; }
         }
         if (fadeOnPlay) { fadeOnPlay = false; ramp(get, setv, volume, 4000); }
+        if (softIn) { softIn = false; ramp(get, setv, volume, 500); }   // (resumed: silent until it really plays at its place)
       }
+      if (e.data === S.ENDED && afterList) { var al = afterList; afterList = ""; api.play(al, false); post(); return; }   // (the resumed song ended: on with its playlist)
       if (e.data === S.ENDED && (single ? repeat !== "off" : repeat === "one")) { player.seekTo(0); player.playVideo(); }
       post();
     }
@@ -119,10 +123,10 @@
       if (!single) setTimeout(function () { player.nextVideo(); }, 400);
       post();
     }
-    return {
+    var api = {
       play: function (l, fade, startId) {
         var p = parse(l); if (!p.list && !p.v) { lastError = "not a YouTube link"; post(); return; }
-        link = l; named = "";
+        link = l; named = ""; afterList = "";
         load().then(function () {
           ++fadeId; player.setVolume(0);
           fadeOnPlay = fade !== false;
@@ -144,7 +148,7 @@
       toggle: function () { if (!player) return; if (this.state().playing) player.pauseVideo(); else { ++fadeId; fadeOnPlay = false; player.setVolume(volume); player.playVideo(); } },
       pause: function () { if (player) player.pauseVideo(); },
       resume: function () { if (!player) return; fadeOnPlay = true; player.setVolume(0); player.playVideo(); },
-      next: function () { if (player) player.nextVideo(); },
+      next: function () { if (!player) return; if (afterList) { var al = afterList; afterList = ""; api.play(al, false); return; } player.nextVideo(); },
       prev: function () { if (!player) return; if (player.getCurrentTime() > 3) player.seekTo(0); else player.previousVideo(); },
       volume: function (v) { ++fadeId; fadeOnPlay = false; if (player) player.setVolume(v); },
       shuffle: function (on) { if (player && player.setShuffle) player.setShuffle(on); },
@@ -154,18 +158,19 @@
       seek: function (sec) { if (player && player.seekTo) player.seekTo(sec, true); },
       // what plays, for the next player after a page reload / playing on from such a note
       note: function () { var d = player && player.getVideoData ? player.getVideoData() || {} : {}; return { link: link, list: listId, id: d.video_id || "", single: single }; },
+      // the song of before, at its time - loaded alone (a playlist loaded again started with another song and, shuffled or long,
+      // did not find the old one: "played another song after a theme change", reported 2026-12-13)
       resumeAt: function (n, t) {
-        var p = parse(n.link); if (!p.list && !p.v) return;
-        link = n.link; named = "";
+        var p = parse(n.link), id = n.id || p.v; if (!id) return;
+        link = n.link; named = n.single ? "" : "-";   // (no history entry for a song out of a playlist)
         load().then(function () {
-          ++fadeId; fadeOnPlay = false; player.setVolume(volume);
-          single = !p.list; listId = p.list; jump = null;
-          if (p.list) player.loadPlaylist({ list: p.list, listType: "playlist", index: 0, startSeconds: t }), jump = n.id ? { id: n.id } : null;
-          else player.loadVideoById({ videoId: n.id || p.v, startSeconds: t });
-          if (jump) { var once = setInterval(function () { if (player.getPlayerState && player.getPlayerState() === YT.PlayerState.PLAYING && !jump) { clearInterval(once); player.seekTo(t, true); } }, 300); setTimeout(function () { clearInterval(once); }, 15000); }
+          ++fadeId; fadeOnPlay = false; softIn = true; player.setVolume(0);
+          listId = p.list; single = !p.list; jump = null; afterList = p.list ? n.link : "";
+          player.loadVideoById({ videoId: id, startSeconds: Math.max(0, +t || 0) });
         });
       }
     };
+    return api;
   })();
 
   function playing() { return state().playing; }

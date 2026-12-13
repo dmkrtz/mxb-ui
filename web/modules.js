@@ -33,7 +33,12 @@
       vignette.style.background = k > 0 ? "radial-gradient(ellipse at center, " + c + "0) " + Math.round(55 - 25 * k) + "%, " + c + k.toFixed(3) + ") 100%)" : "none";
       return true;
     }
-    if (m.type === "showcase") { document.body.classList.toggle("mx-showcase", !!m.on); return true; }
+    if (m.type === "showcase") {   // (drawn again at once: the widgets that leave for the showcase - MXB-Mods, the settings bar, Scene - came
+      // back only with the game's next state, i.e. sometimes not at all - reported 2026-12-13)
+      document.body.classList.toggle("mx-showcase", !!m.on);
+      if (root.MXBGeneric && root.MXBGeneric.onChange) root.MXBGeneric.onChange();
+      return true;
+    }
     if (m.type === "cursor") { document.body.classList.toggle("mx-cursor-hidden", !!m.hidden); return true; }
     if (m.type === "modhint") {   // a help line at the bottom (viewer with the camera module), only while the game shows its interface
       var h = el("mx-modhint", "");

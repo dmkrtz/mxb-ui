@@ -619,7 +619,7 @@ void screen(const char* top) {
 }
 void track(bool on) {
     if (!g_on || !geti("pauseontrack", 1)) return;
-    logf("music: %s (pause on the track: %s)", on ? "on the track" : "back in the menus", g_edge ? "Edge" : get("source", "local").c_str());
+    logf("music: %s (pause outside the menus: %s)", on ? "left the menus" : "back in the menus", g_edge ? "Edge" : get("source", "local").c_str());
     cmd("track", std::string(",\"on\":") + (on ? "true" : "false"));
     if (g_edge) ytCmd(on ? "pause" : "resumefade");
     if (get("source", "local") == "spotify" && g_spotifyOurs) spotifyCmd("PUT", on ? "/me/player/pause" : "/me/player/play");   // (never someone's music on another device)
@@ -792,7 +792,7 @@ std::string page() {
     j += item("toggle", "mu_shuffle", "Shuffle", ",\"value\":" + tf(geti("shuffle", 1) != 0), true, "") + ",";
     const std::string rep = get("repeat", "all");
     j += item("choice", "mu_repeat", "Repeat", ",\"value\":" + std::to_string(rep == "one" ? 1 : rep == "off" ? 2 : 0) + opts({"All", "One", "Off"}), true, "") + ",";
-    j += item("toggle", "mu_pause", "Pause on the track", ",\"value\":" + tf(geti("pauseontrack", 1) != 0), true, "Back in the menus it fades in again") + ",";
+    j += item("toggle", "mu_pause", "Only in the menus", ",\"value\":" + tf(geti("pauseontrack", 1) != 0), true, "Pauses on a server and on the track; back in the menus it fades in again") + ",";
     j += heading("Game start") + ",";
     j += item("toggle", "mu_auto", "Play when the game starts", ",\"value\":" + tf(geti("autostart", 0) != 0), true, "The start playlist below, else the last one played") + ",";
     const std::string sname = get("startname", ""), stn = get("starttrackname", "");
