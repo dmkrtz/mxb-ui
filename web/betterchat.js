@@ -112,7 +112,10 @@
     if (root.document && ((st && st.dialogs) || []).some(function (d) { return d.visible && /^main_menu$/i.test(d.name || ""); })) root.document.body.classList.remove("mx-chatoff");   // (the next server decides again)
     // (texts and list cells - the pit's event info is a list: rows[].c[].t)
     var cellHit = function (it) { return (it.rows || []).some(function (r) { return (r.c || []).some(function (c) { return c && isChatOff(c.t); }); }); };
-    ((st && st.dialogs) || []).forEach(function (d) { if (!hit && d.visible) (d.items || []).forEach(function (it) { if (!hit && !it.hidden && ((it.text && isChatOff(it.text)) || cellHit(it))) hit = true; }); });
+    // (also the dialogs of the stack that are not shown right now - the event info while the pit shows its Chat tab; only on a
+    // server's pages, so nothing left over from an earlier server counts)
+    var onServer = /^(chat\/|pit\/|mtrack|gate_choose)/.test((st && st.page) || "");
+    if (onServer) ((st && st.dialogs) || []).forEach(function (d) { if (!hit) (d.items || []).forEach(function (it) { if (!hit && ((it.text && isChatOff(it.text)) || cellHit(it))) hit = true; }); });
     if (hit) tellChatOff();
     if (/[?&]selftest/.test(root.location ? root.location.search : "") && st && /pit/.test(st.page || "") && !scan.logged) {   // (self-test: what the pit shows about the chat)
       scan.logged = true; var seen = [];
