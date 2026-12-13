@@ -1067,6 +1067,15 @@ static int g_reattach = 0;   // frames until the layer is attached again (after 
 static HWND g_ovl = nullptr;
 static RECT g_ovlRect = {};
 static HWND LayerHwnd() { return g_ovl ? g_ovl : g_hwnd; }
+// layer_window=2 / 3: a normal (not layered, not "transparent") window - Windows did not count the click-through layered one as a
+// window over the game (RTX 4070 + LG: still direct output while the game was in front). The mouse still goes to the game: the
+// window answers "nothing here" (HTTRANSPARENT - it is the game thread's own window, so the click falls through to the game
+// window below) and never takes the focus. 3: also topmost while the game is in front.
+static LRESULT CALLBACK OverlayProc(HWND h, UINT m, WPARAM w, LPARAM l) {
+    if (m == WM_NCHITTEST) return HTTRANSPARENT;
+    if (m == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
+    return DefWindowProcW(h, m, w, l);
+}
 static bool FillsMonitor() {
     if (!g_hwnd || IsIconic(g_hwnd)) return false;
     if (GetWindowLongW(g_hwnd, GWL_STYLE) & WS_CAPTION) return false;
@@ -1092,6 +1101,10 @@ static void OverlayTick() {   // every frame (cheap): borderless full screen -> 
     if (!g_dcDev || !g_dcVisual || !g_hwnd) return;
     static ULONGLONG next = 0; const ULONGLONG now = GetTickCount64();
     if (g_ovl) PlaceOverlay();
+    if (g_ovl && g_cfg.layerWindow == 3) {   // (topmost only while the game is in front - never over other programs)
+        static int top = -1; const int want = GetForegroundWindow() == g_hwnd ? 1 : 0;
+        if (want != top) { top = want; SetWindowPos(g_ovl, want ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); }   // (not topmost: as an owned window it stays above the game)
+    }
     if (now < next) return;
     next = now + 500;
     const bool want = g_cfg.layerWindow != 0 && FillsMonitor();
@@ -1103,11 +1116,14 @@ static void OverlayTick() {   // every frame (cheap): borderless full screen -> 
     }
     if (want && !g_ovl) {
         static bool reg = false;
-        if (!reg) { WNDCLASSW wc = {}; wc.lpfnWndProc = DefWindowProcW; wc.hInstance = g_self; wc.lpszClassName = L"MXBUI_Layer"; RegisterClassW(&wc); reg = true; }
-        g_ovl = CreateWindowExW(WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
+        if (!reg) { WNDCLASSW wc = {}; wc.lpfnWndProc = OverlayProc; wc.hInstance = g_self; wc.lpszClassName = L"MXBUI_Layer"; RegisterClassW(&wc); reg = true; }
+        const bool plain = g_cfg.layerWindow >= 2;
+        g_ovl = CreateWindowExW(plain ? (WS_EX_NOREDIRECTIONBITMAP | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW)
+                                      : (WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW),
                                 L"MXBUI_Layer", L"", WS_POPUP, 0, 0, 1, 1, g_hwnd, nullptr, g_self, nullptr);
         if (!g_ovl) { Log("Layer window could not be created (%lu)", GetLastError()); g_cfg.layerWindow = 0; return; }
-        SetLayeredWindowAttributes(g_ovl, 0, 255, LWA_ALPHA);
+        if (!plain) SetLayeredWindowAttributes(g_ovl, 0, 255, LWA_ALPHA);
+        Log("Layer window: %s", g_cfg.layerWindow == 3 ? "plain, topmost while the game is in front" : plain ? "plain" : "layered, click-through");
         memset(&g_ovlRect, 0, sizeof g_ovlRect); PlaceOverlay();
         ShowWindow(g_ovl, SW_SHOWNOACTIVATE);
         RetargetLayer(g_ovl);

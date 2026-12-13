@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.64 - 2026-12-13
+- Borderless full screen on a monitor at the graphics card (reported: RTX 4070, the interface invisible while the game is in front): two more ways to try in htmlui.ini - layer_window=2 a normal window over the game (the mouse still reaches the game), layer_window=3 the same, kept on top while the game is in front.
+
 ### 1.0.63 - 2026-12-13
 - Borderless window that fills the monitor (e.g. 3440x1440): the interface was invisible while the game was in front (Windows showed the game's frame directly) and only appeared with something else on top. There the interface now lives in a click-through window of its own over the game; windowed stays as it was. htmlui.ini layer_window=0 switches this off.
 - Plugin settings: arrows and dropdowns as wide as their text needs (up to the page's edge); what still does not fit runs back and forth in its field instead of being cut.
