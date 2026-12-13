@@ -295,6 +295,8 @@ void edgePlay(const std::string& url) {
 }
 // (no YouTube sign-in any more - YouTube in Edge is always private: the old setting "ytedge" is ignored)
 bool ytSignedIn() { return false; }
+// "Now playing": 0 small note bottom left (default), 1 box top right, 2 box bottom right
+int npMode() { const int m = geti("npmode", 0); return m < 0 || m > 2 ? 0 : m; }
 void ytCmd(const char* c, int v = 0) { const std::string s = c; life::spawn([s, v] { ytedge::cmd(s, v); }); }
 
 // ---- Spotify (the old plugin.cpp's glue, 1:1)
@@ -597,7 +599,7 @@ void setOn(bool on) {
     if (!on) { cmd("stop"); g_audible = false; edgeLeave(); if (g_spotifyOurs) spotifyCmd("PUT", "/me/player/pause"); }
     else { scan(); server::broadcast("music", libJson()); if (spotifySignedIn()) loadSpotifyLists(); }
 }
-void pageReady() { if (g_on) { server::broadcast("music", libJson()); cmd("nppos", std::string(",\"v\":") + (geti("nppos", 0) == 1 ? "1" : "0")); } }
+void pageReady() { if (g_on) { server::broadcast("music", libJson()); cmd("npmode", ",\"v\":" + std::to_string(npMode())); } }
 // first main menu after the game start: autostart (once)
 void screen(const char* top) {
     if (!g_on || g_started || !top || _stricmp(top, "main_menu")) return;
@@ -655,6 +657,8 @@ void fromPage(const char* j) {
         c += 7;
         if (!strncmp(c, "cover\"", 6)) { const char* id = strstr(j, "\"id\":\""); if (id) coverReply(std::string(id + 6, strcspn(id + 6, "\""))); return; }
         if (!strncmp(c, "seek\"", 5)) { const char* v = strstr(j, "\"v\":"); seek(v ? atoi(v + 4) : 0); return; }
+        if (!strncmp(c, "takeover\"", 9)) { event("press", "mu_takeover", 0, 0, false, ""); dirty(); return; }   // (the page's note: Spotify plays elsewhere)
+        if (!strncmp(c, "leave\"", 6)) { event("press", "mu_leave", 0, 0, false, ""); dirty(); return; }
         if (!strncmp(c, "toggle\"", 7)) event("press", "mu_toggle", 0, 0, false, "");
         else if (!strncmp(c, "next\"", 5)) event("press", "mu_next", 0, 0, false, "");
         else if (!strncmp(c, "prev\"", 5)) event("press", "mu_prev", 0, 0, false, "");
@@ -731,18 +735,21 @@ std::string page() {
         j += note("YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.") + ",";
     } else if (src == "spotify") {
         if (!spotifyHasClient()) {
-            j += note("Spotify needs your own (free) Spotify app: developer.spotify.com/dashboard > Create app > Web API. Redirect URI: " + spotify::redirectUri() + " - then enter its Client ID here.") + ",";
+            // (Spotify lets an app's developer unlock only a few accounts - every player uses an app of his own: free, two minutes)
+            j += heading("Set up Spotify (once, about 2 minutes)") + ",";
+            j += note("Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.") + ",";
+            j += note("1. Open the Spotify developer dashboard (button below) and sign in with your Spotify account.") + ",";
+            j += item("button", "mu_spdash", "Open developer.spotify.com", "", true, "Opens in your browser") + ",";
+            j += note("2. Create app: any name and description (e.g. MXB-UI). Redirect URI - exactly: " + spotify::redirectUri() + " - then Add. Tick Web API, accept the terms, Save.") + ",";
+            j += note("3. In the app's Settings copy the Client ID and paste it here:") + ",";
             j += item("text", "mu_spclient", "Client ID", ",\"value\":\"\",\"maxlen\":64", true, "From your app's settings on developer.spotify.com") + ",";
+            j += note("4. Then Connect with Spotify and allow the access in your browser.") + ",";
         } else if (!spotifySignedIn()) {
             j += note("Connect with Spotify: the sign-in opens in your browser. Starting playback needs Spotify Premium.") + ",";
             j += item("button", "mu_splogin", "Connect with Spotify", "", true, "") + ",";
             const std::string e = spotifyField("error");
             if (!e.empty()) j += note("Spotify: " + e) + ",";
-            // (MXB-UI's Spotify app is used; an own app - its Client ID - is optional, for players Spotify does not let into it)
-            j += heading("Own Spotify app (optional)") + ",";
-            if (spotify::ownClientId()) j += item("button", "mu_spclear", "Use MXB-UI's Spotify app again", "", true, "Forget your own Client ID") + ",";
-            else j += item("text", "mu_spclient", "Client ID", ",\"value\":\"\",\"maxlen\":64", true,
-                           "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)") + ",";
+            j += item("button", "mu_spclear", "Use another Spotify app", "", true, "Forget the Client ID") + ",";
         } else {
             std::vector<std::string> names{"-"}; int sel = 0;
             const std::string cur = get("spotify", "");
@@ -779,8 +786,9 @@ std::string page() {
     if (!sname.empty()) j += item("button", "mu_startclear", "No start playlist (the last one)", "", true, "") + ",";
     j += item("toggle", "mu_pause", "Pause on the track", ",\"value\":" + tf(geti("pauseontrack", 1) != 0), true, "Back in the menus it fades in again") + ",";
     j += item("toggle", "mu_popup", "\\\"Now playing\\\" popup", ",\"value\":" + tf(geti("popup", 1) != 0), true, "A short note at every new song") + ",";
-    // where it shows: top right (default - the MXB-Mods widget at the bottom keeps its full width) or bottom right
-    j += item("choice", "mu_nppos", "Position", ",\"value\":" + std::to_string(geti("nppos", 0) == 1 ? 1 : 0) + opts({"Top right", "Bottom right"}), geti("popup", 1) != 0, "Where \\\"Now playing\\\" shows");
+    // how it shows: a small note bottom left for a few seconds (default - the old UI's toast), or the box with the buttons top / bottom right
+    j += item("choice", "mu_npmode", "Style", ",\"value\":" + std::to_string(npMode()) + opts({"Small note (bottom left)", "Box with buttons (top right)", "Box with buttons (bottom right)"}),
+              geti("popup", 1) != 0, "How \\\"Now playing\\\" shows");
     return j + "]}";
 }
 
@@ -892,7 +900,8 @@ bool event(const std::string& type, const std::string& id, double v, double dir,
     else if (type == "press" && id == "mu_startclear") { for (const char* k : {"startsrc", "startlist", "startname", "starttrack", "starttrackname"}) set(k, ""); }
     else if (type == "set" && id == "mu_pause") set("pauseontrack", v ? "1" : "0");
     else if (type == "set" && id == "mu_popup") { set("popup", v ? "1" : "0"); cmd("popup", std::string(",\"on\":") + tf(v != 0)); }
-    else if (type == "set" && id == "mu_nppos") { set("nppos", v == 1 ? "1" : "0"); cmd("nppos", std::string(",\"v\":") + (v == 1 ? "1" : "0")); }
+    else if (type == "set" && id == "mu_npmode") { const int m = v < 0 || v > 2 ? 0 : v; set("npmode", std::to_string(m)); cmd("npmode", ",\"v\":" + std::to_string(m)); }
+    else if (type == "press" && id == "mu_spdash") detached::Open(L"https://developer.spotify.com/dashboard");
     return true;
 }
 }  // namespace music

@@ -39,10 +39,6 @@ namespace spotify {
 namespace {
 std::mutex g_mx;
 std::string g_ini, g_clientId, g_redirect;
-// MXB-UI's own Spotify app ("MXB UI" on developer.spotify.com, redirect URI http://127.0.0.1:8765/api/spotify/callback) - used
-// unless the player entered the Client ID of an app of his own. A Client ID is public (it is in every sign-in address); the
-// sign-in uses PKCE, there is no secret.
-static const char kMxbuiClientId[] = "7b9ddb14c9dc4aaa814f5e8c99b0b03b";
 std::string g_access, g_refresh;      // tokens (access: about an hour)
 ULONGLONG g_accessUntil = 0;
 std::string g_verifier, g_state;      // the sign-in in progress
@@ -216,23 +212,20 @@ void init(const std::string& configIni, int port, const std::string& key) {
     char id[128] = "", tok[4096] = "";
     GetPrivateProfileStringA("spotify", "client_id", "", id, sizeof id, g_ini.c_str());
     GetPrivateProfileStringA("spotify", "token", "", tok, sizeof tok, g_ini.c_str());
-    g_clientId = id[0] ? id : kMxbuiClientId;   // (no own app: MXB-UI's)
+    g_clientId = id;
     g_refresh = tok[0] ? unprotect(tok) : "";
-    logf("spotify: %s, %s", id[0] ? "own app" : "MXB-UI's app", g_refresh.empty() ? "not signed in" : "signed in before");
+    logf("spotify: client id %s, %s", g_clientId.empty() ? "missing" : "set", g_refresh.empty() ? "not signed in" : "signed in before");
 }
 std::string redirectUri() { std::lock_guard<std::mutex> lk(g_mx); return g_redirect; }
-bool ownClientId() { std::lock_guard<std::mutex> lk(g_mx); return g_clientId != kMxbuiClientId; }
 
 void setClientId(const std::string& id) {
     std::lock_guard<std::mutex> resumeLock(g_resumeMx);
     std::lock_guard<std::mutex> lk(g_mx);
     std::string clean;
     for (char c : id) if (isalnum((unsigned char)c)) clean += c;
-    if (clean == kMxbuiClientId) clean.clear();   // (MXB-UI's own: nothing stored)
-    const std::string use = clean.empty() ? std::string(kMxbuiClientId) : clean;   // (empty: back to MXB-UI's app)
-    if (use == g_clientId) return;
+    if (clean == g_clientId) return;
     DeleteFileA(g_resumeFile.c_str());g_resumeJson.clear();g_resumeChecked=false;
-    g_clientId = use;
+    g_clientId = clean;
     WritePrivateProfileStringA("spotify", "client_id", clean.c_str(), g_ini.c_str());
     g_refresh.clear(); g_access.clear(); saveRefresh();   // another app: sign in again
 }

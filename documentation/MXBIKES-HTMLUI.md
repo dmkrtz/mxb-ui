@@ -380,6 +380,28 @@ chose a theme gets MXB-UI's own theme (original-mxbui), saved once as the choice
   starts black and the camera flies in. Profile editing: the camera looks at the jersey's back.
 * **Sun and background:** height, direction and strength of the sun, menu background colour (the track keeps its own).
 * **Rider:** the rider walks out of / into the picture; hide him in the menus (except the bike selection).
+* **Music:** your own music files, YouTube or Spotify in the menus (Settings > Plugins > **MXB-UI** > Music, or F8 > Music):
+  a start playlist at the game start, shuffle / repeat, pause on the track. At every new song a small **Now playing** note
+  fades in bottom left for a few seconds; instead you can choose the box with the buttons (top right or bottom right) or
+  switch the note off. If Spotify already plays on another device when the game starts, MXB-UI asks bottom left: **Take
+  it over** (what played there comes back when you leave the game) or **Leave it**. YouTube plays privately: no sign-in,
+  ad and tracking addresses are blocked.
+
+### Setting up Spotify (once, about 2 minutes)
+
+Spotify lets you start music from other programs only through a (free) Spotify app of your own - an app's developer can
+unlock just a few accounts, so MXB-UI cannot bring one for everybody. Starting playback needs **Spotify Premium**.
+
+1. In the game: Settings > Plugins > **MXB-UI** > Music, Source **Spotify** - the page shows these steps too. Press
+   **Open developer.spotify.com** (or open <https://developer.spotify.com/dashboard> yourself) and sign in with your
+   Spotify account.
+2. **Create app**: any name and description (e.g. "MXB-UI"). **Redirect URI** - exactly
+   `http://127.0.0.1:8765/api/spotify/callback`, then **Add**. Tick **Web API**, accept the terms, **Save**.
+3. Open the app's **Settings**, copy the **Client ID** and paste it into the field **Client ID** on the Music page.
+4. Press **Connect with Spotify** and allow the access in your browser. Done - your playlists appear in the list.
+
+Your app stays yours: nothing goes through MXB-UI's servers, the sign-in (PKCE, no secret) and the access stay on your
+PC (the token is encrypted for your Windows user). "Use another Spotify app" forgets the Client ID.
 
 In a 3D menu press **F8**: the settings open over the scene, every change shows at once. Hotkeys as in the old UI:
 Ctrl+Shift + arrows / + / - / Page Up / Page Down / wheel / R (camera), Ctrl+Alt + arrows / + / - (sun).

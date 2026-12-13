@@ -11,7 +11,48 @@
   "use strict";
   var PLAYER = "https://mxbplayer.example";
   var frame = null, ready = false, pending = [], lib = [], popup = true, lastKey = "";
-  var np = null, npUntil = 0, npTimer = 0, npPos = 0, rerender = function () {};
+  var np = null, npUntil = 0, npTimer = 0, npMode = 0, rerender = function () {};   // (npMode: 0 small note bottom left, 1 box top right, 2 box bottom right)
+  // ---- the small "Now playing" note bottom left (the old UI's toast; default): fades in at a new song for a few seconds, never in the
+  // way (no mouse). And "Spotify plays on another device" at the game start: take it over / leave it (buttons, 30 s)
+  function tr(t) { return root.MXB && root.MXB.tr ? root.MXB.tr(t) : t; }
+  var NOTE_ICON = '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+  function noteEl(id, cls) {
+    var d = document.getElementById(id);
+    if (!d) {
+      d = document.createElement("div"); d.id = id; d.className = "mx-np-note " + (cls || "");
+      d.innerHTML = '<i class="np-art">' + NOTE_ICON + '</i><div class="np-text"><small></small><b></b><span></span><div class="np-btns"></div></div>';
+      document.body.appendChild(d);
+    }
+    return d;
+  }
+  function fillNote(d, head, title, sub, art) {
+    d.querySelector("small").textContent = head; d.querySelector("b").textContent = title || ""; d.querySelector("span").textContent = sub || "";
+    var a = d.querySelector(".np-art"); a.style.backgroundImage = art ? 'url("' + String(art).replace(/"/g, "%22") + '")' : ""; a.classList.toggle("img", !!art);
+  }
+  var toastTimer = 0, toastId = "";
+  function showToast(s) {
+    var d = noteEl("mx-np-toast", "");
+    toastId = s.id || "";
+    fillNote(d, tr("Now playing"), s.title, s.artist, coverOf(s));
+    d.classList.remove("show"); void d.offsetWidth; d.classList.add("show");   // (restarts the fade when a song follows quickly)
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { d.classList.remove("show"); }, 5500);
+  }
+  var askTimer = 0;
+  function showAsk(text) {
+    var d = noteEl("mx-np-ask", "np-ask"), i = String(text).indexOf(" - ");
+    fillNote(d, tr("Spotify plays on another device"), i > 0 ? text.slice(0, i) : text, i > 0 ? text.slice(i + 3) : "", "");
+    var b = d.querySelector(".np-btns"); b.innerHTML = "";
+    [["takeover", "Take it over"], ["leave", "Leave it"]].forEach(function (x) {
+      var k = document.createElement("button"); k.textContent = tr(x[1]);
+      k.addEventListener("click", function () { d.classList.remove("show"); send("music\t" + JSON.stringify({ cmd: x[0] })); });
+      b.appendChild(k);
+    });
+    // (at the game start the black curtain may still be over the menu: shown once it is gone)
+    var cur = document.getElementById("mx-curtain");
+    if (cur && cur.style.opacity === "1") { setTimeout(function () { showAsk(text); }, 600); return; }
+    d.classList.add("show");
+    clearTimeout(askTimer); askTimer = setTimeout(function () { d.classList.remove("show"); }, 30000);
+  }
   function send(s) { if (root.chrome && root.chrome.webview) root.chrome.webview.postMessage(s); }
   function player() {
     if (frame) return frame;
@@ -61,7 +102,8 @@
     var was = np && np.shown;
     np = { title: s.title, artist: s.artist || "", playing: s.playing !== false, source: s.src || "", id: s.id || "", cover: coverOf(s),
            t: s.t != null ? +s.t : now(), d: s.d != null ? +s.d : (np ? np.d : 0), at: Date.now(), shown: was || isNew };
-    if (isNew) { npUntil = Date.now() + SHOW_MS; schedule(); }
+    if (isNew && npMode === 0) { np.shown = false; showToast(s); }   // (the small note bottom left - the box stays away)
+    else if (isNew) { npUntil = Date.now() + SHOW_MS; schedule(); }
     if (np.shown) rerender();
   }
   function onPos(p) {   // Spotify / Edge: the time (every few seconds)
@@ -94,7 +136,8 @@
   function dialogs() {
     if (!np || !np.shown || !root.MXBNowPlayingDialog) return [];
     if (root.MXBPlugins && root.MXBPlugins.isFloating() && !root.MXBPlugins.isSide()) return [];
-    var d = root.MXBNowPlayingDialog.build(Object.assign({}, np, { t: now(), pos: npPos })); d.onAct = onAct;
+    if (npMode === 0) return [];
+    var d = root.MXBNowPlayingDialog.build(Object.assign({}, np, { t: now(), pos: npMode === 2 ? 1 : 0 })); d.onAct = onAct;
     return [d];
   }
   var lastSent = "";
@@ -111,11 +154,16 @@
     if (m.lib) { lib = m.lib; return true; }
     if (m.np) { onState(m.np); return true; }   // (Spotify / YouTube in Edge: the plugin reports a new song)
     if (m.pos) { onPos(m.pos); return true; }     // (Spotify / YouTube in Edge: the time)
-    if (m.cover !== undefined && m.for) { covers[m.for] = m.cover; if (np && np.id === m.for) { np.cover = m.cover; if (np.shown) rerender(); } return true; }
-    if (m.ask) return true;                       // (Spotify plays elsewhere: the question is on the settings page)
+    if (m.cover !== undefined && m.for) {
+      covers[m.for] = m.cover; if (np && np.id === m.for) { np.cover = m.cover; if (np.shown) rerender(); }
+      var tn = document.getElementById("mx-np-toast");   // (the note is showing this song: its picture arrived now)
+      if (tn && toastId === m.for && m.cover) { var ta = tn.querySelector(".np-art"); ta.style.backgroundImage = 'url("' + String(m.cover).replace(/"/g, "%22") + '")'; ta.classList.add("img"); }
+      return true;
+    }
+    if (m.ask) { showAsk(m.ask); return true; }   // (Spotify plays on another device at the game start: take it over?)
     if (!m.cmd) return true;
     if (m.popup != null && (m.cmd === "play" || m.cmd === "start")) popup = !!m.popup;
-    if (m.cmd === "nppos") { npPos = +m.v === 1 ? 1 : 0; rerender(); return true; }   // ("Now playing": 0 top right, 1 bottom right)
+    if (m.cmd === "npmode") { npMode = +m.v === 1 ? 1 : +m.v === 2 ? 2 : 0; if (npMode === 0 && np) np.shown = false; rerender(); return true; }
     if (m.cmd === "popup") { popup = !!m.on; if (!popup && np) { np.shown = false; rerender(); } return true; }
     if (m.cmd === "stop" && np && np.source !== "spotify") { np.shown = false; rerender(); }
     if (m.cmd === "stop" && !frame) return true;
@@ -124,5 +172,5 @@
     toPlayer(c);
     return true;
   }
-  root.MXBMusic = { msg: msg, dialogs: dialogs, bottom: function () { return npPos === 1; }, init: function (r) { rerender = r || rerender; } };
+  root.MXBMusic = { msg: msg, dialogs: dialogs, bottom: function () { return npMode === 2; }, init: function (r) { rerender = r || rerender; } };
 })(typeof window !== "undefined" ? window : globalThis);

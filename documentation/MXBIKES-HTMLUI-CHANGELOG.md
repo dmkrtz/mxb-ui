@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.60 - 2026-12-13
+- "Now playing" is a small note bottom left again by default (like the old UI): it fades in at every new song for a few seconds. The box with the buttons stays a choice (Settings > Music > Style: top right / bottom right).
+- Spotify plays on another device when the game starts: a note bottom left asks Take it over / Leave it (before: only on the settings page).
+- Spotify: back to an app of your own (Spotify lets an app's developer unlock only a few accounts). The Music page and the User Guide explain the setup step by step (about 2 minutes), with a button that opens developer.spotify.com.
+
 ### 1.0.59 - 2026-12-13
 - Spotify works without setting anything up: MXB-UI's own Spotify app is used ("Connect with Spotify" at once). Your own app (Client ID) stays possible, under "Own Spotify app (optional)".
 - "Now playing" shows top right by default, so the MXB-Mods widget at the bottom keeps its full width. Settings > Music: Position (top right / bottom right).
