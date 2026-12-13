@@ -18,7 +18,7 @@
   var pauseMode = false;   // shown with the pause menu of a multiplayer track (no keys / pad of its own - the menu keeps them)
   var pauseMode = false;   // shown with the pause menu of a multiplayer track (no keys / pad of its own - the menu keeps them)
   var el = null, loader = 4, open = false, list = [], track = "", sel = 0, line = null, sf = 0, len = 0, cum = null, dots = {}, last = {}, typing = false, prev = 0, armed = false, sent = 0;
-  var PAD = { up: 0x1, down: 0x2, left: 0x4, right: 0x8, a: 0x1000, b: 0x2000 };   // (XInput: left / right = the voice range)
+  var PAD = { up: 0x1, down: 0x2, left: 0x4, right: 0x8, a: 0x1000, b: 0x2000, x: 0x4000 };   // (XInput: left / right = the voice range)
   var SAMPLE = null;   // editor / preview sample (app.js applySample)
 
   function esc(s) { return String(s === undefined ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -120,6 +120,25 @@
   if (root.MXBFont && root.MXBFont.onReady) root.MXBFont.onReady(function () { if (open) applyFont(); });
   // your own race number: from the core (Online Services, {"type":"players","me":n}), else from MXB TrackTalk's card
   var meNum = -1;
+  // MXB TrackTalk: the "Mic" column - riders in the voice room get a button that mutes them for you (the plugin keeps it per rider name,
+  // the same as volume 0 on its "Riders" page); riders without TrackTalk show "-"
+  function voiceOn() { var vr = root.MXBPluginHud && root.MXBPluginHud.ring(); return !!(vr && vr.voice); }
+  function micCell(r, i) {
+    var vr = root.MXBPluginHud && root.MXBPluginHud.ring();
+    if (!vr || !vr.voice) return "";
+    if (r.num === myNum() || vr.voice.indexOf(r.num) < 0) return '<span class="pv-mic"><i class="pv-mic-none">-</i></span>';
+    var m = (vr.muted || []).indexOf(r.num) >= 0;
+    return '<span class="pv-mic"><a class="pv-micb' + (m ? " off" : "") + '" data-i="' + i + '" title="' + (m ? "Unmute" : "Mute") + '"></a></span>';
+  }
+  function muteToggle(i) {
+    var vr = root.MXBPluginHud && root.MXBPluginHud.ring(), who = sorted()[i];
+    if (!vr || !vr.voice || !who || who.num === myNum() || vr.voice.indexOf(who.num) < 0 || !root.MXBPlugins || !root.MXBPlugins.event) return;
+    vr.muted = vr.muted || [];
+    var k = vr.muted.indexOf(who.num), mute = k < 0;
+    if (mute) vr.muted.push(who.num); else vr.muted.splice(k, 1);
+    root.MXBPlugins.event("tracktalk", { type: "set", id: "rv_" + who.num, value: mute ? 0 : 100 });
+    rowsOnly();
+  }
   function myNum() { if (meNum > 0) return meNum; var vr = window.MXBPluginHud && window.MXBPluginHud.ring(); return vr ? vr.num : -1; }
   function rowsHtml(rows) {
     return (rows.length ? rows.map(function (r, i) {
@@ -128,7 +147,7 @@
           '<span class="pv-rider">' + avatar(r) + '<i class="pv-col" style="--c:' + color(r, i) + '"></i><span class="pv-name"><b>' + esc(r.name) + '</b> <span class="pv-num">#' + r.num + "</span>" +
           (info && info.persona && info.persona !== r.name ? '<small class="pv-steam">' + esc(info.persona) + "</small>" : "") + "</span></span>" +
           '<span class="pv-bike">' + esc(r.bike) + '</span><span class="pv-t">' + time(r.best) + '</span><span class="pv-t">' + time(r.last) + "</span>" +
-          '<span class="pv-pen' + (r.penalty > 0 ? " on" : "") + '">' + (penalty(r.penalty) || "-") + '</span><span class="pv-dmc"><a class="pv-dmb" data-i="' + i + '" title="Private message">@</a></span></div>';
+          '<span class="pv-pen' + (r.penalty > 0 ? " on" : "") + '">' + (penalty(r.penalty) || "-") + "</span>" + micCell(r, i) + '<span class="pv-dmc"><a class="pv-dmb" data-i="' + i + '" title="Private message">@</a></span></div>';
       }).join("") : '<div class="pv-empty">' + (loader < 4 ? "The player view needs the full installer once (new loader) - download it from the MXB-UI page" : "No riders yet") + "</div>");
   }
   // with the pause menu: right below it (its real bottom - MXB-UI adds "Plugin settings" there), the body as high as the screen allows
@@ -158,7 +177,7 @@
     var head = '<div class="pv-head"><span class="pv-title">Online players</span><span class="pv-sub">' + esc(track) + "</span>" +
       '<span class="pv-count">' + rows.length + (rows.length === 1 ? " rider" : " riders") + "</span></div>";
     var table = '<div class="w-list pv-list"><div class="pv-row pv-th"><span class="pv-pos">Pos</span><span class="pv-rider">Rider</span><span class="pv-bike">Bike</span>' +
-      '<span class="pv-t">Best lap</span><span class="pv-t">Last lap</span><span class="pv-pen">Penalty</span><span class="pv-dmc">DM</span></div><div class="pv-rows">' + rowsHtml(rows) + "</div></div>";
+      '<span class="pv-t">Best lap</span><span class="pv-t">Last lap</span><span class="pv-pen">Penalty</span>' + (voiceOn() ? '<span class="pv-mic">Mic</span>' : "") + '<span class="pv-dmc">DM</span></div><div class="pv-rows">' + rowsHtml(rows) + "</div></div>";
     var vr = root.MXBPluginHud && root.MXBPluginHud.ring();
     var voice = vr ? '<div class="pv-voice"><span class="pv-voice-l">Voice range</span><button class="pv-vr" data-d="-5">\u2212</button><b class="pv-vr-v">' + vr.range +
       ' m</b><button class="pv-vr" data-d="5">+</button></div>' : "";   // (MXB TrackTalk: the ring on the map shows it live)
@@ -170,8 +189,8 @@
     var hint = function (i, t) { return '<span class="pad-hint">' + i + "<span>" + t + "</span></span>"; };
     var P = root.MXBPad, pad = P ? P.lastInput() === "pad" : padUsed;
     var k = function (t) { return P ? P.key(t) : "<kbd>" + t + "</kbd>"; };
-    var foot = '<div class="pv-foot">' + (pad ? hint(ic("dpad"), "Select rider") + hint(ic("a"), "Private message") + (vr ? hint(ic("dpad"), "\u2190\u2192 Voice range") : "") + hint(ic("b"), "Close")
-      : hint(k("\u2191\u2193"), "Select rider") + hint(k("Enter"), "Private message") + (vr ? hint(k("\u2190\u2192"), "Voice range") : "") + hint(k("Esc"), "Close")) +
+    var foot = '<div class="pv-foot">' + (pad ? hint(ic("dpad"), "Select rider") + hint(ic("a"), "Private message") + (vr ? hint(ic("dpad"), "\u2190\u2192 Voice range") : "") + (voiceOn() ? hint(ic("x"), "Mute") : "") + hint(ic("b"), "Close")
+      : hint(k("\u2191\u2193"), "Select rider") + hint(k("Enter"), "Private message") + (vr ? hint(k("\u2190\u2192"), "Voice range") : "") + (voiceOn() ? hint(k("M"), "Mute") : "") + hint(k("Esc"), "Close")) +
       '<span class="pv-tab">' + (pad ? padOpenHint(hint) : hint(k("Tab"), "Show / hide") + hint(k("Esc"), "Hold: show")) + "</span></div>";
     el.innerHTML = head + '<div class="pv-body">' + table + map + "</div>" + dm + foot;
     // the theme's tables: colours (--list-*) and font of the game's lists
@@ -249,10 +268,10 @@
   function close() { SAMPLE = null; if (root.MXBOsk && root.MXBOsk.isOpen()) root.MXBOsk.drop(); if (typing) stopTyping(); open = false; render(); post("players\tclose"); }
 
   var padUsed = false;
-  // MXB TrackTalk's voice range, changed here (5 m steps, 10..100): the plugin saves it, the ring follows at once
+  // MXB TrackTalk's voice range, changed here (5 m steps, 5..50): the plugin saves it, the ring follows at once
   function voiceStep(d) {
     var vr = root.MXBPluginHud && root.MXBPluginHud.ring(); if (!vr || !root.MXBPlugins || !root.MXBPlugins.event) return;
-    var v = Math.max(10, Math.min(100, vr.range + d)); if (v === vr.range) return;
+    var v = Math.max(vr.min || 5, Math.min(vr.max || 50, vr.range + d)); if (v === vr.range) return;
     vr.range = v; root.MXBPlugins.event("tracktalk", { type: "set", id: "range", value: v });
     var b = el && el.querySelector(".pv-vr-v"); if (b) b.textContent = v + " m";
     placeDots();
@@ -264,6 +283,7 @@
     if (vk === 38) move(-1); else if (vk === 40) move(1);
     else if (vk === 37) voiceStep(-5); else if (vk === 39) voiceStep(5);
     else if (vk === 13 || vk === 32) { padUsed = false; startTyping(); }
+    else if (vk === 77) muteToggle(sel);
     else if (vk === 27 || vk === 8) close();
     return true;
   }
@@ -275,6 +295,7 @@
     if (p & PAD.up) move(-1); else if (p & PAD.down) move(1);
     else if (PAD.left && (p & PAD.left)) voiceStep(-5); else if (PAD.right && (p & PAD.right)) voiceStep(5);
     else if (p & PAD.a) startTyping();
+    else if (p & PAD.x) muteToggle(sel);
     else if (p & PAD.b) close();
   }
 
@@ -287,6 +308,7 @@
   if (typeof document !== "undefined") document.addEventListener("click", function (e) {
     if (!open || !e.target.closest) return;
     var vb = e.target.closest(".pv-vr"); if (vb) { voiceStep(+vb.dataset.d); return; }
+    var mb = e.target.closest(".pv-micb"); if (mb) { sel = +mb.dataset.i; move(0); muteToggle(sel); return; }
     var b = e.target.closest(".pv-dmb"), row = e.target.closest(".pv-row[data-i]");
     if (row) { sel = +row.dataset.i; move(0); }
     if (b) { padUsed = false; startTyping(); }

@@ -583,7 +583,7 @@ body.mx-cursor-hidden #cursor { display: none; }
 #mx-players .pv-pos { flex: 0 0 calc(var(--u) * 44); text-align: center; font-size: 1.05em; }
 #mx-players .pv-th .pv-pos { font-size: 1em; }
 #mx-players .pv-rider { flex: 1 1 calc(var(--u) * 300); min-width: 0; display: flex; align-items: center; gap: calc(var(--u) * 10); }
-#mx-players .pv-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#mx-players .pv-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-inline: .25em; margin-inline: -.25em; }
 #mx-players .pv-name b { font-weight: inherit; }
 #mx-players .pv-num { opacity: .7; }
 #mx-players .pv-col { flex: none; width: calc(var(--u) * 10); height: calc(var(--u) * 10); margin-right: calc(var(--u) * -2); border-radius: 50%; background: var(--c); box-shadow: 0 0 0 calc(var(--u) * 1.5) rgba(0, 0, 0, .45); }   /* = the dot on the map */
@@ -591,12 +591,23 @@ body.mx-cursor-hidden #cursor { display: none; }
 #mx-players .pv-av { flex: none; width: calc(var(--u) * 32); height: calc(var(--u) * 32); border-radius: 50%; object-fit: cover; }
 #mx-players .pv-av-none { display: inline-flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .25); color: #fff; font-size: .85em; }
 #mx-players.no-av .pv-av { display: none; }
-#mx-players .pv-bike { flex: 0 1 calc(var(--u) * 210); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#mx-players .pv-bike { flex: 0 1 calc(var(--u) * 210); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-inline: .25em; margin-inline: -.25em; }
 #mx-players .pv-t { flex: 0 0 calc(var(--u) * 108); text-align: right; font-variant-numeric: tabular-nums; }
 #mx-players .pv-pen { flex: 0 0 calc(var(--u) * 84); text-align: right; opacity: .5; }
 #mx-players .pv-th .pv-pen { opacity: 1; }   /* (the head is not greyed out like an empty penalty) */
 #mx-players .pv-pen.on { opacity: 1; color: var(--pv-pen, #d33); }
 #mx-players .pv-dmc { flex: 0 0 calc(var(--u) * 40); text-align: center; }
+#mx-players .pv-mic { flex: 0 0 calc(var(--u) * 44); display: flex; justify-content: center; align-items: center; }
+#mx-players .pv-mic-none { font-style: normal; opacity: .4; }
+/* (MXB TrackTalk: mute a rider for you - a microphone, crossed out while muted) */
+#mx-players .pv-micb { --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='8.5' y='2.5' width='7' height='12' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5v3M8.5 21.5h7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --micoff: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='%23fff'/%3E%3Cpath d='M3.5 3.5l17 17' stroke='%23000' stroke-width='5'/%3E%3C/mask%3E%3Cg mask='url(%23m)'%3E%3Crect x='8.5' y='2.5' width='7' height='12' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5v3M8.5 21.5h7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/g%3E%3Cpath d='M3.5 3.5l17 17' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  position: relative; display: inline-block; width: calc(var(--u) * 30); height: calc(var(--u) * 30); border-radius: var(--state-round, calc(var(--u) * 3));
+  background: var(--state-1, rgba(0, 0, 0, .18)); cursor: pointer; }
+#mx-players .pv-micb::after { content: ""; position: absolute; inset: 18%; background: var(--state-icon, #fff); -webkit-mask: var(--mic) center / contain no-repeat; mask: var(--mic) center / contain no-repeat; }
+#mx-players .pv-micb.off::after { -webkit-mask-image: var(--micoff); mask-image: var(--micoff); }
+#mx-players .pv-micb.off { background: var(--pv-pen, #d33); }
+#mx-players .pv-micb:hover { background: var(--state-2, #646464); }
 #mx-players .pv-dmb { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--u) * 30); height: calc(var(--u) * 30);
   border-radius: var(--state-round, calc(var(--u) * 3)); background: var(--state-1, rgba(0, 0, 0, .18)); color: var(--state-icon, #fff); cursor: pointer; }
 #mx-players .pv-dmb:hover { background: var(--state-2, #646464); }
@@ -837,7 +848,8 @@ body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { dis
 #mx-bar .mb-cover { flex: none; align-self: stretch; aspect-ratio: 1; border-radius: calc(var(--u) * 4);
   background: center / cover no-repeat, rgba(0, 0, 0, .15); }
 #mx-bar .mb-text { flex: 1 1 auto; min-width: calc(var(--u) * 80); max-width: calc(var(--u) * 240); display: flex; flex-direction: column; justify-content: center; line-height: 1.12; }
-#mx-bar .mb-text > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mx-bar .mb-text > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding-inline: .25em; margin-inline: -.25em; }   /* (room for the italic game font's first / last letter - else cut) */
 #mx-bar .mb-text small { font-size: calc(var(--u) * 11); opacity: .65; }
 #mx-bar .mb-text b { font-size: calc(var(--u) * 16); font-weight: inherit; }
 #mx-bar .mb-text span { font-size: calc(var(--u) * 12); opacity: .65; }
@@ -873,3 +885,11 @@ body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { dis
 .g-dlg[data-name="idd_mxbui_window" i] [data-item="mxf_close" i] { --icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
 .g-dlg[data-name="idd_mxbui_window" i] [data-item="mxf_dock" i] { --icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h16v16H4z' stroke='black' stroke-width='2.2' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M14 5h5v14h-5z' fill='black'/%3E%3C/svg%3E"); }
 .g-dlg[data-name="idd_mxbui_window" i].mx-docked [data-item="mxf_dock" i] { --icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 4h6v6M20 4l-8 8' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5' stroke='black' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
+
+/* chat off on the server: the chat key / quick chat shows this for a moment (betterchat.js) - the theme's modal surface */
+#mx-chatoff-flash { position: absolute; left: 50%; top: calc(var(--u) * 180); translate: -50% 0; z-index: 2900; pointer-events: none;
+  padding: calc(var(--u) * 10) calc(var(--u) * 22); border-radius: var(--m-round, calc(var(--u) * 8));
+  background: var(--m-back, var(--panel-back, rgba(20, 20, 22, .9))); color: var(--m-text-color, var(--scheme-text, #f0f0f0));
+  box-shadow: var(--m-shadow, 0 calc(var(--u) * 6) calc(var(--u) * 20) rgba(0, 0, 0, .4)); border: var(--m-border, 0);
+  font: 700 calc(var(--u) * 18) Arial, sans-serif; opacity: 0; transition: opacity .25s ease; }
+#mx-chatoff-flash.show { opacity: 1; }

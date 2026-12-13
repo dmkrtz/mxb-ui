@@ -216,6 +216,9 @@
     if (window.MXBPlugins && window.MXBPlugins.tryWanted) window.MXBPlugins.tryWanted(st, own.some(function (d) { return d.popup || d.modal; }));
     // our popups / modals always on top of our other dialogs (the MXB-Mods widget sat above the update question's dimmed background)
     own = own.filter(function (d) { return !(d.popup || d.modal); }).concat(own.filter(function (d) { return d.popup || d.modal; }));
+    // the plugin window (side menu / undocked) above the widgets: it lies over the MXB-Mods widget, the widget keeps its size
+    var isWin = function (d) { return /^idd_mxbui_window$/i.test(d.name || ""); };
+    own = own.filter(function (d) { return !isWin(d) || d.popup || d.modal; }).concat(own.filter(function (d) { return isWin(d) && !(d.popup || d.modal); }));
     // riding (mtrack*): the game types into its chat itself (its own "chat open" state ends only with its own Enter / Esc), the page only
     // shows it - see widgets.js (edit box) and nav.js (rideLock)
     document.body.classList.toggle("ride", /^mtrack/i.test(st.page || ""));

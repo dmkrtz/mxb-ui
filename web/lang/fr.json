@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Ancrer (retour au bord droit)",
  "Only in the menus": "Seulement dans les menus",
  "Pauses on a server and on the track; back in the menus it fades in again": "En pause sur un serveur et sur la piste ; de retour dans les menus, elle reprend en fondu",
- "Undock (a window you can move and resize)": "Détacher (une fenêtre à déplacer et redimensionner)"
+ "Undock (a window you can move and resize)": "Détacher (une fenêtre à déplacer et redimensionner)",
+ "Unmute": "Rétablir le son"
 }

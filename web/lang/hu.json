@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Dokkolás (vissza a jobb szélre)",
  "Only in the menus": "Csak a menükben",
  "Pauses on a server and on the track; back in the menus it fades in again": "Szerveren és a pályán szünetel; a menükbe visszatérve újra felerősödik",
- "Undock (a window you can move and resize)": "Leválasztás (mozgatható, átméretezhető ablak)"
+ "Undock (a window you can move and resize)": "Leválasztás (mozgatható, átméretezhető ablak)",
+ "Unmute": "Némítás feloldása"
 }

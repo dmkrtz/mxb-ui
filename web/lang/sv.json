@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Docka (tillbaka till högerkanten)",
  "Only in the menus": "Bara i menyerna",
  "Pauses on a server and on the track; back in the menus it fades in again": "Pausar på en server och på banan; tillbaka i menyerna tonas den in igen",
- "Undock (a window you can move and resize)": "Lossa (ett fönster du kan flytta och ändra storlek på)"
+ "Undock (a window you can move and resize)": "Lossa (ett fönster du kan flytta och ändra storlek på)",
+ "Unmute": "Slå på ljud"
 }

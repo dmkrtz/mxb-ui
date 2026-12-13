@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Yerleştir (sağ kenara geri)",
  "Only in the menus": "Yalnızca menülerde",
  "Pauses on a server and on the track; back in the menus it fades in again": "Sunucuda ve pistte duraklar; menülere dönünce yeniden yükselir",
- "Undock (a window you can move and resize)": "Ayır (taşıyıp boyutlandırabileceğin bir pencere)"
+ "Undock (a window you can move and resize)": "Ayır (taşıyıp boyutlandırabileceğin bir pencere)",
+ "Unmute": "Sesi aç"
 }

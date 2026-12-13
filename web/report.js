@@ -23,7 +23,7 @@
 
   function post(m) { if (root.chrome && root.chrome.webview) root.chrome.webview.postMessage(m); else console.log("-> game:", m); }
   // Alt+Shift+F while the page has the keyboard (a text field): the plugin sees the key only while the game has it
-  document.addEventListener("keydown", function (e) {
+  if (typeof document !== "undefined") document.addEventListener("keydown", function (e) {   // (node: editor build - no page)
     if (e.altKey && e.shiftKey && !e.ctrlKey && (e.key === "F" || e.key === "f" || e.keyCode === 70)) { e.preventDefault(); post("report\t" + (open ? "close" : "open")); }
   }, true);
   function redraw() { if (root.MXBGeneric && root.MXBGeneric.onChange) root.MXBGeneric.onChange(); }

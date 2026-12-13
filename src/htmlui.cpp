@@ -582,7 +582,7 @@ static bool ViewerPage(const std::string& p) { return p == "home/viewer" || p ==
 static bool g_chatModule = false;
 // Chat switched off on this server (the game's line "Chat Disabled" seen - betterchat.js): the chat key opens nothing but our note, and
 // a Backspace right after it (the player thinks he types) does not open the game's pause menu. Until the main menu.
-static bool g_chatOff = false; static ULONGLONG g_chatKeyAt = 0, g_chatNoteAt = 0;
+static bool g_chatOff = false, g_chatNoted = false; static ULONGLONG g_chatKeyAt = 0;
 // online player view (TAB / gamepad View on a multiplayer track, players.js): list + track map. Only while it is open the race data is
 // turned into JSON and sent, and only then the page draws the map - closed, nothing of it costs anything
 static bool g_pvOpen = false;
@@ -1067,6 +1067,10 @@ static void SetLayer(bool render, bool onScreen) {
 // out the composition our layer lives in. On every activation the layer's composition target is created anew, so
 // Windows sees content on top of the game again. Not reproducible on the virtual test monitor (no direct flip there).
 static int g_reattach = 0;   // frames until the layer is attached again (after WM_ACTIVATEAPP)
+// Back from Alt+Tab: Windows gives the keyboard to the window that had it last - often the WebView's own. On the track TAB (player
+// view) then went to the page instead of the game window until Esc, Esc moved it back (reported 2026-12-14). A few frames later the
+// game window takes it again - unless a field of the page is being typed in.
+static int g_refocus = 0;
 // The game is in front.
 static bool GameFront() { const HWND f = GetForegroundWindow(); return f && f == g_hwnd; }
 static void ReattachLayer() {
@@ -1144,7 +1148,10 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             }
             else if (s.rfind("chatlog\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 8, "%d;%d;%d;%d", &x, &y, &w, &hh) == 4) modhost::chatLog(x, y, w, hh); }   // better chat: chat window moved
             else if (s == "chatoff") {   // (betterchat.js: the game's "Chat Disabled") - said once in the chat right away, the chat key repeats it
-            if (!g_chatOff) { Log("chat: switched off on this server - the chat key shows a note"); g_chatKeyAt = 0; g_chatNoteAt = GetTickCount64(); PostJs(L"{\"type\":\"chatnote\",\"text\":\"Chat is disabled on this server.\"}"); }
+            if (!g_chatOff) {
+                Log("chat: switched off on this server - the chat key shows a note"); g_chatKeyAt = 0;
+                if (!g_chatNoted) { g_chatNoted = true; PostJs(L"{\"type\":\"chatnote\",\"text\":\"Chat is disabled on this server.\"}"); }   // (once per server)
+            }
             g_chatOff = true;
         }
         else if (s.rfind("chattheme\t", 0) == 0) modhost::chatTheme(s.c_str() + 10);   // better chat: the active theme and its chat start values
@@ -1349,7 +1356,8 @@ static void ModFrame() {
     {   // music: in the main menus only ("it should stop when I enter a server") - everything that is not a home/ page pauses it
         static int wasAway = -1;
         const bool known = !g_lastPage.empty() && g_lastPage != "splash";
-        const int away = known && g_lastPage.rfind("home/", 0) != 0 ? 1 : 0;
+        // (it plays on while joining - "connection" - so the wait is not silent; from the pit on it pauses)
+        const int away = known && g_lastPage.rfind("home/", 0) != 0 && g_lastPage != "connection" ? 1 : 0;
         if (known && away != wasAway) { wasAway = away; modhost::musicAway(away != 0); }
     }
     static bool profileEdit = false;   // old pages.js: profile editing open -> camera on the rider's back
@@ -1656,7 +1664,7 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (m == WM_CLOSE) modhost::gameExit();   // (Alt+F4 / window closed: the game saves the profile - our camera values out first)
     if (m == WM_ACTIVATEAPP) {   // Alt+Tab: log it; when the game comes back, attach the layer again (see ReattachLayer)
         Log("Game window %s", w ? "activated" : "deactivated");
-        if (w) g_reattach = 2;
+        if (w) { g_reattach = 2; g_refocus = 3; }
     }     // a controller was plugged in or out
     if (!g_stopped && (m == WM_KEYDOWN || m == WM_SYSKEYDOWN || m == WM_LBUTTONDOWN || m == WM_RBUTTONDOWN || m == WM_MBUTTONDOWN ||
                        m == WM_MOUSEWHEEL || m == WM_MOUSEMOVE || m == WM_KEYUP || m == WM_SYSKEYUP || m == WM_LBUTTONUP || m == WM_RBUTTONUP || m == WM_MBUTTONUP)) {
@@ -1722,7 +1730,7 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
                 const int dik = modhost::chatKeyDik(), sck = (int)((l >> 16) & 0xFF);
                 if ((dik > 0 ? sck == dik : w == 'T') && !(l & 0x40000000)) {
                     g_chatKeyAt = GetTickCount64();
-                    if (g_chatModule && g_chatKeyAt - g_chatNoteAt > 15000) { g_chatNoteAt = g_chatKeyAt; PostJs(L"{\"type\":\"chatnote\",\"text\":\"Chat is disabled on this server.\"}"); }
+                    PostJs(L"{\"type\":\"chatoffflash\"}");   // (a short note on the screen - the chat line has it once per server already)
                     if (g_chatModule) return 0;   // (better chat shows our note - without it the game's own "Chat Disabled" line says it)
                 }
                 if (w == VK_BACK && GetTickCount64() - g_chatKeyAt < 5000) return 0;
@@ -2156,6 +2164,12 @@ static void QuickChatTrigger(DWORD bits) {
                                  modhost::chatValue("qchold"), (unsigned long long)el);
         PostJs(b);
     };
+    {   // chat off on this server: the quick chat button held says so on the screen instead of opening nothing
+        static ULONGLONG offAt = 0;
+        if (g_chatOff && g_chatModule && g_lastPage.rfind("mtrackm", 0) == 0 && modhost::chatValue("qc") != 0 && (bits & 0xFFFF) == (1u << modhost::chatValue("qcbtn"))) {
+            if (GetTickCount64() - offAt > 2500) { offAt = GetTickCount64(); PostJs(L"{\"type\":\"chatoffflash\"}"); }
+        }
+    }
     if (g_qcOpen || !allowed) { since = 0; fired = false; showPill(false, 0); return; }
     const DWORD want = 1u << modhost::chatValue("qcbtn");   // XInput D-pad: up 1, down 2, left 4, right 8
     // keyboard (page "Chat": qckb): the arrow key of the same direction held alone - off by default, keyboard riders steer with the arrows
@@ -2523,7 +2537,7 @@ static void PerFrame() {
         }
     }
     g_chatModule = modhost::chatOn();
-    if (g_chatOff && g_lastPage.rfind("home/", 0) == 0) g_chatOff = false;   // (back in the main menu: the next server decides again)
+    if (g_lastPage.rfind("home/", 0) == 0) { g_chatOff = false; g_chatNoted = false; }   // (back in the main menu: the next server decides again)
     {   // chat off on this server: the game does not see its chat key at all (it reads it with DirectInput - "Say:" still opened and a
         // message could be typed and sent, reported 2026-12-13); a chat line that opened anyway is closed at once
         static int masked = 0;
@@ -2577,6 +2591,10 @@ static void PerFrame() {
     ExtFlush(); MARK("plugins");   // other plugins' settings -> page
     UpdateFrame(); MARK("update");   // self-update: state to the page, reload once installed
     if (g_reattach > 0 && --g_reattach == 0) ReattachLayer();
+    if (g_refocus > 0 && --g_refocus == 0 && g_hwnd && GameFront()) {
+        if (RidePage(g_lastPage) && !g_pvOpen && !g_floatOpen && !report::g_open) g_pageKbd = false;
+        if (!g_pageKbd && GetFocus() != g_hwnd) { SetFocus(g_hwnd); Log("keyboard back to the game window (after activation)"); }
+    }
     if (inframe::Failed() && g_comp && !g_dcDev) { const bool ok = AttachDComp(); inframe::Shutdown(); if (!ok) g_wvFailed = true; }
     BadgeFrame(); MARK("badge");    // version badge (Ctrl+V)
     static ULONGLONG nextReq = 0;
