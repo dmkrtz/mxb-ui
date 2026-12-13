@@ -774,3 +774,30 @@ body.mx-browser #mx-voicelist, body.mx-browser #mx-mods { display: none !importa
    descenders): boxes that cut their text keep cutting, but a few pixels outside their edge - nothing of a letter that fits is lost
    ("Design:", "Sprache:" lost the corner of their first letter). overflow: clip instead of hidden (nothing in them scrolls) */
 .w-text, .w-button, .w-tab, .w-check, .w-pull .value, .drop .opt, .w-spin .spin-text { overflow: clip; overflow-clip-margin: .3em; }   /* (.3em = about 6 px, it scales with the screen: Chromium takes no calc() here - it became 0) */
+/* Music: the small "Now playing" note bottom left (the old UI's toast - default; music.js) and "Spotify plays on another device"
+   (take it over / leave it) above it. Between the main menu's last entry and the "Scene" button; themes may restyle .mx-np-note */
+.mx-np-note { position: fixed; left: calc(35 * var(--u, 1px)); bottom: calc(40 * var(--u, 1px)); z-index: 2950; display: flex; align-items: center;
+  gap: calc(12 * var(--u, 1px)); max-width: calc(420 * var(--u, 1px)); padding: calc(10 * var(--u, 1px)) calc(18 * var(--u, 1px)) calc(10 * var(--u, 1px)) calc(10 * var(--u, 1px));
+  border-radius: calc(12 * var(--u, 1px)); pointer-events: none; font-family: Arial, sans-serif;
+  background: linear-gradient(100deg, rgba(14, 15, 18, .92), rgba(14, 15, 18, .78)); border: 1px solid rgba(255, 255, 255, .08);
+  border-left: calc(3 * var(--u, 1px)) solid var(--np-accent, #ff5a1f); box-shadow: 0 calc(10 * var(--u, 1px)) calc(30 * var(--u, 1px)) rgba(0, 0, 0, .45);
+  opacity: 0; transform: translateX(calc(-24 * var(--u, 1px))); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
+.mx-np-note.show { opacity: 1; transform: none; }
+.mx-np-note .np-art { flex: none; display: grid; place-items: center; width: calc(56 * var(--u, 1px)); height: calc(56 * var(--u, 1px)); border-radius: calc(8 * var(--u, 1px));
+  background: center / cover no-repeat, linear-gradient(135deg, #ff7a2f55, #16181c); }
+.mx-np-note .np-art svg { width: calc(24 * var(--u, 1px)); height: calc(24 * var(--u, 1px)); fill: none; stroke: #fff; stroke-width: 2; opacity: .8; }
+.mx-np-note .np-art.img svg { display: none; }
+.mx-np-note .np-text { min-width: 0; display: grid; gap: 1px; }
+.mx-np-note small { font-size: calc(10 * var(--u, 1px)); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--np-accent, #ff5a1f); }
+.mx-np-note b { font-size: calc(16 * var(--u, 1px)); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-np-note span { font-size: calc(12.5 * var(--u, 1px)); color: rgba(242, 243, 245, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-np-note span:empty, .mx-np-note .np-btns:empty { display: none; }
+.mx-np-note.np-ask { bottom: calc(136 * var(--u, 1px)); border-left-color: #1ed760; }
+.mx-np-note.np-ask.show { pointer-events: auto; }
+.mx-np-note.np-ask small { color: #1ed760; }
+.mx-np-note .np-btns { display: flex; gap: calc(6 * var(--u, 1px)); margin-top: calc(6 * var(--u, 1px)); }
+.mx-np-note .np-btns button { padding: calc(5 * var(--u, 1px)) calc(12 * var(--u, 1px)); border-radius: 99px; border: 1px solid rgba(255, 255, 255, .15);
+  font: 700 calc(12 * var(--u, 1px)) Arial, sans-serif; color: #fff; background: rgba(255, 255, 255, .06); cursor: pointer; }
+.mx-np-note .np-btns button:first-child { background: #1ed760; border-color: #1ed760; color: #000; }
+.mx-np-note .np-btns button:hover { filter: brightness(1.1); }
+body.mx-showcase .mx-np-note:not(.np-ask) { opacity: 0; }

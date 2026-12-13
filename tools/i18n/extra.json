@@ -15,5 +15,5 @@
  "PS button: cancel \"assign a control\"": "",
  "Windows default": "",
  "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "",
- "Where \"Now playing\" shows": ""
+ "How \"Now playing\" shows": ""
 }

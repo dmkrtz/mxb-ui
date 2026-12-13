@@ -5,7 +5,6 @@
 namespace spotify {
 void init(const std::string& configIni, int port, const std::string& key);
 std::string redirectUri();
-bool ownClientId();   // the player uses a Spotify app of his own (else MXB-UI's)
 void setClientId(const std::string& id);
 bool login();
 // signedIn: true only when this answer completed a sign-in MXB-UI started (the caller acts on nothing else)

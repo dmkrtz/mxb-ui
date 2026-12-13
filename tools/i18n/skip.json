@@ -51,5 +51,7 @@
  "switched off with the card key",
  "switched on with the card key",
  "window closed",
- "Blocked"
+ "Blocked",
+ " - then Add. Tick Web API, accept the terms, Save.",
+ "2. Create app: any name and description (e.g. MXB-UI). Redirect URI - exactly: "
 ]
