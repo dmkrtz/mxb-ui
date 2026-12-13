@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - kiekviena tema išlaiko savo pokalbių išvaizdą. Pradinės reikšmės imamos iš temos (",
  " - left alone": " - palikta nepaliesta",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - tylu",
  " - starting with ": " - pradedant nuo ",
  " - starting with {0}": " - pradedant nuo {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(reklama - garsas išjungtas)",
  "(after a crash, at the next start)": "(po strigimo, kitą kartą paleidus)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - kiekviena tema išlaiko savo pokalbių išvaizdą. Pradinės reikšmės imamos iš temos (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; lėčiausias: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Balso veikimo spindulys",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "atnaujinimas nepilnas (internetas)",
  "Updates": "Atnaujinimai",
  "use strict": "use strict",
- "Use the current playlist at game start": "Naudoti dabartinį grojaraštį paleidus žaidimą",
  "Verdana": "Verdana",
  "Version ": "Versija ",
  "Version {0} installed - reloading ...": "Versija {0} įdiegta - įkeliama iš naujo ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify leidžia groti iš MXB-UI tik per tavo paties (nemokamą) Spotify programėlę. Grojimui paleisti reikia Spotify Premium.",
  "Spotify plays on another device": "Spotify groja kitame įrenginyje",
  "Style": "Stilius",
- "Use another Spotify app": "Naudoti kitą Spotify programėlę"
+ "Use another Spotify app": "Naudoti kitą Spotify programėlę",
+ "At the game start": "Paleidus žaidimą",
+ "Chat is disabled on this server.": "Pokalbiai šiame serveryje išjungti.",
+ "Now playing: pause, skip, volume": "Dabar groja: pauzė, kitas, garsumas",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Pagrindinio meniu viršuje dešinėje esantis mygtukas Muzika rodo dainą su mygtukais ir garsumu.",
+ "Use the current playlist": "Naudoti dabartinį grojaraštį"
 }

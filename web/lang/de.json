@@ -19,7 +19,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - jedes Design behält sein eigenes Chat-Aussehen. Startwerte kommen vom Design (",
  " - left alone": " - unangetastet",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - still",
  " - starting with ": " - ab ",
  " - starting with {0}": " - ab {0}",
@@ -45,7 +44,6 @@
  "(advertisement - muted)": "(Werbung - stumm)",
  "(after a crash, at the next start)": "(nach einem Absturz, beim nächsten Start)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - jedes Design behält sein eigenes Chat-Aussehen. Startwerte kommen vom Design (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; langsamster: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Sprachreichweite",
@@ -776,7 +774,6 @@
  "update incomplete (web)": "Update unvollständig (Web)",
  "Updates": "Updates",
  "use strict": "use strict",
- "Use the current playlist at game start": "Aktuelle Playlist beim Spielstart verwenden",
  "Verdana": "Verdana",
  "Version ": "Version ",
  "Version {0} installed - reloading ...": "Version {0} installiert - lädt neu ...",
@@ -951,5 +948,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify erlaubt Wiedergabe aus MXB-UI nur über eine eigene (kostenlose) Spotify-App. Wiedergabe starten braucht Spotify Premium.",
  "Spotify plays on another device": "Spotify läuft auf einem anderen Gerät",
  "Style": "Stil",
- "Use another Spotify app": "Andere Spotify-App nutzen"
+ "Use another Spotify app": "Andere Spotify-App nutzen",
+ "At the game start": "Beim Spielstart",
+ "Chat is disabled on this server.": "Der Chat ist auf diesem Server deaktiviert.",
+ "Now playing: pause, skip, volume": "Läuft gerade: Pause, Weiter, Lautstärke",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Der Musik-Knopf oben rechts im Hauptmenü zeigt den Song mit seinen Tasten und der Lautstärke.",
+ "Use the current playlist": "Aktuelle Playlist verwenden"
 }

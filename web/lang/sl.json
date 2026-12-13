@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - vsaka tema ima svoj videz klepeta. Začetne vrednosti prihajajo iz teme (",
  " - left alone": " - preskočeno",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - tiho",
  " - starting with ": " - od ",
  " - starting with {0}": " - od {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(oglas - utišano)",
  "(after a crash, at the next start)": "(po zrušitvi, ob naslednjem zagonu)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - vsaka tema ima svoj videz klepeta. Začetne vrednosti prihajajo iz teme (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; najpočasneje: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Doseg glasu",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "posodobitev nepopolna (web)",
  "Updates": "Posodobitve",
  "use strict": "use strict",
- "Use the current playlist at game start": "Ob zagonu igre uporabi trenutni seznam predvajanja",
  "Verdana": "Verdana",
  "Version ": "Različica ",
  "Version {0} installed - reloading ...": "Različica {0} nameščena - ponovno nalaganje ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify dovoli predvajanje iz MXB-UI le prek tvoje (brezplačne) aplikacije Spotify. Za začetek predvajanja je potreben Spotify Premium.",
  "Spotify plays on another device": "Spotify igra na drugi napravi",
  "Style": "Slog",
- "Use another Spotify app": "Uporabi drugo aplikacijo Spotify"
+ "Use another Spotify app": "Uporabi drugo aplikacijo Spotify",
+ "At the game start": "Ob zagonu igre",
+ "Chat is disabled on this server.": "Klepet je na tem strežniku izklopljen.",
+ "Now playing: pause, skip, volume": "Zdaj se predvaja: premor, naslednja, glasnost",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Gumb Glasba zgoraj desno v glavnem meniju prikaže skladbo z gumbi in glasnostjo.",
+ "Use the current playlist": "Uporabi trenutni seznam predvajanja"
 }

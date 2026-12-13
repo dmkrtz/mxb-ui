@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - her temanın kendi sohbet görünümü var. Başlangıç değerleri temadan gelir (",
  " - left alone": " - dokunulmadı",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - sessiz",
  " - starting with ": " - şundan başlayarak: ",
  " - starting with {0}": " - {0} sürümünden başlayarak",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(reklam - sessiz)",
  "(after a crash, at the next start)": "(çökmeden sonra, bir sonraki açılışta)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - her temanın kendi sohbet görünümü var. Başlangıç değerleri temadan gelir (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; en yavaş: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Ses menzili",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "güncelleme eksik (web)",
  "Updates": "Güncellemeler",
  "use strict": "use strict",
- "Use the current playlist at game start": "Oyun açılışında mevcut çalma listesini kullan",
  "Verdana": "Verdana",
  "Version ": "Sürüm ",
  "Version {0} installed - reloading ...": "{0} sürümü kuruldu - yeniden yükleniyor ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify, MXB-UI'dan çalmaya yalnızca kendi (ücretsiz) Spotify uygulamanla izin verir. Çalmayı başlatmak için Spotify Premium gerekir.",
  "Spotify plays on another device": "Spotify başka bir cihazda çalıyor",
  "Style": "Stil",
- "Use another Spotify app": "Başka bir Spotify uygulaması kullan"
+ "Use another Spotify app": "Başka bir Spotify uygulaması kullan",
+ "At the game start": "Oyun başlarken",
+ "Chat is disabled on this server.": "Bu sunucuda sohbet kapalı.",
+ "Now playing: pause, skip, volume": "Şimdi çalıyor: duraklat, sonraki, ses",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Ana menünün sağ üstündeki Müzik düğmesi şarkıyı düğmeleri ve ses düzeyiyle gösterir.",
+ "Use the current playlist": "Geçerli çalma listesini kullan"
 }

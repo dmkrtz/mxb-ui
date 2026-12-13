@@ -383,7 +383,8 @@ chose a theme gets MXB-UI's own theme (original-mxbui), saved once as the choice
 * **Music:** your own music files, YouTube or Spotify in the menus (Settings > Plugins > **MXB-UI** > Music, or F8 > Music):
   a start playlist at the game start, shuffle / repeat, pause on the track. At every new song a small **Now playing** note
   fades in bottom left for a few seconds; instead you can choose the box with the buttons (top right or bottom right) or
-  switch the note off. If Spotify already plays on another device when the game starts, MXB-UI asks bottom left: **Take
+  switch the note off. The **Music** button top right in the main menu opens the song any time: Previous / Play-Pause /
+  Next, the timeline and the volume. A theme change does not stop the music. If Spotify already plays on another device when the game starts, MXB-UI asks bottom left: **Take
   it over** (what played there comes back when you leave the game) or **Leave it**. YouTube plays privately: no sign-in,
   ad and tracking addresses are blocked.
 

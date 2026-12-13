@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - iga teema säilitab oma vestluse välimuse. Algväärtused tulevad teemast (",
  " - left alone": " - jäetud rahule",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - vaikne",
  " - starting with ": " - algusega ",
  " - starting with {0}": " - algusega {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(reklaam - vaigistatud)",
  "(after a crash, at the next start)": "(pärast kokkujooksmist, järgmisel käivitusel)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - iga teema säilitab oma vestluse välimuse. Algväärtused tulevad teemast (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; aeglaseim: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Hääle ulatus",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "uuendus puudulik (veeb)",
  "Updates": "Uuendused",
  "use strict": "use strict",
- "Use the current playlist at game start": "Kasuta mängu käivitamisel praegust esitusloendit",
  "Verdana": "Verdana",
  "Version ": "Versioon ",
  "Version {0} installed - reloading ...": "Versioon {0} paigaldatud - laen uuesti ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify lubab MXB-UI-st esitada ainult sinu enda (tasuta) Spotify rakenduse kaudu. Esituse alustamiseks on vaja Spotify Premiumit.",
  "Spotify plays on another device": "Spotify mängib teises seadmes",
  "Style": "Stiil",
- "Use another Spotify app": "Kasuta teist Spotify rakendust"
+ "Use another Spotify app": "Kasuta teist Spotify rakendust",
+ "At the game start": "Mängu käivitamisel",
+ "Chat is disabled on this server.": "Vestlus on selles serveris välja lülitatud.",
+ "Now playing: pause, skip, volume": "Praegu mängib: paus, järgmine, helitugevus",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Peamenüü paremas ülanurgas olev nupp Muusika näitab lugu koos nuppude ja helitugevusega.",
+ "Use the current playlist": "Kasuta praegust esitusloendit"
 }

@@ -206,7 +206,7 @@
     if (window.MXBNotice) own = own.concat(window.MXBNotice.dialogs(st));   // a notice of the plugin (notice.js: "Restart MX Bikes")
     if (window.MXBCrash) own = own.concat(window.MXBCrash.dialogs(st));   // after a crash with MXB-UI / TrackTalk: send a report? (crashprompt.js)
     if (window.MXBRetry) own = own.concat(window.MXBRetry.dialogs(st));   // "Retry" when joining hangs on "Syncing..." (retry.js)
-    if (window.MXBMusic) own = own.concat(window.MXBMusic.dialogs());   // music: "Now playing" (bottom right)
+    if (window.MXBMusic) own = own.concat(window.MXBMusic.dialogs(st));   // music: the "Music" button of the main menu, "Now playing"
     if (window.MXBWelcome) own = own.concat(window.MXBWelcome.dialogs(st));   // welcome dialog of a new installation (welcome.js)
     if (window.MXBReport) own = own.concat(window.MXBReport.dialogs());   // "Report a problem": the theme's popups, on top of everything
     if (window.MXBPluginHud) own = own.concat(window.MXBPluginHud.dialogs(st));   // other plugins' live status card while riding (MXB TrackTalk)

@@ -594,12 +594,15 @@ void gameStart() {
     });
 }
 std::string folder() { return g_dir; }
+// the page: the module on (the "Music" button of the main menu) and the volume (the box's slider)
+void pageState() { server::broadcast("music", std::string("{\"type\":\"music\",\"on\":") + (g_on ? "true" : "false") + ",\"vol\":" + std::to_string(geti("volume", 10)) + "}"); }
 void setOn(bool on) {
     g_on = on;
     if (!on) { cmd("stop"); g_audible = false; edgeLeave(); if (g_spotifyOurs) spotifyCmd("PUT", "/me/player/pause"); }
     else { scan(); server::broadcast("music", libJson()); if (spotifySignedIn()) loadSpotifyLists(); }
+    pageState();
 }
-void pageReady() { if (g_on) { server::broadcast("music", libJson()); cmd("npmode", ",\"v\":" + std::to_string(npMode())); } }
+void pageReady() { pageState(); if (g_on) { server::broadcast("music", libJson()); cmd("npmode", ",\"v\":" + std::to_string(npMode())); } }
 // first main menu after the game start: autostart (once)
 void screen(const char* top) {
     if (!g_on || g_started || !top || _stricmp(top, "main_menu")) return;
@@ -651,6 +654,13 @@ bool takeDirty() { return g_dirty.exchange(false); }
 bool audible() { return g_on && g_audible; }
 
 // the page's player: {"playing":bool,"title":"","artist":"","src":"","error":"","ytname":"","ytlink":"","edge":{v,list}}
+// the volume (0..100): kept, to the page's player, YouTube in Edge, our Spotify player
+void setVolume(int k) {
+    k = k < 0 ? 0 : k > 100 ? 100 : k;
+    set("volume", std::to_string(k)); cmd("volume", ",\"v\":" + std::to_string(k));
+    if (g_edge) ytCmd("volume", k);
+    if (get("source", "local") == "spotify" && g_spotifyOurs) spotifyCmd("PUT", "/me/player/volume?volume_percent=" + std::to_string(k));
+}
 void fromPage(const char* j) {
     if (!j) return;
     if (const char* c = strstr(j, "\"cmd\":\"")) {   // a button of the "Now playing" note
@@ -659,6 +669,7 @@ void fromPage(const char* j) {
         if (!strncmp(c, "seek\"", 5)) { const char* v = strstr(j, "\"v\":"); seek(v ? atoi(v + 4) : 0); return; }
         if (!strncmp(c, "takeover\"", 9)) { event("press", "mu_takeover", 0, 0, false, ""); dirty(); return; }   // (the page's note: Spotify plays elsewhere)
         if (!strncmp(c, "leave\"", 6)) { event("press", "mu_leave", 0, 0, false, ""); dirty(); return; }
+        if (!strncmp(c, "vol\"", 4)) { const char* v = strstr(j, "\"v\":"); setVolume(v ? atoi(v + 4) : geti("volume", 10)); dirty(); return; }   // (the box's slider)
         if (!strncmp(c, "toggle\"", 7)) event("press", "mu_toggle", 0, 0, false, "");
         else if (!strncmp(c, "next\"", 5)) event("press", "mu_next", 0, 0, false, "");
         else if (!strncmp(c, "prev\"", 5)) event("press", "mu_prev", 0, 0, false, "");
@@ -710,17 +721,20 @@ std::string page() {
     std::string title, artist, err, busy; bool playing;
     { std::lock_guard<std::recursive_mutex> lk(g_mx); title = g_title; artist = g_artist; err = g_error; playing = g_playing; busy = g_busy; }
     const std::string src = get("source", "local");
+    // (laid out in sections: what plays and its buttons first, then where the music comes from, how it plays, the game start, the look)
+    j += heading("Now playing") + ",";
+    j += note(title.empty() ? "Nothing is playing." : (playing ? "Now playing: " : "Paused: ") + title + (artist.empty() ? "" : " - " + artist)) + ",";
+    if (!err.empty()) j += note("Error: " + err) + ",";
     if (!busy.empty()) {   // the old UI's "Spotify plays elsewhere - take over?"
         j += note("Spotify plays on another device: " + busy) + ",";
         j += item("button", "mu_takeover", "Take it over", "", true, "Plays your start playlist here; what played there comes back when you leave the game") + ",";
-        j += item("button", "mu_leave", "Leave it", "", true, "") + ",";
+        j += item("button", "mu_leave", "Leave it", ",\"inline\":true", true, "") + ",";
     }
-    j += note(title.empty() ? "Nothing is playing." : (playing ? "Now playing: " : "Paused: ") + title + (artist.empty() ? "" : " - " + artist)) + ",";
-    if (!err.empty()) j += note("Error: " + err) + ",";
-    j += item("button", "mu_toggle", playing ? "Pause" : "Play", "", true, "") + ",";
-    j += item("button", "mu_next", "Next", "", true, "") + ",";
     j += item("button", "mu_prev", "Previous", "", true, "More than 3 s played: back to its start") + ",";
+    j += item("button", "mu_toggle", playing ? "Pause" : "Play", ",\"inline\":true", true, "") + ",";
+    j += item("button", "mu_next", "Next", ",\"inline\":true", true, "") + ",";
     j += item("stepper", "mu_vol", "Volume", ",\"text\":\"" + std::to_string(geti("volume", 10)) + " %\"", true, "1 per click, 10 with right click / Shift+click") + ",";
+    j += heading("Source") + ",";
     j += item("choice", "mu_src", "Source", ",\"value\":" + std::to_string(src == "youtube" ? 1 : src == "spotify" ? 2 : 0) + opts({"My music (folder)", "YouTube", "Spotify"}), true, "") + ",";
     if (src == "youtube") {
         j += item("text", "mu_link", "YouTube link", ",\"value\":\"" + esc(get("youtube", "")) + "\",\"maxlen\":200", true, "A video or a playlist (youtube.com / youtu.be)") + ",";
@@ -761,7 +775,7 @@ std::string page() {
             const std::string we = spotifyField("webError");
             if (!we.empty()) j += note("Background player: " + we) + ",";
             j += item("button", "mu_splists", "Read my playlists again", "", true, "") + ",";
-            j += item("button", "mu_splogout", "Sign out of Spotify", "", true, "") + ",";
+            j += item("button", "mu_splogout", "Sign out of Spotify", ",\"inline\":true", true, "") + ",";
         }
     } else {
         std::vector<std::string> names; int sel = 0;
@@ -771,20 +785,22 @@ std::string page() {
         if (names.empty()) j += note("No music files yet: put .mp3 / .ogg / .wav / .flac files into the music folder - every subfolder is a playlist.") + ",";
         else j += item("choice", "mu_list", "Playlist", ",\"value\":" + std::to_string(sel) + opts(names), true, "The files in the folder; every subfolder is a playlist") + ",";
         j += item("button", "mu_open", "Open the music folder", "", true, "") + ",";
-        j += item("button", "mu_rescan", "Read the folder again", "", true, "") + ",";
+        j += item("button", "mu_rescan", "Read the folder again", ",\"inline\":true", true, "") + ",";
     }
     j += heading("Playback") + ",";
     j += item("toggle", "mu_shuffle", "Shuffle", ",\"value\":" + tf(geti("shuffle", 1) != 0), true, "") + ",";
     const std::string rep = get("repeat", "all");
     j += item("choice", "mu_repeat", "Repeat", ",\"value\":" + std::to_string(rep == "one" ? 1 : rep == "off" ? 2 : 0) + opts({"All", "One", "Off"}), true, "") + ",";
+    j += item("toggle", "mu_pause", "Pause on the track", ",\"value\":" + tf(geti("pauseontrack", 1) != 0), true, "Back in the menus it fades in again") + ",";
     j += heading("Game start") + ",";
     j += item("toggle", "mu_auto", "Play when the game starts", ",\"value\":" + tf(geti("autostart", 0) != 0), true, "The start playlist below, else the last one played") + ",";
     const std::string sname = get("startname", ""), stn = get("starttrackname", "");
     j += note(sname.empty() ? "Start playlist: the last one played." : "Start playlist: " + sname + (stn.empty() ? "" : " - starting with " + stn)) + ",";
-    j += item("button", "mu_startlist", "Use the current playlist at game start", "", true, "") + ",";
-    if (!title.empty()) j += item("button", "mu_starttrack", "Start with the current song", "", true, "") + ",";
+    j += item("button", "mu_startlist", "Use the current playlist", "", true, "At the game start") + ",";
+    if (!title.empty()) j += item("button", "mu_starttrack", "Start with the current song", ",\"inline\":true", true, "") + ",";
     if (!sname.empty()) j += item("button", "mu_startclear", "No start playlist (the last one)", "", true, "") + ",";
-    j += item("toggle", "mu_pause", "Pause on the track", ",\"value\":" + tf(geti("pauseontrack", 1) != 0), true, "Back in the menus it fades in again") + ",";
+    j += heading("Display") + ",";
+    j += note("The Music button top right in the main menu shows the song with its buttons and the volume.") + ",";
     j += item("toggle", "mu_popup", "\\\"Now playing\\\" popup", ",\"value\":" + tf(geti("popup", 1) != 0), true, "A short note at every new song") + ",";
     // how it shows: a small note bottom left for a few seconds (default - the old UI's toast), or the box with the buttons top / bottom right
     j += item("choice", "mu_npmode", "Style", ",\"value\":" + std::to_string(npMode()) + opts({"Small note (bottom left)", "Box with buttons (top right)", "Box with buttons (bottom right)"}),
@@ -814,13 +830,7 @@ bool event(const std::string& type, const std::string& id, double v, double dir,
         else if (g_edge) ytCmd(next ? "next" : "prev");
         else cmd(next ? "next" : "prev");
     }
-    else if (type == "step" && id == "mu_vol") {
-        int k = geti("volume", 10) + (dir > 0 ? 1 : -1) * (big ? 10 : 1);
-        k = k < 0 ? 0 : k > 100 ? 100 : k;
-        set("volume", std::to_string(k)); cmd("volume", ",\"v\":" + std::to_string(k));
-        if (g_edge) ytCmd("volume", k);
-        if (src == "spotify" && g_spotifyOurs) spotifyCmd("PUT", "/me/player/volume?volume_percent=" + std::to_string(k));
-    }
+    else if (type == "step" && id == "mu_vol") setVolume(geti("volume", 10) + (dir > 0 ? 1 : -1) * (big ? 10 : 1));
     else if (type == "set" && id == "mu_src") {
         const char* s = v == 1 ? "youtube" : v == 2 ? "spotify" : "local";
         set("source", s);

@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - κάθε θέμα έχει τη δική του όψη συνομιλίας. Οι αρχικές τιμές έρχονται από το θέμα (",
  " - left alone": " - δεν πειράχτηκε",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - σιωπή",
  " - starting with ": " - ξεκινώντας με ",
  " - starting with {0}": " - ξεκινώντας με {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(διαφήμιση - σίγαση)",
  "(after a crash, at the next start)": "(μετά από κρασάρισμα, στην επόμενη εκκίνηση)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - κάθε θέμα έχει τη δική του όψη συνομιλίας. Οι αρχικές τιμές έρχονται από το θέμα (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms· πιο αργό: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Εμβέλεια φωνής",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "ελλιπής ενημέρωση (web)",
  "Updates": "Ενημερώσεις",
  "use strict": "use strict",
- "Use the current playlist at game start": "Χρήση της τρέχουσας playlist στην εκκίνηση του παιχνιδιού",
  "Verdana": "Verdana",
  "Version ": "Έκδοση ",
  "Version {0} installed - reloading ...": "Η έκδοση {0} εγκαταστάθηκε - επαναφόρτωση ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Το Spotify επιτρέπει αναπαραγωγή από το MXB-UI μόνο μέσω δικής σου (δωρεάν) εφαρμογής Spotify. Η έναρξη απαιτεί Spotify Premium.",
  "Spotify plays on another device": "Το Spotify παίζει σε άλλη συσκευή",
  "Style": "Στυλ",
- "Use another Spotify app": "Άλλη εφαρμογή Spotify"
+ "Use another Spotify app": "Άλλη εφαρμογή Spotify",
+ "At the game start": "Κατά την εκκίνηση του παιχνιδιού",
+ "Chat is disabled on this server.": "Η συνομιλία είναι απενεργοποιημένη σε αυτόν τον διακομιστή.",
+ "Now playing: pause, skip, volume": "Παίζει τώρα: παύση, επόμενο, ένταση",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Το κουμπί Μουσική πάνω δεξιά στο κύριο μενού δείχνει το τραγούδι με τα κουμπιά και την ένταση.",
+ "Use the current playlist": "Χρήση της τρέχουσας λίστας"
 }

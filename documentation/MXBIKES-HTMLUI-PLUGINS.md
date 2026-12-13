@@ -264,7 +264,7 @@ the value differs from your default). Unknown types are left out, so newer plugi
 | `text` | `value`, `maxlen` | input field (Enter or leaving it sends) | `set`, value = text |
 | `color` | `value` ("#rrggbb"), `palette` | swatch + hex field, or a dropdown of the palette | `set`, value = "#rrggbb" |
 | `key` | `text` | button; click, then the player presses a key (Esc cancels) | `bind`, `key` + `vk` |
-| `button` | `label`, `confirm` | button; with `confirm` (a text, e.g. "reset everything") a second click is needed; empty = none | `press` |
+| `button` | `label`, `confirm`, `inline` | button, as wide as its text; with `confirm` (a text, e.g. "reset everything") a second click is needed; empty = none. `inline: true`: in the same row as the button before it (while it fits), e.g. Previous / Play / Next | `press` |
 | `link` | `text` | button with the address - open it yourself | `press` |
 
 ## Events

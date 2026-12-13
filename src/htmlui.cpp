@@ -580,6 +580,9 @@ static bool OnlineConsentPending() {
 // interface, the mouse turns the camera
 static bool ViewerPage(const std::string& p) { return p == "home/viewer" || p == "pit/photo" || p == "chat/pit/photo"; }
 static bool g_chatModule = false;
+// Chat switched off on this server (the game's line "Chat Disabled" seen - betterchat.js): the chat key opens nothing but our note, and
+// a Backspace right after it (the player thinks he types) does not open the game's pause menu. Until the main menu.
+static bool g_chatOff = false; static ULONGLONG g_chatKeyAt = 0;
 // online player view (TAB / gamepad View on a multiplayer track, players.js): list + track map. Only while it is open the race data is
 // turned into JSON and sent, and only then the page draws the map - closed, nothing of it costs anything
 static bool g_pvOpen = false;
@@ -1140,7 +1143,8 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
                 g_qcOpen = false;
             }
             else if (s.rfind("chatlog\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 8, "%d;%d;%d;%d", &x, &y, &w, &hh) == 4) modhost::chatLog(x, y, w, hh); }   // better chat: chat window moved
-            else if (s.rfind("chattheme\t", 0) == 0) modhost::chatTheme(s.c_str() + 10);   // better chat: the active theme and its chat start values
+            else if (s == "chatoff") { if (!g_chatOff) Log("chat: switched off on this server - the chat key shows a note"); g_chatOff = true; }   // (betterchat.js: the game's "Chat Disabled")
+        else if (s.rfind("chattheme\t", 0) == 0) modhost::chatTheme(s.c_str() + 10);   // better chat: the active theme and its chat start values
             else if (s.rfind("steamprofile\t", 0) == 0) betterchat::OpenProfile(s.substr(13));
             else if (s.rfind("mxbmods\t", 0) == 0) mxbmods::FromPage(s.substr(8));
             else if (s.rfind("crash\t", 0) == 0) CrashAnswer(s.substr(6));
@@ -1591,6 +1595,9 @@ static LRESULT CallOrig(HWND h, UINT m, WPARAM w, LPARAM l) {
 
 static bool NavBlocked();   // key binding / calibration open (defined with the gamepad code)
 static bool g_escInject = false, g_escOurs = false;   // Esc held for the player view (PlayerViewEsc): passed on again / our press in progress
+// Esc while the chat line is open: only the chat closes (the game opened its pause menu over it). While the chat is open, and until that
+// Esc is released, the game sees no Esc (DirectInput, key state, its message loop); the line is emptied and ended with Enter (ChatEscTick).
+static bool g_chatEscMask = false, g_chatEscClose = false;
 static int g_bigW = 0, g_bigH = 0;   // test only (size.req): window may be larger than the screen
 static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (g_stopped) return CallOrig(h, m, w, l);   // replaced core still in a window procedure chain: pass on
@@ -1702,6 +1709,16 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             return 0;
         }
         case WM_KEYDOWN:
+            if (g_chatOff && RidePage(g_lastPage) && !RideChatEditing()) {   // chat off on this server (see g_chatOff)
+                const int dik = modhost::chatKeyDik(), sck = (int)((l >> 16) & 0xFF);
+                if ((dik > 0 ? sck == dik : w == 'T') && !(l & 0x40000000)) {
+                    g_chatKeyAt = GetTickCount64();
+                    static ULONGLONG noted = 0;
+                    if (g_chatModule && g_chatKeyAt - noted > 3000) { noted = g_chatKeyAt; PostJs(L"{\"type\":\"chatnote\",\"text\":\"Chat is disabled on this server.\"}"); }
+                    if (g_chatModule) return 0;   // (better chat shows our note - without it the game's own "Chat Disabled" line says it)
+                }
+                if (w == VK_BACK && GetTickCount64() - g_chatKeyAt < 5000) return 0;
+            }
             if (!g_active) break;   // overlay (floating window while riding): every key stays with the game
             // On the track only the pause menu and the plugin window are navigated; the chat (T ... Enter / Esc) and everything else
             // stay with the game. The game keeps its own "chat open" state that only its own Enter / Esc end - when the page took
@@ -1836,6 +1853,26 @@ static void ChatPrefixTick() {
             const int r = items::Api()(items::C(0x110), e.handle | (k + 1), items::ToAnsi(g_dmPrefix).c_str());
             Log("player view: chat line prefilled (r=%d)", r);
             g_dmPrefix.clear(); return;
+        }
+    }
+}
+// Esc in the open chat line (g_chatEscClose): the line emptied (the game's text call) and Enter pressed for the game - an empty line
+// sends nothing, the chat closes
+static void ChatEscTick() {
+    if (!g_chatEscClose) return;
+    g_chatEscClose = false;
+    const int n = StackCount();
+    for (int i = 0; i < n; i++) {
+        StackEntry e = StackAt(i);
+        uintptr_t d = e.visible ? DlgPtr(e.handle) : 0;
+        for (int k = 0; d && k < 100; k++) {
+            uintptr_t it = rd<uintptr_t>(d + 0x40 + 8 * k);
+            if (!it || rd<int>(it + 0x3C) || items::CheckType(it) < 0 || rd<int>(it + 0x38) != off::IT_EDITBOX) continue;
+            uintptr_t sub = rd<uintptr_t>(it + 0x88);
+            if (!sub || !items::Readable(sub + 0x34) || rd<int>(sub + 0x34) || !rd<int>(sub + 0x2C) || !items::HaveApi()) continue;
+            items::Api()(items::C(0x110), e.handle | (k + 1), "");
+            PostMessageW(g_hwnd, WM_KEYDOWN, VK_RETURN, 0x001C0001); PostMessageW(g_hwnd, WM_KEYUP, VK_RETURN, 0xC01C0001);
+            return;
         }
     }
 }
@@ -2013,7 +2050,8 @@ static FnPeekA g_peekOrig = nullptr;
 static BOOL WINAPI GamePeekMessageA(LPMSG m, HWND h, UINT a, UINT b, UINT rm) {
     const BOOL r = g_peekOrig(m, h, a, b, rm);
     const bool esc = r && m && (((m->message == WM_KEYDOWN || m->message == WM_KEYUP || m->message == WM_SYSKEYDOWN) && m->wParam == VK_ESCAPE) || (m->message == WM_CHAR && m->wParam == 27));
-    const bool hold = esc && !g_escInject && g_escOurs;
+    if (esc && m->message == WM_KEYDOWN && (rm & PM_REMOVE) && RidePage(g_lastPage) && g_chatEscMask && !g_chatEscClose && !(m->lParam & 0x40000000)) { g_chatEscClose = true; Log("chat: Esc closes the chat line"); }
+    const bool hold = esc && !g_escInject && (g_escOurs || g_chatEscMask);
     if (esc && RidePage(g_lastPage)) { static int n = 0; if (++n <= 30) Log("game message loop: Esc message %#x (remove %u) %s", m->message, rm & PM_REMOVE, hold ? "held back" : "passed"); }
     if (hold) m->message = WM_NULL;
     if (r && m && (rm & PM_REMOVE) && g_escInject && m->message == WM_KEYUP && m->wParam == VK_ESCAPE) g_escInject = false;
@@ -2049,7 +2087,7 @@ static FnKeyState g_gaksOrig = nullptr, g_gksOrig = nullptr;
 static bool FromGame(void* ret) { return g_base && (uintptr_t)ret >= g_base && (uintptr_t)ret < g_base + 0x4000000; }
 static SHORT KeyStateFilter(SHORT v, int vk, void* ret, const char* fn) {
     if (vk != VK_ESCAPE || !FromGame(ret) || !RidePage(g_lastPage)) return v;
-    const bool hold = !g_escInject && g_escOurs;
+    const bool hold = !g_escInject && (g_escOurs || g_chatEscMask);
     if (v & 0x8000) { static int n = 0; if (++n <= 20) Log("game asks %s(Esc): down, %s", fn, hold ? "held back" : "passed"); }
     return hold ? 0 : v;
 }
@@ -2071,9 +2109,14 @@ static void PlayerViewEsc() {
     { static ULONGLONG next = 0; if (g_pageReady && GetTickCount64() >= next) { next = GetTickCount64() + 3000; dimouse::hookGameDevices(g_base); } }   // (the game's own devices, see dimouse)
     const bool fg = g_hwnd && GameFront();
     static PvHold hold;
-    const bool keep = hold.step(fg && (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0, "Esc");
+    const bool keep = hold.step(fg && !g_chatEscMask && (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0, "Esc");   // (Esc of the open chat: not the player view)
     g_escOurs = keep;                       // (the window messages / key state of a held Esc after the switch: not for the game)
-    dimouse::escMask(keep); dimouse::escForce(false);
+    {   // chat line open: Esc is ours (see g_chatEscMask) - and stays ours until it is released after the chat closed
+        const bool chat = RidePage(g_lastPage) && RideChatEditing(), escDown = (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
+        if (chat) g_chatEscMask = true; else if (!escDown && !g_chatEscClose) g_chatEscMask = false;
+    }
+    dimouse::escMask(keep || g_chatEscMask); dimouse::escForce(false);
+    ChatEscTick();
     PvHoldTick();
     g_pvAllowedPrev = PlayerViewAllowed(); g_pvOpenPrev = g_pvOpen;   // (for the next frame's new presses)
 }
@@ -2095,7 +2138,7 @@ static void PlayerViewPause() {
 }
 static void QuickChatTrigger(DWORD bits) {
     static ULONGLONG since = 0; static bool fired = false;
-    const bool allowed = g_chatModule && g_pageReady && g_lastPage.rfind("mtrackm", 0) == 0 && modhost::chatValue("qc") != 0 &&
+    const bool allowed = g_chatModule && g_pageReady && !g_chatOff && g_lastPage.rfind("mtrackm", 0) == 0 && modhost::chatValue("qc") != 0 &&
                          !AnyVisibleDialog("test_panel") && !g_floatOpen;
     if (g_qcOpen && g_lastPage.rfind("mtrackm", 0) != 0) g_qcOpen = false;   // left the track
     // "Opening quick chat ..." (players.js hold pill, like the player view); g_qcPill keeps the layer on for it
@@ -2472,6 +2515,7 @@ static void PerFrame() {
         }
     }
     g_chatModule = modhost::chatOn();
+    if (g_chatOff && g_lastPage.rfind("home/", 0) == 0) g_chatOff = false;   // (back in the main menu: the next server decides again)
     PlayerViewEsc();
     PlayerViewPause();
     report::Frame();

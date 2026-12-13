@@ -813,4 +813,7 @@ body.mx-showcase .mx-np-note:not(.np-ask) { opacity: 0; }
 @container style(--game-colors: dark) { .qc-ov-m .qc-mark img.pad-ic.pad-img { filter: none; } }   /* (dark themes: the list is dark - white stays) */
 /* a spinner's / dropdown's value longer than its field runs to its end and back (widgets.js runIfCut) */
 @keyframes mx-run { 0%, 18% { text-indent: 0; } 45%, 62% { text-indent: var(--run, 0); } 90%, 100% { text-indent: 0; } }
+/* text drawn from the game's atlas (a masked box, no text to indent): the box itself runs */
+@keyframes mx-run-x { 0%, 18% { translate: 0; } 45%, 62% { translate: var(--run, 0); } 90%, 100% { translate: 0; } }
+.lbl.bmp.mx-run { animation-name: mx-run-x; }
 .lbl.mx-run { animation: mx-run var(--run-t, 6s) ease-in-out infinite; }

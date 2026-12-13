@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - elk thema houdt zijn eigen chatlook. Startwaarden komen van het thema (",
  " - left alone": " - met rust gelaten",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - stil",
  " - starting with ": " - begint met ",
  " - starting with {0}": " - begint met {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(advertentie - gedempt)",
  "(after a crash, at the next start)": "(na een crash, bij de volgende start)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - elk thema houdt zijn eigen chatlook. Startwaarden komen van het thema (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; langzaamste: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Spraakbereik",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "update onvolledig (web)",
  "Updates": "Updates",
  "use strict": "use strict",
- "Use the current playlist at game start": "De huidige playlist gebruiken bij het starten van de game",
  "Verdana": "Verdana",
  "Version ": "Versie ",
  "Version {0} installed - reloading ...": "Versie {0} geïnstalleerd - herlaadt ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify laat afspelen vanuit MXB-UI alleen toe via een eigen (gratis) Spotify-app. Afspelen starten vereist Spotify Premium.",
  "Spotify plays on another device": "Spotify speelt op een ander apparaat",
  "Style": "Stijl",
- "Use another Spotify app": "Andere Spotify-app gebruiken"
+ "Use another Spotify app": "Andere Spotify-app gebruiken",
+ "At the game start": "Bij het starten van het spel",
+ "Chat is disabled on this server.": "De chat is uitgeschakeld op deze server.",
+ "Now playing: pause, skip, volume": "Speelt nu: pauze, volgende, volume",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "De knop Muziek rechtsboven in het hoofdmenu toont het nummer met de knoppen en het volume.",
+ "Use the current playlist": "Huidige afspeellijst gebruiken"
 }
