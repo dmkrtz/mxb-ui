@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.85 - 2026-12-13
+- MXB-UI's own texts come in the languages the MX Bikes community plays the game in: English, German, French, Spanish, Italian, Portuguese, Russian, Finnish and Polish (these have game translations on mxb-mods.com, Polish follows). The other packs were removed - with one of them chosen, MXB-UI shows English.
+- Portuguese is now Brazilian Portuguese, like the game's community translation (tela, arquivo, salvar ...).
+
 ### 1.0.84 - 2026-12-13
 - Chat switched off: no more false alarm on servers with the chat on. The game keeps a hidden "Chat Disabled" line in the pit's event info on every server and only shows it when the chat is really off - MXB-UI counted the hidden line too ("Chat is disabled on this server." everywhere, the chat key blocked).
 - Better chat: MXB-UI's own notes (TrackTalk connecting / connected, chat disabled) stand in time order between the server's lines - a later line such as "! mox connected" is below them, not above. Back in the main menu they are cleared, so the next server starts with an empty chat.
