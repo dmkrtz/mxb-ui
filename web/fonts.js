@@ -38,7 +38,7 @@
     return f;
   }
 
-  var GLYPH_Q = "low";   // bilinear, like the game draws its atlas (GL_LINEAR): "high" (bicubic) gave harder edges - the text looked bolder (2026-12-13)
+  var GLYPH_Q = "high";   // the atlas is much larger than the text (main: 80 px for 24-36 px): "low" (bilinear, no mipmaps like the game has) made it jagged - pixelated in 1.0.69
   var cache = {};
   // Masks in real device resolution (devicePixelRatio), displayed in CSS pixels -> sharp on scaled screens
   // The game fonts have only a box for the typographic characters of their code page (Windows-1252 0x80-0xA0:
