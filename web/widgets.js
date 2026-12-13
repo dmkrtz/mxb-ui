@@ -142,7 +142,10 @@
     if (bo && bo.padX && align0(el, it) !== 2) padX = Math.max(padX, snap(bo.padX * sw / 1600));
     var align = align0(el, it);   // align="..." on the placeholder; the theme may left-align the binding buttons (--binding-align)
     l._center = align === 2;   // placed below, from the mask's width (whole pixels, not translateX(-50%))
-    var vec = window.MXBFont.isBitmap(it.font) && window.MXBFont.display(window.MXBFont.atlas(it.font));
+    // (characters the game font has only as an empty box - degree sign and the other Latin-1 symbols, anything beyond Latin-1:
+    // the vector version with its fallback font draws them; the atlas would show the box - "20" + box in the scene's camera rows)
+    var odd = /[\u00A0-\u00BF]|[^\u0000-\u00FF]/.test(window.MXBFont.plain(text || ""));
+    var vec = window.MXBFont.isBitmap(it.font) && (window.MXBFont.display(window.MXBFont.atlas(it.font)) || (odd && window.MXBFont.vector(window.MXBFont.atlas(it.font))));
     var key = (it.font || "") + "|" + text + "|" + Math.round(hPx) + "|" + dpr + (vec ? "|v" : "") + "|" + align + "|" + padX + "|" + padY + (align === 2 && !vec ? "|" + el.clientWidth : "") + (bo && bo.valign ? "|va" + bo.valign + (it.rect ? Math.round((it.rect[3] - it.rect[2]) * sh) : 0) : "");
     if (l._key === key) return;   // unchanged: position and look stay as they are (nothing is reset before this point)
     l._key = key;

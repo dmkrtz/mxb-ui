@@ -707,7 +707,6 @@
  "The player view needs the full installer once (new loader) - download it from the MXB-UI page": "A vista de jogadores precisa uma vez do instalador completo (novo carregador) - transfere-o na página do MXB-UI",
  "The rider's Steam picture in front of the name - yours and those of MXB-UI riders with Online Services": "A imagem Steam do piloto antes do nome - a tua e as de pilotos MXB-UI com Online Services",
  "The riders with TrackTalk on your server. Saved by rider name; 100% = normal, 0% = muted.": "Os pilotos com TrackTalk no teu servidor. Guardado por nome de piloto; 100% = normal, 0% = silenciado.",
- "The scene of the ": "A cena do ",
  "the service answered ": "o serviço respondeu ",
  "The service keeps it only in memory: it ends 3 minutes after the last message. Public players: for 24 hours only the time 'last seen'. Details: servers.mxb-mods.com": "O serviço só o guarda em memória: termina 3 minutos após a última mensagem. Jogadores públicos: durante 24 horas apenas a hora de «visto pela última vez». Detalhes: servers.mxb-mods.com",
  "The start playlist below, else the last one played": "A playlist inicial abaixo, senão a última reproduzida",
@@ -958,5 +957,8 @@
  "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: cena, música, chat ... (F8)",
  "Now Playing": "A tocar",
  "Play music": "Reproduzir música",
- "Sound on": "Som ligado"
+ "Sound on": "Som ligado",
+ "The scene of the main menu: every change shows at once and is saved for this menu.": "A cena do menu principal: cada alteração vê-se logo e fica guardada para este menu.",
+ "The scene of the bike selection: every change shows at once and is saved for this menu.": "A cena da escolha da mota: cada alteração vê-se logo e fica guardada para este menu.",
+ "The scene of the viewer: every change shows at once and is saved for this menu.": "A cena do visualizador: cada alteração vê-se logo e fica guardada para este menu."
 }

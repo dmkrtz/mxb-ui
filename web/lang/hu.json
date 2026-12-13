@@ -707,7 +707,6 @@
  "The player view needs the full installer once (new loader) - download it from the MXB-UI page": "A versenyzőnézethez egyszer a teljes telepítő kell (új betöltő) - töltsd le az MXB-UI oldalról",
  "The rider's Steam picture in front of the name - yours and those of MXB-UI riders with Online Services": "A versenyző Steam-képe a név előtt - a tiéd és az Online Services-t használó MXB-UI versenyzőké",
  "The riders with TrackTalk on your server. Saved by rider name; 100% = normal, 0% = muted.": "A TrackTalkot használó versenyzők a szerveredről. Versenyzőnév szerint mentve; 100% = normál, 0% = némítva.",
- "The scene of the ": "A jelenet: ",
  "the service answered ": "a szolgáltatás válasza: ",
  "The service keeps it only in memory: it ends 3 minutes after the last message. Public players: for 24 hours only the time 'last seen'. Details: servers.mxb-mods.com": "A szolgáltatás csak memóriában tartja: az utolsó üzenet után 3 perccel megszűnik. Nyilvános játékosok: 24 óráig csak az „utoljára látva” idő. Részletek: servers.mxb-mods.com",
  "The start playlist below, else the last one played": "Az alábbi induló lista, különben az utoljára játszott",
@@ -958,5 +957,8 @@
  "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: jelenet, zene, csevegés ... (F8)",
  "Now Playing": "Most szól",
  "Play music": "Zene lejátszása",
- "Sound on": "Hang be"
+ "Sound on": "Hang be",
+ "The scene of the main menu: every change shows at once and is saved for this menu.": "A főmenü jelenete: minden változás azonnal látszik, és ehhez a menühöz mentődik.",
+ "The scene of the bike selection: every change shows at once and is saved for this menu.": "A motorválasztó jelenete: minden változás azonnal látszik, és ehhez a menühöz mentődik.",
+ "The scene of the viewer: every change shows at once and is saved for this menu.": "A nézegető jelenete: minden változás azonnal látszik, és ehhez a menühöz mentődik."
 }

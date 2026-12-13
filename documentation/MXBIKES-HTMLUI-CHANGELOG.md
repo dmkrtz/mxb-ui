@@ -69,6 +69,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.74 - 2026-12-13
+- Settings bar of the main menu rebuilt as real HTML (flex): it follows its content - a long title ends in "...", nothing overlaps - in the theme's modal surface and the game's table font; reachable with the controller (the volume like every slider: A, then left/right).
+- Degree sign and the other Latin-1 symbols (20 deg in the scene's camera rows) are drawn by the fallback font instead of the game font's empty box.
+- Plugin window: Undock / Close as wide as their translated text ("Abdocken" ran over its button); a full-width button with a long text gets a smaller font instead of being cut.
+- The scene page's note is translated (it was put together at run time).
+
 ### 1.0.73 - 2026-12-13
 - Chat switched off: also recognised while the pit shows another tab (the event info is read from the game's dialogs even when it is not on the screen) - only on a server's pages.
 

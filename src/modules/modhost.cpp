@@ -408,8 +408,11 @@ static std::string build() {
     const bool have = g >= 0 && camhack::get(set, o);
     const bool camOk = cam && have;
     j += "{\"id\":\"scene\",\"label\":\"Scene\",\"items\":[";
+    // (whole sentences per menu - the page translates a note as a whole, a sentence put together at run time stayed English)
     j += note(g < 0 ? "Open the main menu, the bike selection or the viewer to change its scene." :
-              std::string("The scene of the ") + gname + ": every change shows at once and is saved for this menu.") + ",";
+              g == 1 ? "The scene of the bike selection: every change shows at once and is saved for this menu." :
+              g == 2 ? "The scene of the viewer: every change shows at once and is saved for this menu." :
+                       "The scene of the main menu: every change shows at once and is saved for this menu.") + ",";
     j += heading("Camera") + ",";
     snprintf(t, sizeof t, "%.0f deg", fmodf(fmodf(o.ax, 360.f) + 360.f, 360.f)); j += stepper("cam_rot", "Rotate", t, camOk, "1 degree per click, 10 with right click / Shift+click (Ctrl+Shift+wheel)") + ",";
     snprintf(t, sizeof t, "%.1f deg", o.ay);  j += stepper("cam_height", "Height", t, camOk, "1 degree per click, 10 with right click / Shift+click (Ctrl+Shift+Page Up / Page Down)") + ",";
