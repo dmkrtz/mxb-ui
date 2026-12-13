@@ -5,7 +5,7 @@
  */
 
 /* Unit for themes: 1 --u = 1 pixel of the original template (1600 x 900). At 1920 x 1080, 1 --u = 1.2 px. */
-:root { --u: calc(min(100vw, 100vh * 16 / 9) / 1600); }
+:root { --u: calc(min(var(--mx-w, 100vw), 100vh * 16 / 9) / 1600); }   /* --mx-w: width of the page area when a fluid theme narrows it (ratio.js "Display ratio"); unset = the window */
 /* Icon "settings-gear" (own: not in the game's ui.pkz), 56 x 32 like the replay page's buttons: 1 = normal, 2 = mouse over, 3 = pressed.
  * Any theme can replace --sprite-settings-gear1/2/3 (colour, gradient, image) - the music "Now playing" uses it for its Settings button. */
 :root {
@@ -29,11 +29,11 @@ html, body {
 /* 16:9 stage, centered (like the native UI) */
 #stage {
   position: absolute;
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
-  left: round(down, calc((100vw - min(100vw, calc(100vh * 16 / 9))) / 2), 1px);   /* whole pixels so that the */
-  top: round(down, calc((100vh - min(100vh, calc(100vw * 9 / 16))) / 2), 1px);    /* element edges stay sharp */
-  font-size: calc(min(100vw, calc(100vh * 16 / 9)) / 100);   /* 1em = 1 % of the stage width */
+  width: min(var(--mx-w, 100vw), calc(100vh * 16 / 9));   /* --mx-w: a fluid theme's narrowed page area (ratio.js "Display ratio"); unset = the window */
+  height: min(100vh, calc(var(--mx-w, 100vw) * 9 / 16));
+  left: round(down, calc((100vw - min(var(--mx-w, 100vw), calc(100vh * 16 / 9))) / 2), 1px);   /* whole pixels so that the */
+  top: round(down, calc((100vh - min(100vh, calc(var(--mx-w, 100vw) * 9 / 16))) / 2), 1px);    /* element edges stay sharp */
+  font-size: calc(min(var(--mx-w, 100vw), calc(100vh * 16 / 9)) / 100);   /* 1em = 1 % of the stage width */
 }
 /* UI editor: the iframe is (1600 + 2 m) x (900 + 2 m); the stage is exactly 1600 x 900 in its middle, 1 --u = 1 px. The margin m
  * (editor.js MARGIN = 15) lets selection outlines and handles of elements at the picture's edge show instead of being cut off. */
@@ -173,6 +173,13 @@ img[mx-free] { object-fit: contain; }
 body.preview [mx-act] { cursor: pointer; }
 [mx-act][data-mx-state="missing"] { display: none; }
 .g-item.fill { left: 0; top: 0; width: 100%; height: 100%; }     /* content fills its placeholder */
+/* Own pages in CSS flow (widgets.js flowLayout; only with a template element marked mx-flow and the theme switch --own-flow: 1): the page is a tree of
+ * flex containers in that element, the items sit in cells (.own-cell) that fill like a placeholder */
+.own-flow-root { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; pointer-events: none; }
+.own-row, .own-col { display: flex; box-sizing: border-box; min-width: 0; pointer-events: none; }
+.own-row { flex-direction: row; align-items: flex-start; }
+.own-col { flex-direction: column; min-height: 0; }
+.own-abs, .own-cell { position: relative; box-sizing: border-box; min-width: 0; pointer-events: none; }
 /* Label: game font as a mask (class .bmp) or a normal font. Color = --text (set by the theme per state). */
 .lbl { position: absolute; white-space: pre; pointer-events: none; color: var(--text, var(--text1)); }
 /* text top / middle / bottom in its element (themes: --text-valign / --button-valign; widgets.js setValign): the box is trimmed to the
@@ -814,6 +821,8 @@ body.mx-browser #mx-voicelist, body.mx-browser #mx-mods { display: none !importa
 body.mx-showcase .mx-np-note:not(.np-ask) { opacity: 0; }
 /* Settings > Interface: the controller hint with the set's button icons (menus.js) */
 .g-item[data-item="mx_osk_note" i] .lbl .mx-hint-item { margin: 0 .9em; white-space: nowrap; }
+/* (the hint is HTML, not the game font's picture: the game font's vector version, like the other texts of the page - without a family the browser used a serif font) */
+.g-item[data-item="mx_osk_note" i] .lbl { font-family: "MXB-main", var(--ui-font, Arial, sans-serif); font-weight: 700; font-style: italic; }
 .g-item[data-item="mx_osk_note" i] .lbl img.pad-ic.pad-img { width: 1.3em; height: 1.3em; margin: -.2em .15em 0 0; }
 /* quick chat overview (page Chat): the direction marks are white D-pads with the lit direction in red - on the light list the white
    vanished: recoloured in place (no box - the rows are low): the white turns dark grey, the red stays red (invert, then turn the hue

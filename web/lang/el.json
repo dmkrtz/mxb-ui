@@ -959,5 +959,9 @@
  "Only in the menus": "Μόνο στα μενού",
  "Pauses on a server and on the track; back in the menus it fades in again": "Παύση σε διακομιστή και στην πίστα· πίσω στα μενού δυναμώνει ξανά",
  "Undock (a window you can move and resize)": "Αποπροσάρτηση (παράθυρο που μετακινείται και αλλάζει μέγεθος)",
- "Unmute": "Κατάργηση σίγασης"
+ "Unmute": "Κατάργηση σίγασης",
+ "Auto (follows the window)": "Αυτόματο (ακολουθεί το παράθυρο)",
+ "Game (follows the game's screen ratio)": "Παιχνίδι (ακολουθεί την αναλογία οθόνης του παιχνιδιού)",
+ "Display ratio": "Αναλογία οθόνης",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Αυτόματο: οι σελίδες χρησιμοποιούν όλο το παράθυρο. Παιχνίδι: η αναλογία οθόνης του παιχνιδιού (Γραφικά). Ή σταθερό σχήμα"
 }

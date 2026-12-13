@@ -959,5 +959,9 @@
  "Only in the menus": "Tik meniu",
  "Pauses on a server and on the track; back in the menus it fades in again": "Pristabdoma serveryje ir trasoje; grįžus į meniu vėl pagarsėja",
  "Undock (a window you can move and resize)": "Atkabinti (langas, kurį galima perkelti ir keisti dydį)",
- "Unmute": "Įjungti garsą"
+ "Unmute": "Įjungti garsą",
+ "Auto (follows the window)": "Auto (seka langą)",
+ "Game (follows the game's screen ratio)": "Žaidimas (seka žaidimo ekrano santykį)",
+ "Display ratio": "Vaizdo santykis",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: puslapiai naudoja visą langą. Žaidimas: žaidimo ekrano santykis (Grafika). Arba fiksuota forma"
 }

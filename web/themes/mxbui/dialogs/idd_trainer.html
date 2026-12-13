@@ -1,0 +1,25 @@
+<!-- Dialog "idd_trainer" (theme mxbui): trainer panel in the pit (no dimming), anchored bottom right like the original (x 210..1590, y 180..850). -->
+<div class="mxl-screen mxl-setups-screen">
+  <div class="mxl-body mxl-setups-body mxl-setups-dock">
+    <section class="mxl-panel mxl-setups-card mxl-setups-trainer">
+      <mx-bitmap item="ID_BITMAP" sprite="dialog1380x670t" class="mxl-bg"></mx-bitmap>
+      <div class="mxl-col mxl-setups-tcol">
+        <mx-checkbox item="ID_ENABLE" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--w:200; --hh:20"></mx-checkbox>    <!-- Enable -->
+        <div class="mxl-row mxl-setups-top">
+          <mx-text item="ID_TEXT" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>
+          <mx-button item="ID_SAVE" sprite1="button1" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--w:213; --hh:30"></mx-button>    <!-- Save -->
+        </div>
+        <mx-list item="ID_LIST" scrollbar="none" columns="300 200" row-height="20" font="main" font-size="18" text-pos="2 1" align="left" head-font-size="0" head-text-pos="0 0" back="#dcdcdc" color1="#3c3c3c" color2="#b42d2d" color3="#646464" head-back="#00000000" head-color1="#00000000" head-color2="#00000000" head-color3="#00000000" grow="1" class="mxl-i mxl-setups-w mxl-setups-list" style="--hh:200"></mx-list>
+        <div class="mxl-row" style="justify-content:space-between">
+          <mx-button item="ID_ADD" sprite1="button1" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--w:200; --hh:30"></mx-button>    <!-- Add -->
+          <mx-button item="ID_REMOVE" sprite1="button1" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--w:200; --hh:30"></mx-button>    <!-- Remove -->
+        </div>
+        <div class="mxl-row mxl-setups-lead">
+          <mx-text item="ID_TEXT1" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--w:200; --hh:20"></mx-text>    <!-- Lead: -->
+          <mx-text item="ID_LEADLABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--w:100; --hh:20"></mx-text>
+        </div>
+        <div class="mxl-setups-slider"><mx-slider item="ID_LEAD" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" class="mxl-i" style="--w:300; --hh:20"></mx-slider></div>
+      </div>
+    </section>
+  </div>
+</div>

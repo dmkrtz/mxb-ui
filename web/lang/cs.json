@@ -959,5 +959,9 @@
  "Only in the menus": "Jen v menu",
  "Pauses on a server and on the track; back in the menus it fades in again": "Na serveru a na trati se pozastaví; zpět v menu se znovu rozezní",
  "Undock (a window you can move and resize)": "Uvolnit (okno, které lze přesouvat a měnit)",
- "Unmute": "Zrušit ztlumení"
+ "Unmute": "Zrušit ztlumení",
+ "Auto (follows the window)": "Auto (podle okna)",
+ "Game (follows the game's screen ratio)": "Hra (podle poměru stran hry)",
+ "Display ratio": "Poměr stran zobrazení",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: stránky využijí celé okno. Hra: poměr stran hry (Grafika). Nebo pevný tvar"
 }

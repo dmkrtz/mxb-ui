@@ -959,5 +959,9 @@
  "Only in the menus": "Samo u izbornicima",
  "Pauses on a server and on the track; back in the menus it fades in again": "Pauzira na poslužitelju i na stazi; natrag u izbornicima ponovno se pojača",
  "Undock (a window you can move and resize)": "Odsidri (prozor koji možeš pomicati i mijenjati mu veličinu)",
- "Unmute": "Uključi zvuk"
+ "Unmute": "Uključi zvuk",
+ "Auto (follows the window)": "Auto (prati prozor)",
+ "Game (follows the game's screen ratio)": "Igra (prati omjer zaslona igre)",
+ "Display ratio": "Omjer prikaza",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: stranice koriste cijeli prozor. Igra: omjer zaslona igre (Grafika). Ili fiksni oblik"
 }

@@ -1,0 +1,29 @@
+<!-- Dialog "main_menu" (theme mxbui): left menu column, 340 wide, anchored left, full height. Buttons at the original heights as a flex column
+     (groups: Testing/Race | Replays/Best Laps | Profiles/Bike/Settings | Exit), logo on top, small corner buttons ID_HOME / ID_ERROR at the bottom. -->
+<div class="mxl-mm-bar">
+  <mx-darkbox item="ID_DARKBOX" color="#0000007f" class="mxl-bg"></mx-darkbox>
+  <mx-bitmap item="ID_BITMAP" sprite="logo_ui" class="mxl-i mxl-mm-logo"></mx-bitmap>
+  <div class="mxl-mm-menu">
+    <div class="mxl-mm-group">
+    <mx-button item="id_testing" sprite2="main2" sprite3="main3" font="main" font-size="40" text-pos="10 0" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-mm-btn"></mx-button>
+    <mx-button item="ID_MULTIPLAYER" sprite2="main2" sprite3="main3" font="main" font-size="40" text-pos="10 0" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-mm-btn"></mx-button>
+    </div>
+    <div class="mxl-mm-group">
+    <mx-button item="id_viewreplays" sprite2="main2" sprite3="main3" font="main" font-size="40" text-pos="10 0" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-mm-btn"></mx-button>
+    <mx-button item="ID_BESTLAPS" sprite2="main2" sprite3="main3" font="main" font-size="40" text-pos="10 0" align="right" color1="#ffffff" color2="#ffffff" color3="#ffffff" class="mxl-i mxl-mm-btn"></mx-button>
+    </div>
+    <div class="mxl-mm-group">
+    <mx-button item="id_profiles" sprite2="main2" sprite3="main3" font="main" font-size="40" text-pos="10 0" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" guide="GG_Profiles" class="mxl-i mxl-mm-btn"></mx-button>
+    <mx-button item="ID_BIKE" sprite2="main2" sprite3="main3" font="main" font-size="40" text-pos="10 0" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-mm-btn"></mx-button>
+    <mx-button item="id_settings" sprite2="main2" sprite3="main3" font="main" font-size="40" text-pos="10 0" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" guide="GG_Settings" class="mxl-i mxl-mm-btn"></mx-button>
+    </div>
+    <div class="mxl-mm-group">
+    <mx-button item="id_exit" sprite2="mainexit2" sprite3="mainexit3" font="main" font-size="40" text-pos="10 0" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-mm-btn"></mx-button>
+    </div>
+  </div>
+  <div class="mxl-mm-corner">
+    <mx-button item="ID_ERROR" font="main" font-size="20" text-pos="0 5" align="center" color1="#bebebe" color2="#e6e6e6" color3="#f03c28" class="mxl-i mxl-mm-small"></mx-button>  <!-- ! -->
+    <span class="mxl-spacer"></span>
+    <mx-button item="ID_HOME" sprite1="b_home1" sprite2="b_home2" sprite3="b_home3" font-size="0" text-pos="0 0" align="left" color1="#ffffff" color2="#ffff00" color3="#00000000" class="mxl-i mxl-mm-small" style="margin-right:calc(0 * var(--u))"></mx-button>
+  </div>
+</div>

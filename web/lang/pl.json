@@ -959,5 +959,9 @@
  "Only in the menus": "Tylko w menu",
  "Pauses on a server and on the track; back in the menus it fades in again": "Pauza na serwerze i na torze; po powrocie do menu znów się wzmacnia",
  "Undock (a window you can move and resize)": "Oddokuj (okno, które można przesuwać i skalować)",
- "Unmute": "Wyłącz wyciszenie"
+ "Unmute": "Wyłącz wyciszenie",
+ "Auto (follows the window)": "Auto (wg okna)",
+ "Game (follows the game's screen ratio)": "Gra (wg proporcji ekranu gry)",
+ "Display ratio": "Proporcje obrazu",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: strony wykorzystują całe okno. Gra: proporcje ekranu gry (Grafika). Lub stały kształt"
 }

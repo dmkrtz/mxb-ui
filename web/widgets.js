@@ -1605,6 +1605,151 @@
     return o;
   }
 
+  // ------------------------------------------------------------------ Own pages in CSS flow (opt-in: theme switch  :root { --own-flow: 1; })
+  // MXB-UI's own pages (Menus, Plugins, the plugin window) are described by JS as items with rects (template pixels). With the switch
+  // on AND a template element marked  mx-flow  (the area of the page), the renderer does not place those items absolutely: it reads
+  // their rects once as a LAYOUT DESCRIPTION - cuts them into rows / columns (XY cut: a gap with no item across = a cut; items that
+  // overlap stay a small absolute cluster) - and builds a tree of Flexbox containers inside the mx-flow element. At the rect size of
+  // the area the result lands on the same pixels (gaps = margins); with more room, what the original anchors at the right / bottom edge
+  // keeps its edge, lists / headings / dropdown fields / edit fields / sliders take the extra width (and lists / scrollbars the height).
+  // Any other theme (no mx-flow in the template): nothing of this runs.
+  var flowCache = null;
+  function ownFlow() { if (flowCache === null) flowCache = getComputedStyle(document.documentElement).getPropertyValue("--own-flow").trim() === "1"; return flowCache; }
+  var FL = { EPS: 0.6, REACH: 12, BIG: 60, serial: 0 };
+  function fu(n) { return "calc(" + (+n.toFixed(3)) + " * var(--u))"; }   // template pixels -> CSS length
+  // XY cut: split a list of boxes where no box crosses (axis a0..a1); returns the groups in order
+  function flowCut(list, a0, a1) {
+    var s = list.slice().sort(function (p, q) { return p[a0] - q[a0] || p[a1] - q[a1]; }), groups = [], cur = null, end = -1e9;
+    s.forEach(function (b) { if (!cur || b[a0] >= end - FL.EPS) { cur = []; groups.push(cur); end = b[a1]; } else end = Math.max(end, b[a1]); cur.push(b); });
+    return groups;
+  }
+  function flowBox(n) {   // bounding box of a node's kids
+    n.x0 = Math.min.apply(null, n.kids.map(function (k) { return k.x0; })); n.x1 = Math.max.apply(null, n.kids.map(function (k) { return k.x1; }));
+    n.y0 = Math.min.apply(null, n.kids.map(function (k) { return k.y0; })); n.y1 = Math.max.apply(null, n.kids.map(function (k) { return k.y1; }));
+    n.w = n.x1 - n.x0; n.h = n.y1 - n.y0; return n;
+  }
+  function flowNode(list) {
+    if (list.length === 1) return list[0];
+    var g = flowCut(list, "y0", "y1"), kind = "col";
+    if (g.length < 2) { g = flowCut(list, "x0", "x1"); kind = "row"; }
+    if (g.length < 2) return flowBox({ kind: "abs", kids: list.slice().sort(function (p, q) { return p.idx - q.idx; }) });   // overlapping items: a cluster at the original offsets
+    return flowBox({ kind: kind, kids: g.map(flowNode) });
+  }
+  // which parts take extra room (cached per node)
+  function flowLeafX(b) { var t = b.it.type; return t === T.LIST || t === T.PULL || t === T.EDIT || t === T.SLIDER || (t === T.TEXT && !!(b.it.back >>> 24)); }
+  function flowStretch(c, p) { var rg = p.x1 - c.x1, lo = c.x0 - p.x0; return rg <= FL.REACH && (lo <= FL.REACH || flowXEl(c)); }   // child of a column: fills the width?
+  function flowXEl(n) {
+    if (n.xel !== undefined) return n.xel;
+    n.xel = false;   // (guard)
+    var r = false;
+    if (n.kind === "leaf") r = flowLeafX(n);
+    else if (n.kind === "row") r = flowRow(n).any;
+    else if (n.kind === "col") r = n.kids.some(function (c) { return flowXEl(c) && flowStretch(c, n); });
+    return (n.xel = r);
+  }
+  function flowYEl(n) {
+    if (n.yel !== undefined) return n.yel;
+    var r = false;
+    if (n.kind === "leaf") r = n.it.type === T.LIST || n.it.type === T.SCROLL;
+    else if (n.kind !== "abs") r = n.kids.some(flowYEl);
+    return (n.yel = r);
+  }
+  // a row: which kids flex (E), or which gap (spacer) - buttons side by side share the width; a big gap (Credits ... Report) is the spring
+  function flowRow(n) {
+    if (n._rf) return n._rf;
+    var kids = n.kids, E = [], gaps = kids.map(function (k, i) { return i ? k.x0 - kids[i - 1].x1 : 0; });
+    var btn = kids.length > 1 && kids.every(function (k, i) { return k.kind === "leaf" && k.it.type === T.BUTTON && (!i || gaps[i] <= 30); });
+    n._rf = { E: E, spacer: -1, any: false };   // (guard for recursion)
+    kids.forEach(function (k) { if (btn || flowXEl(k)) E.push(k); });
+    if (!E.length) { var best = -1; gaps.forEach(function (g, i) { if (i && g >= FL.BIG && (best < 0 || g > gaps[best])) best = i; }); n._rf.spacer = best; }
+    n._rf.any = E.length > 0 || n._rf.spacer >= 0;
+    return n._rf;
+  }
+  // a leaf: the item's element in its own cell (the cell is kept, so the element can move with it)
+  function flowCell(b) {
+    var el = b.el, c = el._cell;
+    if (!c) { c = el._cell = document.createElement("div"); c.className = "own-cell"; }
+    if (el.parentNode !== c) { el.classList.add("fill"); el.style.left = el.style.top = el.style.width = el.style.height = ""; el.style.display = ""; c.appendChild(el); }
+    c.style.cssText = ""; return c;
+  }
+  // inside a cluster / the page: pin an element to the edges it is near (a wide one to both = it stretches, a small one keeps its size)
+  function flowPin(cd, b, n) {
+    var W = n.x1 - n.x0, H = n.y1 - n.y0, s = cd.style; s.position = "absolute";
+    var ox0 = b.x0 - n.x0, ox1 = n.x1 - b.x1, oy0 = b.y0 - n.y0, oy1 = n.y1 - b.y1;
+    if (b.w >= 0.6 * W) { s.left = fu(ox0); s.right = fu(ox1); } else if (ox0 > ox1) { s.right = fu(ox1); s.width = fu(b.w); } else { s.left = fu(ox0); s.width = fu(b.w); }
+    if (b.h >= 0.6 * H) { s.top = fu(oy0); s.bottom = fu(oy1); } else if (oy0 > oy1) { s.bottom = fu(oy1); s.height = fu(b.h); } else { s.top = fu(oy0); s.height = fu(b.h); }
+  }
+  function flowEmit(n) {
+    if (n.kind === "leaf") return flowCell(n);
+    var d = document.createElement("div");
+    if (n.kind === "abs") {
+      d.className = "own-abs";
+      n.kids.forEach(function (k) { var c = flowCell(k); flowPin(c, k, n); c.style.zIndex = k.idx; d.appendChild(c); });
+      return d;
+    }
+    var row = n.kind === "row", rf = row ? flowRow(n) : null, prev = row ? n.x0 : n.y0, last = n.kids.length - 1;
+    d.className = row ? "own-row" : "own-col";
+    // a column whose last part hangs at the bottom (Credits / footer): the gap before it is a spring that takes extra height
+    var spring = !row && n.kids.length > 1 && (n.kids[last].y0 - n.kids[last - 1].y1) >= FL.BIG / 1.5;
+    n.kids.forEach(function (c, i) {
+      var cd = flowEmit(c), s = cd.style;
+      if (row) {
+        var gap = c.x0 - prev; prev = c.x1;
+        if (rf.spacer === i) { var sp = document.createElement("div"); sp.style.cssText = "flex:1 1 0;min-width:" + fu(gap); d.appendChild(sp); } else if (gap > 0) s.marginLeft = fu(gap);
+        var el = rf.E.indexOf(c) >= 0;
+        if (el) { s.flex = (+c.w.toFixed(3)) + " 1 " + fu(c.w); s.minWidth = "0"; } else { s.flex = "0 0 auto"; s.width = fu(c.w); }
+        var to = c.y0 - n.y0, bo = n.y1 - c.y1;
+        if (to <= 2 && bo <= 2 && (c.kind !== "leaf" || flowYEl(c)) && c.kind !== "abs") s.alignSelf = "stretch";
+        else { s.alignSelf = "flex-start"; if (to > 0) s.marginTop = fu(to); if (c.kind === "leaf" || c.kind === "abs") s.height = fu(c.h); else s.minHeight = fu(c.h); }
+      } else {
+        var vg = c.y0 - prev; prev = c.y1;
+        if (spring && i === last) { var sp2 = document.createElement("div"); sp2.style.cssText = "flex:1 1 0;min-height:" + fu(vg); d.appendChild(sp2); } else if (vg > 0) s.marginTop = fu(vg);
+        var lo = c.x0 - n.x0, rg = n.x1 - c.x1;
+        if (flowStretch(c, n)) { s.alignSelf = "stretch"; if (lo > 0) s.marginLeft = fu(lo); if (rg > 0) s.marginRight = fu(rg); }
+        else if (rg <= FL.REACH && lo > FL.REACH) { s.alignSelf = "flex-end"; s.marginRight = fu(rg); s.width = fu(c.w); }
+        else { s.alignSelf = "flex-start"; if (lo > 0) s.marginLeft = fu(lo); s.width = fu(c.w); }
+        if (flowYEl(c) && !spring) { s.flex = (+c.h.toFixed(3)) + " 1 " + fu(c.h); s.minHeight = "0"; } else { s.flex = "0 0 auto"; if (c.kind === "leaf" || c.kind === "abs") s.height = fu(c.h); else s.minHeight = fu(c.h); }
+      }
+      d.appendChild(cd);
+    });
+    return d;
+  }
+  // lay the flow items of a dialog out in the mx-flow element (host); org = the item rect of that element (normalized)
+  function flowLayout(D, fl, org) {
+    var ox = org[0] * 1600, oy = org[2] * 900, W = (org[1] - org[0]) * 1600, H = (org[3] - org[2]) * 900, vis = [], marks = [], sig = [W.toFixed(1), H.toFixed(1)];
+    var rd = function (v) { return Math.round(v * 20) / 20; };
+    fl.forEach(function (f) {
+      var r = f.it.rect, it = f.it;
+      if (!f.el._fid) f.el._fid = ++FL.serial;
+      if (it.hidden || !r) { sig.push("h" + f.el._fid); return; }
+      var b = { kind: "leaf", it: it, el: f.el, idx: f.idx, x0: rd(r[0] * 1600 - ox), x1: rd(r[1] * 1600 - ox), y0: rd(r[2] * 900 - oy), y1: rd(r[3] * 900 - oy) };
+      b.w = b.x1 - b.x0; b.h = b.y1 - b.y0;
+      // invisible area markers (mx_items_area, mxf_area, the resize corner ...): no content, pinned to the edges - never part of the flow
+      var marker = it.type === T.BITMAP && !it.sprite && !it.url && !it.draw;
+      (marker ? marks : vis).push(b);
+      sig.push(f.el._fid + ":" + [b.x0, b.y0, b.x1, b.y1].join(","));
+    });
+    var key = sig.join("|"), host = D.flowHost, root = D.flowRoot;
+    if (!root) { root = D.flowRoot = document.createElement("div"); root.className = "own-flow-root"; }
+    if (root.parentNode !== host || root !== host.lastChild) host.appendChild(root);
+    if (D.flowSig === key) return;
+    D.flowSig = key;
+    root.textContent = ""; root.style.cssText = "";
+    var box = { x0: 0, y0: 0, x1: W, y1: H };
+    vis.forEach(function (b) { if (b.w < 0.5 && b.h < 0.5) b.dead = true; });
+    vis = vis.filter(function (b) { return !b.dead; });
+    if (vis.length) {
+      var top = flowNode(vis);
+      var kids = top.kind === "col" ? top : flowBox({ kind: "col", kids: [top] });
+      var body = flowEmit(kids);
+      // (the first / last margins and the page's inner edges: padding of the root, so the kids start where the original starts)
+      root.style.paddingLeft = fu(kids.x0); root.style.paddingTop = fu(kids.y0); root.style.paddingRight = fu(Math.max(0, W - kids.x1)); root.style.paddingBottom = fu(Math.max(0, H - kids.y1));
+      while (body.firstChild) root.appendChild(body.firstChild);
+    }
+    marks.forEach(function (b) { var c = flowCell(b); flowPin(c, b, box); root.appendChild(c); });
+    fl.forEach(function (f) { if (f.it.hidden || !f.it.rect) { f.el._cell && f.el._cell.remove(); if (f.el.parentNode !== root) { root.appendChild(f.el); } } });
+  }
+
   var dialogs = {}, loading = 0;
   // a dialog that just appeared shows its final look in its first frame: no hover fades (transition) while it is built - the theme's
   // button fade ran from "no background" and the buttons showed empty for a frame (visible transitions)
@@ -1643,7 +1788,15 @@
         (D.hosts[n] = D.hosts[n] || []).push(h);
         h._fixed = h.style.getPropertyValue("--x") !== "";   // position from the template, otherwise from the game
       });
+      D.flowHost = D.root.querySelector("[item][mx-flow]");   // own pages in CSS flow: the element the page is laid out in (own-flow switch, see flowLayout)
     }
+    // own page + theme switch --own-flow + a template element marked mx-flow: the items without a placeholder are laid out by CSS flow
+    var flowItem = null, flowList = [];
+    if (dlg.own && D.flowHost && ownFlow()) {
+      var fn = D.flowHost.getAttribute("item").toLowerCase();
+      dlg.items.forEach(function (it) { if (!flowItem && it.rect && it.name.toLowerCase() === fn) flowItem = it; });
+    }
+    if (!flowItem && D.flowRoot) { D.flowRoot.remove(); D.flowRoot = null; D.flowSig = ""; }   // (the switch went off: back to the rects - the items are placed again below)
     D.root.style.zIndex = z;
     D.root.classList.toggle("blocked", !!dlg.blocked);
     D.root.classList.toggle("mx-popup", !!dlg.popup);   // own popups (popup.js): one hook for themes
@@ -1674,14 +1827,21 @@
             el.appendChild(box); el.classList.add("custom-content");
           }
           host.appendChild(el);
-        } else D.root.appendChild(el);
+        } else if (!flowItem) D.root.appendChild(el);
       }
+      if (flowItem && !host && el.parentNode === D.root) el.remove();   // (was placed by rect before the switch)
       if (host) {
         // inside the placeholder: fills it completely; position/size are determined by the template
         bound.push(host);
         host.classList.add("bound");
         host.hidden = !!it.hidden; el.hidden = false;
         if (host._fixed) checkPos(host, it, dlg, ctx); else rectVars(host, it.rect);
+      } else if (flowItem && it.rect) {
+        el.hidden = !!it.hidden; el.style.zIndex = idx;   // (position: flowLayout, after the loop)
+        flowList.push({ it: it, el: el, idx: idx });
+        el._clipTop = (it.clipTop || 0) + (it.clipBottom || 0);
+        if (it.clipTop || it.clipBottom) { var fch = (it.rect[3] - it.rect[2]) * 900; el.style.clipPath = "inset(" + ((it.clipTop || 0) / fch * 100).toFixed(3) + "% 0 " + ((it.clipBottom || 0) / fch * 100).toFixed(3) + "% 0)"; }
+        else if (el.style.clipPath) el.style.clipPath = "";
       } else {
         el.hidden = !!it.hidden;
         place(el, it.rect);
@@ -1704,6 +1864,7 @@
       }
     });
     Object.keys(D.items).forEach(function (k) { if (!seen[k]) { D.items[k].remove(); delete D.items[k]; } });
+    if (flowItem) flowLayout(D, flowList, flowItem.rect);
     if (D.hosts) Object.keys(D.hosts).forEach(function (n) { D.hosts[n].forEach(function (h) { if (bound.indexOf(h) < 0) h.classList.remove("bound"); }); });
     return true;
   }
@@ -2186,7 +2347,7 @@
     render: function (list, container, ctx) {
       lastRender = [list, container, ctx];
       stageSize = null;   // (read again once per render - the editor changes the stage frame by classes)
-      schemeCache = null; schemeStamp++;   // theme may have changed (editor)
+      schemeCache = null; schemeStamp++; flowCache = null;   // theme may have changed (editor)
       bound.list = list; bound.ctx = ctx;
       Object.keys(dialogs).forEach(function (h) { dialogs[h].seen = false; });
       loading = 0; spriteWait = false; freshRoots = [];

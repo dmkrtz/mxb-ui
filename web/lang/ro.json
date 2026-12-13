@@ -959,5 +959,9 @@
  "Only in the menus": "Doar în meniuri",
  "Pauses on a server and on the track; back in the menus it fades in again": "Se oprește pe un server și pe pistă; înapoi în meniuri revine treptat",
  "Undock (a window you can move and resize)": "Detașează (o fereastră pe care o poți muta și redimensiona)",
- "Unmute": "Activează sunetul"
+ "Unmute": "Activează sunetul",
+ "Auto (follows the window)": "Auto (urmează fereastra)",
+ "Game (follows the game's screen ratio)": "Joc (urmează raportul ecranului din joc)",
+ "Display ratio": "Raport de afișare",
+ "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape": "Auto: paginile folosesc toată fereastra. Joc: raportul ecranului din joc (Grafică). Sau o formă fixă"
 }

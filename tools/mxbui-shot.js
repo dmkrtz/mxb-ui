@@ -1,0 +1,108 @@
+// Layout preview for theme work (no game needed): renders a recorded game page with a theme in headless Edge, at several window
+// sizes, and checks the layout (elements outside the window, overlaps, clipped texts).
+//
+//   node tools/mxbui-shot.js --theme mxbui --state multi-world [--size 1920x1080,3440x1440,1280x1024] [--out DIR] [--wait 4500] [--no-audit]
+//   node tools/mxbui-shot.js --list [text]          list the recorded pages (optionally only those containing text)
+//
+// --state: the file name or a part of it (first match; the same page can be rendered with several states by listing them: a,b).
+// The page is served LIVE from web/ (no build step: edit themes/<name>/dialogs/*.html, run again). The recorded game states come from
+// the editor build (tools\Build-Editor.ps1 -Out <repo>\_dev\editor, once; _dev is not in git).
+// Output: DIR/<theme>__<state>__<w>x<h>.png and a report of the audit on stdout.
+const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
+const root = path.dirname(__dirname), web = path.join(root, "web");
+const argv = process.argv.slice(2), opt = {};
+for (let i = 0; i < argv.length; i++) { if (argv[i].startsWith("--")) { const k = argv[i].slice(2); const v = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : true; opt[k] = v; } }
+const statesDir = opt.states || path.join(root, "_dev", "editor", "states");
+if (!fs.existsSync(statesDir)) { console.error("no recorded states in " + statesDir + " - build them once: powershell tools\\Build-Editor.ps1 -Out " + path.join(root, "_dev", "editor")); process.exit(2); }
+const all = fs.readdirSync(statesDir).filter((f) => f.endsWith(".json") && f !== "nav.json" && f !== "index.json");
+if (opt.list) { all.filter((f) => opt.list === true || f.includes(String(opt.list))).forEach((f) => console.log(f)); process.exit(0); }
+const theme = opt.theme || "mxbui", sizes = String(opt.size || "1920x1080,3440x1440").split(","), outDir = opt.out || path.join(root, "_dev", "shots");
+const states = String(opt.state || "").split(",").map((s) => all.find((f) => f === s || f.includes(s))).filter(Boolean);
+if (!states.length) { console.error("state not found: " + opt.state + " (node tools/mxbui-shot.js --list)"); process.exit(2); }
+fs.mkdirSync(outDir, { recursive: true });
+const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".wav": "audio/wav", ".woff2": "font/woff2", ".ttf": "font/ttf", ".otf": "font/otf", ".tga": "application/octet-stream", ".fnt": "application/octet-stream" };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split("?")[0]);
+  let f = p.startsWith("/states/") ? path.join(statesDir, p.slice(8)) : path.join(web, p === "/" ? "index.html" : p);
+  if (!path.resolve(f).startsWith(path.resolve(web)) && !path.resolve(f).startsWith(path.resolve(statesDir))) { res.writeHead(403); return res.end(); }
+  if (/theme\.flat\.css$|themes\/manifest\.json$/.test(p)) { res.writeHead(404); return res.end(); }   // (live: the chain's own files, no generated flat copies)
+  fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": mime[path.extname(f).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" }); res.end(d); });
+});
+const PREVIEW_BG = "body.preview.home-bg{background:#2a2c31 url(preview/menu-bg.jpg) center/cover no-repeat!important}body.preview.home-bg.bikes-bg{background-image:url(preview/bikes-bg.jpg)!important}body.preview.pit-bg{background:#2a2c31 url(preview/pit-bg.jpg) center/cover no-repeat!important}body.preview.gate-bg{background:#2a2c31 url(preview/gate-bg.jpg) center/cover no-repeat!important}body.preview #stage{background:none!important}";   // (preview only: the recorded game picture behind the page over the whole window, not only the 16:9 stage)
+const AUDIT = `(function () {
+  var W = innerWidth, H = innerHeight, out = { outside: [], overlap: [], clipped: [], auto: [], items: 0 };
+  var items = Array.prototype.filter.call(document.querySelectorAll("#generic .g-dlg .g-item"), function (e) { return e.offsetParent !== null || getComputedStyle(e).position === "fixed"; });
+  var name = function (e) { var d = e.closest(".g-dlg"); return (d ? d.dataset.name : "?") + "/" + (e.dataset.item || e.className); };
+  var inter = [];
+  items.forEach(function (e) {
+    var r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
+    if (e.parentElement && e.parentElement.classList.contains('tpl') && !e.hidden) out.auto.push(name(e) + " (no placeholder in the template: drawn at the game's old 16:9 position)");
+    var kind = (e.className.match(/w-(\\w+)/) || [])[1] || ""; out.items++;
+    if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) out.outside.push(name(e) + " [" + Math.round(r.left) + "," + Math.round(r.top) + "," + Math.round(r.right) + "," + Math.round(r.bottom) + "]");
+    if (!/^(bitmap|dark|list)$/.test(kind) && !e.classList.contains("panel")) inter.push({ e: e, r: r, n: name(e), kind: kind });
+    var l = e.querySelector(".lbl"); if (l && kind !== "list" && (l.scrollWidth > e.clientWidth + 2) && getComputedStyle(l).overflow === "hidden") out.clipped.push(name(e));
+  });
+  for (var i = 0; i < inter.length; i++) for (var j = i + 1; j < inter.length; j++) {
+    var a = inter[i].r, b = inter[j].r, w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w > 3 && h > 3 && !inter[i].e.contains(inter[j].e) && !inter[j].e.contains(inter[i].e)) out.overlap.push(inter[i].n + " x " + inter[j].n + " (" + Math.round(w) + "x" + Math.round(h) + " px)");
+  }
+  return JSON.stringify(out);
+})()`;
+(async () => {
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const base = "http://127.0.0.1:" + server.address().port;
+  const prof = fs.mkdtempSync(path.join(os.tmpdir(), "mxbui-shot-"));
+  const edge = ["C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe"].find((p) => fs.existsSync(p));
+  if (!edge) throw new Error("Microsoft Edge not found");
+  const proc = cp.spawn(edge, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + prof, "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "about:blank"], { stdio: "ignore" });
+  const done = () => { try { cp.execSync("taskkill /T /F /PID " + proc.pid, { stdio: "ignore" }); } catch (e) {} try { server.close(); } catch (e) {} try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) {} };
+  try {
+    let port = 0; for (let i = 0; i < 80 && !port; i++) { await new Promise((r) => setTimeout(r, 150)); try { port = +fs.readFileSync(path.join(prof, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch (e) {} }
+    if (!port) throw new Error("Edge did not start");
+    const pg = (await (await fetch("http://127.0.0.1:" + port + "/json")).json()).find((t) => t.type === "page");
+    const ws = new WebSocket(pg.webSocketDebuggerUrl); let id = 0; const pend = {};
+    await new Promise((r) => (ws.onopen = r));
+    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend[m.id]) { pend[m.id](m); delete pend[m.id]; } };
+    const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    await send("Network.enable"); await send("Network.setCacheDisabled", { cacheDisabled: true });
+    for (const st of states) for (const sz of sizes) {
+      const [w, h] = sz.split("x").map(Number);
+      await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+      await send("Page.navigate", { url: base + "/index.html?clean&theme=" + theme + "&state=" + encodeURIComponent("/states/" + st) + "&t=" + Date.now() });
+      if (opt.ls) {   // --ls key=value[,key=value]: set localStorage entries (settings) and load the page again
+        await sleep(800);
+        for (const kv of String(opt.ls).split(",")) { const i = kv.indexOf("="); await send("Runtime.evaluate", { expression: "localStorage.setItem(" + JSON.stringify(kv.slice(0, i)) + "," + JSON.stringify(kv.slice(i + 1)) + ")" }); }
+        await send("Page.navigate", { url: base + "/index.html?clean&theme=" + theme + "&state=" + encodeURIComponent("/states/" + st) + "&t=" + Date.now() });
+      }
+      await sleep(+opt.wait || 4500);
+      await send("Runtime.evaluate", { expression: "(function(){var s=document.createElement('style');s.textContent=" + JSON.stringify(PREVIEW_BG) + ";document.head.appendChild(s)})()" });
+      const file = path.join(outDir, theme + "__" + st.replace(/\.json$/, "") + "__" + sz + ".png");
+      const shot = await send("Page.captureScreenshot", { format: "png" });
+      fs.writeFileSync(file, Buffer.from(shot.result.data, "base64"));
+      console.log("shot " + file);
+      if (!opt["no-audit"]) {
+        const a = await send("Runtime.evaluate", { expression: AUDIT, returnByValue: true });
+        const r = JSON.parse(a.result.result.value);
+        console.log("  audit " + sz + ": " + r.items + " items; outside the window: " + r.outside.length + "; overlaps: " + r.overlap.length + "; clipped labels: " + r.clipped.length + "; WITHOUT PLACEHOLDER: " + r.auto.length);
+        r.auto.slice(0, 20).forEach((s) => console.log("    no placeholder: " + s));
+        r.outside.slice(0, 12).forEach((s) => console.log("    outside: " + s)); r.overlap.slice(0, 12).forEach((s) => console.log("    overlap: " + s)); r.clipped.slice(0, 12).forEach((s) => console.log("    clipped: " + s));
+      }
+      if (opt.compare) {   // --compare <theme>: the same page in that theme (default idea: original-mxbui), then a difference image + the share of differing pixels
+        await send("Page.navigate", { url: base + "/index.html?clean&theme=" + opt.compare + "&state=" + encodeURIComponent("/states/" + st) + "&t=" + Date.now() });
+        await sleep(+opt.wait || 4500);
+        await send("Runtime.evaluate", { expression: "(function(){var s=document.createElement('style');s.textContent=" + JSON.stringify(PREVIEW_BG) + ";document.head.appendChild(s)})()" });
+        const ref = await send("Page.captureScreenshot", { format: "png" });
+        fs.writeFileSync(file.replace(/\.png$/, "__ref-" + opt.compare + ".png"), Buffer.from(ref.result.data, "base64"));
+        await send("Page.navigate", { url: "about:blank" }); await sleep(300);
+        const dexpr = "(async function(){var L=function(b){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.src='data:image/png;base64,'+b})};var a=await L(" + JSON.stringify(shot.result.data) + "),b=await L(" + JSON.stringify(ref.result.data) + ");var w=a.width,h=a.height;var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(a,0,0);var A=x.getImageData(0,0,w,h);x.clearRect(0,0,w,h);x.drawImage(b,0,0);var B=x.getImageData(0,0,w,h);var o=x.createImageData(w,h),n=0,rows={};for(var i=0;i<A.data.length;i+=4){var d=Math.abs(A.data[i]-B.data[i])+Math.abs(A.data[i+1]-B.data[i+1])+Math.abs(A.data[i+2]-B.data[i+2]);if(d>60){n++;o.data[i]=255;o.data[i+1]=0;o.data[i+2]=0;o.data[i+3]=255;var y=((i/4)/w)|0;rows[y>>5]=(rows[y>>5]||0)+1}else{var g=(B.data[i]+B.data[i+1]+B.data[i+2])/3*0.35+40;o.data[i]=o.data[i+1]=o.data[i+2]=g;o.data[i+3]=255}}x.putImageData(o,0,0);return JSON.stringify({pct:100*n/(w*h),png:c.toDataURL('image/png').split(',')[1],rows:rows})})()";
+        const dr = await send("Runtime.evaluate", { expression: dexpr, awaitPromise: true, returnByValue: true });
+        const d = JSON.parse(dr.result.result.value);
+        const dfile = file.replace(/\.png$/, "__diff-vs-" + opt.compare + ".png"); fs.writeFileSync(dfile, Buffer.from(d.png, "base64"));
+        const worst = Object.entries(d.rows).sort((u, v) => v[1] - u[1]).slice(0, 4).map(([k, v]) => "y~" + (k * 32) + "-" + (k * 32 + 31) + ":" + v).join(" ");
+        console.log("  compare " + sz + " vs " + opt.compare + ": " + d.pct.toFixed(2) + " % of the pixels differ (red in " + dfile + ")   most in rows " + worst);
+      }
+    }
+    ws.close();
+  } finally { done(); }
+})().catch((e) => { console.error(String(e && e.stack || e)); process.exit(1); });

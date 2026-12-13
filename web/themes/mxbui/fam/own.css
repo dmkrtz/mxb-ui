@@ -1,0 +1,5 @@
+/* Theme mxbui - family "own": CSS for the dialogs of this family only (written by its worker). */
+
+/* The plugin window (idd_mxbui_window): its frame sits in the real screen (template pixels of --u from the window's top left), not in the centred 16:9 stage -
+   the engine (own-flow) builds its rectangle from the screen size, so the docked window hugs the right edge at 21:9 and 5:4 */
+.tpl [item].mxl-own-win { position: fixed; }

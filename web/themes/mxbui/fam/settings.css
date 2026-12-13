@@ -1,0 +1,8 @@
+/* Theme mxbui - family "settings": frame (tab list), content panels (2 columns of rows) and the two modals. */
+.mxl-body.mxl-settings-body { grid-template-columns: calc(200 * var(--u)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; }
+.mxl-settings-tabs { display: flex; flex-direction: column; align-items: flex-start; align-self: start; gap: 0; }
+.mxl-panel.mxl-settings-panel { display: block; }
+.mxl-settings-cols { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(20 * var(--u)); height: 100%; }
+.mxl-settings-col { display: flex; flex-direction: column; min-width: 0; }
+.mxl-settings-row { display: flex; align-items: flex-start; min-width: 0; }
+.mxl-screen > .mxl-settings-modal { position: relative; grid-row: 1 / -1; grid-column: 1; place-self: center; box-sizing: border-box; padding: calc(10 * var(--u)); display: flex; flex-direction: column; }

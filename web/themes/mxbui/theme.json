@@ -1,0 +1,7 @@
+{
+    "extends": "original-mxbui",
+    "description": "MXB-UI modern layout (test): adaptive Flex/Grid pages in the style of the original",
+    "author": "MXB-UI",
+    "version": "0.1",
+    "game": "beta21"
+}

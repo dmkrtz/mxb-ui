@@ -45,6 +45,15 @@
     L.pad = Math.max(0, Math.min(40, L.pad)); L.width = Math.max(320, Math.min(900, L.width));
     return L;
   }
+  // own-flow themes (theme switch --own-flow: 1, widgets.js flowLayout): the window lives in the real screen's template pixels (1 px = --u), so the docked
+  // window hugs the right edge and fills the height at any window shape. {w, h} in template px, or null (every other theme: the 1600 x 900 stage as before)
+  function viewTpl() {
+    try {
+      if (!root.document || root.getComputedStyle(root.document.documentElement).getPropertyValue("--own-flow").trim() !== "1") return null;
+      var iw = root.innerWidth, ih = root.innerHeight, u = Math.min(iw, ih * 16 / 9) / 1600;
+      return u > 0 ? { w: iw / u, h: ih / u, u: u } : null;
+    } catch (e) { return null; }
+  }
   var R = function (x, y, w, h) { return [x / 1600, (x + w) / 1600, y / 900, (y + h) / 900]; };
   var FONT = { fs: 0.02222, font: "main.fnt", align: 0 };
   var BLACK = 0xFF000000, GRAY = 0xFF505050, LIGHT = 0xFFF0F0F0;
@@ -341,7 +350,8 @@
   function buildFloat(o) {
     o = Object.assign({ plugins: [], plugin: 0, desc: null, page: "", items: [], scroll: 0 }, o || {});
     var L = windowLayout(), RH = L.row; o.rowH = RH; o.labelPct = L.label;
-    var w = o.win || { x: 1600 - L.width, y: SWIN.y, w: L.width, h: SWIN.h }, undocked = !!o.win;   // o.win = the undocked rectangle
+    var V = viewTpl();   // (own-flow: the real screen; else null)
+    var w = o.win || (V ? { x: Math.round(V.w) - L.width, y: SWIN.y, w: L.width, h: Math.round(V.h) - SWIN.y - 30 } : { x: 1600 - L.width, y: SWIN.y, w: L.width, h: SWIN.h }), undocked = !!o.win;   // o.win = the undocked rectangle
     var d = o.desc || {}, plugins = o.plugins || [], p = plugins[o.plugin];
     var pages = Array.isArray(d.pages) ? d.pages : [], pi = Math.max(0, pages.findIndex(function (x) { return x.id === o.page; }));
     // pages as tabs (mockup 2026-12-07: "Scene | Music"), the dropdown only for many pages or grouped pages
@@ -388,7 +398,7 @@
     if (maxScroll > 0) items = items.concat(scrollbar(Object.assign({}, area, { w: area.w + 26 }), r.height, scroll, maxScroll, RH));
     return { h: FHANDLE, name: FNAME, visible: 1, modal: 0, blocked: 0, own: true, chassis: true, items: items, maxScroll: maxScroll, scroll: scroll };
   }
-  root.MXBPluginsDialog = { pickNames: pickNames, pickIndex: pickIndex, pickPlugin: pickPlugin, OFFICIAL: OFFICIAL, NAME: NAME, HANDLE: HANDLE, AREA: AREA, FOOTER: FOOTER, PAGE: PAGE, ROW: ROW, build: build,
+  root.MXBPluginsDialog = { viewTpl: viewTpl, pickNames: pickNames, pickIndex: pickIndex, pickPlugin: pickPlugin, OFFICIAL: OFFICIAL, NAME: NAME, HANDLE: HANDLE, AREA: AREA, FOOTER: FOOTER, PAGE: PAGE, ROW: ROW, build: build,
     WINDOW: { NAME: FNAME, HANDLE: FHANDLE, DOCKED: SWIN, build: buildFloat } };
   if (typeof module !== "undefined") module.exports = root.MXBPluginsDialog;   // node: editor build (tools/own_dialogs.js)
 })(typeof window !== "undefined" ? window : globalThis);

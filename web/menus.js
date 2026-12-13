@@ -54,6 +54,7 @@
     else if (item === "mx_classic") sendFn("native");
     else if (item === "mx_theme_folder") { sendFn("themesfolder"); themesPoll(); }
     else if (item === "mx_snd_route" && action === "pick" && window.MXBSound) { window.MXBSound.setRoute(+value === 1 ? "page" : "game"); request(); }
+    else if (item === "mx_ratio" && action === "pick" && window.MXBRatio) { var rv = window.MXBRatio.LIST[+value]; if (rv) window.MXBRatio.set(rv[0]); request(); }
     else if (item === "mx_lang" && action === "pick" && window.MXB && window.MXB.setUiLang) { var ll = window.MXB.uiLangs(), i = +value; window.MXB.setUiLang(i <= 0 ? "auto" : (ll[i - 1] || ["auto"])[0]); request(); }
     else if (item === "mx_osk_on" && action === "pick" && window.MXBOsk) { window.MXBOsk.setEnabled(+value === 0); request(); }
     else if (item === "mx_pad_icons" && action === "pick" && window.MXBPad) { window.MXBPad.set(["auto", "xbox", "ps", "ps4"][+value] || "auto"); request(); }   // Auto / Xbox / PS5 / PS4
@@ -139,7 +140,8 @@
     var names = themes || [current];
     menusArea = areaOf();
     if (sel < 0 || sel >= names.length) sel = Math.max(0, names.indexOf(current));
-    var d = window.MXBMenusDialog.build({ themes: names, current: current, desc: desc, info: info[names[sel]] || null, sel: sel, update: upd, area: menusArea, soundRoute: window.MXBSound && window.MXBSound.route ? window.MXBSound.route() : "game",
+    var flow = false; try { flow = getComputedStyle(document.documentElement).getPropertyValue("--own-flow").trim() === "1"; } catch (e) {}   // (themes with the fluid layout)
+    var d = window.MXBMenusDialog.build({ ratio: flow && window.MXBRatio ? { list: window.MXBRatio.LIST.map(function (e) { return e[1] || e[0]; }), sel: window.MXBRatio.index() } : null, themes: names, current: current, desc: desc, info: info[names[sel]] || null, sel: sel, update: upd, area: menusArea, soundRoute: window.MXBSound && window.MXBSound.route ? window.MXBSound.route() : "game",
       lang: window.MXB && window.MXB.uiLangs ? { choice: window.MXB.uiLangChoice(), list: window.MXB.uiLangs(), ui: window.MXB.uiLang() } : null,
       osk: window.MXBOsk ? { on: window.MXBOsk.enabled(), layout: window.MXBOsk.layout(), eff: window.MXBOsk.effectiveLayout(), icons: window.MXBPad ? window.MXBPad.get() : "xbox", iconMode: window.MXBPad ? window.MXBPad.mode() : "auto" } : null });
     d.onAct = menusAct;
