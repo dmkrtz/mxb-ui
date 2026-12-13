@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.73 - 2026-12-13
+- Chat switched off: also recognised while the pit shows another tab (the event info is read from the game's dialogs even when it is not on the screen) - only on a server's pages.
+
 ### 1.0.72 - 2026-12-13
 - Chat switched off on a server: recognised in every game language - by the game's own text ("Chat Disabled", "Chat deaktiviert" ...), from the pit's event info already, not only from the server's answer in the chat (tested on our own server: the German "! Chat deaktiviert" was not recognised before). The pit's chat field is then greyed out; on the track the chat key shows the note; the server's line stays on its own.
 
