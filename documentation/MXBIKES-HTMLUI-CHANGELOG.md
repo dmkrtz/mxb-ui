@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.70 - 2026-12-13
+- Text was jagged / pixelated in 1.0.69 (most visible in window mode): the game's font atlas is much larger than the text and was scaled down without smoothing - now smooth again, still in the game's weight.
+
 ### 1.0.69 - 2026-12-13
 - Text looks like the game's own again: labels are drawn from the game's font atlas the way the game draws it (the traced vector font looked bolder - measured 13.6 % more bright pixels in the main menu, now 3.9 %). Input fields and the chat keep the vector font.
 - Version list (Ctrl+V) on top of everything - the MXB-Mods widget no longer covers it.
