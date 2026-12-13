@@ -345,6 +345,14 @@
       document.body.classList.toggle("bc-enabled", on);
       return true;
     }
+    if (m.type === "chatoffflash") {   // the chat key / quick chat on a server with the chat off: a short note on the screen
+      var f = document.getElementById("mx-chatoff-flash");
+      if (!f) { f = document.createElement("div"); f.id = "mx-chatoff-flash"; (document.getElementById("stage") || document.body).appendChild(f); }
+      f.textContent = root.MXB && root.MXB.tr ? root.MXB.tr("Chat is disabled on this server.") : "Chat is disabled on this server.";
+      f.classList.remove("show"); void f.offsetWidth; f.classList.add("show");
+      clearTimeout(f._t); f._t = setTimeout(function () { f.classList.remove("show"); }, 2200);
+      return true;
+    }
     if (m.type === "chatnote") {
       if (m.reset) notes = [];
       if (m.text) { notes.push({ t: String(m.text), at: Date.now() }); if (notes.length > 8) notes.shift(); }

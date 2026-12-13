@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Закрепить (обратно у правого края)",
  "Only in the menus": "Только в меню",
  "Pauses on a server and on the track; back in the menus it fades in again": "На сервере и на трассе пауза; в меню снова плавно включается",
- "Undock (a window you can move and resize)": "Открепить (окно, которое можно двигать и менять размер)"
+ "Undock (a window you can move and resize)": "Открепить (окно, которое можно двигать и менять размер)",
+ "Unmute": "Включить звук"
 }

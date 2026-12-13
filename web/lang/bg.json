@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Закачи (обратно в десния край)",
  "Only in the menus": "Само в менютата",
  "Pauses on a server and on the track; back in the menus it fades in again": "Пауза на сървър и на пистата; обратно в менютата се усилва отново",
- "Undock (a window you can move and resize)": "Откачи (прозорец за местене и оразмеряване)"
+ "Undock (a window you can move and resize)": "Откачи (прозорец за местене и оразмеряване)",
+ "Unmute": "Включи звука"
 }

@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Andochează (înapoi la marginea dreaptă)",
  "Only in the menus": "Doar în meniuri",
  "Pauses on a server and on the track; back in the menus it fades in again": "Se oprește pe un server și pe pistă; înapoi în meniuri revine treptat",
- "Undock (a window you can move and resize)": "Detașează (o fereastră pe care o poți muta și redimensiona)"
+ "Undock (a window you can move and resize)": "Detașează (o fereastră pe care o poți muta și redimensiona)",
+ "Unmute": "Activează sunetul"
 }

@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Προσάρτηση (πίσω στη δεξιά άκρη)",
  "Only in the menus": "Μόνο στα μενού",
  "Pauses on a server and on the track; back in the menus it fades in again": "Παύση σε διακομιστή και στην πίστα· πίσω στα μενού δυναμώνει ξανά",
- "Undock (a window you can move and resize)": "Αποπροσάρτηση (παράθυρο που μετακινείται και αλλάζει μέγεθος)"
+ "Undock (a window you can move and resize)": "Αποπροσάρτηση (παράθυρο που μετακινείται και αλλάζει μέγεθος)",
+ "Unmute": "Κατάργηση σίγασης"
 }

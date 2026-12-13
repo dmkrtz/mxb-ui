@@ -69,6 +69,15 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.76 - 2026-12-13
+- TAB player view: new **Mic** column with MXB TrackTalk - mute a rider for you with its microphone button, M or the controller's X (riders without TrackTalk show "-"). The same setting as 0 % on TrackTalk's Riders page.
+- MXB TrackTalk 1.0.20: voice range 5-50 m (was 10-100 m), default 30 m; the TAB view, the card and the settings use the same limits.
+- Music plays on while you join a server and stops in the pit (it stopped already on "Join").
+- Chat switched off on a server: the chat key and the quick chat show a short note "Chat is disabled on this server." on the screen; the note in the chat comes once per server (it came again every time you went back to the pit).
+- TAB player view opens again right after switching back to the game with Alt+Tab (it needed Esc, Esc first).
+- The plugin window (float) is drawn over the MXB-Mods widget instead of pushing it aside.
+- Settings bar and TAB view: the first and last letters of the italic game font are no longer cut.
+
 ### 1.0.75 - 2026-12-13
 - Updates: the "Installing the update" window closes by itself also when a plugin is installed within a second or two (it could stay for good); after MXB-UI's own update it no longer asks again for a plugin installed a moment before.
 - Music plays in the menus only: it pauses when you enter a server (not only on the track). The option is called "Only in the menus".
@@ -77,7 +86,8 @@ All notable changes to MXB-UI, newest first, in three parts:
 - Main menu: the MXB-Mods widget and the settings bar come back right after the idle showcase; the MXB-Mods widget stays next to the open side menu (3 cards).
 - Plugin window: Undock and Close are two icon buttons in the title row; one spacing rhythm for all rows of the plugin pages (headings, notes, buttons).
 
-### 1.0.74 - 2026-12-13- Settings bar of the main menu rebuilt as real HTML (flex): it follows its content - a long title ends in "...", nothing overlaps - in the theme's modal surface and the game's table font; reachable with the controller (the volume like every slider: A, then left/right).
+### 1.0.74 - 2026-12-13
+- Settings bar of the main menu rebuilt as real HTML (flex): it follows its content - a long title ends in "...", nothing overlaps - in the theme's modal surface and the game's table font; reachable with the controller (the volume like every slider: A, then left/right).
 - Degree sign and the other Latin-1 symbols (20 deg in the scene's camera rows) are drawn by the fallback font instead of the game font's empty box.
 - Plugin window: Undock / Close as wide as their translated text ("Abdocken" ran over its button); a full-width button with a long text gets a smaller font instead of being cut.
 - The scene page's note is translated (it was put together at run time).

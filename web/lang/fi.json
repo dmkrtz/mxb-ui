@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Telakoi (takaisin oikeaan reunaan)",
  "Only in the menus": "Vain valikoissa",
  "Pauses on a server and on the track; back in the menus it fades in again": "Tauolla palvelimella ja radalla; valikoissa se voimistuu taas",
- "Undock (a window you can move and resize)": "Irrota (ikkuna, jota voi siirtää ja jonka kokoa voi muuttaa)"
+ "Undock (a window you can move and resize)": "Irrota (ikkuna, jota voi siirtää ja jonka kokoa voi muuttaa)",
+ "Unmute": "Poista mykistys"
 }

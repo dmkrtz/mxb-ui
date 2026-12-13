@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Закріпити (назад до правого краю)",
  "Only in the menus": "Лише в меню",
  "Pauses on a server and on the track; back in the menus it fades in again": "На сервері й на трасі пауза; у меню знову плавно вмикається",
- "Undock (a window you can move and resize)": "Відкріпити (вікно, яке можна рухати й змінювати розмір)"
+ "Undock (a window you can move and resize)": "Відкріпити (вікно, яке можна рухати й змінювати розмір)",
+ "Unmute": "Увімкнути звук"
 }

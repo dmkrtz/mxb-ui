@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Acoplar (de vuelta al borde derecho)",
  "Only in the menus": "Solo en los menús",
  "Pauses on a server and on the track; back in the menus it fades in again": "Se pausa en un servidor y en la pista; de vuelta en los menús vuelve a sonar",
- "Undock (a window you can move and resize)": "Desacoplar (una ventana que puedes mover y redimensionar)"
+ "Undock (a window you can move and resize)": "Desacoplar (una ventana que puedes mover y redimensionar)",
+ "Unmute": "Activar sonido"
 }

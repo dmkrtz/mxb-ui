@@ -958,5 +958,6 @@
  "Dock (back to the right edge)": "Aggancia (di nuovo al bordo destro)",
  "Only in the menus": "Solo nei menu",
  "Pauses on a server and on the track; back in the menus it fades in again": "In pausa su un server e in pista; tornando nei menu riprende in dissolvenza",
- "Undock (a window you can move and resize)": "Sgancia (una finestra che puoi spostare e ridimensionare)"
+ "Undock (a window you can move and resize)": "Sgancia (una finestra che puoi spostare e ridimensionare)",
+ "Unmute": "Riattiva audio"
 }
