@@ -82,6 +82,7 @@ struct Config {
     bool startHtml = true;
     bool devtools = false;
     bool pluginHuds = true;   // htmlui.ini plugin_huds: other plugins' live status cards (MXB TrackTalk ...) drawn by MXB-UI in the theme (src/pluginhud.h)
+    int fsGap = 0;   // htmlui.ini fs_gap: N > 0 = a borderless game window that fills its monitor is made N pixels lower (see OverlayTick)
     int layerWindow = 1;   // htmlui.ini layer_window: 1 = the layer in a window of its own over a borderless game that fills its monitor, 0 = never
     int slowCpu = 0;   // test: htmlui.ini slowcpu=N - the HTML runs N times slower (DevTools CPU throttling), like on a slow PC
     std::vector<std::string> pages;   // page paths on which HTML takes over ("*" = all)
@@ -305,6 +306,7 @@ static void LoadConfig() {
     g_cfg.startHtml = GetPrivateProfileIntW(L"htmlui", L"start_html", 1, ini.c_str()) != 0;
     g_cfg.pluginHuds = GetPrivateProfileIntW(L"htmlui", L"plugin_huds", 1, ini.c_str()) != 0;
     g_cfg.layerWindow = GetPrivateProfileIntW(L"htmlui", L"layer_window", 1, ini.c_str());
+    g_cfg.fsGap = GetPrivateProfileIntW(L"htmlui", L"fs_gap", 0, ini.c_str());
     g_cfg.devtools  = GetPrivateProfileIntW(L"htmlui", L"devtools", 0, ini.c_str()) != 0;
     g_cfg.slowCpu   = GetPrivateProfileIntW(L"htmlui", L"slowcpu", 0, ini.c_str());
     { LARGE_INTEGER f; QueryPerformanceFrequency(&f); g_qpfInv = 1e6 / (double)f.QuadPart; }
@@ -1117,6 +1119,15 @@ static void OverlayTick() {   // every frame (cheap): borderless full screen -> 
     }
     if (now < next) return;
     next = now + 500;
+    // fs_gap (test): a borderless game window that fills its monitor exactly is shown directly by the graphics driver while it is
+    // in front (reported: RTX 4070 + LG at the card) - nothing over it shows, also no window of ours. A few pixels lower it no longer
+    // fills the monitor: Windows keeps composing and the interface stays visible
+    if (g_cfg.fsGap > 0 && g_cfg.fsGap < 50 && FillsMonitor()) {
+        RECT w; GetWindowRect(g_hwnd, &w);
+        SetWindowPos(g_hwnd, nullptr, 0, 0, w.right - w.left, w.bottom - w.top - g_cfg.fsGap, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+        Log("fs_gap: game window %ldx%ld -> %ldx%ld (no longer fills the monitor)", w.right - w.left, w.bottom - w.top, w.right - w.left, w.bottom - w.top - g_cfg.fsGap);
+        return;
+    }
     const bool want = g_cfg.layerWindow != 0 && FillsMonitor();
     {   // (once per change: what the game window looks like - borderless / fills its monitor)
         static int was = -1; RECT w = {}; GetWindowRect(g_hwnd, &w); MONITORINFO mi = { sizeof mi }; GetMonitorInfoW(MonitorFromWindow(g_hwnd, MONITOR_DEFAULTTONEAREST), &mi);
