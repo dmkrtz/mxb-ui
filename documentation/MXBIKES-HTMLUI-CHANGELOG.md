@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.82 - 2026-12-13
+- Settings > Interface: the controller hint (Open keyboard / Search / Layout) stays centred under the Controller settings for every icon set - it moved sideways when switching between Xbox and PlayStation (its offset was computed for the button names, which are longer on PlayStation).
+
 ### 1.0.81 - 2026-12-13
 - Controller prompts on buttons (Yes / No of "Discard changes?", Back, Done, the tabs) sit beside the button's text again - since 1.0.69 (game font drawn as a picture) they stood at the button's left edge, over "Yes". All themes.
 - Open dropdown lists are as wide as their longest entry (no cut entries such as "Game (follows the game's screen ratio)"), stay inside the window and open upwards when there is no room below. All themes.
