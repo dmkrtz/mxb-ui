@@ -977,6 +977,9 @@
       }
       function scrollTo(v) { var L = d._L; if (!L) return; d._top = Math.max(0, Math.min(L.maxTop, Math.round(v))); drawList(d); }
       d._redraw = function () { drawList(d); };   // (nav.js: the chosen column header)
+      // the list's tooltip (server browser: D / P / Comp ... explained) belongs to the column headers only - over the rows it stayed on screen
+      // all the time (uiglobal.js asks before it counts the list as hovered)
+      d._tipHit = function (e) { var L = d._L; if (!L || !(L.headH > 0)) return true; var r = cv.getBoundingClientRect(); return e.clientY - r.top < L.headH; };
       var wacc = {};
       d.addEventListener("wheel", function (e) { e.preventDefault(); var n = wheelRows(e, wacc); if (n) scrollTo(d._top + n); }, { passive: false });
       // scrollbar (HTML): arrows, track, knob

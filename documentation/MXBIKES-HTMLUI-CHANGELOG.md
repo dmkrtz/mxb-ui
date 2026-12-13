@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.78 - 2026-12-13
+- Server browser: the explanation of the columns (D, P, Comp, Cat ...) appears only while the mouse is over the column headers - over the rows it covered the list all the time.
+
 ### 1.0.77 - 2026-12-13
 - Server browser, World tab: the game (and the whole PC) froze while the list filled, up to a reload of the page. Since 1.0.71 every letter of a list was drawn with its own soft-edge filter - thousands of filter passes per redraw. Each text is now drawn once with the soft edges and only copied after that (same look; tested: 175 frames/s instead of 9 with 25 s stalls).
 
