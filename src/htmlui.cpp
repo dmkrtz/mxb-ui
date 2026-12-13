@@ -49,6 +49,7 @@ static const IID kIID_Settings3 = {0xfdb5ab74,0xaf33,0x4854,{0x84,0xf0,0x0a,0x63
 static const IID kIID_Env3     = {0x80a22ae3,0xbe7c,0x4ce2,{0xaf,0xe1,0x5a,0x50,0x05,0x6c,0xde,0xeb}};
 static const IID kIID_Ctrl     = {0x4d00c0d1,0x9434,0x4eb6,{0x80,0x78,0x86,0x97,0xa5,0x60,0x33,0x4f}};
 static const IID kIID_Ctrl2    = {0xc979903e,0xd4ca,0x4228,{0x92,0xeb,0x47,0xee,0x3f,0xa9,0x6e,0xab}};
+static const IID kIID_Ctrl3    = {0xf9614724,0x5d2b,0x41dc,{0xae,0xf7,0x73,0xd6,0x2b,0x51,0x54,0x3b}};
 static const IID kIID_WV2_3    = {0xa0d6df20,0x3b92,0x416d,{0xaa,0x0c,0x43,0x7a,0x9c,0x72,0x78,0x57}};
 static const IID kIID_EnvDone  = {0x4e8a3389,0xc9d8,0x4bd2,{0xb6,0xb5,0x12,0x4f,0xee,0x6c,0xc1,0x4d}};
 static const IID kIID_CompDone = {0x02fab84b,0x1428,0x4fb7,{0xb6,0xb4,0x1b,0x2e,0x64,0x73,0x61,0x84}};
@@ -82,8 +83,7 @@ struct Config {
     bool startHtml = true;
     bool devtools = false;
     bool pluginHuds = true;   // htmlui.ini plugin_huds: other plugins' live status cards (MXB TrackTalk ...) drawn by MXB-UI in the theme (src/pluginhud.h)
-    int fsGap = 0;   // htmlui.ini fs_gap: N > 0 = a borderless game window that fills its monitor is made N pixels lower (see OverlayTick)
-    int layerWindow = 1;   // htmlui.ini layer_window: 1 = the layer in a window of its own over a borderless game that fills its monitor, 0 = never
+    int inFrame = 1;       // htmlui.ini in_frame: 1 = the layer drawn into the game's frame (src/inframe.cpp), 0 = composed over the game window
     int slowCpu = 0;   // test: htmlui.ini slowcpu=N - the HTML runs N times slower (DevTools CPU throttling), like on a slow PC
     std::vector<std::string> pages;   // page paths on which HTML takes over ("*" = all)
     std::wstring url = L"https://mxbui.example/index.html";
@@ -217,6 +217,7 @@ static void WelcomePost(); static void WelcomeFromPage(const std::string& s);   
 //   from an older version -> keys new in this version are added; "pages" gets the pages this version handles in addition
 //                       (in memory always, written back when possible) - what the installer used to do
 #include "htmlui_ini.h"
+#include "inframe.h"      // the layer drawn into the game's own frame (like the Steam overlay)
 static std::wstring g_iniPath;
 static bool g_iniFresh = false;   // htmlui.ini was just written: a new installation (-> the welcome dialog)
 static bool g_iniNewVersion = false;   // htmlui.ini was last completed by another version: add its new keys / pages (once)
@@ -305,8 +306,7 @@ static void LoadConfig() {
     }
     g_cfg.startHtml = GetPrivateProfileIntW(L"htmlui", L"start_html", 1, ini.c_str()) != 0;
     g_cfg.pluginHuds = GetPrivateProfileIntW(L"htmlui", L"plugin_huds", 1, ini.c_str()) != 0;
-    g_cfg.layerWindow = GetPrivateProfileIntW(L"htmlui", L"layer_window", 1, ini.c_str());
-    g_cfg.fsGap = GetPrivateProfileIntW(L"htmlui", L"fs_gap", 0, ini.c_str());
+    g_cfg.inFrame = GetPrivateProfileIntW(L"htmlui", L"in_frame", 1, ini.c_str());
     g_cfg.devtools  = GetPrivateProfileIntW(L"htmlui", L"devtools", 0, ini.c_str()) != 0;
     g_cfg.slowCpu   = GetPrivateProfileIntW(L"htmlui", L"slowcpu", 0, ini.c_str());
     { LARGE_INTEGER f; QueryPerformanceFrequency(&f); g_qpfInv = 1e6 / (double)f.QuadPart; }
@@ -1039,6 +1039,7 @@ static void UpdateBounds(bool force) {
     if (force || memcmp(&r, &g_lastRect, sizeof r)) {
         g_lastRect = r;
         g_ctrl->put_Bounds(r);
+        inframe::SetSize(r.right - r.left, r.bottom - r.top);
     }
 }
 
@@ -1052,7 +1053,9 @@ void TestHostJsLog(const char* s);   // defined in the simulator
 static bool g_onScreen = true;   // the visual starts at offset 0; SetLayer(false, false) after creation moves it away
 static void SetLayer(bool render, bool onScreen) {
     if (g_ctrl) g_ctrl->put_IsVisible(render ? TRUE : FALSE);
-    if (g_dcVisual && onScreen != g_onScreen) { g_dcVisual->SetOffsetX(onScreen ? 0.0f : -32000.0f); g_onScreen = onScreen; }
+    if (g_dcVisual && onScreen != g_onScreen) g_dcVisual->SetOffsetX(onScreen ? 0.0f : -32000.0f);
+    g_onScreen = onScreen;
+    inframe::SetShown(onScreen);
     if (g_dcDev) g_dcDev->Commit();
 }
 
@@ -1061,102 +1064,12 @@ static void SetLayer(bool render, bool onScreen) {
 // out the composition our layer lives in. On every activation the layer's composition target is created anew, so
 // Windows sees content on top of the game again. Not reproducible on the virtual test monitor (no direct flip there).
 static int g_reattach = 0;   // frames until the layer is attached again (after WM_ACTIVATEAPP)
-// A borderless game window that fills its monitor (3440x1440 reported): Windows shows the game's frame directly and left our layer
-// out until something else lay over the game (Alt+Tab, the Start menu) - also after re-attaching. Then the layer lives in a window
-// of its own over the game (owned by it: always above it, minimised with it; click-through: the mouse still goes to the game window,
-// which hands it to the page as before) - a window on top makes Windows compose again. Windowed: on the game window as before
-// (window capture of the game keeps the interface). htmlui.ini layer_window=0: never.
-static HWND g_ovl = nullptr;
-static RECT g_ovlRect = {};
-static HWND LayerHwnd() { return g_ovl ? g_ovl : g_hwnd; }
-// layer_window=2 / 3: a normal (not layered, not "transparent") window - Windows did not count the click-through layered one as a
-// window over the game (RTX 4070 + LG: still direct output while the game was in front). The mouse still goes to the game: the
-// window answers "nothing here" (HTTRANSPARENT - it is the game thread's own window, so the click falls through to the game
-// window below) and never takes the focus. 3: also topmost while the game is in front.
-static LRESULT CALLBACK OverlayProc(HWND h, UINT m, WPARAM w, LPARAM l) {
-    if (m == WM_NCHITTEST) return HTTRANSPARENT;
-    if (m == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
-    // (it must never keep the keyboard: activated or focused anyway - straight back to the game window, which reads the keys -
-    // reported: with layer_window=2 / 3 neither the arrows nor Esc worked)
-    if ((m == WM_ACTIVATE && LOWORD(w) != WA_INACTIVE) || m == WM_SETFOCUS) {
-        HWND o = GetWindow(h, GW_OWNER);
-        if (o && IsWindow(o)) { SetForegroundWindow(o); SetFocus(o); }
-        return 0;
-    }
-    return DefWindowProcW(h, m, w, l);
-}
-// the game is in front: its window, or our layer window over it (it is the game's own)
-static bool GameFront() { const HWND f = GetForegroundWindow(); return f && (f == g_hwnd || (g_ovl && f == g_ovl)); }
-static bool FillsMonitor() {
-    if (!g_hwnd || IsIconic(g_hwnd)) return false;
-    if (GetWindowLongW(g_hwnd, GWL_STYLE) & WS_CAPTION) return false;
-    RECT w; if (!GetWindowRect(g_hwnd, &w)) return false;
-    MONITORINFO mi = { sizeof mi }; if (!GetMonitorInfoW(MonitorFromWindow(g_hwnd, MONITOR_DEFAULTTONEAREST), &mi)) return false;
-    return w.left <= mi.rcMonitor.left && w.top <= mi.rcMonitor.top && w.right >= mi.rcMonitor.right && w.bottom >= mi.rcMonitor.bottom;
-}
-static void RetargetLayer(HWND to) {   // the layer's composition target onto another window
-    if (!g_dcDev || !g_dcVisual || !to) return;
-    if (g_dcTarget) { g_dcTarget->SetRoot(nullptr); g_dcTarget->Release(); g_dcTarget = nullptr; }
-    HRESULT h = g_dcDev->CreateTargetForHwnd(to, TRUE, &g_dcTarget);
-    if (SUCCEEDED(h)) h = g_dcTarget->SetRoot(g_dcVisual);
-    g_dcDev->Commit();
-    Log("Layer on %s: 0x%08lx", to == g_ovl ? "its own window over the game (borderless, fills the monitor)" : "the game window", h);
-}
-static void PlaceOverlay() {   // over the game's client area, in screen coordinates
-    if (!g_ovl || !g_hwnd) return;
-    RECT c; GetClientRect(g_hwnd, &c); POINT o = { 0, 0 }; ClientToScreen(g_hwnd, &o);
-    RECT r = { o.x, o.y, o.x + c.right, o.y + c.bottom };
-    if (memcmp(&r, &g_ovlRect, sizeof r)) { g_ovlRect = r; SetWindowPos(g_ovl, nullptr, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE | SWP_NOZORDER); }
-}
-static void OverlayTick() {   // every frame (cheap): borderless full screen -> own layer window, else back onto the game window
-    if (!g_dcDev || !g_dcVisual || !g_hwnd) return;
-    static ULONGLONG next = 0; const ULONGLONG now = GetTickCount64();
-    if (g_ovl) PlaceOverlay();
-    if (g_ovl && GetForegroundWindow() == g_ovl) { SetForegroundWindow(g_hwnd); SetFocus(g_hwnd); Log("Layer window had the focus - back to the game"); }
-    if (g_ovl && g_cfg.layerWindow == 3) {   // (topmost only while the game is in front - never over other programs)
-        static int top = -1; const int want = GameFront() ? 1 : 0;
-        if (want != top) { top = want; SetWindowPos(g_ovl, want ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); }   // (not topmost: as an owned window it stays above the game)
-    }
-    if (now < next) return;
-    next = now + 500;
-    // fs_gap (test): a borderless game window that fills its monitor exactly is shown directly by the graphics driver while it is
-    // in front (reported: RTX 4070 + LG at the card) - nothing over it shows, also no window of ours. A few pixels lower it no longer
-    // fills the monitor: Windows keeps composing and the interface stays visible
-    if (g_cfg.fsGap > 0 && g_cfg.fsGap < 50 && FillsMonitor()) {
-        RECT w; GetWindowRect(g_hwnd, &w);
-        SetWindowPos(g_hwnd, nullptr, 0, 0, w.right - w.left, w.bottom - w.top - g_cfg.fsGap, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
-        Log("fs_gap: game window %ldx%ld -> %ldx%ld (no longer fills the monitor)", w.right - w.left, w.bottom - w.top, w.right - w.left, w.bottom - w.top - g_cfg.fsGap);
-        return;
-    }
-    const bool want = g_cfg.layerWindow != 0 && FillsMonitor();
-    {   // (once per change: what the game window looks like - borderless / fills its monitor)
-        static int was = -1; RECT w = {}; GetWindowRect(g_hwnd, &w); MONITORINFO mi = { sizeof mi }; GetMonitorInfoW(MonitorFromWindow(g_hwnd, MONITOR_DEFAULTTONEAREST), &mi);
-        const int key = (want ? 1 : 0) + ((GetWindowLongW(g_hwnd, GWL_STYLE) & WS_CAPTION) ? 2 : 0);
-        if (key != was) { was = key; Log("Layer: game window %ld,%ld-%ld,%ld %s, monitor %ld,%ld-%ld,%ld -> %s", w.left, w.top, w.right, w.bottom, (key & 2) ? "with caption" : "borderless",
-                                          mi.rcMonitor.left, mi.rcMonitor.top, mi.rcMonitor.right, mi.rcMonitor.bottom, want ? "own layer window" : "on the game window"); }
-    }
-    if (want && !g_ovl) {
-        static bool reg = false;
-        if (!reg) { WNDCLASSW wc = {}; wc.lpfnWndProc = OverlayProc; wc.hInstance = g_self; wc.lpszClassName = L"MXBUI_Layer"; RegisterClassW(&wc); reg = true; }
-        const bool plain = g_cfg.layerWindow >= 2;
-        g_ovl = CreateWindowExW(plain ? (WS_EX_NOREDIRECTIONBITMAP | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW)
-                                      : (WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW),
-                                L"MXBUI_Layer", L"", WS_POPUP, 0, 0, 1, 1, g_hwnd, nullptr, g_self, nullptr);
-        if (!g_ovl) { Log("Layer window could not be created (%lu)", GetLastError()); g_cfg.layerWindow = 0; return; }
-        if (!plain) SetLayeredWindowAttributes(g_ovl, 0, 255, LWA_ALPHA);
-        Log("Layer window: %s", g_cfg.layerWindow == 3 ? "plain, topmost while the game is in front" : plain ? "plain" : "layered, click-through");
-        memset(&g_ovlRect, 0, sizeof g_ovlRect); PlaceOverlay();
-        ShowWindow(g_ovl, SW_SHOWNOACTIVATE);
-        RetargetLayer(g_ovl);
-    } else if (!want && g_ovl) {
-        RetargetLayer(g_hwnd);
-        DestroyWindow(g_ovl); g_ovl = nullptr;
-    }
-}
+// The game is in front.
+static bool GameFront() { const HWND f = GetForegroundWindow(); return f && f == g_hwnd; }
 static void ReattachLayer() {
     if (!g_dcDev || !g_dcVisual || !g_hwnd) return;
     if (g_dcTarget) { g_dcTarget->SetRoot(nullptr); g_dcTarget->Release(); g_dcTarget = nullptr; }   // one commit below: no empty frame
-    HRESULT h = g_dcDev->CreateTargetForHwnd(LayerHwnd(), TRUE, &g_dcTarget);
+    HRESULT h = g_dcDev->CreateTargetForHwnd(g_hwnd, TRUE, &g_dcTarget);
     if (SUCCEEDED(h)) h = g_dcTarget->SetRoot(g_dcVisual);
     g_dcDev->Commit();
     RECT r; GetWindowRect(g_hwnd, &r);
@@ -1364,6 +1277,35 @@ static std::string TopDialogName() {   // the top visible dialog (what the old U
     }
     return "";
 }
+// The game's SwapBuffers (the frame is finished): the optional modules' frame end, then the HTML layer drawn over the picture.
+// (One hook for both: MinHook cannot hook a function twice.)
+typedef BOOL (WINAPI* SwapFn)(HDC);
+static SwapFn g_swapWglOrig = nullptr, g_swapGdiOrig = nullptr;
+static void* g_swapWgl = nullptr; static void* g_swapGdi = nullptr;
+static thread_local int g_inSwap = 0;
+static void OnSwap(HDC dc) {
+    if (g_inSwap++ != 0 || g_stopped) return;   // (wglSwapBuffers calls SwapBuffers: once per frame)
+    modhost::swapFrame();
+    inframe::Draw(dc);
+}
+static BOOL WINAPI SwapWglHook(HDC dc) { OnSwap(dc); const BOOL r = g_swapWglOrig(dc); --g_inSwap; return r; }
+static BOOL WINAPI SwapGdiHook(HDC dc) { OnSwap(dc); const BOOL r = g_swapGdiOrig(dc); --g_inSwap; return r; }
+static void SwapHookInstall() {
+    const MH_STATUS st = MH_Initialize();
+    if (st != MH_OK && st != MH_ERROR_ALREADY_INITIALIZED) { Log("MinHook: %d", (int)st); return; }
+    HMODULE gl = LoadLibraryW(L"opengl32.dll"), gdi = GetModuleHandleW(L"gdi32.dll");
+    g_swapWgl = gl ? (void*)GetProcAddress(gl, "wglSwapBuffers") : nullptr;
+    g_swapGdi = gdi ? (void*)GetProcAddress(gdi, "SwapBuffers") : nullptr;
+    int ok = 0;
+    if (g_swapWgl && MH_CreateHook(g_swapWgl, (void*)SwapWglHook, (void**)&g_swapWglOrig) == MH_OK && MH_EnableHook(g_swapWgl) == MH_OK) ok++;
+    if (g_swapGdi && MH_CreateHook(g_swapGdi, (void*)SwapGdiHook, (void**)&g_swapGdiOrig) == MH_OK && MH_EnableHook(g_swapGdi) == MH_OK) ok++;
+    Log("SwapBuffers: %d of 2 hooked", ok);
+}
+static void SwapHookRemove() {   // (no MH_RemoveHook: a game thread may still return through the trampoline - see modhost::stop)
+    if (g_swapWgl) MH_DisableHook(g_swapWgl);
+    if (g_swapGdi) MH_DisableHook(g_swapGdi);
+}
+
 static void ModStart(bool reloaded) {
     if (g_userIni.empty()) return;
     const std::wstring uiDir = g_userIni.substr(0, g_userIni.find_last_of(L"\\/"));   // <save path>\mxb-ui
@@ -1454,6 +1396,24 @@ struct BlockHandler : HandlerBase<ICoreWebView2WebResourceRequestedEventHandler>
     }
 };
 
+// DirectComposition: the layer as the topmost content of the game window (above the OpenGL picture) - Windows composes it
+// over the game. Used when drawing into the game's frame is off (htmlui.ini in_frame=0) or not possible.
+static bool AttachDComp() {
+    typedef HRESULT (WINAPI *FnDC)(IUnknown*, REFIID, void**);
+    HMODULE dc = LoadLibraryW(L"dcomp.dll");
+    FnDC create = dc ? (FnDC)GetProcAddress(dc, "DCompositionCreateDevice") : nullptr;
+    HRESULT h2 = create ? create(nullptr, kIID_DCompDev, (void**)&g_dcDev) : E_FAIL;
+    if (SUCCEEDED(h2)) h2 = g_dcDev->CreateTargetForHwnd(g_hwnd, TRUE, &g_dcTarget);
+    if (SUCCEEDED(h2)) h2 = g_dcDev->CreateVisual(&g_dcVisual);
+    if (SUCCEEDED(h2)) h2 = g_dcTarget->SetRoot(g_dcVisual);
+    if (SUCCEEDED(h2)) h2 = g_comp->put_RootVisualTarget(g_dcVisual);
+    if (SUCCEEDED(h2) && !g_onScreen) h2 = g_dcVisual->SetOffsetX(-32000.0f);
+    if (SUCCEEDED(h2)) h2 = g_dcDev->Commit();
+    if (FAILED(h2)) { Log("DirectComposition failed: 0x%08lx", h2); return false; }
+    Log("Layer composed over the game window (DirectComposition)");
+    return true;
+}
+
 struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControllerCompletedHandler> {
     int gen = g_gen;
     CompDone() : HandlerBase(kIID_CompDone) {}
@@ -1472,17 +1432,22 @@ struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControll
         c->QueryInterface(kIID_Ctrl, (void**)&g_ctrl);
         if (!g_ctrl) { Log("no ICoreWebView2Controller"); g_wvFailed = true; return S_OK; }
 
-        // DirectComposition: topmost layer on the game window (above the OpenGL image)
-        typedef HRESULT (WINAPI *FnDC)(IUnknown*, REFIID, void**);
-        HMODULE dc = LoadLibraryW(L"dcomp.dll");
-        FnDC create = dc ? (FnDC)GetProcAddress(dc, "DCompositionCreateDevice") : nullptr;
-        HRESULT h2 = create ? create(nullptr, kIID_DCompDev, (void**)&g_dcDev) : E_FAIL;
-        if (SUCCEEDED(h2)) h2 = g_dcDev->CreateTargetForHwnd(g_hwnd, TRUE, &g_dcTarget);
-        if (SUCCEEDED(h2)) h2 = g_dcDev->CreateVisual(&g_dcVisual);
-        if (SUCCEEDED(h2)) h2 = g_dcTarget->SetRoot(g_dcVisual);
-        if (SUCCEEDED(h2)) h2 = g_comp->put_RootVisualTarget(g_dcVisual);
-        if (SUCCEEDED(h2)) h2 = g_dcDev->Commit();
-        if (FAILED(h2)) { Log("DirectComposition failed: 0x%08lx", h2); g_wvFailed = true; return S_OK; }
+        // the layer drawn into the game's own frame (src/inframe.cpp); where that is not possible: composed over the game window
+        IUnknown* fv = g_cfg.inFrame ? inframe::CreateVisual(Log) : nullptr;
+        HRESULT h2 = fv ? g_comp->put_RootVisualTarget(fv) : E_FAIL;
+        if (fv && FAILED(h2)) { Log("in-frame: the WebView did not take the visual (0x%08lx)", h2); inframe::Shutdown(); }
+        if (fv && SUCCEEDED(h2)) {   // one page pixel = one pixel of the game's picture (else it rendered at the monitor's scaling: 300 % -> 3x too large)
+            ICoreWebView2Controller3* c3 = nullptr;
+            if (SUCCEEDED(g_ctrl->QueryInterface(kIID_Ctrl3, (void**)&c3)) && c3) {
+                double was = 0; c3->get_RasterizationScale(&was);
+                c3->put_ShouldDetectMonitorScaleChanges(FALSE);
+                c3->put_BoundsMode(COREWEBVIEW2_BOUNDS_MODE_USE_RAW_PIXELS);
+                c3->put_RasterizationScale(1.0);
+                c3->Release();
+                Log("in-frame: page scale 1 (the monitor's was %.2f)", was);
+            }
+        }
+        if (FAILED(h2) && !AttachDComp()) { g_wvFailed = true; return S_OK; }
 
         ICoreWebView2Controller2* c2 = nullptr;
         if (SUCCEEDED(g_ctrl->QueryInterface(kIID_Ctrl2, (void**)&c2)) && c2) {
@@ -2471,8 +2436,8 @@ static void TeardownWebView() {
     if (g_comp) { g_comp->Release(); g_comp = nullptr; }
     if (g_dcVisual) { g_dcVisual->Release(); g_dcVisual = nullptr; }
     if (g_dcTarget) { g_dcTarget->Release(); g_dcTarget = nullptr; }
-    if (g_ovl) { DestroyWindow(g_ovl); g_ovl = nullptr; }
     if (g_dcDev) { g_dcDev->Release(); g_dcDev = nullptr; }
+    inframe::Shutdown();
     modsweb::Stop();   // (the browser lives in this environment)
     if (g_env) { g_env->Release(); g_env = nullptr; }
     g_hwnd = nullptr;
@@ -2553,7 +2518,7 @@ static void PerFrame() {
     ExtFlush(); MARK("plugins");   // other plugins' settings -> page
     UpdateFrame(); MARK("update");   // self-update: state to the page, reload once installed
     if (g_reattach > 0 && --g_reattach == 0) ReattachLayer();
-    OverlayTick();
+    if (inframe::Failed() && g_comp && !g_dcDev) { const bool ok = AttachDComp(); inframe::Shutdown(); if (!ok) g_wvFailed = true; }
     BadgeFrame(); MARK("badge");    // version badge (Ctrl+V)
     static ULONGLONG nextReq = 0;
     if (g_hostp && GetTickCount64() >= nextReq) {
@@ -3708,6 +3673,7 @@ __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
     if (!g_patched) return 1;
     SteamOverlayWatch(true);
     UpdateStart();
+    SwapHookInstall();
     ModStart(host->reloaded != 0);
     return 0;
 }
@@ -3759,6 +3725,7 @@ __declspec(dllexport) void MXBUICore_Stop() {
     UpdateStop();              // waits for a running download/installation
     BadgeRestore();            // the game's version badge switch back to the player's state
     ModStop();                 // optional modules: hooks off, the game's own camera / sun back
+    SwapHookRemove();
     SteamOverlayWatch(false);  // steam_api must not call into a stopped core
     dipad::Shutdown();
     Uninstall();               // hooks back to the original bytes, WebView and window subclass removed

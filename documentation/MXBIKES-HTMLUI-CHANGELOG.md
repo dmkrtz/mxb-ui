@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.67 - 2026-12-13
+- The interface is now drawn into the game's own picture, like the Steam overlay: it shows in every display mode - also borderless full screen on a monitor at the graphics card, where it was invisible while the game was in front (reported: RTX 4070, 3440x1440) - and is part of screenshots and game capture. Where that is not possible (Windows 10 before version 1903) it is laid over the game window as before.
+- Removed the test options layer_window and fs_gap (htmlui.ini) - no longer needed.
+
 ### 1.0.66 - 2026-12-13
 - Borderless full screen on a monitor at the graphics card: new test option fs_gap in htmlui.ini (fs_gap=1 with layer_window=0) - the borderless game window is made 1 pixel lower than the monitor, so the graphics driver no longer shows it directly and the interface stays visible while the game is in front.
 

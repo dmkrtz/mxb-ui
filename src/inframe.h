@@ -1,0 +1,18 @@
+// The HTML layer drawn into the game's own frame (like the Steam overlay) - src/inframe.cpp.
+// The WebView renders into a composition visual that is on no window; its picture is drawn over every game frame in
+// SwapBuffers. Works in every display mode, also where the graphics driver puts a borderless full screen game directly on the
+// monitor (nothing over the game window shows there - reported: RTX 4070, 3440x1440 borderless).
+#pragma once
+#include <windows.h>
+
+namespace inframe {
+// Game thread, before the WebView's root visual is set: the visual to give it (put_RootVisualTarget). nullptr = not available
+// (then the layer goes onto the game window with DirectComposition, as before).
+IUnknown* CreateVisual(void (*log)(const char*, ...));
+void SetSize(int w, int h);      // game thread: the game window's client size (= the WebView's bounds)
+void SetShown(bool on);          // the layer is on the screen (else it renders off screen, nothing is drawn)
+void Draw(HDC dc);               // in the game's SwapBuffers (its GL context current), before the frame is shown
+bool Active();                   // the visual exists and nothing failed
+bool Failed();                   // the capture / drawing could not start: the caller falls back to DirectComposition
+void Shutdown();                 // game thread
+}

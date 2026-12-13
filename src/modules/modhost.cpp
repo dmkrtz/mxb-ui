@@ -80,37 +80,26 @@ unsigned lastGameDrag() { const unsigned m = H.lastGameDrag ? H.lastGameDrag() :
 }  // namespace overlay
 
 // ---------------------------------------------------------------- hooks
-typedef BOOL(WINAPI* SwapFn)(HDC);
-static SwapFn g_origWgl = nullptr, g_origGdi = nullptr;
-static void* g_targetWgl = nullptr; static void* g_targetGdi = nullptr;
-static thread_local int g_inSwap = 0;
+// (the SwapBuffers hook is the core's - src/htmlui.cpp OnSwap: it calls modhost::swapFrame once per frame)
 static void onSwap() {
-    if (g_inSwap++ == 0 && g_hooked) {   // (wglSwapBuffers calls SwapBuffers: once per frame)
+    if (g_hooked) {
         life::Inside in;
         graphics::endFrame();   // finish the 3D image before any 2D drawing
         glcap::onSwap();        // frame boundary for the GL capture
         camhack::tick(false);   // glide / hold the game's menu camera
     }
 }
-static BOOL WINAPI hookWgl(HDC dc) { onSwap(); BOOL r = g_origWgl(dc); --g_inSwap; return r; }
-static BOOL WINAPI hookGdi(HDC dc) { onSwap(); BOOL r = g_origGdi(dc); --g_inSwap; return r; }
 static bool mouseBlocked() { return H.mouseOnUi && H.mouseOnUi(); }
 
 static std::string g_glcapFile;   // <modules dir>\glcap.txt: the game's backdrop pixels are kept next to it
 static void installHooks() {
     if (g_hooked) return;
-    if (MH_Initialize() != MH_OK) { logf("modules: MH_Initialize failed"); return; }
+    { const MH_STATUS st = MH_Initialize(); if (st != MH_OK && st != MH_ERROR_ALREADY_INITIALIZED) { logf("modules: MH_Initialize failed"); return; } }
     glcap::install(g_glcapFile);              // OpenGL capture (camera measurement, objects, sun, background)
     skeleton::installNativeAnimation();       // the rider's rig (walk out / in)
-    HMODULE gl = GetModuleHandleA("opengl32.dll"), gdi = GetModuleHandleA("gdi32.dll");
-    g_targetWgl = gl ? (void*)GetProcAddress(gl, "wglSwapBuffers") : nullptr;
-    g_targetGdi = gdi ? (void*)GetProcAddress(gdi, "SwapBuffers") : nullptr;
-    int ok = 0;
-    if (g_targetWgl && MH_CreateHook(g_targetWgl, (void*)hookWgl, (void**)&g_origWgl) == MH_OK && MH_EnableHook(g_targetWgl) == MH_OK) ++ok;
-    if (g_targetGdi && MH_CreateHook(g_targetGdi, (void*)hookGdi, (void**)&g_origGdi) == MH_OK && MH_EnableHook(g_targetGdi) == MH_OK) ++ok;
     dimouse::install(mouseBlocked);
     g_hooked = true;
-    logf("modules: hooks installed (swap %d)", ok);
+    logf("modules: hooks installed");
 }
 
 // ---------------------------------------------------------------- settings page description
@@ -537,6 +526,7 @@ void stop() {
     }
     logf("modules stopped (%d threads still running)", (int)life::g_running);
 }
+void swapFrame() { onSwap(); }
 void pageReady() {
     {
         std::lock_guard<std::mutex> lk(g_postMx);

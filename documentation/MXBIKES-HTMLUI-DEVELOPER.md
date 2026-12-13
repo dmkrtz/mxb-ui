@@ -89,8 +89,16 @@ In HTML mode:
 ### 2.3 WebView2
 
 * Microsoft Edge WebView2 (the runtime is included in Windows 11), `WebView2Loader.dll` is located in `plugins\mxb_htmlui_data\`.
-* "Visual Hosting" with DirectComposition: the WebView is a transparent layer over the OpenGL image
-  (`DefaultBackgroundColor` = transparent). Whatever is transparent in the HTML shows the game image.
+* The layer is drawn **into the game's own frame**, like the Steam overlay (since 1.0.66, `src/inframe.cpp`): the WebView
+  ("visual hosting", `DefaultBackgroundColor` = transparent) renders into a Windows.UI.Composition visual that is on no
+  window; Windows Graphics Capture takes its picture (only when it changed) and the plugin's SwapBuffers hook draws it over
+  the finished game frame (premultiplied alpha) - on the graphics card via `WGL_NV_DX_interop2` (NVIDIA, AMD, Intel; the
+  Direct3D device is created on the card that runs the game's OpenGL), otherwise through memory. Whatever is transparent in
+  the HTML shows the game image. The interface is part of the game's picture: it shows in every display mode (also a
+  borderless full screen game that the driver puts directly on the monitor - nothing over the game window shows there),
+  in screenshots and in game capture. The page renders at scale 1 (one page pixel = one pixel of the game's picture).
+  Fallback when that is not possible (Windows 10 before 1903, an error - logged `in-frame: ...`) or `in_frame=0`: the
+  WebView as a DirectComposition layer on the game window, composed over the OpenGL image by Windows.
 * Files: the `web\` folder of the running core is mapped as **`https://mxbui.example/`** (`SetVirtualHostNameToFolderMapping`,
   CORS blocked) - `plugins\mxb_htmlui_data\web\` for the installed core, `%LOCALAPPDATA%\MXBikesHtmlUI\versions\<x.y.z>\web\`
   for an installed update (section 15). Start page from `htmlui.ini` `url=` (default `https://mxbui.example/index.html`),
@@ -110,6 +118,7 @@ In HTML mode:
 | `start_html` | `1` | 1 = MXB-UI at game start, 0 = classic UI |
 | `pages` | `home/main_menu` | pages handled by the HTML (`,` or `;` separated; the shipped INI lists menus, pit, riding, replay ...) |
 | `devtools` | `0` | DevTools/context menu, test mode (see below and section 10) |
+| `in_frame` | `1` | 1 = the layer drawn into the game's frame, 0 = DirectComposition layer on the game window (see above) |
 | `perf` | `0` | performance log line every 10 s (section 14) |
 | `url` | `https://mxbui.example/index.html` | start page; `?selftest` in it switches on test mode and `perf` |
 | `theme` | empty (= `original`) | installation default; the player's `settings.ini` wins |
@@ -120,8 +129,8 @@ In HTML mode:
 * Seamless switch (game start, every page that changes from the game's UI to the HTML): the layer replaces the
   game's menu only once the page has drawn the new state. Every `state` carries a number (`seq`); the page answers
   `painted\t<seq>` when the state is drawn completely (no dialog template still loading, all game fonts loaded) and
-  two animation frames have passed. Until then the WebView renders off screen (DirectComposition visual moved to
-  x = -32000, controller visible) and the game keeps drawing its own menu; limit 400 ms, then the layer is shown
+  two animation frames have passed. Until then the WebView renders off screen (not drawn into the frame; with the
+  DirectComposition fallback its visual is moved to x = -32000; controller visible) and the game keeps drawing its own menu; limit 400 ms, then the layer is shown
   anyway (logged: `HTML layer ready after N ms`). Measured on the test machine: 47-78 ms at game start.
 * Hold (game start for 20 s, after a theme switch / page reload / WebView restart for 5-8 s): while the page is not
   ready or has not drawn yet, the classic menu is not drawn at all - only what stays native (3D bike, background) -

@@ -1,0 +1,399 @@
+// The HTML layer drawn into the game's own frame (like the Steam overlay), see inframe.h.
+//
+// WebView2 (composition controller) renders into a Windows.UI.Composition visual that is not on any window. Windows Graphics
+// Capture takes that visual's picture (a D3D11 texture, only when it changed); in the game's SwapBuffers the newest picture
+// is put into a GL texture and drawn over the finished frame. The interface is part of the game's picture then: it shows in
+// every display mode (also where the driver puts a borderless full screen game directly on the monitor), in screenshots and
+// in game capture.
+// Into GL: on the graphics card (WGL_NV_DX_interop2: NVIDIA, AMD, Intel) or, where that is missing, through memory.
+//
+// (MinGW's WinRT headers define IReference<BYTE> and IReference<boolean> - the same type there: the first is skipped)
+#define ____FIReference_1_BYTE_INTERFACE_DEFINED__
+#include <windows.h>
+#include <roapi.h>
+#include <winstring.h>
+#include <d3d11.h>
+#include <dxgi.h>
+#include <windows.ui.composition.h>
+#include <windows.graphics.capture.h>
+#include <windows.graphics.directx.direct3d11.h>
+#include <GL/gl.h>
+#include <atomic>
+#include <string>
+#include "inframe.h"
+
+using namespace ABI::Windows::UI::Composition;
+namespace Cap = ABI::Windows::Graphics::Capture;
+namespace D3 = ABI::Windows::Graphics::DirectX::Direct3D11;
+
+// (outside the anonymous namespace: there GCC sees that nothing implements it and turns every call into a "pure virtual" abort -
+// the game crashed with the first picture)
+struct IDirect3DDxgiInterfaceAccess : IUnknown { virtual HRESULT STDMETHODCALLTYPE GetInterface(REFIID iid, void** p) = 0; };
+
+namespace inframe {
+namespace {
+void (*g_log)(const char*, ...) = nullptr;
+#define LOG(...) do { if (g_log) g_log(__VA_ARGS__); } while (0)
+
+// ---- game thread: the visual the WebView draws into
+void* g_dqc = nullptr;                 // the dispatcher queue controller the compositor needs on this thread
+ICompositor* g_compositor = nullptr;
+IContainerVisual* g_root = nullptr;
+IVisual* g_rootV = nullptr;
+std::atomic<int> g_w{0}, g_h{0};       // the visual's size (= the game window's client area)
+std::atomic<bool> g_shown{false};
+std::atomic<bool> g_failed{false};
+DWORD g_gameThread = 0;
+
+// ---- GL thread: capture and drawing
+bool g_capTried = false;
+ID3D11Device* g_dev = nullptr;
+ID3D11DeviceContext* g_ctx = nullptr;
+D3::IDirect3DDevice* g_rtDev = nullptr;
+Cap::IGraphicsCaptureItem* g_item = nullptr;
+Cap::IDirect3D11CaptureFramePool* g_pool = nullptr;
+Cap::IGraphicsCaptureSession* g_session = nullptr;
+int g_poolW = 0, g_poolH = 0;
+int g_contentW = 0, g_contentH = 0;    // the part of the texture that holds the picture
+bool g_have = false;                   // a picture arrived
+ULONGLONG g_frames = 0;
+
+// GL
+GLuint g_tex = 0; int g_texW = 0, g_texH = 0;
+GLuint g_prog = 0; bool g_progTried = false;
+bool g_interop = false;                // WGL_NV_DX_interop2
+HANDLE g_ioDev = nullptr, g_ioObj = nullptr;
+ID3D11Texture2D* g_shared = nullptr;   // interop: our texture GL reads (the capture's own buffers rotate)
+ID3D11Texture2D* g_staging = nullptr;  // memory path
+
+const IID kIID_DxgiAccess = {0xa9b3d012, 0x3df2, 0x4ee3, {0xb8, 0xd1, 0x86, 0x95, 0xf4, 0x57, 0xd3, 0xc1}};
+
+template <class T> void rel(T*& p) { if (p) { p->Release(); p = nullptr; } }
+HSTRING hs(const wchar_t* s) { HSTRING h = nullptr; WindowsCreateString(s, (UINT32)wcslen(s), &h); return h; }
+
+// ---- GL functions past 1.1
+typedef char GLchar;
+#define GL_FRAGMENT_SHADER 0x8B30
+#define GL_VERTEX_SHADER 0x8B31
+#define GL_COMPILE_STATUS 0x8B81
+#define GL_LINK_STATUS 0x8B82
+#define GL_CURRENT_PROGRAM 0x8B8D
+#define GL_TEXTURE0 0x84C0
+#define GL_ACTIVE_TEXTURE 0x84E0
+#define GL_DRAW_FRAMEBUFFER_BINDING 0x8CA6
+#define GL_FRAMEBUFFER 0x8D40
+#define GL_SAMPLER_BINDING 0x8919
+#define GL_PIXEL_UNPACK_BUFFER 0x88EC
+#define GL_PIXEL_UNPACK_BUFFER_BINDING 0x88EF
+#define GL_FRAMEBUFFER_SRGB 0x8DB9
+#define GL_BGRA 0x80E1
+#define GL_UNPACK_ROW_LENGTH 0x0CF2
+#define GL_CLAMP_TO_EDGE 0x812F
+#define GL_ARRAY_BUFFER_BINDING 0x8894
+#define GL_ARRAY_BUFFER 0x8892
+#define GL_VERTEX_ARRAY_BINDING 0x85B5
+#define WGL_ACCESS_READ_ONLY_NV 0x0000
+typedef GLuint (APIENTRY* PCreateShader)(GLenum);
+typedef void (APIENTRY* PShaderSource)(GLuint, GLsizei, const GLchar* const*, const GLint*);
+typedef void (APIENTRY* PCompileShader)(GLuint);
+typedef void (APIENTRY* PGetShaderiv)(GLuint, GLenum, GLint*);
+typedef GLuint (APIENTRY* PCreateProgram)();
+typedef void (APIENTRY* PAttachShader)(GLuint, GLuint);
+typedef void (APIENTRY* PLinkProgram)(GLuint);
+typedef void (APIENTRY* PGetProgramiv)(GLuint, GLenum, GLint*);
+typedef void (APIENTRY* PUseProgram)(GLuint);
+typedef GLint (APIENTRY* PGetUniformLocation)(GLuint, const GLchar*);
+typedef void (APIENTRY* PUniform1i)(GLint, GLint);
+typedef void (APIENTRY* PActiveTexture)(GLenum);
+typedef void (APIENTRY* PBindFramebuffer)(GLenum, GLuint);
+typedef void (APIENTRY* PBindSampler)(GLuint, GLuint);
+typedef void (APIENTRY* PBindBuffer)(GLenum, GLuint);
+typedef void (APIENTRY* PBindVertexArray)(GLuint);
+typedef HANDLE (WINAPI* PDXOpenDevice)(void*);
+typedef BOOL (WINAPI* PDXCloseDevice)(HANDLE);
+typedef HANDLE (WINAPI* PDXRegisterObject)(HANDLE, void*, GLuint, GLenum, GLenum);
+typedef BOOL (WINAPI* PDXUnregisterObject)(HANDLE, HANDLE);
+typedef BOOL (WINAPI* PDXLockObjects)(HANDLE, GLint, HANDLE*);
+typedef BOOL (WINAPI* PDXUnlockObjects)(HANDLE, GLint, HANDLE*);
+typedef const char* (WINAPI* PGetExtStringARB)(HDC);
+struct {
+    PCreateShader createShader; PShaderSource shaderSource; PCompileShader compileShader; PGetShaderiv getShaderiv;
+    PCreateProgram createProgram; PAttachShader attachShader; PLinkProgram linkProgram; PGetProgramiv getProgramiv;
+    PUseProgram useProgram; PGetUniformLocation getUniformLocation; PUniform1i uniform1i; PActiveTexture activeTexture;
+    PBindFramebuffer bindFramebuffer; PBindSampler bindSampler; PBindBuffer bindBuffer; PBindVertexArray bindVertexArray;
+    PDXOpenDevice dxOpen; PDXCloseDevice dxClose; PDXRegisterObject dxRegister; PDXUnregisterObject dxUnregister;
+    PDXLockObjects dxLock; PDXUnlockObjects dxUnlock;
+} gl = {};
+template <class T> void gp(T& f, const char* n) { f = (T)wglGetProcAddress(n); }
+
+bool LoadGl(HDC dc) {
+    gp(gl.createShader, "glCreateShader"); gp(gl.shaderSource, "glShaderSource"); gp(gl.compileShader, "glCompileShader");
+    gp(gl.getShaderiv, "glGetShaderiv"); gp(gl.createProgram, "glCreateProgram"); gp(gl.attachShader, "glAttachShader");
+    gp(gl.linkProgram, "glLinkProgram"); gp(gl.getProgramiv, "glGetProgramiv"); gp(gl.useProgram, "glUseProgram");
+    gp(gl.getUniformLocation, "glGetUniformLocation"); gp(gl.uniform1i, "glUniform1i"); gp(gl.activeTexture, "glActiveTexture");
+    gp(gl.bindFramebuffer, "glBindFramebuffer"); if (!gl.bindFramebuffer) gp(gl.bindFramebuffer, "glBindFramebufferEXT");
+    gp(gl.bindSampler, "glBindSampler"); gp(gl.bindBuffer, "glBindBuffer"); gp(gl.bindVertexArray, "glBindVertexArray");
+    if (!gl.createShader || !gl.useProgram || !gl.activeTexture) { LOG("in-frame: OpenGL 2.0 functions missing"); return false; }
+    PGetExtStringARB ext = (PGetExtStringARB)wglGetProcAddress("wglGetExtensionsStringARB");
+    const char* e = ext ? ext(dc) : nullptr;
+    if (e && strstr(e, "WGL_NV_DX_interop2")) {
+        gp(gl.dxOpen, "wglDXOpenDeviceNV"); gp(gl.dxClose, "wglDXCloseDeviceNV"); gp(gl.dxRegister, "wglDXRegisterObjectNV");
+        gp(gl.dxUnregister, "wglDXUnregisterObjectNV"); gp(gl.dxLock, "wglDXLockObjectsNV"); gp(gl.dxUnlock, "wglDXUnlockObjectsNV");
+    }
+    return true;
+}
+
+GLuint Shader(GLenum type, const char* src) {
+    GLuint s = gl.createShader(type); gl.shaderSource(s, 1, &src, nullptr); gl.compileShader(s);
+    GLint ok = 0; gl.getShaderiv(s, GL_COMPILE_STATUS, &ok); return ok ? s : 0;
+}
+bool Program() {
+    if (g_progTried) return g_prog != 0;
+    g_progTried = true;
+    const GLuint vs = Shader(GL_VERTEX_SHADER, "#version 110\nvarying vec2 uv;\nvoid main() { uv = gl_MultiTexCoord0.xy; gl_Position = gl_Vertex; }\n");
+    const GLuint fs = Shader(GL_FRAGMENT_SHADER, "#version 110\nuniform sampler2D t;\nvarying vec2 uv;\nvoid main() { gl_FragColor = texture2D(t, uv); }\n");
+    if (!vs || !fs) { LOG("in-frame: shader not compiled"); return false; }
+    GLuint p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+    GLint ok = 0; gl.getProgramiv(p, GL_LINK_STATUS, &ok);
+    if (!ok) { LOG("in-frame: shader not linked"); return false; }
+    GLint cur = 0; glGetIntegerv(GL_CURRENT_PROGRAM, &cur);
+    gl.useProgram(p); gl.uniform1i(gl.getUniformLocation(p, "t"), 0); gl.useProgram((GLuint)cur);
+    g_prog = p; return true;
+}
+
+// the D3D11 device on the graphics card that runs the game's OpenGL (laptops: two cards - the interop needs the same one)
+IDXGIAdapter1* GlAdapter() {
+    const char* v = (const char*)glGetString(GL_VENDOR); std::string s = v ? v : "";
+    for (auto& c : s) c = (char)tolower((unsigned char)c);
+    const UINT want = s.find("nvidia") != std::string::npos ? 0x10DE : (s.find("amd") != std::string::npos || s.find("ati ") != std::string::npos) ? 0x1002 :
+                      s.find("intel") != std::string::npos ? 0x8086 : 0;
+    typedef HRESULT (WINAPI* PCreateFactory)(REFIID, void**);
+    PCreateFactory cf = (PCreateFactory)GetProcAddress(LoadLibraryW(L"dxgi.dll"), "CreateDXGIFactory1");
+    IDXGIFactory1* f = nullptr; if (!cf || FAILED(cf(__uuidof(IDXGIFactory1), (void**)&f)) || !f) return nullptr;
+    IDXGIAdapter1* pick = nullptr;
+    for (UINT i = 0; want && !pick; i++) {
+        IDXGIAdapter1* a = nullptr; if (f->EnumAdapters1(i, &a) == DXGI_ERROR_NOT_FOUND) break;
+        DXGI_ADAPTER_DESC1 d; if (SUCCEEDED(a->GetDesc1(&d)) && (d.VendorId == want || (want == 0x1002 && d.VendorId == 0x1022))) pick = a; else a->Release();
+    }
+    f->Release();
+    LOG("in-frame: OpenGL on \"%s\" (%s), %s", v ? v : "?", (const char*)glGetString(GL_RENDERER), pick ? "Direct3D on the same card" : "Direct3D on the default card");
+    return pick;
+}
+
+bool StartCapture(HDC dc) {
+    g_capTried = true;
+    if (!g_rootV) return false;
+    if (!LoadGl(dc) || !Program()) return false;
+    IDXGIAdapter1* ad = GlAdapter();
+    HRESULT h = D3D11CreateDevice(ad, ad ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0,
+                                  D3D11_SDK_VERSION, &g_dev, nullptr, &g_ctx);
+    rel(ad);
+    if (FAILED(h)) { LOG("in-frame: Direct3D 11 device 0x%08lx", h); return false; }
+    IDXGIDevice* dx = nullptr; g_dev->QueryInterface(__uuidof(IDXGIDevice), (void**)&dx);
+    typedef HRESULT (WINAPI* PFromDxgi)(IDXGIDevice*, IInspectable**);
+    PFromDxgi fd = (PFromDxgi)GetProcAddress(GetModuleHandleW(L"d3d11.dll"), "CreateDirect3D11DeviceFromDXGIDevice");
+    IInspectable* wd = nullptr; h = fd && dx ? fd(dx, &wd) : E_NOINTERFACE; rel(dx);
+    if (SUCCEEDED(h)) h = wd->QueryInterface(__uuidof(D3::IDirect3DDevice), (void**)&g_rtDev);
+    rel(wd);
+    if (FAILED(h)) { LOG("in-frame: WinRT Direct3D device 0x%08lx", h); return false; }
+    Cap::IGraphicsCaptureItemStatics* is = nullptr;
+    HSTRING n = hs(RuntimeClass_Windows_Graphics_Capture_GraphicsCaptureItem);
+    h = RoGetActivationFactory(n, __uuidof(Cap::IGraphicsCaptureItemStatics), (void**)&is); WindowsDeleteString(n);
+    if (SUCCEEDED(h)) h = is->CreateFromVisual(g_rootV, &g_item);
+    rel(is);
+    if (FAILED(h) || !g_item) { LOG("in-frame: capture item 0x%08lx (Windows 10 1903 or newer needed)", h); return false; }
+    Cap::IDirect3D11CaptureFramePoolStatics2* ps = nullptr;
+    n = hs(RuntimeClass_Windows_Graphics_Capture_Direct3D11CaptureFramePool);
+    h = RoGetActivationFactory(n, __uuidof(Cap::IDirect3D11CaptureFramePoolStatics2), (void**)&ps); WindowsDeleteString(n);
+    g_poolW = g_w > 0 ? g_w.load() : 16; g_poolH = g_h > 0 ? g_h.load() : 16;
+    ABI::Windows::Graphics::SizeInt32 sz = {g_poolW, g_poolH};
+    if (SUCCEEDED(h)) h = ps->CreateFreeThreaded(g_rtDev, ABI::Windows::Graphics::DirectX::DirectXPixelFormat_B8G8R8A8UIntNormalized, 2, sz, &g_pool);
+    rel(ps);
+    if (SUCCEEDED(h)) h = g_pool->CreateCaptureSession(g_item, &g_session);
+    if (SUCCEEDED(h)) {   // (no mouse pointer in the picture: the real one is on the screen anyway)
+        Cap::IGraphicsCaptureSession2* s2 = nullptr;
+        if (SUCCEEDED(g_session->QueryInterface(__uuidof(Cap::IGraphicsCaptureSession2), (void**)&s2)) && s2) { s2->put_IsCursorCaptureEnabled(false); s2->Release(); }
+        h = g_session->StartCapture();
+    }
+    if (FAILED(h)) { LOG("in-frame: capture 0x%08lx", h); return false; }
+    g_interop = gl.dxOpen && (g_ioDev = gl.dxOpen(g_dev)) != nullptr;
+    LOG("in-frame: capture started %dx%d, into OpenGL %s (game thread %lu, GL thread %lu)", g_poolW, g_poolH,
+        g_interop ? "on the graphics card (WGL_NV_DX_interop2)" : "through memory", g_gameThread, GetCurrentThreadId());
+    return true;
+}
+
+void DropTexture() {
+    if (g_ioObj && gl.dxUnregister) { gl.dxUnregister(g_ioDev, g_ioObj); g_ioObj = nullptr; }
+    rel(g_shared); rel(g_staging);
+    if (g_tex) { glDeleteTextures(1, &g_tex); g_tex = 0; }
+    g_texW = g_texH = 0;
+}
+bool EnsureTexture(int w, int h) {
+    if (g_tex && w == g_texW && h == g_texH) return true;
+    DropTexture();
+    glGenTextures(1, &g_tex);
+    GLint was = 0; glGetIntegerv(GL_TEXTURE_BINDING_2D, &was);
+    glBindTexture(GL_TEXTURE_2D, g_tex);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    D3D11_TEXTURE2D_DESC d = {}; d.Width = w; d.Height = h; d.MipLevels = 1; d.ArraySize = 1; d.Format = DXGI_FORMAT_B8G8R8A8_UNORM; d.SampleDesc.Count = 1;
+    if (g_interop) {
+        d.Usage = D3D11_USAGE_DEFAULT; d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+        if (SUCCEEDED(g_dev->CreateTexture2D(&d, nullptr, &g_shared))) g_ioObj = gl.dxRegister(g_ioDev, g_shared, g_tex, GL_TEXTURE_2D, WGL_ACCESS_READ_ONLY_NV);
+        if (!g_ioObj) { LOG("in-frame: the graphics card path failed (%lu) - through memory from now on", GetLastError()); rel(g_shared); g_interop = false; }
+    }
+    if (!g_interop) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, nullptr);
+        d.Usage = D3D11_USAGE_STAGING; d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        g_dev->CreateTexture2D(&d, nullptr, &g_staging);
+    }
+    glBindTexture(GL_TEXTURE_2D, (GLuint)was);
+    g_texW = w; g_texH = h;
+    return g_interop ? g_ioObj != nullptr : g_staging != nullptr;
+}
+
+// the newest picture (if any) into the GL texture
+void TakeFrame() {
+    Cap::IDirect3D11CaptureFrame* f = nullptr, *last = nullptr;
+    while (SUCCEEDED(g_pool->TryGetNextFrame(&f)) && f) { if (last) last->Release(); last = f; f = nullptr; }
+    if (!last) return;
+    ABI::Windows::Graphics::SizeInt32 cs = {}; last->get_ContentSize(&cs);
+    D3::IDirect3DSurface* surf = nullptr; IDirect3DDxgiInterfaceAccess* acc = nullptr; ID3D11Texture2D* tex = nullptr;
+    if (SUCCEEDED(last->get_Surface(&surf)) && surf && SUCCEEDED(surf->QueryInterface(kIID_DxgiAccess, (void**)&acc)) && acc)
+        acc->GetInterface(__uuidof(ID3D11Texture2D), (void**)&tex);
+    if (tex) {
+        D3D11_TEXTURE2D_DESC d; tex->GetDesc(&d);
+        if (EnsureTexture((int)d.Width, (int)d.Height)) {
+            g_contentW = cs.Width > 0 && cs.Width <= (int)d.Width ? cs.Width : (int)d.Width;
+            g_contentH = cs.Height > 0 && cs.Height <= (int)d.Height ? cs.Height : (int)d.Height;
+            if (g_interop) { g_ctx->CopyResource(g_shared, tex); g_ctx->Flush(); g_have = true; }
+            else {
+                g_ctx->CopyResource(g_staging, tex);
+                D3D11_MAPPED_SUBRESOURCE m;
+                if (SUCCEEDED(g_ctx->Map(g_staging, 0, D3D11_MAP_READ, 0, &m))) {
+                    GLint was = 0, unpack = 0; glGetIntegerv(GL_TEXTURE_BINDING_2D, &was);
+                    glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &unpack); if (unpack && gl.bindBuffer) gl.bindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+                    glPushClientAttrib(GL_CLIENT_PIXEL_STORE_BIT);
+                    glPixelStorei(GL_UNPACK_ALIGNMENT, 4); glPixelStorei(GL_UNPACK_ROW_LENGTH, (GLint)(m.RowPitch / 4));
+                    glPixelStorei(GL_UNPACK_SKIP_ROWS, 0); glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
+                    glBindTexture(GL_TEXTURE_2D, g_tex);
+                    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, d.Width, d.Height, GL_BGRA, GL_UNSIGNED_BYTE, m.pData);
+                    glPopClientAttrib();
+                    glBindTexture(GL_TEXTURE_2D, (GLuint)was);
+                    if (unpack && gl.bindBuffer) gl.bindBuffer(GL_PIXEL_UNPACK_BUFFER, (GLuint)unpack);
+                    g_ctx->Unmap(g_staging, 0);
+                    g_have = true;
+                }
+            }
+            if (++g_frames == 1) LOG("in-frame: first picture %dx%d", g_contentW, g_contentH);
+        }
+    }
+    rel(tex); rel(acc); rel(surf); last->Release();
+}
+
+void Quad(HWND wnd) {
+    RECT cr; GetClientRect(wnd, &cr);
+    const int vw = cr.right - cr.left, vh = cr.bottom - cr.top;
+    if (vw <= 0 || vh <= 0 || !g_texW || !g_texH) return;
+    // everything the game may have set is put back afterwards
+    GLint prog = 0, act = 0, fb = 0, samp = 0, tex = 0, ab = 0, vao = 0;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &prog); glGetIntegerv(GL_ACTIVE_TEXTURE, &act); glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fb);
+    gl.activeTexture(GL_TEXTURE0);
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex);
+    if (gl.bindSampler) glGetIntegerv(GL_SAMPLER_BINDING, &samp);
+    if (gl.bindBuffer) glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &ab);
+    if (gl.bindVertexArray) glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+    glPushAttrib(GL_ALL_ATTRIB_BITS);
+    if (fb && gl.bindFramebuffer) gl.bindFramebuffer(GL_FRAMEBUFFER, 0);
+    if (samp) gl.bindSampler(0, 0);
+    if (ab) gl.bindBuffer(GL_ARRAY_BUFFER, 0);
+    if (vao) gl.bindVertexArray(0);
+    glDrawBuffer(GL_BACK);
+    glViewport(0, 0, vw, vh);
+    glDisable(GL_DEPTH_TEST); glDisable(GL_STENCIL_TEST); glDisable(GL_SCISSOR_TEST); glDisable(GL_CULL_FACE);
+    glDisable(GL_ALPHA_TEST); glDisable(GL_LIGHTING); glDisable(GL_FOG); glDisable(GL_FRAMEBUFFER_SRGB);
+    glDepthMask(GL_FALSE); glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE); glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);   // (the picture is premultiplied)
+    gl.useProgram(g_prog);
+    glBindTexture(GL_TEXTURE_2D, g_tex);
+    const float u = (float)g_contentW / g_texW, v = (float)g_contentH / g_texH;   // (row 0 of the picture is its top)
+    glBegin(GL_QUADS);
+    glTexCoord2f(0, v); glVertex2f(-1, -1);
+    glTexCoord2f(u, v); glVertex2f(1, -1);
+    glTexCoord2f(u, 0); glVertex2f(1, 1);
+    glTexCoord2f(0, 0); glVertex2f(-1, 1);
+    glEnd();
+    glPopAttrib();
+    glBindTexture(GL_TEXTURE_2D, (GLuint)tex);
+    if (samp) gl.bindSampler(0, (GLuint)samp);
+    if (ab) gl.bindBuffer(GL_ARRAY_BUFFER, (GLuint)ab);
+    if (vao) gl.bindVertexArray((GLuint)vao);
+    gl.useProgram((GLuint)prog);
+    if (fb && gl.bindFramebuffer) gl.bindFramebuffer(GL_FRAMEBUFFER, (GLuint)fb);
+    gl.activeTexture((GLenum)act);
+}
+}  // namespace
+
+IUnknown* CreateVisual(void (*log)(const char*, ...)) {
+    g_log = log;
+    g_gameThread = GetCurrentThreadId();
+    struct DQOpts { DWORD size; int threadType; int apartment; };   // (dispatcherqueue.h clashes with MinGW's WinRT headers)
+    typedef HRESULT (WINAPI* PCreateDQ)(DQOpts, void**);
+    PCreateDQ cdq = (PCreateDQ)GetProcAddress(LoadLibraryW(L"CoreMessaging.dll"), "CreateDispatcherQueueController");
+    DQOpts o = {sizeof o, 2 /* DQTYPE_THREAD_CURRENT */, 2 /* DQTAT_COM_STA */};
+    HRESULT h = cdq ? cdq(o, &g_dqc) : E_NOTIMPL;
+    if (FAILED(h)) { LOG("in-frame: dispatcher queue 0x%08lx", h); return nullptr; }
+    IInspectable* ci = nullptr; HSTRING n = hs(RuntimeClass_Windows_UI_Composition_Compositor);
+    h = RoActivateInstance(n, &ci); WindowsDeleteString(n);
+    if (SUCCEEDED(h)) h = ci->QueryInterface(__uuidof(ICompositor), (void**)&g_compositor);
+    rel(ci);
+    if (SUCCEEDED(h)) h = g_compositor->CreateContainerVisual(&g_root);
+    if (SUCCEEDED(h)) h = g_root->QueryInterface(__uuidof(IVisual), (void**)&g_rootV);
+    if (FAILED(h)) { LOG("in-frame: composition visual 0x%08lx", h); Shutdown(); return nullptr; }
+    LOG("in-frame: composition visual ready");
+    return g_rootV;
+}
+
+void SetSize(int w, int h) {
+    if (!g_rootV || w <= 0 || h <= 0) return;
+    ABI::Windows::Foundation::Numerics::Vector2 s = {(float)w, (float)h};
+    g_rootV->put_Size(s);
+    g_w = w; g_h = h;
+}
+void SetShown(bool on) { g_shown = on; }
+bool Failed() { return g_failed; }
+bool Active() { return g_rootV && !g_failed; }
+
+void Draw(HDC dc) {
+    if (!g_rootV || g_failed) return;
+    if (!g_capTried && !StartCapture(dc)) { g_failed = true; LOG("in-frame: not available - the layer goes back onto the game window"); return; }
+    if (!g_pool) return;
+    // the window changed its size: the capture's buffers too
+    const int w = g_w, h = g_h;
+    if (w > 0 && h > 0 && (w != g_poolW || h != g_poolH)) {
+        ABI::Windows::Graphics::SizeInt32 sz = {w, h};
+        if (SUCCEEDED(g_pool->Recreate(g_rtDev, ABI::Windows::Graphics::DirectX::DirectXPixelFormat_B8G8R8A8UIntNormalized, 2, sz))) { g_poolW = w; g_poolH = h; }
+    }
+    TakeFrame();
+    if (!g_shown || !g_have) return;
+    HWND wnd = WindowFromDC(dc);
+    if (!wnd) return;
+    if (g_interop) { if (!gl.dxLock(g_ioDev, 1, &g_ioObj)) return; }
+    Quad(wnd);
+    if (g_interop) gl.dxUnlock(g_ioDev, 1, &g_ioObj);
+}
+
+void Shutdown() {
+    // (GL objects: only while their context is current - at shutdown the game's context may be gone; the process ends or the
+    // old core stays loaded, so they are left)
+    if (g_session) { ABI::Windows::Foundation::IClosable* c = nullptr; if (SUCCEEDED(g_session->QueryInterface(__uuidof(ABI::Windows::Foundation::IClosable), (void**)&c)) && c) { c->Close(); c->Release(); } }
+    if (g_pool) { ABI::Windows::Foundation::IClosable* c = nullptr; if (SUCCEEDED(g_pool->QueryInterface(__uuidof(ABI::Windows::Foundation::IClosable), (void**)&c)) && c) { c->Close(); c->Release(); } }
+    rel(g_session); rel(g_pool); rel(g_item);
+    if (g_ioObj && gl.dxUnregister) { gl.dxUnregister(g_ioDev, g_ioObj); g_ioObj = nullptr; }
+    if (g_ioDev && gl.dxClose) { gl.dxClose(g_ioDev); g_ioDev = nullptr; }
+    rel(g_shared); rel(g_staging); rel(g_rtDev); rel(g_ctx); rel(g_dev);
+    rel(g_rootV); rel(g_root); rel(g_compositor);
+    if (g_dqc) { ((IUnknown*)g_dqc)->Release(); g_dqc = nullptr; }
+    g_capTried = false; g_have = false; g_tex = 0; g_texW = g_texH = 0; g_prog = 0; g_progTried = false; g_failed = false;
+}
+}  // namespace inframe
