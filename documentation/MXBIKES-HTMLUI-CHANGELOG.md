@@ -69,8 +69,15 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### 1.0.74 - 2026-12-13
-- Settings bar of the main menu rebuilt as real HTML (flex): it follows its content - a long title ends in "...", nothing overlaps - in the theme's modal surface and the game's table font; reachable with the controller (the volume like every slider: A, then left/right).
+### 1.0.75 - 2026-12-13
+- Updates: the "Installing the update" window closes by itself also when a plugin is installed within a second or two (it could stay for good); after MXB-UI's own update it no longer asks again for a plugin installed a moment before.
+- Music plays in the menus only: it pauses when you enter a server (not only on the track). The option is called "Only in the menus".
+- Music: after a theme change / reload the same song of a YouTube playlist plays on at its place (it started another one).
+- Chat switched off on a server: the game no longer gets its chat key ("Say:" still opened and a message could be sent), a chat line that opens anyway is closed, the pit's chat field is gone, and the note comes as soon as it is known.
+- Main menu: the MXB-Mods widget and the settings bar come back right after the idle showcase; the MXB-Mods widget stays next to the open side menu (3 cards).
+- Plugin window: Undock and Close are two icon buttons in the title row; one spacing rhythm for all rows of the plugin pages (headings, notes, buttons).
+
+### 1.0.74 - 2026-12-13- Settings bar of the main menu rebuilt as real HTML (flex): it follows its content - a long title ends in "...", nothing overlaps - in the theme's modal surface and the game's table font; reachable with the controller (the volume like every slider: A, then left/right).
 - Degree sign and the other Latin-1 symbols (20 deg in the scene's camera rows) are drawn by the fallback font instead of the game font's empty box.
 - Plugin window: Undock / Close as wide as their translated text ("Abdocken" ran over its button); a full-width button with a long text gets a smaller font instead of being cut.
 - The scene page's note is translated (it was put together at run time).
