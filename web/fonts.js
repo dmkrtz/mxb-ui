@@ -108,6 +108,37 @@
     x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
     return (tinted[k] = c);
   }
+  // a text drawn from the atlas into its own canvas (device pixels), tinted, with the game's soft edges - cached per font / size /
+  // colour / text (a list redraw then only copies it); edges: the right edge of each glyph (for clipping to whole glyphs)
+  var strips = {}, stripCount = 0;
+  function strip(f, an, text, hPx, color) {
+    var k = an + "|" + hPx + "|" + color + "|" + text;
+    var hit = strips[k]; if (hit) return hit;
+    if (stripCount > 4000) { strips = {}; stripCount = 0; }   // (bounded: a long session with many lists)
+    var m = f.meta, s = hPx / m.size, w = 0, minL = 0, maxR = 0, edges = [], i, g, c;
+    for (i = 0; i < text.length; i++) {
+      c = text.charCodeAt(i); g = m.glyphs[c > 255 ? 63 : c] || m.glyphs[63]; if (!g) continue;
+      minL = Math.min(minL, w + g[0]); maxR = Math.max(maxR, w + g[0] + (g[4] - g[3]));
+      edges.push((w + g[0] + (g[4] - g[3])) * s);
+      w += g[0] + g[1] + g[2];
+    }
+    var padL = Math.ceil(-minL * s) + 1, padR = Math.max(0, Math.ceil((maxR - w) * s)) + 1;
+    var cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.ceil(w * s) + padL + padR); cv.height = Math.max(1, Math.ceil(hPx * 1.3));
+    var raw = cv;
+    if (s < 1) { raw = document.createElement("canvas"); raw.width = cv.width; raw.height = cv.height; }
+    var x = raw.getContext("2d"), tint = tintedAtlas(f, an, color), p = padL;
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = GLYPH_Q;
+    for (i = 0; i < text.length; i++) {
+      c = text.charCodeAt(i); g = m.glyphs[c > 255 ? 63 : c] || m.glyphs[63]; if (!g) continue;
+      var gw = g[4] - g[3], gh = g[6] - g[5];
+      if (gw > 0 && gh > 0) x.drawImage(tint, g[3], g[5], gw, gh, p + g[0] * s, 0, gw * s, gh * s);
+      p += (g[0] + g[1] + g[2]) * s;
+    }
+    if (raw !== cv) { var y = cv.getContext("2d"); y.filter = GLYPH_SOFT; y.drawImage(raw, 0, 0); }   // (one filter pass per text)
+    stripCount++;
+    return (strips[k] = { cv: cv, w: w * s, padL: padL, padR: padR, edges: edges });
+  }
   function measure(name, text, hPx) {
     text = plain(text);
     var f = load(name); if (!f.ready) return 0;
@@ -132,17 +163,14 @@
       if (f.ready) {
         var m = f.meta, s = hPx / m.size, w = measure(an, text, hPx);
         var px = align === 1 ? x - w : align === 2 ? x - w / 2 : x;
-        var tint = tintedAtlas(f, an, color), limit = maxW ? px + maxW : Infinity;
-        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = GLYPH_Q;
-        var fWas = ctx.filter; if (s < 1) ctx.filter = GLYPH_SOFT;   // (like the labels: the game's soft edges)
-        for (var i = 0; i < text.length; i++) {
-          var c = text.charCodeAt(i); var g = m.glyphs[c > 255 ? 63 : c] || m.glyphs[63]; if (!g) continue;
-          var gw = g[4] - g[3], gh = g[6] - g[5];
-          if (px + (g[0] + gw) * s > limit) break;
-          if (gw > 0 && gh > 0) ctx.drawImage(tint, g[3], g[5], gw, gh, px + g[0] * s, y, gw * s, gh * s);
-          px += (g[0] + g[1] + g[2]) * s;
-        }
-        ctx.filter = fWas;
+        // the whole string once into a small cached canvas (soft edges baked in there), then one plain copy per cell: the blur
+        // filter on every single glyph made each list redraw thousands of filter passes - the server browser's World list
+        // (500+ servers, redrawn while the game pings them) froze the graphics card and the whole PC (reported 2026-12-13)
+        var st = strip(f, an, text, hPx, color), vis = st.w;
+        if (maxW) { vis = 0; for (var i = 0; i < st.edges.length && st.edges[i] <= maxW + 0.01; i++) vis = st.edges[i]; }   // (whole glyphs only, like before)
+        if (vis <= 0) return;
+        var sw = Math.min(st.cv.width, Math.ceil(st.padL + vis + (maxW && vis < st.w ? 0 : st.padR)));
+        ctx.drawImage(st.cv, 0, 0, sw, st.cv.height, px - st.padL, y, sw, st.cv.height);
         return;
       }
     }
