@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.68 - 2026-12-13
+- Controller / keyboard: sliders, arrow fields and dropdowns with arrows change only after A (green ring) on every page - also in Bike Selection; on a yellow (only focused) control left/right no longer change the value.
+- The interface in the game's picture is taken pixel for pixel (no smoothing while it is as big as the window).
+
 ### 1.0.67 - 2026-12-13
 - The interface is now drawn into the game's own picture, like the Steam overlay: it shows in every display mode - also borderless full screen on a monitor at the graphics card, where it was invisible while the game was in front (reported: RTX 4070, 3440x1440) - and is part of screenshots and game capture. Where that is not possible (Windows 10 before version 1903) it is laid over the game window as before.
 - Removed the test options layer_window and fs_gap (htmlui.ini) - no longer needed.

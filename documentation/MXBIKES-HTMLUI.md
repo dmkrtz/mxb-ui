@@ -89,7 +89,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   | back: from a page's content to its tabs, then close (main menu: "Quit?") | Esc / Backspace | B |
   | Settings > Input: try your controls - the left stick and the triggers only move the input display there; LB/RB: a short tap switches the tab, holding tests the control (D-pad and buttons navigate) | - | stick, LT/RT, LB/RB |
   | switch the on-screen keyboard's layout (while it is open) | - | Select / View |
-  | change a value: slider, arrow field, dropdown with arrows - first switch it to edit mode (ring turns green), then left/right change the value (LT/RT = 10 steps); A, B / Esc, up / down end it. A dropdown with arrows: A again opens its list; on pages with one column (nothing left/right in its row, e.g. Bike Selection) no edit mode is needed: left/right change the value at once and the first A opens the list | Enter / Space, then left / right | A, then left / right |
+  | change a value: slider, arrow field, dropdown with arrows - first switch it to edit mode (ring turns green), then left/right change the value (LT/RT = 10 steps); A, B / Esc, up / down end it. A dropdown with arrows: A again opens its list. The same on every page, also Bike Selection | Enter / Space, then left / right | A, then left / right |
   | scroll: the plugin settings rows, a table, an open dropdown list (held: keeps scrolling) | mouse wheel | right stick |
   | table (theme list, server list, replays ...): go in (green ring), then up/down page the rows, A opens/applies the row, B or left/right leave it | Enter / Space | A |
   | cancel "assign a control" (Settings > Input: every other button would become the binding) | Esc | Xbox (Guide) button |
