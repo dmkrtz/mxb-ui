@@ -389,6 +389,30 @@ static std::vector<PlugSrc> ScanPlugins() {
         for (auto& o : out) if (o.id == p.id) { if (upd::VersionKey(p.version) > upd::VersionKey(o.version)) o = p; merged = true; }
         if (!merged) out.push_back(p);
     }
+    // MXB-UI's own plugins from before this interface (MXB TrackTalk up to 1.0.14, MXB Runtime Fixes up to 1.0.3): they export no
+    // MXBUI_UpdateInfo and were never offered - stuck on their version for good. Loaded but not found above: their known
+    // description, the version from their registration (the version badge's list; unknown: 0.0.0 - offered anyway)
+    static const struct { const char* id; const char* name; const wchar_t* dlo; const char* stable; const char* preview; const char* files; } kOwn[] = {
+        { "tracktalk", "MXB TrackTalk", L"mxb_tracktalk.dlo", "tracktalk-update.json", "tracktalk-update-preview.json", "[\"mxb_tracktalk.dlo\",\"mxb_tracktalk_data\"]" },
+        { "runtime-fixes", "MXB Runtime Fixes", L"mxb_fixes.dlo", "fixes-update.json", "fixes-update-preview.json", "[\"mxb_fixes.dlo\"]" },
+    };
+    char reg[1024] = ""; if (g_hostp && g_hostp->ExtVersions) g_hostp->ExtVersions(reg, sizeof reg);
+    const std::string regs = reg;
+    for (const auto& k : kOwn) {
+        bool have = false; for (const auto& o : out) if (o.id == k.id) have = true;
+        if (have || !GetModuleHandleW(k.dlo)) continue;
+        std::string ver = "0.0.0";
+        const size_t at = regs.find(std::string(k.name) + " ");
+        if (at != std::string::npos) { size_t e = at + strlen(k.name) + 1; std::string v; while (e < regs.size() && (isdigit((unsigned char)regs[e]) || regs[e] == '.')) v += regs[e++]; if (upd::VersionKey(v) >= 0) ver = v; }
+        const std::string base = "https://github.com/dmkrtz/mxb-ui/releases/download/updates/";
+        const std::string j = std::string("{\"id\":\"") + k.id + "\",\"name\":\"" + k.name + "\",\"version\":\"" + ver + "\",\"stable\":\"" + base + k.stable +
+                              "\",\"preview\":\"" + base + k.preview + "\",\"files\":" + k.files + "}";
+        PlugSrc p; std::string why;
+        if (ParsePlugin(j, k.dlo, p, why)) {
+            out.push_back(p);
+            static std::set<std::string> said; if (said.insert(k.id).second) Log("update: %s %s has no update interface yet - MXB-UI checks it with its known description", k.name, ver.c_str());
+        }
+    }
     return out;
 }
 static void CheckPlugins() {

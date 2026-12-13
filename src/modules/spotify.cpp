@@ -28,6 +28,7 @@
 #include <regex>
 #include <string>
 #include <vector>
+#include <ctime>
 
 #include "life.h"
 #include "spotify_resume.h"
@@ -41,7 +42,12 @@ std::mutex g_mx;
 std::string g_ini, g_clientId, g_redirect;
 std::string g_access, g_refresh;      // tokens (access: about an hour)
 ULONGLONG g_accessUntil = 0;
-std::string g_verifier, g_state;      // the sign-in in progress
+// the sign-ins in progress: state -> PKCE verifier, the last few (Connect pressed twice: either browser tab works) for 15 min,
+// also in [spotify] pending (DPAPI, like the token) - a core reloaded meanwhile (an update) still knows them. g_doneState: the
+// sign-in that just worked (the browser coming back a second time shows "connected", not an error)
+struct Pending { std::string state, verifier; long long at; };
+std::vector<Pending> g_pending;
+std::string g_doneState; long long g_doneAt = 0;
 std::string g_error;                  // the last problem, for the UI
 std::string g_webDevice;              // the "MX Bikes" device (hidden Edge), "" = not ready
 std::string g_webError;
@@ -163,6 +169,28 @@ int https(const wchar_t* host, const std::string& method, const std::string& pat
     return status;
 }
 
+// [spotify] pending = DPAPI of "state verifier time;..." (g_mx held)
+void savePending() {
+    std::string raw;
+    for (const auto& p : g_pending) raw += p.state + " " + p.verifier + " " + std::to_string(p.at) + ";";
+    WritePrivateProfileStringA("spotify", "pending", raw.empty() ? "" : protect(raw).c_str(), g_ini.c_str());
+}
+void loadPending() {   // (g_mx held)
+    char b[8192] = "";
+    GetPrivateProfileStringA("spotify", "pending", "", b, sizeof b, g_ini.c_str());
+    g_pending.clear();
+    if (!b[0]) return;
+    const std::string raw = unprotect(b); const long long now = (long long)time(nullptr);
+    size_t at = 0;
+    while (at < raw.size()) {
+        size_t e = raw.find(';', at); if (e == std::string::npos) break;
+        const std::string one = raw.substr(at, e - at); at = e + 1;
+        const size_t a = one.find(' '), c = one.rfind(' ');
+        if (a == std::string::npos || c == a) continue;
+        Pending p{one.substr(0, a), one.substr(a + 1, c - a - 1), atoll(one.c_str() + c + 1)};
+        if (now - p.at < 900) g_pending.push_back(p);
+    }
+}
 void saveRefresh() {   // (g_mx held)
     WritePrivateProfileStringA("spotify", "token", g_refresh.empty() ? nullptr : protect(g_refresh).c_str(), g_ini.c_str());
 }
@@ -236,14 +264,17 @@ bool login() {
     {
         std::lock_guard<std::mutex> lk(g_mx);
         if (g_clientId.empty()) { g_error = "no client id"; return false; }
-        g_verifier = randomUrl(48);
-        g_state = randomUrl(16);
+        loadPending();   // (another core may have started one: kept)
+        const std::string verifier = randomUrl(48), state = randomUrl(16);
+        g_pending.push_back({state, verifier, (long long)time(nullptr)});
+        while (g_pending.size() > 4) g_pending.erase(g_pending.begin());
+        savePending();
         const char* scopes = "user-read-playback-state user-modify-playback-state user-read-currently-playing "
                              "playlist-read-private playlist-read-collaborative user-library-read "
                              "streaming user-read-email user-read-private";   // (the last three: the Web Playback SDK)
         url = "https://accounts.spotify.com/authorize?response_type=code&client_id=" + urlEnc(g_clientId) +
-              "&redirect_uri=" + urlEnc(g_redirect) + "&code_challenge_method=S256&code_challenge=" + sha256url(g_verifier) +
-              "&state=" + g_state + "&scope=" + urlEnc(scopes);
+              "&redirect_uri=" + urlEnc(g_redirect) + "&code_challenge_method=S256&code_challenge=" + sha256url(verifier) +
+              "&state=" + state + "&scope=" + urlEnc(scopes);
     }
     detached::Open(widen(url));   // (the login page outside the game)
     return true;
@@ -271,10 +302,17 @@ std::string callback(const std::string& code, const std::string& state, const st
     {
         std::lock_guard<std::mutex> lk(g_mx);
         // only the answer to a sign-in MXB-UI started (its state) counts - also an error: any web page could call this address
-        if (g_state.empty() || state.empty() || state != g_state) return page("Spotify: not connected", "The sign-in did not come from MXB-UI (state).");
-        if (!error.empty()) { g_error = error.substr(0, 100); g_state.clear(); return page("Spotify: not connected", error); }
-        verifier = g_verifier; client = g_clientId; redirect = g_redirect;
-        g_state.clear();
+        if (!state.empty() && state == g_doneState && (long long)time(nullptr) - g_doneAt < 300 && !g_refresh.empty())
+            return page("Spotify connected &#10004;", "You can close this tab and go back to MX Bikes.");   // (the same answer again: a reload)
+        loadPending();
+        size_t k = 0; while (k < g_pending.size() && (state.empty() || g_pending[k].state != state)) k++;
+        if (k == g_pending.size()) {
+            logf("spotify: sign-in answer with an unknown state (%d sign-in(s) open) - not taken", (int)g_pending.size());
+            return page("Spotify: not connected", "The sign-in did not come from MXB-UI (state). Press Connect with Spotify again in the game and use the newest browser tab.");
+        }
+        verifier = g_pending[k].verifier; client = g_clientId; redirect = g_redirect;
+        g_pending.erase(g_pending.begin() + k); savePending();
+        if (!error.empty()) { g_error = error.substr(0, 100); return page("Spotify: not connected", error); }
     }
     std::string ans;
     const std::string body = "grant_type=authorization_code&code=" + urlEnc(code) + "&redirect_uri=" + urlEnc(redirect) +
@@ -283,6 +321,8 @@ std::string callback(const std::string& code, const std::string& state, const st
     std::lock_guard<std::mutex> lk(g_mx);
     if (st == 200 && takeTokens(ans)) {
         logf("spotify: signed in");
+        g_doneState = state; g_doneAt = (long long)time(nullptr);
+        g_pending.clear(); savePending();
         if (signedIn) *signedIn = true;
         return page("Spotify connected &#10004;", "You can close this tab and go back to MX Bikes.");
     }

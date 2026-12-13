@@ -804,7 +804,7 @@ bool event(const std::string& type, const std::string& id, double v, double dir,
             else if (g_spotifyOurs || spotify::webPlayerRunning()) spotifyCmd("PUT", "/me/player/play");
             else spotifyStart(get("spotify", ""), "", false, false);
         }
-        else if (g_edge) { bool playing; { std::lock_guard<std::recursive_mutex> lk(g_mx); playing = g_playing; } ytCmd(playing ? "pause" : "resumefade"); }
+        else if (g_edge) { bool playing; { std::lock_guard<std::recursive_mutex> lk(g_mx); playing = g_playing; } ytCmd(playing ? "pause" : "resume"); }   // (pause / play at once - only the start fades in)
         else if (src == "youtube" && ytSignedIn()) edgePlay(get("youtube", ""));
         else server::broadcast("music", playJson("toggle", true));   // (nothing loaded yet: the page starts the source)
     }
