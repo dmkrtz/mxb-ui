@@ -1,8 +1,9 @@
 /* Theme mxbui - family "main-menu": left menu column (340 template px wide at every window shape, anchored left). */
-.mxl-mm-bar { position: fixed; left: 0; top: 0; bottom: 0; width: calc(340 * var(--u)); box-sizing: border-box; display: flex; flex-direction: column; pointer-events: none; }
+.mxl-mm-bar { position: fixed; left: calc((100vw - var(--mx-w, 100vw)) / 2); top: 0;   /* (left edge of the page area: the window, or the centred area of the Display ratio) */
+  bottom: 0; width: calc(340 * var(--u)); box-sizing: border-box; display: flex; flex-direction: column; pointer-events: none; }
 .tpl [item].mxl-i.mxl-mm-logo { position: relative; flex: 0 0 auto; z-index: 1; width: calc(320 * var(--u)); height: calc(80 * var(--u)); margin-left: calc(10 * var(--u)); }
 .mxl-mm-menu { position: relative; z-index: 1; flex: 0 0 auto; display: flex; flex-direction: column; gap: calc(40 * var(--u)); margin-top: calc(170 * var(--u)); }
 .mxl-mm-group { display: flex; flex-direction: column; gap: calc(20 * var(--u)); }
-.tpl [item].mxl-mm-btn { --w: 340; --hh: 40; }
+.tpl [item].mxl-mm-btn { --ww: 340; --hh: 40; }
 .mxl-mm-corner { position: relative; z-index: 1; margin-top: auto; display: flex; align-items: flex-end; }
-.tpl [item].mxl-mm-small { --w: 30; --hh: 30; }
+.tpl [item].mxl-mm-small { --ww: 30; --hh: 30; }

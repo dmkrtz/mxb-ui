@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.83 - 2026-12-13
+- Theme mxbui, Display ratio (fixed shape or Game): the main menu follows it as well - its menu column hung at the window's left edge and the Now playing note at its bottom left; now both sit in the page area like the rest.
+
 ### 1.0.82 - 2026-12-13
 - Settings > Interface: the controller hint (Open keyboard / Search / Layout) stays centred under the Controller settings for every icon set - it moved sideways when switching between Xbox and PlayStation (its offset was computed for the button names, which are longer on PlayStation).
 
