@@ -69,6 +69,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.72 - 2026-12-13
+- Chat switched off on a server: recognised in every game language - by the game's own text ("Chat Disabled", "Chat deaktiviert" ...), from the pit's event info already, not only from the server's answer in the chat (tested on our own server: the German "! Chat deaktiviert" was not recognised before). The pit's chat field is then greyed out; on the track the chat key shows the note; the server's line stays on its own.
+
 ### 1.0.71 - 2026-12-13
 - MXB-UI settings bar top right in the main menu (like the player's mockup, in the colours of the active theme): a gear opens MXB-UI's side menu (scene, music, chat ...) - the "Scene" button of the main menu moved into it. Next to it the music: while a song is loaded cover, Now Playing, title, artist, Previous / Play-Pause / Next, a volume slider and a mute button; else a single button with a music note that starts the music. Only with the music module on.
 - Text: soft edges like the game's own (it draws its font atlas scaled down with mipmaps) instead of jagged ones.

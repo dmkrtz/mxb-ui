@@ -90,11 +90,38 @@
   // together, the HTML wraps them itself
   // the game's own line when the server has the chat switched off: never part of a message; the plugin is told (the chat key then
   // shows a note instead of a chat line that cannot send - and Backspace right after it does not open the pause menu)
-  var CHAT_OFF = /^\s*chat\s+(is\s+)?disabled\b/i, chatOffN = 0;
+  // The game's own text (its key "chat_disabled", in the game's language - "Chat Disabled", "Chat deaktiviert" ...): the server's
+  // answer in the chat ("! Chat deaktiviert", tested on our own server 2026-12-13) and a line of the pit's event info
+  function isChatOff(text) {
+    var s = String(text || "").replace(/^[\s!>]+/, "").trim().toLowerCase();
+    if (!s) return false;
+    var own = root.MXB && root.MXB.t ? String(root.MXB.t("chat_disabled", "Chat Disabled")).trim().toLowerCase() : "";
+    return s === own || s === "chat disabled";
+  }
+  var chatOffAt = 0;
+  function tellChatOff() {
+    if (root.document) root.document.body.classList.add("mx-chatoff");   // (base.css: the pit's chat field greyed out, no clicks)
+    const n = Date.now(); if (n - chatOffAt > 5000) { chatOffAt = n; post("chatoff"); }   // (the plugin forgets it in the main menu)
+  }
   function chatOff(lineText) {
-    var n = (lineText || []).filter(function (l) { return l && CHAT_OFF.test(l[1] || "") && !riderOf(l[1] || ""); }).length;
-    if (n > chatOffN) post("chatoff");
-    chatOffN = n;
+    if ((lineText || []).some(function (l) { return l && isChatOff(l[1]); })) tellChatOff();
+  }
+  // every state: a visible text of the game that says the chat is off (the pit's event info shows it before anyone types)
+  function scan(st) {
+    var hit = false;
+    if (root.document && ((st && st.dialogs) || []).some(function (d) { return d.visible && /^main_menu$/i.test(d.name || ""); })) root.document.body.classList.remove("mx-chatoff");   // (the next server decides again)
+    // (texts and list cells - the pit's event info is a list: rows[].c[].t)
+    var cellHit = function (it) { return (it.rows || []).some(function (r) { return (r.c || []).some(function (c) { return c && isChatOff(c.t); }); }); };
+    ((st && st.dialogs) || []).forEach(function (d) { if (!hit && d.visible) (d.items || []).forEach(function (it) { if (!hit && !it.hidden && ((it.text && isChatOff(it.text)) || cellHit(it))) hit = true; }); });
+    if (hit) tellChatOff();
+    if (/[?&]selftest/.test(root.location ? root.location.search : "") && st && /pit/.test(st.page || "") && !scan.logged) {   // (self-test: what the pit shows about the chat)
+      scan.logged = true; var seen = [];
+      ((st.dialogs) || []).forEach(function (d) { (d.items || []).forEach(function (it) {
+        if (it.text && /chat/i.test(it.text)) seen.push(d.name + "/" + it.name + "=" + it.text);
+        (it.rows || []).forEach(function (r) { (r.c || []).forEach(function (c) { if (c && /chat/i.test(c.t || "")) seen.push(d.name + "/" + it.name + "[cell]=" + c.t); }); });
+      }); });
+      post("log\tchat-off scan: " + (seen.join(" | ") || "no chat text") + " (game text: " + (root.MXB && root.MXB.t ? root.MXB.t("chat_disabled", "-") : "-") + ")");
+    }
   }
   function merge(lineText) {
     chatOff(lineText);
@@ -102,7 +129,7 @@
     var out = [];
     (lineText || []).forEach(function (l) {
       var prev = out[out.length - 1];
-      if (l && CHAT_OFF.test(l[1] || "")) { var cl = [l[0], l[1]]; cl.rider = false; out.push(cl); return; }   // (its own line)
+      if (l && isChatOff(l[1])) { var cl = [l[0], l[1]]; cl.rider = false; out.push(cl); return; }   // (its own line)
       // (the name alone on its line: the message is the next line, whatever its colour - unless that is a server line "! ...")
       var nameOnly = prev && prev.rider && /:\s*$/.test(prev[1]) && l[1] && !/^\s*!/.test(l[1]);
       if (prev && prev.rider && (l[0] === prev[0] || nameOnly) && l[1] && !riderOf(l[1]) && !/^\s*!/.test(l[1])) {   // (never a server line)
@@ -353,7 +380,7 @@
     post("steamprofile\t" + a.dataset.sid);
   }, true);
 
-  root.MXBChat = { msg: msg, line: function (t) { return line(t); }, merge: merge, kind: function (t) { return on ? kind(t) : ""; }, decorate: decorate,
+  root.MXBChat = { msg: msg, line: function (t) { return line(t); }, merge: merge, scan: scan, kind: function (t) { return on ? kind(t) : ""; }, decorate: decorate,
     on: function () { return on; },
     // the player view (players.js): rider by race number -> {sid, persona, avatar (data URL or "")}; its own colour
     rider: function (num) { var r = riders.filter(function (x) { return x.num === num; })[0]; return r ? { sid: r.sid, persona: r.persona || "", avatar: avatars[r.sid] || "" } : null; },

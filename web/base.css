@@ -850,3 +850,6 @@ body.mx-showcase .mx-np-note:not(.np-ask) { opacity: 0; }
   background: #f4f4f4 !important; box-shadow: 0 0 0 calc(1 * var(--u)) #7a7a7a, 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, .35);
 }
 .g-dlg[data-name="idd_mxbui_bar" i] .w-slider .track { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+
+/* chat switched off on the server (betterchat.js, the game's "Chat Disabled"): the pit's chat field cannot be used */
+body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { pointer-events: none; opacity: .45; }
