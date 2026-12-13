@@ -89,7 +89,7 @@
   // then the interface reloaded under the player's hands); a failed update says why
   var installing = null;   // null | {at, failed: "" | error}
   // ui: MXB-UI itself is among them (it reloads at the end); only plugins: the window goes when they are done
-  function startInstalling(ui) { installing = { at: Date.now(), failed: "", ui: ui !== false }; request(); }
+  function startInstalling(ui) { installing = { at: Date.now(), failed: "", ui: ui !== false }; settleLater(); request(); }
   function installDialogs() {
     if (!installing || EDITOR) return [];
     if (upd.state === "ready" && Date.now() - installing.at > 20000) { installing = null; return []; }   // (installed, but no reload came: the Menus page / a notice says the rest)
@@ -107,6 +107,10 @@
     d.onAct = function () { return true; };   // (nothing to press - B / Esc do nothing either: an own dialog without Cancel)
     return [d];
   }
+  // (the window's own end is checked again a moment later: a plugin installed within the 2 s gave its last message before the
+  // window may close and none after it - the window stayed for good, reported 2026-12-13 with a TrackTalk update)
+  var settleTimer = 0;
+  function settleLater() { clearTimeout(settleTimer); if (installing && !installing.failed) settleTimer = setTimeout(function () { if (installing && !installing.failed) setUpdate(upd); }, 1200); }
   function setUpdate(m) {
     upd = m;
     var plugBusy = (m.plugins || []).some(function (p) { return p.status === "installing"; });
@@ -119,6 +123,7 @@
     var anyOffer = window.MXBMenusDialog.offers(m).length > 0;
     if (m.prompt && anyOffer && !promptDone[offerKey(m)]) promptOpen = true;
     if (promptOpen && (!anyOffer || /^(downloading|installing|ready)$/.test(m.state) || plugBusy)) promptOpen = false;   // done or failed: the Interface page tells the rest
+    settleLater();
     request();
   }
   // the page's area from the theme's template (element "mx_menus_area"), like the Plugins page's "mx_items_area"

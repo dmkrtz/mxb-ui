@@ -56,15 +56,19 @@
     if (!ds.some(function (d) { return /^main_menu$/i.test(d.name || ""); }) || ds.some(function (d) { return d.modal; })) return [];
     if (ds.some(function (d) { return d.name === root.MXBModsDialog.NAME; })) return [];   // (UI editor: its own copy)
     if (root.document.body.classList.contains("mx-showcase")) return [];
-    if (root.MXBPlugins && root.MXBPlugins.isFloating && root.MXBPlugins.isFloating()) return [];
+    // (MXB-UI's side menu open - the gear: the widget stays and makes room for it, 3 cards; only the undocked window, which the
+    // player moves anywhere, still hides it)
+    var floating = !!(root.MXBPlugins && root.MXBPlugins.isFloating && root.MXBPlugins.isFloating());
+    var side = floating && !!(root.MXBPlugins.isSide && root.MXBPlugins.isSide());
+    if (floating && !side) return [];
     if (root.MXBWelcome && root.MXBWelcome.dialogs && root.MXBWelcome.dialogs(st).length) return [];
     if (root.MXBNotice && root.MXBNotice.dialogs(st).length) return [];   // (a notice of the plugin in front: "Restart MX Bikes")
     if (!shownBefore) { shownBefore = true; ask("categories"); ask(feed); }
     // "Now playing" bottom right (a setting - default top right): the widget makes room for it
     var np = root.MXBMusic && root.MXBMusic.dialogs && root.MXBMusic.bottom && root.MXBMusic.bottom() && root.MXBMusic.dialogs().length > 0;
-    var n = np ? 3 : 5, c = cards(n);
+    var n = np || side ? 3 : 5, c = cards(n);
     var note = c ? "" : status[feed] && status[feed] !== 200 ? "MXB-Mods is not available right now" : "Loading ...";
-    var d = root.MXBModsDialog.build({ style: style, feed: feed, items: c || [], note: note, cards: n, right: np ? 1164 : style === "window" ? 1572 : 1600 });
+    var d = root.MXBModsDialog.build({ style: style, feed: feed, items: c || [], note: note, cards: n, right: np || side ? 1164 : style === "window" ? 1572 : 1600 });
     d.onAct = onAct;
     return [d];
   }

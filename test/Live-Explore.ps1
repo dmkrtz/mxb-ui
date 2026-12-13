@@ -1,4 +1,4 @@
-# Starts the Steam version (-Edition standalone: the standalone version; not -Game: PowerShell names are case-insensitive, $game is the folder) in windowed mode, clicks -Open (e.g. ID_SETTINGS) in the HTML main menu and
+﻿# Starts the Steam version (-Edition standalone: the standalone version; not -Game: PowerShell names are case-insensitive, $game is the folder) in windowed mode, clicks -Open (e.g. ID_SETTINGS) in the HTML main menu and
 # captures the page (HTML layer + OpenGL image + composite). -Pages controls which pages the HTML takes over.
 # -Steps: further clicks "ITEM" (position from the self-test report) one after another, each with a shot.
 # Settings are always restored at the end, the game is closed via WM_CLOSE.
@@ -133,7 +133,7 @@ $mOrig = if (Test-Path -LiteralPath $mIni) { [IO.File]::ReadAllBytes($mIni) } el
 if ($null -ne $mOrig) { Copy-Item -LiteralPath $mIni (Join-Path $bak 'modules-config.ini') }
 $uOrig = if (Test-Path -LiteralPath $uIni) { [IO.File]::ReadAllBytes($uIni) } else { $null }
 if ($null -ne $uOrig) { Copy-Item -LiteralPath $uIni (Join-Path $bak 'settings.ini') }
-if ($Theme) { New-Item -ItemType Directory -Force (Split-Path $uIni) | Out-Null; Set-Content -LiteralPath $uIni "[htmlui]`r`ntheme=$Theme" -Encoding ASCII }
+if ($Theme) { New-Item -ItemType Directory -Force (Split-Path $uIni) | Out-Null; Set-Content -LiteralPath $uIni "[htmlui]`r`ntheme=$Theme`r`nwelcome=0" -Encoding ASCII }
 (Get-Content $gIni) -replace '^fullscreen=\d', ('fullscreen=' + $FullscreenValue) | Set-Content $gIni -Encoding ASCII   # -FullscreenValue: 0 windowed (default), 2 borderless (test), 1 fullscreen
 if ($Res -match '^(\d+)x(\d+)$') { (Get-Content $gIni) -replace '^x=\d+', ('x=' + $Matches[1]) -replace '^y=\d+', ('y=' + $Matches[2]) | Set-Content $gIni -Encoding ASCII }   # window size (restored at the end)
 # -FirstRun: the plugin's own first start - htmlui.ini and the plugin's settings are not touched (no self-test: click with at:x,y)

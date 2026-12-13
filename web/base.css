@@ -819,8 +819,8 @@ body.mx-showcase .mx-np-note:not(.np-ask) { opacity: 0; }
 .lbl.mx-run { animation: mx-run var(--run-t, 6s) ease-in-out infinite; }
 
 
-/* chat switched off on the server (betterchat.js, the game's "Chat Disabled"): the pit's chat field cannot be used */
-body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { pointer-events: none; opacity: .45; }
+/* chat switched off on the server (betterchat.js, the game's "Chat Disabled"): the pit's chat field is not there */
+body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { display: none !important; }   /* (gone: no mouse, no keyboard / pad focus) */
 
 /* MXB-UI settings bar of the main menu (music.js barUpdate): real HTML in a flex row, top right. The music strip in the theme's modal
    chassis (--m-back / --panel-back, --m-round, --m-shadow, --m-border, --m-text-color) and the game's table font; the title takes the
@@ -862,3 +862,14 @@ body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { poi
 #mx-bar .mb-tile svg { width: 62%; height: 62%; fill: currentColor; }
 #mx-bar .mb-tile:hover, #mx-bar .mb-tile.nav-focus { background: var(--bar-tile-hover, #2a2a2a); border-color: var(--bar-tile-border-hover, #b4b4b4); }
 #mx-bar .mb-tile.on, #mx-bar .mb-tile:active { background: var(--bar-accent-down, #f02828); border-color: var(--bar-accent-down, #f02828); color: #fff; }
+
+/* plugin window (plugins-dialog.js): Undock / Close as two icon buttons in the title row - drawn in the theme's title colour, no surface */
+.g-dlg[data-name="idd_mxbui_window" i] :is([data-item="mxf_dock" i], [data-item="mxf_close" i]) {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: calc(var(--u) * 4); cursor: pointer; }
+.g-dlg[data-name="idd_mxbui_window" i] :is([data-item="mxf_dock" i], [data-item="mxf_close" i])::after { content: ""; position: absolute; inset: 14%;
+  background: var(--m-title-color, var(--m-text-color, var(--scheme-text, #282828))); -webkit-mask: var(--icon-x) center / contain no-repeat; mask: var(--icon-x) center / contain no-repeat; }
+.g-dlg[data-name="idd_mxbui_window" i] :is([data-item="mxf_dock" i], [data-item="mxf_close" i]):hover { background: rgba(127, 127, 127, .22) !important; }
+.g-dlg[data-name="idd_mxbui_window" i] [data-item="mxf_close" i]:hover::after { background: #d04646; }
+.g-dlg[data-name="idd_mxbui_window" i] [data-item="mxf_close" i] { --icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
+.g-dlg[data-name="idd_mxbui_window" i] [data-item="mxf_dock" i] { --icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h16v16H4z' stroke='black' stroke-width='2.2' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M14 5h5v14h-5z' fill='black'/%3E%3C/svg%3E"); }
+.g-dlg[data-name="idd_mxbui_window" i].mx-docked [data-item="mxf_dock" i] { --icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 4h6v6M20 4l-8 8' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5' stroke='black' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }

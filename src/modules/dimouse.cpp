@@ -55,6 +55,7 @@ int padVid(void* dev) {
 }
 std::atomic<bool> g_padDiag{false};
 std::atomic<bool> g_escMask{false}, g_escForce{false};
+std::atomic<int> g_keyMask{0};   // one key (DirectInput code) hidden from the game: its chat key while the server has the chat switched off
 std::atomic<bool> g_keyBlock{false};   // the whole keyboard held back from the game (the plugin's report window is open)   // keyboard Esc: held back from the game / pressed for it   // test mode: log every change of a controller's buttons as the game reads them
 void padFilter(void* dev, DWORD cb, void* data) {
     if (g_padDiag && !(g_own && g_own(dev))) {
@@ -144,6 +145,7 @@ HRESULT state(StateFn orig, void* dev, DWORD cb, LPVOID data) {
     }
     const bool rawEsc = SUCCEEDED(r) && cb == 256 && data && (((const BYTE*)data)[DIK_ESCAPE] & 0x80) != 0;
     if (SUCCEEDED(r) && cb == 256 && data && g_keyBlock) memset(data, 0, 256);
+    if (SUCCEEDED(r) && cb == 256 && data) { const int km = g_keyMask; if (km > 0 && km < 256) ((BYTE*)data)[km] = 0; }
     if (SUCCEEDED(r) && cb == 256 && data && (g_escMask || g_escForce)) {   // the keyboard: Esc held back / pressed for the game (player view by holding Esc)
         if (g_escForce) ((BYTE*)data)[DIK_ESCAPE] = 0x80; else ((BYTE*)data)[DIK_ESCAPE] = 0;
     }
@@ -214,6 +216,16 @@ HRESULT buffered(DataFn orig, void* dev, DWORD cbObj, LPDIDEVICEOBJECTDATA rg, L
     const HRESULT r = orig(dev, cbObj, rg, inOut, flags);
     if (SUCCEEDED(r) && inOut && rg && *inOut) noteFormat(dev, 100000 + cbObj, "events (100000 + object size)");
     if (SUCCEEDED(r) && inOut && rg && *inOut && !(flags & DIGDD_PEEK) && g_keyBlock && !isMouse(dev) && !isPad(dev)) { *inOut = 0; return r; }   // (no key at all)
+    if (SUCCEEDED(r) && inOut && rg && *inOut && !(flags & DIGDD_PEEK) && g_keyMask > 0 && !isMouse(dev) && !isPad(dev)) {   // (keyboard events: not the masked key)
+        const DWORD km = (DWORD)g_keyMask.load(); DWORD out = 0;
+        for (DWORD i = 0; i < *inOut; ++i) {
+            char* e = (char*)rg + (size_t)i * cbObj;
+            if (((DIDEVICEOBJECTDATA*)e)->dwOfs == km) continue;
+            if (out != i) memmove((char*)rg + (size_t)out * cbObj, e, cbObj);
+            out++;
+        }
+        *inOut = out;
+    }
     if (SUCCEEDED(r) && inOut && rg && *inOut && !(flags & DIGDD_PEEK) && g_escMask && !isMouse(dev) && !isPad(dev)) {   // (keyboard events: no Esc either)
         DWORD out = 0;
         for (DWORD i = 0; i < *inOut; ++i) {
@@ -335,6 +347,7 @@ void hookGameDevices(uintptr_t exeBase) {
 void escMask(bool on) { g_escMask = on; }
 void escForce(bool on) { g_escForce = on; }
 void keyBlock(bool on) { g_keyBlock = on; }
+void keyMask(int dik) { g_keyMask = dik; }
 void padPass(bool on) { g_padPass = on; }
 std::atomic<bool> g_blockOsk{false}, g_blockView{false};
 void padBindArm(bool on) { g_bindArmed = on; }

@@ -52,6 +52,11 @@
   // the same values as the game's own elements on its settings pages (recorded states)
   function text(name, txt, x, y, w, color, extra) { return base(Object.assign({ type: T.TEXT, name: name, text: txt, color: color || BLACK, back: 0, px: 0.00125, py: 0, rect: R(x, y, w, 20) }, extra)); }
   function heading(name, txt, x, y, w) { return base({ type: T.TEXT, name: name, text: txt, color: LIGHT, back: BLACK, px: 0.00625, py: 0, rect: R(x, y, w, 20) }); }
+  // a square icon button without a sprite: base.css draws the icon (data-icon) as a mask in the theme's colour
+  function iconBtn(name, x, y, tip, icon) {
+    return base({ type: T.BUTTON, name: name, text: "", on: 0, s1: "", s2: "", s3: "", c1: LIGHT, c2: LIGHT, c3: LIGHT, px: 0, py: 0, align: 2,
+      rect: R(x, y, 28, 28), tooltip: tip, icon: icon });
+  }
   function button(name, txt, x, y, w, extra) {
     return base(Object.assign({ type: T.BUTTON, name: name, text: txt, on: 0, s1: "button1.tga", s2: "button2.tga", s3: "button3.tga",
       c1: LIGHT, c2: LIGHT, c3: LIGHT, px: 0.00625, py: 0.00556, align: 1, rect: R(x, y, w, 30) }, extra));
@@ -151,6 +156,7 @@
       return [base({ type: T.DARKBOX, name: n + "_box", color: 0xFFDCDCDC, rect: R(cx, 0, sw, 20) }),
         spin(n, txt, cx, 0, sw, { layout: 1, align: 2, px: 0, b2: { rect: R(cx + sw - 20, 0, 20, 20), hover: 0, down: 0, s1: "arrow_rg1.tga", s2: "arrow_rg2.tga", s3: "arrow_rg3.tga" } })];
     };
+    var SP = 8;   // the spacing unit of the page
     var out = [], y = 0, items = o.items || [], lastBtn = null;   // (lastBtn: the row of the button before - "inline" buttons follow it)
     items.forEach(function (it, k) {
       if (!it || typeof it !== "object") return;
@@ -172,9 +178,11 @@
       };
       var row = function (list, h) { put(list.filter(Boolean), h); };
       switch (it.type) {
-        case "heading": put([heading(n, String(it.label || ""), area.x, 0, area.w)], it === items[0] ? ROW : ROW + 10); break;
+        // one rhythm for every page (SP): a heading has 2 SP above (not the first) and 1 SP below; notes, buttons and previews end
+        // with 1 SP; value rows are ROW high. Before: headings sat on the text above them, buttons reached 5 px into the row above.
+        case "heading": if (y > 0) y += 2 * SP; put([heading(n, String(it.label || ""), area.x, 0, area.w)], 20 + SP); break;
         // (translated as a whole first, then broken into lines - a line alone is no known text)
-        case "note": wrapPx(root.MXB && root.MXB.tr ? root.MXB.tr(String(it.text || "")) : it.text, area.w - 24, 20).forEach(function (l, i) { put([Object.assign(text(n + "_" + i, l, area.x + 10, 0, area.w - 20, GRAY), { noTranslate: 1 })], 24); }); break;
+        case "note": wrapPx(root.MXB && root.MXB.tr ? root.MXB.tr(String(it.text || "")) : it.text, area.w - 24, 20).forEach(function (l, i) { put([Object.assign(text(n + "_" + i, l, area.x + 10, 0, area.w - 20, GRAY), { noTranslate: 1 })], 22); }); y += SP; break;
         case "toggle": {
           // the check box text starts 25 px right of the box; further lines align with it
           var tw = (narrow ? area.w - 20 : labelW + cw), tl = wrapPx(lbl, tw - 36, 20);
@@ -233,28 +241,28 @@
           var bt = o.confirm === it.id ? "Click again: " + String(it.confirm || "") : String(it.label || "");
           if (narrow) {   // full width; a text longer than that gets a smaller font instead of being cut ("...usblenden und Bike jetzt umkreisen")
             var nw = area.w - 20, nneed = Math.round(textW(trT(bt), 20)) + 30;
-            put([common(button(n, bt, area.x + 10, -5, nw, nneed > nw ? { fs: Math.max(0.015, 0.02222 * nw / nneed), noTranslate: 1, text: trT(bt) } : null))], ROW + 6); lastBtn = null; break;
+            put([common(button(n, bt, area.x + 10, 0, nw, nneed > nw ? { fs: Math.max(0.015, 0.02222 * nw / nneed), noTranslate: 1, text: trT(bt) } : null))], 30 + SP); lastBtn = null; break;
           }
           // as wide as its (translated) text needs - never cut; "inline": next to the button before in the same row while it fits
           var need = Math.round(textW(trT(bt), 20)) + 44, right = area.x + area.w - 30;
           if (it.inline && lastBtn && lastBtn.x + 10 + need <= right) {
-            var ib = common(button(n, bt, lastBtn.x + 10, -5, need)); ib._row = lastBtn.row; ib._h = ROW; out.push(ib);
+            var ib = common(button(n, bt, lastBtn.x + 10, 0, need)); ib._row = lastBtn.row; ib._h = 30 + SP; out.push(ib);
             lastBtn.x += 10 + need; break;
           }
           var bw = Math.min(area.w - 20, Math.max(it.inline || (items[k + 1] && items[k + 1].inline) ? 0 : Math.max(cw, 300), need));
           lastBtn = { x: area.x + 10 + bw, row: y };
-          put([common(button(n, bt, area.x + 10, -5, bw))]);
+          put([common(button(n, bt, area.x + 10, 0, bw))], 30 + SP);
           break;
         }
-        case "link": { var lt = String(it.text || it.label || ""); row([label(), common(button(n, lt, cx, -5, stacked ? cw : Math.max(cw, Math.min(Math.round(textW(trT(lt), 20)) + 44, area.x + area.w - 30 - cx))))]); break; }
+        case "link": { var lt = String(it.text || it.label || ""); row([label(), common(button(n, lt, cx, 0, stacked ? cw : Math.max(cw, Math.min(Math.round(textW(trT(lt), 20)) + 44, area.x + area.w - 30 - cx))))], 30 + SP); break; }
         case "qcpreview": {   // quick chat: the overview of the four groups (quickchat.js draws into this box)
           var qh = Math.max(120, +it.height || 220);
-          put([base({ type: T.DARKBOX, name: "bc_qc_preview", color: 0xFF202428, rect: R(area.x + 10, 0, area.w - 40, qh) })], qh + 10);
+          put([base({ type: T.DARKBOX, name: "bc_qc_preview", color: 0xFF202428, rect: R(area.x + 10, 0, area.w - 40, qh) })], qh + SP);
           break;
         }
         case "chatpreview": {   // better chat: the live preview (betterchat.js draws into this box)
           var ph = Math.max(80, +it.height || 200);
-          put([base({ type: T.DARKBOX, name: "bc_chat_preview", color: 0xFF303438, rect: R(area.x + 10, 0, area.w - 40, ph) })], ph + 10);
+          put([base({ type: T.DARKBOX, name: "bc_chat_preview", color: 0xFF303438, rect: R(area.x + 10, 0, area.w - 40, ph) })], ph + SP);
           break;
         }
         default: break;   // unknown types (newer plugins): left out
@@ -341,15 +349,14 @@
     var areaTop = tabs ? 74 + L.tab + 8 : 100, bottom = 34;   // rows below the tabs, the footer note under the rows
     var area = { x: w.x + L.pad, y: w.y + areaTop, w: w.w - 2 * L.pad, h: w.h - areaTop - bottom };
     o.area = area;   // (elements as in the game: spinners with the arrows on the left, no box - the mockup's boxed steppers were dropped)
-    var trH = function (t) { return root.MXB && root.MXB.tr ? root.MXB.tr(t) : t; };
-    var hb = { close: Math.max(100, Math.round(textW(trH("Close"), 20)) + 28), dock: Math.max(100, Math.round(textW(trH(undocked ? "Dock" : "Undock"), 20)) + 28) };
     var items = [
       base({ type: T.BITMAP, name: "ID_BITMAP", sprite: "dialog440x470.tga", rect: R(w.x, w.y, w.w, w.h) }),
       base(Object.assign({ type: T.TEXT, name: "mxf_title", text: "Plugin settings", color: BLACK, back: 0, px: 0.00625, py: 0, rect: R(w.x, w.y + 8, w.w, 24) }, undocked ? { tooltip: "Drag to move" } : {})),
-      // (Close / Undock as wide as their translated text - "Abdocken" ran over its button's left edge; the dropdown takes the rest)
-      button("mxf_close", "Close", w.x + w.w - 10 - hb.close, w.y + 40, hb.close),
-      button("mxf_dock", undocked ? "Dock" : "Undock", w.x + w.w - 20 - hb.close - hb.dock, w.y + 40, hb.dock, { tooltip: undocked ? "Back to the right edge" : "A window you can move and resize" }),
-      pull("mx_plugin_pick", plugins.length ? pickNames(plugins) : ["(none)"], plugins.length ? pickIndex(plugins, o.plugin) : 0, w.x + 10, w.y + 45, w.w - 40 - hb.close - hb.dock, plugins.length ? {} : { disabled: 1 }),
+      // Undock / Close: two icon buttons top right in the title row (base.css draws the icons in the theme's title colour); the plugin
+      // dropdown takes the whole width below
+      iconBtn("mxf_dock", w.x + w.w - 74, w.y + 6, undocked ? "Dock (back to the right edge)" : "Undock (a window you can move and resize)", undocked ? "dock" : "undock"),
+      iconBtn("mxf_close", w.x + w.w - 38, w.y + 6, "Close", "close"),
+      pull("mx_plugin_pick", plugins.length ? pickNames(plugins) : ["(none)"], plugins.length ? pickIndex(plugins, o.plugin) : 0, w.x + 10, w.y + 45, w.w - 20, plugins.length ? {} : { disabled: 1 }),
       base({ type: T.BITMAP, name: "mxf_area", rect: R(area.x, area.y, area.w, area.h) })
     ];
     if (undocked) items.push(base({ type: T.BITMAP, name: "mxf_grip", rect: R(w.x + w.w - 20, w.y + w.h - 20, 18, 18), tooltip: "Drag to resize" }));

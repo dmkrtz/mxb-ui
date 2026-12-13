@@ -108,7 +108,7 @@ static std::vector<std::string> g_cmds;
 static std::wstring g_lastState;
 static std::string g_lastPage;
 static RECT g_lastRect = {0, 0, 0, 0};
-namespace dimouse { void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
+namespace dimouse { void keyMask(int dik); void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
 static int  g_frame = 0;
 static int g_liveInputFrame = -100;   // last frame in which a live input display was drawn (state at 60 Hz meanwhile)
 static int  g_gen = 0;
@@ -582,7 +582,7 @@ static bool ViewerPage(const std::string& p) { return p == "home/viewer" || p ==
 static bool g_chatModule = false;
 // Chat switched off on this server (the game's line "Chat Disabled" seen - betterchat.js): the chat key opens nothing but our note, and
 // a Backspace right after it (the player thinks he types) does not open the game's pause menu. Until the main menu.
-static bool g_chatOff = false; static ULONGLONG g_chatKeyAt = 0;
+static bool g_chatOff = false; static ULONGLONG g_chatKeyAt = 0, g_chatNoteAt = 0;
 // online player view (TAB / gamepad View on a multiplayer track, players.js): list + track map. Only while it is open the race data is
 // turned into JSON and sent, and only then the page draws the map - closed, nothing of it costs anything
 static bool g_pvOpen = false;
@@ -1143,7 +1143,10 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
                 g_qcOpen = false;
             }
             else if (s.rfind("chatlog\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 8, "%d;%d;%d;%d", &x, &y, &w, &hh) == 4) modhost::chatLog(x, y, w, hh); }   // better chat: chat window moved
-            else if (s == "chatoff") { if (!g_chatOff) Log("chat: switched off on this server - the chat key shows a note"); g_chatOff = true; }   // (betterchat.js: the game's "Chat Disabled")
+            else if (s == "chatoff") {   // (betterchat.js: the game's "Chat Disabled") - said once in the chat right away, the chat key repeats it
+            if (!g_chatOff) { Log("chat: switched off on this server - the chat key shows a note"); g_chatKeyAt = 0; g_chatNoteAt = GetTickCount64(); PostJs(L"{\"type\":\"chatnote\",\"text\":\"Chat is disabled on this server.\"}"); }
+            g_chatOff = true;
+        }
         else if (s.rfind("chattheme\t", 0) == 0) modhost::chatTheme(s.c_str() + 10);   // better chat: the active theme and its chat start values
             else if (s.rfind("steamprofile\t", 0) == 0) betterchat::OpenProfile(s.substr(13));
             else if (s.rfind("mxbmods\t", 0) == 0) mxbmods::FromPage(s.substr(8));
@@ -1343,6 +1346,12 @@ static void ModFrame() {
     static bool wasRide = false;
     const bool ride = RidePage(g_lastPage);
     if (ride != wasRide) { wasRide = ride; modhost::track(ride); }
+    {   // music: in the main menus only ("it should stop when I enter a server") - everything that is not a home/ page pauses it
+        static int wasAway = -1;
+        const bool known = !g_lastPage.empty() && g_lastPage != "splash";
+        const int away = known && g_lastPage.rfind("home/", 0) != 0 ? 1 : 0;
+        if (known && away != wasAway) { wasAway = away; modhost::musicAway(away != 0); }
+    }
     static bool profileEdit = false;   // old pages.js: profile editing open -> camera on the rider's back
     const bool pe = AnyVisibleDialog("idd_profilemodify");
     if (pe != profileEdit) { profileEdit = pe; modhost::riderBack(pe); }
@@ -1713,8 +1722,7 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
                 const int dik = modhost::chatKeyDik(), sck = (int)((l >> 16) & 0xFF);
                 if ((dik > 0 ? sck == dik : w == 'T') && !(l & 0x40000000)) {
                     g_chatKeyAt = GetTickCount64();
-                    static ULONGLONG noted = 0;
-                    if (g_chatModule && g_chatKeyAt - noted > 3000) { noted = g_chatKeyAt; PostJs(L"{\"type\":\"chatnote\",\"text\":\"Chat is disabled on this server.\"}"); }
+                    if (g_chatModule && g_chatKeyAt - g_chatNoteAt > 15000) { g_chatNoteAt = g_chatKeyAt; PostJs(L"{\"type\":\"chatnote\",\"text\":\"Chat is disabled on this server.\"}"); }
                     if (g_chatModule) return 0;   // (better chat shows our note - without it the game's own "Chat Disabled" line says it)
                 }
                 if (w == VK_BACK && GetTickCount64() - g_chatKeyAt < 5000) return 0;
@@ -2516,6 +2524,13 @@ static void PerFrame() {
     }
     g_chatModule = modhost::chatOn();
     if (g_chatOff && g_lastPage.rfind("home/", 0) == 0) g_chatOff = false;   // (back in the main menu: the next server decides again)
+    {   // chat off on this server: the game does not see its chat key at all (it reads it with DirectInput - "Say:" still opened and a
+        // message could be typed and sent, reported 2026-12-13); a chat line that opened anyway is closed at once
+        static int masked = 0;
+        const int want = g_chatOff && RidePage(g_lastPage) ? (modhost::chatKeyDik() > 0 ? modhost::chatKeyDik() : 20) : 0;
+        if (want != masked) { masked = want; dimouse::keyMask(want); }
+        if (g_chatOff && RidePage(g_lastPage) && RideChatEditing() && !g_chatEscClose) { g_chatEscClose = true; Log("chat: line opened although the chat is off - closed"); }
+    }
     PlayerViewEsc();
     PlayerViewPause();
     report::Frame();
