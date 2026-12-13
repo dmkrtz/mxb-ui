@@ -264,7 +264,6 @@
  "Floating": "Плаваючий",
  "Font": "Шрифт",
  "For the chat lines, the chat window and the quick chat": "Для рядків чату, вікна чату та швидкого чату",
- "Forget the Client ID": "Забути Client ID",
  "Forward": "Вперед",
  "Freeze": "Зависання",
  "From your app's settings on developer.spotify.com": "З налаштувань вашого застосунку на developer.spotify.com",
@@ -766,7 +765,6 @@
  "Update failed: ": "Збій оновлення: ",
  "update incomplete (web)": "оновлення неповне (web)",
  "Updates": "Оновлення",
- "Use another Spotify app": "Використати інший застосунок Spotify",
  "use strict": "use strict",
  "Use the current playlist at game start": "Використовувати поточний плейлист при запуску гри",
  "Verdana": "Verdana",
@@ -939,5 +937,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Звук іде від гонщика до гонщика в зашифрованому вигляді. Більше (гучність, дальність, фільтри, голосовий список): інші сторінки, будь-коли через F8 > MXB TrackTalk.",
  "Windows default": "За замовчуванням Windows",
  "Privacy": "Конфіденційність",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube відтворюється приватно: без входу, адреси реклами та відстеження блокуються. Відео, які YouTube не дозволяє вбудовувати, відтворюються на youtube.com у прихованому приватному вікні Microsoft Edge, яке нічого не зберігає."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube відтворюється приватно: без входу, адреси реклами та відстеження блокуються. Відео, які YouTube не дозволяє вбудовувати, відтворюються на youtube.com у прихованому приватному вікні Microsoft Edge, яке нічого не зберігає.",
+ "Forget your own Client ID": "Забути власний Client ID",
+ "Own Spotify app (optional)": "Власний застосунок Spotify (необов'язково)",
+ "Position": "Розташування",
+ "Use MXB-UI's Spotify app again": "Знову використовувати застосунок Spotify від MXB-UI",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Лише якщо Spotify не дає увійти: Client ID твого застосунку на developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "Де показується \"Now playing\""
 }

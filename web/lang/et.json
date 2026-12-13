@@ -264,7 +264,6 @@
  "Floating": "Hõljuv",
  "Font": "Font",
  "For the chat lines, the chat window and the quick chat": "Vestlusridade, vestlusakna ja kiirvestluse jaoks",
- "Forget the Client ID": "Unusta Client ID",
  "Forward": "Edasi",
  "Freeze": "Külmuta",
  "From your app's settings on developer.spotify.com": "Sinu rakenduse seadetest aadressil developer.spotify.com",
@@ -766,7 +765,6 @@
  "Update failed: ": "Uuendus ebaõnnestus: ",
  "update incomplete (web)": "uuendus puudulik (veeb)",
  "Updates": "Uuendused",
- "Use another Spotify app": "Kasuta teist Spotify rakendust",
  "use strict": "use strict",
  "Use the current playlist at game start": "Kasuta mängu käivitamisel praegust esitusloendit",
  "Verdana": "Verdana",
@@ -939,5 +937,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Heli liigub krüpteeritult sõitjalt sõitjale. Rohkem (helitugevus, ulatus, filtrid, häälnimekiri): teised lehed, igal ajal F8 > MXB TrackTalk kaudu.",
  "Windows default": "Windowsi vaikimisi",
  "Privacy": "Privaatsus",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube mängib privaatselt: sisselogimist pole, reklaami- ja jälgimisaadressid blokeeritakse. Videod, mida YouTube ei luba manustada, mängivad youtube.com-is peidetud privaatses Microsoft Edge'i aknas, mis midagi ei salvesta."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube mängib privaatselt: sisselogimist pole, reklaami- ja jälgimisaadressid blokeeritakse. Videod, mida YouTube ei luba manustada, mängivad youtube.com-is peidetud privaatses Microsoft Edge'i aknas, mis midagi ei salvesta.",
+ "Forget your own Client ID": "Unusta oma Client ID",
+ "Own Spotify app (optional)": "Oma Spotify rakendus (valikuline)",
+ "Position": "Asukoht",
+ "Use MXB-UI's Spotify app again": "Kasuta jälle MXB-UI Spotify rakendust",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Ainult kui Spotify ei lase sisse logida: sinu oma rakenduse Client ID lehel developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "Kus \"Now playing\" kuvatakse"
 }

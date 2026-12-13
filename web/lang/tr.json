@@ -264,7 +264,6 @@
  "Floating": "Yüzen",
  "Font": "Yazı tipi",
  "For the chat lines, the chat window and the quick chat": "Sohbet satırları, sohbet penceresi ve hızlı sohbet için",
- "Forget the Client ID": "Client ID'yi unut",
  "Forward": "İleri",
  "Freeze": "Donma",
  "From your app's settings on developer.spotify.com": "developer.spotify.com'daki uygulama ayarlarınızdan",
@@ -766,7 +765,6 @@
  "Update failed: ": "Güncelleme başarısız: ",
  "update incomplete (web)": "güncelleme eksik (web)",
  "Updates": "Güncellemeler",
- "Use another Spotify app": "Başka bir Spotify uygulaması kullan",
  "use strict": "use strict",
  "Use the current playlist at game start": "Oyun açılışında mevcut çalma listesini kullan",
  "Verdana": "Verdana",
@@ -939,5 +937,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Ses sürücüden sürücüye şifreli gider. Daha fazlası (ses düzeyi, menzil, filtreler, ses listesi): diğer sayfalar, her zaman F8 > MXB TrackTalk ile.",
  "Windows default": "Windows varsayılanı",
  "Privacy": "Gizlilik",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube gizli oynatılır: oturum açma yok, reklam ve izleme adresleri engellenir. YouTube'un yerleştirilmesine izin vermediği videolar youtube.com'da hiçbir şey saklamayan gizli bir Microsoft Edge InPrivate penceresinde oynatılır."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube gizli oynatılır: oturum açma yok, reklam ve izleme adresleri engellenir. YouTube'un yerleştirilmesine izin vermediği videolar youtube.com'da hiçbir şey saklamayan gizli bir Microsoft Edge InPrivate penceresinde oynatılır.",
+ "Forget your own Client ID": "Kendi Client ID'ni unut",
+ "Own Spotify app (optional)": "Kendi Spotify uygulaman (isteğe bağlı)",
+ "Position": "Konum",
+ "Use MXB-UI's Spotify app again": "Yeniden MXB-UI'nin Spotify uygulamasını kullan",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Yalnızca Spotify giriş yapmana izin vermezse: developer.spotify.com'daki kendi uygulamanın Client ID'si (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "\"Now playing\" nerede görünür"
 }

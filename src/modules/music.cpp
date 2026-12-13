@@ -597,7 +597,7 @@ void setOn(bool on) {
     if (!on) { cmd("stop"); g_audible = false; edgeLeave(); if (g_spotifyOurs) spotifyCmd("PUT", "/me/player/pause"); }
     else { scan(); server::broadcast("music", libJson()); if (spotifySignedIn()) loadSpotifyLists(); }
 }
-void pageReady() { if (g_on) server::broadcast("music", libJson()); }
+void pageReady() { if (g_on) { server::broadcast("music", libJson()); cmd("nppos", std::string(",\"v\":") + (geti("nppos", 0) == 1 ? "1" : "0")); } }
 // first main menu after the game start: autostart (once)
 void screen(const char* top) {
     if (!g_on || g_started || !top || _stricmp(top, "main_menu")) return;
@@ -738,7 +738,11 @@ std::string page() {
             j += item("button", "mu_splogin", "Connect with Spotify", "", true, "") + ",";
             const std::string e = spotifyField("error");
             if (!e.empty()) j += note("Spotify: " + e) + ",";
-            j += item("button", "mu_spclear", "Use another Spotify app", "", true, "Forget the Client ID") + ",";
+            // (MXB-UI's Spotify app is used; an own app - its Client ID - is optional, for players Spotify does not let into it)
+            j += heading("Own Spotify app (optional)") + ",";
+            if (spotify::ownClientId()) j += item("button", "mu_spclear", "Use MXB-UI's Spotify app again", "", true, "Forget your own Client ID") + ",";
+            else j += item("text", "mu_spclient", "Client ID", ",\"value\":\"\",\"maxlen\":64", true,
+                           "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)") + ",";
         } else {
             std::vector<std::string> names{"-"}; int sel = 0;
             const std::string cur = get("spotify", "");
@@ -774,7 +778,9 @@ std::string page() {
     if (!title.empty()) j += item("button", "mu_starttrack", "Start with the current song", "", true, "") + ",";
     if (!sname.empty()) j += item("button", "mu_startclear", "No start playlist (the last one)", "", true, "") + ",";
     j += item("toggle", "mu_pause", "Pause on the track", ",\"value\":" + tf(geti("pauseontrack", 1) != 0), true, "Back in the menus it fades in again") + ",";
-    j += item("toggle", "mu_popup", "\\\"Now playing\\\" popup", ",\"value\":" + tf(geti("popup", 1) != 0), true, "A short note at every new song");
+    j += item("toggle", "mu_popup", "\\\"Now playing\\\" popup", ",\"value\":" + tf(geti("popup", 1) != 0), true, "A short note at every new song") + ",";
+    // where it shows: top right (default - the MXB-Mods widget at the bottom keeps its full width) or bottom right
+    j += item("choice", "mu_nppos", "Position", ",\"value\":" + std::to_string(geti("nppos", 0) == 1 ? 1 : 0) + opts({"Top right", "Bottom right"}), geti("popup", 1) != 0, "Where \\\"Now playing\\\" shows");
     return j + "]}";
 }
 
@@ -886,6 +892,7 @@ bool event(const std::string& type, const std::string& id, double v, double dir,
     else if (type == "press" && id == "mu_startclear") { for (const char* k : {"startsrc", "startlist", "startname", "starttrack", "starttrackname"}) set(k, ""); }
     else if (type == "set" && id == "mu_pause") set("pauseontrack", v ? "1" : "0");
     else if (type == "set" && id == "mu_popup") { set("popup", v ? "1" : "0"); cmd("popup", std::string(",\"on\":") + tf(v != 0)); }
+    else if (type == "set" && id == "mu_nppos") { set("nppos", v == 1 ? "1" : "0"); cmd("nppos", std::string(",\"v\":") + (v == 1 ? "1" : "0")); }
     return true;
 }
 }  // namespace music

@@ -13,7 +13,8 @@
   "use strict";
   var T = { BUTTON: 1, SLIDER: 4, TEXT: 10, BITMAP: 11, DARKBOX: 12 };
   var NAME = "idd_mxbui_nowplaying", HANDLE = 0x7f00a005;
-  var WIN = { x: 1176, y: 710, w: 414, h: 152 };   // bottom right, just above the game's bottom bar (870)
+  // top right (default: the MXB-Mods widget at the bottom keeps its full width) or bottom right, just above the game's bottom bar (870)
+  var WIN = { x: 1176, y: 12, w: 414, h: 152 }, WIN_BOTTOM = { x: 1176, y: 710, w: 414, h: 152 };
   var R = function (x, y, w, h) { return [x / 1600, (x + w) / 1600, y / 900, (y + h) / 900]; };
   var FONT = { fs: 0.02222, font: "main.fnt", align: 0 };
   var BLACK = 0xFF000000, GRAY = 0xFF505050, LIGHT = 0xFFF0F0F0;
@@ -31,7 +32,7 @@
   // column with the elapsed time left and the length right below it; the transport buttons centred under it
   function build(o) {
     o = o || {};
-    var w = WIN, c = 84, x = w.x + 12, y = w.y + 12, tx = x + c + 14, tw = w.x + w.w - 14 - tx, bw = 48, bh = 28;
+    var w = o.pos === 1 ? WIN_BOTTOM : WIN, c = 84, x = w.x + 12, y = w.y + 12, tx = x + c + 14, tw = w.x + w.w - 14 - tx, bw = 48, bh = 28;
     var d = +o.d || 0, t = Math.min(d, +o.t || 0), mid = tx + tw / 2, by = w.y + w.h - 12 - bh;
     var items = [
       base({ type: T.BITMAP, name: "ID_BITMAP", sprite: "dialog440x470.tga", rect: R(w.x, w.y, w.w, w.h) }),

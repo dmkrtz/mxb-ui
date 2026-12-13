@@ -264,7 +264,6 @@
  "Floating": "Plutitor",
  "Font": "Font",
  "For the chat lines, the chat window and the quick chat": "Pentru liniile chatului, fereastra de chat și chatul rapid",
- "Forget the Client ID": "Uită Client ID-ul",
  "Forward": "Înainte",
  "Freeze": "Înghețare",
  "From your app's settings on developer.spotify.com": "Din setările aplicației tale pe developer.spotify.com",
@@ -766,7 +765,6 @@
  "Update failed: ": "Actualizarea a eșuat: ",
  "update incomplete (web)": "actualizare incompletă (web)",
  "Updates": "Actualizări",
- "Use another Spotify app": "Folosește altă aplicație Spotify",
  "use strict": "use strict",
  "Use the current playlist at game start": "Folosește lista curentă la pornirea jocului",
  "Verdana": "Verdana",
@@ -939,5 +937,11 @@
  "The sound goes from rider to rider, encrypted. More (volume, range, filters, the voice list): the other pages, any time with F8 > MXB TrackTalk.": "Sunetul merge criptat de la pilot la pilot. Mai mult (volum, rază, filtre, lista vocală): celelalte pagini, oricând cu F8 > MXB TrackTalk.",
  "Windows default": "Implicit Windows",
  "Privacy": "Confidențialitate",
- "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube redă privat: fără autentificare, adresele de reclame și urmărire sunt blocate. Videoclipurile pe care YouTube nu le permite încorporate rulează pe youtube.com într-o fereastră privată ascunsă Microsoft Edge care nu păstrează nimic."
+ "YouTube plays privately: no sign-in, ad and tracking addresses are blocked. Videos YouTube does not allow embedded play on youtube.com in a hidden private Microsoft Edge window that keeps nothing.": "YouTube redă privat: fără autentificare, adresele de reclame și urmărire sunt blocate. Videoclipurile pe care YouTube nu le permite încorporate rulează pe youtube.com într-o fereastră privată ascunsă Microsoft Edge care nu păstrează nimic.",
+ "Forget your own Client ID": "Uită propriul Client ID",
+ "Own Spotify app (optional)": "Aplicație Spotify proprie (opțional)",
+ "Position": "Poziție",
+ "Use MXB-UI's Spotify app again": "Folosește din nou aplicația Spotify a MXB-UI",
+ "Only if Spotify does not let you sign in: the Client ID of your own app on developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)": "Doar dacă Spotify nu te lasă să te conectezi: Client ID-ul aplicației tale pe developer.spotify.com (redirect URI http://127.0.0.1:8765/api/spotify/callback)",
+ "Where \"Now playing\" shows": "Unde apare \"Now playing\""
 }

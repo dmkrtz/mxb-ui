@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.59 - 2026-12-13
+- Spotify works without setting anything up: MXB-UI's own Spotify app is used ("Connect with Spotify" at once). Your own app (Client ID) stays possible, under "Own Spotify app (optional)".
+- "Now playing" shows top right by default, so the MXB-Mods widget at the bottom keeps its full width. Settings > Music: Position (top right / bottom right).
+
 ### 1.0.58 - 2026-12-12
 - Music: the start playlist plays again at the game start, with "Now playing". Its start command came before the interface had loaded and was lost - messages of the modules now wait until the page is ready.
 - MXB-Mods in the main menu: its header no longer overlaps while "Now playing" makes it narrower (shorter browse button, narrower tabs); the browse button is as wide as its text in every language.
