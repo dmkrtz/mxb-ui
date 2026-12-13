@@ -952,7 +952,11 @@
  "Use another Spotify app": "Kasuta teist Spotify rakendust",
  "At the game start": "Mängu käivitamisel",
  "Chat is disabled on this server.": "Vestlus on selles serveris välja lülitatud.",
- "Now playing: pause, skip, volume": "Praegu mängib: paus, järgmine, helitugevus",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Peamenüü paremas ülanurgas olev nupp Muusika näitab lugu koos nuppude ja helitugevusega.",
- "Use the current playlist": "Kasuta praegust esitusloendit"
+ "Use the current playlist": "Kasuta praegust esitusloendit",
+ "Mute": "Vaigista",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: stseen, muusika, vestlus ... (F8)",
+ "Now Playing": "Praegu mängib",
+ "Play music": "Esita muusikat",
+ "Sound on": "Heli sisse"
 }

@@ -952,7 +952,11 @@
  "Use another Spotify app": "Använd en annan Spotify-app",
  "At the game start": "Vid spelstart",
  "Chat is disabled on this server.": "Chatten är avstängd på den här servern.",
- "Now playing: pause, skip, volume": "Spelas nu: paus, nästa, volym",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Musik-knappen uppe till höger i huvudmenyn visar låten med knapparna och volymen.",
- "Use the current playlist": "Använd aktuell spellista"
+ "Use the current playlist": "Använd aktuell spellista",
+ "Mute": "Ljud av",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: scen, musik, chatt ... (F8)",
+ "Now Playing": "Spelas nu",
+ "Play music": "Spela musik",
+ "Sound on": "Ljud på"
 }

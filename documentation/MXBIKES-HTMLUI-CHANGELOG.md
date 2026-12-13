@@ -69,8 +69,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### 1.0.70 - 2026-12-13
-- Text was jagged / pixelated in 1.0.69 (most visible in window mode): the game's font atlas is much larger than the text and was scaled down without smoothing - now smooth again, still in the game's weight.
+### 1.0.71 - 2026-12-13
+- MXB-UI settings bar top right in the main menu (like the player's mockup, in the colours of the active theme): a gear opens MXB-UI's side menu (scene, music, chat ...) - the "Scene" button of the main menu moved into it. Next to it the music: while a song is loaded cover, Now Playing, title, artist, Previous / Play-Pause / Next, a volume slider and a mute button; else a single button with a music note that starts the music. Only with the music module on.
+- Text: soft edges like the game's own (it draws its font atlas scaled down with mipmaps) instead of jagged ones.
+- Music: "Pause on the track" works again (1.0.69 swallowed the command).
+- Chat: "TrackTalk: connecting ..." no longer twice in a row.
+- MXB TrackTalk 1.0.19: on a server in your own network (LAN) TrackTalk sends its port; the voice service finds the server by your public address (or gives a LAN room) - before, LAN servers with a common name never got a room ("ambiguous"). A failed room request is retried after 30 s instead of 60 s.
+
+### 1.0.70 - 2026-12-13- Text was jagged / pixelated in 1.0.69 (most visible in window mode): the game's font atlas is much larger than the text and was scaled down without smoothing - now smooth again, still in the game's weight.
 
 ### 1.0.69 - 2026-12-13
 - Text looks like the game's own again: labels are drawn from the game's font atlas the way the game draws it (the traced vector font looked bolder - measured 13.6 % more bright pixels in the main menu, now 3.9 %). Input fields and the chat keep the vector font.

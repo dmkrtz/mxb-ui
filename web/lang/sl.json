@@ -952,7 +952,11 @@
  "Use another Spotify app": "Uporabi drugo aplikacijo Spotify",
  "At the game start": "Ob zagonu igre",
  "Chat is disabled on this server.": "Klepet je na tem strežniku izklopljen.",
- "Now playing: pause, skip, volume": "Zdaj se predvaja: premor, naslednja, glasnost",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Gumb Glasba zgoraj desno v glavnem meniju prikaže skladbo z gumbi in glasnostjo.",
- "Use the current playlist": "Uporabi trenutni seznam predvajanja"
+ "Use the current playlist": "Uporabi trenutni seznam predvajanja",
+ "Mute": "Utišaj",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: prizor, glasba, klepet ... (F8)",
+ "Now Playing": "Zdaj se predvaja",
+ "Play music": "Predvajaj glasbo",
+ "Sound on": "Zvok vklopljen"
 }

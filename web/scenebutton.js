@@ -1,7 +1,7 @@
 /* MXB-UI - own dialog "idd_mxbui_scene": the "Scene" button of the 3D menus. It opens the side menu (MXB-UI >
  * Scene: camera, sun, background, rider, depth of field), so nobody has to know the key F8.
  * It is a button of the menu it is in, built exactly like that menu's own buttons (recorded states of the game):
- *   mxs_menu    main menu: a text button in the bottom row, right next to the viewer button (ID_HOME, the ring)
+ *   mxs_menu    main menu: not shown any more - the gear of MXB-UI's settings bar (nowplaying-dialog.js bar) opens the same side menu
  *   mxs_bikes   bike selection: a text button at the left of the bottom bar (b_button2 / b_button3, like "Info")
  *   mxs_bikes2  bike selection of the multiplayer flow (idd_bikechoose, from the server browser - it has "Back" at the left):
  *               right next to "Back" ("Back" and "Scene" were drawn over each other)
@@ -16,7 +16,7 @@
   var NAME = "idd_mxbui_scene", HANDLE = 0x7f00a006;
   var LIGHT = 0xFFF0F0F0;
   var BUTTONS = {
-    menu: { name: "mxs_menu", fs: 0.02222, align: 1, px: 0.00625, py: 0.00556, s2: "b_button2.tga", s3: "b_button3.tga", rect: [0.11875, 0.19375, 0.96667, 1] },
+    menu: { name: "mxs_menu", fs: 0.02222, align: 1, px: 0.00625, py: 0.00556, s2: "b_button2.tga", s3: "b_button3.tga", rect: [0.7875, 0.8875, 0.01111, 0.04667] },
     bikes: { name: "mxs_bikes", fs: 0.02222, align: 0, px: 0.00625, py: 0.00556, s2: "b_button2.tga", s3: "b_button3.tga", rect: [0, 0.125, 0.96667, 1] },
     bikes2: { name: "mxs_bikes2", fs: 0.02222, align: 0, px: 0.00625, py: 0.00556, s2: "b_button2.tga", s3: "b_button3.tga", rect: [0.11875, 0.24375, 0.96667, 1] },
     viewer: { name: "mxs_viewer", fs: 0.02222, align: 1, px: 0.00625, py: 0.00556, s2: "b_button2.tga", s3: "b_button3.tga", rect: [0.875, 1, 0.96667, 1] }
@@ -31,7 +31,7 @@
     return { h: HANDLE, name: NAME, visible: 1, modal: 0, blocked: 0, own: true, items: items };
   }
   var on = true, rerender = function () {};
-  var SCREENS = [["menu", /^main_menu$/i], ["bikes", /^idd_bikechoose2?$/i], ["viewer", /^idd_viewer$/i]];
+  var SCREENS = [["bikes", /^idd_bikechoose2?$/i], ["viewer", /^idd_viewer$/i]];   // (main menu: the settings bar's gear)
   // a switch: opens the side menu on Scene, a second press closes it (the button stays while it is open)
   function onAct(name) {
     if (!/^mxs_/.test(name) || !root.MXBPlugins) return true;

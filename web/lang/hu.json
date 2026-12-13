@@ -952,7 +952,11 @@
  "Use another Spotify app": "Másik Spotify-app használata",
  "At the game start": "A játék indításakor",
  "Chat is disabled on this server.": "A csevegés ki van kapcsolva ezen a szerveren.",
- "Now playing: pause, skip, volume": "Most szól: szünet, következő, hangerő",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "A főmenü jobb felső sarkában lévő Zene gomb mutatja a dalt a gombjaival és a hangerővel.",
- "Use the current playlist": "Az aktuális lejátszási lista használata"
+ "Use the current playlist": "Az aktuális lejátszási lista használata",
+ "Mute": "Némítás",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: jelenet, zene, csevegés ... (F8)",
+ "Now Playing": "Most szól",
+ "Play music": "Zene lejátszása",
+ "Sound on": "Hang be"
 }

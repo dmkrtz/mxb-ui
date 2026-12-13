@@ -952,7 +952,11 @@
  "Use another Spotify app": "Naudoti kitą Spotify programėlę",
  "At the game start": "Paleidus žaidimą",
  "Chat is disabled on this server.": "Pokalbiai šiame serveryje išjungti.",
- "Now playing: pause, skip, volume": "Dabar groja: pauzė, kitas, garsumas",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Pagrindinio meniu viršuje dešinėje esantis mygtukas Muzika rodo dainą su mygtukais ir garsumu.",
- "Use the current playlist": "Naudoti dabartinį grojaraštį"
+ "Use the current playlist": "Naudoti dabartinį grojaraštį",
+ "Mute": "Nutildyti",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: scena, muzika, pokalbiai ... (F8)",
+ "Now Playing": "Dabar groja",
+ "Play music": "Groti muziką",
+ "Sound on": "Garsas įjungtas"
 }

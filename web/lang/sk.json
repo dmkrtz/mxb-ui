@@ -952,7 +952,11 @@
  "Use another Spotify app": "Použiť inú aplikáciu Spotify",
  "At the game start": "Pri spustení hry",
  "Chat is disabled on this server.": "Chat je na tomto serveri vypnutý.",
- "Now playing: pause, skip, volume": "Práve hrá: pauza, ďalšia, hlasitosť",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Tlačidlo Hudba vpravo hore v hlavnom menu ukazuje skladbu s tlačidlami a hlasitosťou.",
- "Use the current playlist": "Použiť aktuálny playlist"
+ "Use the current playlist": "Použiť aktuálny playlist",
+ "Mute": "Stlmiť",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: scéna, hudba, chat ... (F8)",
+ "Now Playing": "Práve hrá",
+ "Play music": "Prehrať hudbu",
+ "Sound on": "Zvuk zapnúť"
 }
