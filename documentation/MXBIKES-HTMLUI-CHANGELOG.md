@@ -69,6 +69,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.81 - 2026-12-13
+- Controller prompts on buttons (Yes / No of "Discard changes?", Back, Done, the tabs) sit beside the button's text again - since 1.0.69 (game font drawn as a picture) they stood at the button's left edge, over "Yes". All themes.
+- Open dropdown lists are as wide as their longest entry (no cut entries such as "Game (follows the game's screen ratio)"), stay inside the window and open upwards when there is no room below. All themes.
+- Settings > Interface > Updates: "Checked ..." starts under "Up to date" (it was indented for no reason).
+- Theme mxbui: the tabs "Interface" / "Plugins" are as wide as the game's tabs (the game's own tab width overwrote the theme's); on wide windows the Interface and Controller columns grow side by side - the buttons fill their column, the controller hint stays centred under the Controller settings.
+
 ### 1.0.80 - 2026-12-13
 - Settings > Interface: the hint under the on-screen keyboard setting (A Open keyboard, Y Search, View Layout) was drawn extra bold and extra slanted (the game font got a second bold / italic on top) - now like the other texts.
 
