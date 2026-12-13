@@ -822,7 +822,8 @@ body.mx-showcase .mx-np-note:not(.np-ask) { opacity: 0; }
 /* Settings > Interface: the controller hint with the set's button icons (menus.js) */
 .g-item[data-item="mx_osk_note" i] .lbl .mx-hint-item { margin: 0 .9em; white-space: nowrap; }
 /* (the hint is HTML, not the game font's picture: the game font's vector version, like the other texts of the page - without a family the browser used a serif font) */
-.g-item[data-item="mx_osk_note" i] .lbl { font-family: "MXB-main", var(--ui-font, Arial, sans-serif); font-weight: 400; font-style: normal; font-synthesis: none; }   /* (the traced font is already bold and italic - no extra bold / slant) */
+.g-item[data-item="mx_osk_note" i] .lbl { font-family: "MXB-main", var(--ui-font, Arial, sans-serif); font-weight: 400; font-style: normal; font-synthesis: none;
+  left: 0 !important; right: 0 !important; width: auto !important; margin: 0 !important; display: flex; justify-content: center; align-items: center; }   /* (centred by CSS: the offset the label code computed was for the plain text "A Open keyboard ..." - with the PlayStation names "Cross ..." it was another one, the line moved) */   /* (the traced font is already bold and italic - no extra bold / slant) */
 .g-item[data-item="mx_osk_note" i] .lbl img.pad-ic.pad-img { width: 1.3em; height: 1.3em; margin: -.2em .15em 0 0; }
 /* quick chat overview (page Chat): the direction marks are white D-pads with the lit direction in red - on the light list the white
    vanished: recoloured in place (no box - the rows are low): the white turns dark grey, the red stays red (invert, then turn the hue
