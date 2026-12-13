@@ -134,6 +134,7 @@
     var out = [], pos = [];   // pos[i]: where the game's line i ended up (lines joined to the line before map to it)
     (lineText || []).forEach(function (l, li) {
       pos[li] = out.length;
+      if (!l || !String(l[1] || "").trim()) { pos[li] = out.length - 1; return; }   // (the game's empty lines: gaps between the own notes and the server's lines)
       var prev = out[out.length - 1];
       if (l && isChatOff(l[1])) { var cl = [l[0], l[1]]; cl.rider = false; out.push(cl); return; }   // (its own line)
       // (the name alone on its line: the message is the next line, whatever its colour - unless that is a server line "! ...")

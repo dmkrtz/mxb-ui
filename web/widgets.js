@@ -794,7 +794,7 @@
         // Esc restores the previous text and reports "cancelled"
         // own multi-line fields that want line breaks (it.newlines, e.g. "What happened?" of a report): Enter = a new line, Ctrl+Enter submits
         if (e.key === "Enter" && d._it && d._it.newlines && !e.ctrlKey) return;
-        if (e.key === "Enter") { e.preventDefault(); clearTimeout(timer); d._dirty = false; d._typed = false; d._ctx.act(d._dlg, d._name, "commit", inp.value); }
+        if (e.key === "Enter") { e.preventDefault(); clearTimeout(timer); d._dirty = false; d._typed = false; d._committed = Date.now(); d._ctx.act(d._dlg, d._name, "commit", inp.value); }   // (_committed: the game's answer - an emptied chat line - is taken although the field has the focus)
         if (e.key === "Escape") {
           e.preventDefault(); clearTimeout(timer); inp.value = d._backup !== undefined ? d._backup : (d._it ? d._it.text : ""); d._dirty = false; d._ctx.act(d._dlg, d._name, "cancel", inp.value); inp.blur();
           // a dialog with a Cancel / Back button (Save As, Export ...): Esc also closes it, like in the game - not only the typing
@@ -836,7 +836,10 @@
       }
       inp.readOnly = !!it.readonly; inp.disabled = !!it.disabled || !!dlg.blocked;
       if (inp.maxLength !== (it.maxlen > 2 ? it.maxlen - 2 : 524288) && it.maxlen > 2) inp.maxLength = it.maxlen - 2;
-      if (!el._focus && inp.value !== it.text) inp.value = it.text;
+      // (while it has the focus the game's text is not taken - the caret would jump while typing; right after Enter it is: the game
+      // empties a chat line it sent - the line stayed, a second Enter sent the message again)
+      var afterCommit = el._committed && Date.now() - el._committed < 3000 && !el._typed;
+      if ((!el._focus || afterCommit) && inp.value !== it.text) { inp.value = it.text; if (afterCommit) el._committed = 0; }
       // chat history and similar: read-only, multi-line, lines with their own color -> as a list of lines (.log > .line) instead of a text field
       var asLog = !!(it.readonly && it.multiline && it.lineText);
       el.classList.toggle("log", asLog);
@@ -1860,7 +1863,16 @@
       var fn = D.flowHost.getAttribute("item").toLowerCase();
       dlg.items.forEach(function (it) { if (!flowItem && it.rect && it.name.toLowerCase() === fn) flowItem = it; });
     }
-    if (!flowItem && D.flowRoot) { D.flowRoot.remove(); D.flowRoot = null; D.flowSig = ""; }   // (the switch went off: back to the rects - the items are placed again below)
+    if (!flowItem && D.flowRoot) { D.flowRoot.remove(); D.flowRoot = null; D.flowSig = ""; }
+    // the scrolling rows of a plugin page / the plugin window (inside "mx_items_area" / "mxf_area"): placed by their rects as before -
+    // the script builds only the rows in view, cut at the edges, on every scroll step; laid out by the flow they jumped and left a gap
+    var scrollArea = null;
+    if (flowItem) dlg.items.forEach(function (it) { if (!scrollArea && it.rect && /^mx_items_area$/i.test(it.name)) scrollArea = it.rect; });
+    var inScroll = function (it) {
+      if (!scrollArea || !it.rect || /^mx_items_area$/i.test(it.name)) return false;
+      var r = it.rect, sa = scrollArea, e = 0.001;
+      return r[0] >= sa[0] - e && r[1] <= sa[1] + e && r[3] > sa[2] - e && r[2] < sa[3] + e;
+    };   // (the switch went off: back to the rects - the items are placed again below)
     D.root.style.zIndex = z;
     D.root.classList.toggle("blocked", !!dlg.blocked);
     D.root.classList.toggle("mx-popup", !!dlg.popup);   // own popups (popup.js): one hook for themes
@@ -1891,16 +1903,17 @@
             el.appendChild(box); el.classList.add("custom-content");
           }
           host.appendChild(el);
-        } else if (!flowItem) D.root.appendChild(el);
+        } else if (!flowItem || inScroll(it)) D.root.appendChild(el);
       }
-      if (flowItem && !host && el.parentNode === D.root) el.remove();   // (was placed by rect before the switch)
+      if (flowItem && !host && !inScroll(it) && el.parentNode === D.root) el.remove();   // (was placed by rect before the switch)
+      if (flowItem && !host && inScroll(it) && el.parentNode !== D.root) { if (el._cell) el._cell.remove(); D.root.appendChild(el); el.classList.remove("fill"); }   // (a row that was in the flow)
       if (host) {
         // inside the placeholder: fills it completely; position/size are determined by the template
         bound.push(host);
         host.classList.add("bound");
         host.hidden = !!it.hidden; el.hidden = false;
         if (host._fixed) checkPos(host, it, dlg, ctx); else rectVars(host, it.rect);
-      } else if (flowItem && it.rect) {
+      } else if (flowItem && it.rect && !inScroll(it)) {
         el.hidden = !!it.hidden; el.style.zIndex = idx;   // (position: flowLayout, after the loop)
         flowList.push({ it: it, el: el, idx: idx });
         el._clipTop = (it.clipTop || 0) + (it.clipBottom || 0);

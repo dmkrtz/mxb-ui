@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.87 - 2026-12-14
+- Chat: the line you typed empties right after Enter (it stayed until a second Enter - which sent the message a second time). All text fields take the game's answer after Enter.
+- Better chat: no empty lines between MXB-UI's notes and the server's messages (the game's blank lines are left out).
+- Theme mxbui: the rows of a plugin page (Settings > Plugins) scroll smoothly again - they are placed like in the other themes instead of being laid out anew on every scroll step (they jumped and left a gap at the top).
+
 ### 1.0.86 - 2026-12-13
 - MXB-Mods browser in borderless full screen: the site shows again while the game has the focus (only the toolbar showed, the site came when the game lost the focus). The browser is drawn into the game's frame like the rest of MXB-UI; the mouse goes to it over its area.
 - The settings bar (music, gear) hides while the MXB-Mods browser is open - it lay over the browser's toolbar.
