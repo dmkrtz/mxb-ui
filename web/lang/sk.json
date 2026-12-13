@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - každá téma má vlastný vzhľad chatu. Východiskové hodnoty pochádzajú z témy (",
  " - left alone": " - preskočené",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - ticho",
  " - starting with ": " - od ",
  " - starting with {0}": " - od {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(reklama - stlmené)",
  "(after a crash, at the next start)": "(po páde, pri ďalšom spustení)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - každá téma má vlastný vzhľad chatu. Východiskové hodnoty pochádzajú z témy (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; najpomalšie: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Dosah hlasu",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "aktualizácia neúplná (web)",
  "Updates": "Aktualizácie",
  "use strict": "use strict",
- "Use the current playlist at game start": "Pri štarte hry použiť aktuálny playlist",
  "Verdana": "Verdana",
  "Version ": "Verzia ",
  "Version {0} installed - reloading ...": "Verzia {0} nainštalovaná - načítava sa znova ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify povoľuje prehrávanie z MXB-UI len cez vlastnú (bezplatnú) aplikáciu Spotify. Spustenie prehrávania vyžaduje Spotify Premium.",
  "Spotify plays on another device": "Spotify hrá na inom zariadení",
  "Style": "Štýl",
- "Use another Spotify app": "Použiť inú aplikáciu Spotify"
+ "Use another Spotify app": "Použiť inú aplikáciu Spotify",
+ "At the game start": "Pri spustení hry",
+ "Chat is disabled on this server.": "Chat je na tomto serveri vypnutý.",
+ "Now playing: pause, skip, volume": "Práve hrá: pauza, ďalšia, hlasitosť",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Tlačidlo Hudba vpravo hore v hlavnom menu ukazuje skladbu s tlačidlami a hlasitosťou.",
+ "Use the current playlist": "Použiť aktuálny playlist"
 }

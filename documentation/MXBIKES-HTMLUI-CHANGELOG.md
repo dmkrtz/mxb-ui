@@ -69,8 +69,17 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### 1.0.68 - 2026-12-13
-- Controller / keyboard: sliders, arrow fields and dropdowns with arrows change only after A (green ring) on every page - also in Bike Selection; on a yellow (only focused) control left/right no longer change the value.
+### 1.0.69 - 2026-12-13
+- Text looks like the game's own again: labels are drawn from the game's font atlas the way the game draws it (the traced vector font looked bolder - measured 13.6 % more bright pixels in the main menu, now 3.9 %). Input fields and the chat keep the vector font.
+- Version list (Ctrl+V) on top of everything - the MXB-Mods widget no longer covers it.
+- Music: a "Music" button top right in the main menu opens the song with Previous / Play-Pause / Next, the timeline and a volume slider; the box follows song changes while it is open.
+- Music plays on when the theme changes (or the interface reloads): same song, same position.
+- Music page sorted into sections (Now playing, Source, Playback, Game start, Display); Previous / Play / Next in one row.
+- Plugin settings: buttons grow with their (translated) text instead of cutting it; plugins can put buttons next to each other ("inline": true).
+- Chat: Esc in the open chat line only closes the chat - a second Esc opens the menu.
+- Chat switched off on a server: the game's "Chat Disabled" line is no longer glued to your own message; the chat key then shows "Chat is disabled on this server." (better chat), a Backspace right after it no longer opens the pause menu, quick chat stays closed.
+
+### 1.0.68 - 2026-12-13- Controller / keyboard: sliders, arrow fields and dropdowns with arrows change only after A (green ring) on every page - also in Bike Selection; on a yellow (only focused) control left/right no longer change the value.
 - The interface in the game's picture is taken pixel for pixel (no smoothing while it is as big as the window).
 
 ### 1.0.67 - 2026-12-13

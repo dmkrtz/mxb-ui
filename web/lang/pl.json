@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - każdy motyw ma własny wygląd czatu. Wartości startowe pochodzą z motywu (",
  " - left alone": " - pominięto",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - cisza",
  " - starting with ": " - od ",
  " - starting with {0}": " - od {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(reklama - wyciszona)",
  "(after a crash, at the next start)": "(po awarii, przy następnym uruchomieniu)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - każdy motyw ma własny wygląd czatu. Wartości startowe pochodzą z motywu (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; najwolniejszy: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Zasięg głosu",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "aktualizacja niekompletna (web)",
  "Updates": "Aktualizacje",
  "use strict": "use strict",
- "Use the current playlist at game start": "Użyj bieżącej playlisty przy starcie gry",
  "Verdana": "Verdana",
  "Version ": "Wersja ",
  "Version {0} installed - reloading ...": "Zainstalowano wersję {0} - przeładowanie ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify pozwala odtwarzać z MXB-UI tylko przez własną (darmową) aplikację Spotify. Start odtwarzania wymaga Spotify Premium.",
  "Spotify plays on another device": "Spotify gra na innym urządzeniu",
  "Style": "Styl",
- "Use another Spotify app": "Użyj innej aplikacji Spotify"
+ "Use another Spotify app": "Użyj innej aplikacji Spotify",
+ "At the game start": "Przy uruchomieniu gry",
+ "Chat is disabled on this server.": "Czat jest wyłączony na tym serwerze.",
+ "Now playing: pause, skip, volume": "Teraz gra: pauza, następny, głośność",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Przycisk Muzyka w prawym górnym rogu menu głównego pokazuje utwór z przyciskami i głośnością.",
+ "Use the current playlist": "Użyj bieżącej playlisty"
 }

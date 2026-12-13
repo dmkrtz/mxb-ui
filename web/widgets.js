@@ -135,14 +135,14 @@
     // buttons of a theme with a normal font (theme switches --button-pad-x / --button-valign: center): the game's text offsets are
     // made for its bitmap font - with another font the text sat too high and too close to the edge (dark theme)
     var isBtn = !!(el.classList && el.classList.contains("w-button"));
-    var bo = boxed(el) && !(window.MXBFont.isBitmap(it.font) && !window.MXBFont.vector(window.MXBFont.atlas(it.font)) && !gameFontOff()) ? btnOpts() : null;
+    var bo = boxed(el) && !(window.MXBFont.isBitmap(it.font) && !window.MXBFont.display(window.MXBFont.atlas(it.font)) && !gameFontOff()) ? btnOpts() : null;
     var va = bo ? (bo.valign || (isBtn ? bo.btnValign : "")) : "";
     if (bo && !va) bo = isBtn && bo.padX ? { padX: bo.padX } : null;   // (nothing for this element)
     else if (bo) bo = { padX: isBtn ? bo.padX : 0, valign: va };
     if (bo && bo.padX && align0(el, it) !== 2) padX = Math.max(padX, snap(bo.padX * sw / 1600));
     var align = align0(el, it);   // align="..." on the placeholder; the theme may left-align the binding buttons (--binding-align)
     l._center = align === 2;   // placed below, from the mask's width (whole pixels, not translateX(-50%))
-    var vec = window.MXBFont.isBitmap(it.font) && window.MXBFont.vector(window.MXBFont.atlas(it.font));
+    var vec = window.MXBFont.isBitmap(it.font) && window.MXBFont.display(window.MXBFont.atlas(it.font));
     var key = (it.font || "") + "|" + text + "|" + Math.round(hPx) + "|" + dpr + (vec ? "|v" : "") + "|" + align + "|" + padX + "|" + padY + (align === 2 && !vec ? "|" + el.clientWidth : "") + (bo && bo.valign ? "|va" + bo.valign + (it.rect ? Math.round((it.rect[3] - it.rect[2]) * sh) : 0) : "");
     if (l._key === key) return;   // unchanged: position and look stay as they are (nothing is reset before this point)
     l._key = key;
@@ -176,6 +176,7 @@
         else if (align === 1) l.style.marginRight = snap(-(m.or || 0)) + "px";
         else l.style.marginLeft = snap(-(m.ol || 0)) + "px";
         l.style.webkitMaskImage = l.style.maskImage = "url(" + m.url + ")";
+        runIfCut(el, l);   // (a long value: the drawn text runs like normal text - base.css .lbl.bmp.mx-run)
         return;
       }
       l._key = "";   // font not loaded yet -> retry later

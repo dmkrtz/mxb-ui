@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - katra tēma saglabā savu tērzēšanas izskatu. Sākumvērtības nāk no tēmas (",
  " - left alone": " - atstāts neskarts",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - kluss",
  " - starting with ": " - sākot ar ",
  " - starting with {0}": " - sākot ar {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(reklāma - skaņa izslēgta)",
  "(after a crash, at the next start)": "(pēc avārijas, nākamajā startā)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - katra tēma saglabā savu tērzēšanas izskatu. Sākumvērtības nāk no tēmas (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; lēnākais: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Balss darbības rādiuss",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "atjauninājums nepilnīgs (tīmeklis)",
  "Updates": "Atjauninājumi",
  "use strict": "use strict",
- "Use the current playlist at game start": "Izmantot pašreizējo sarakstu spēles startā",
  "Verdana": "Verdana",
  "Version ": "Versija ",
  "Version {0} installed - reloading ...": "Versija {0} instalēta - ielādē no jauna ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify ļauj atskaņot no MXB-UI tikai ar tavu (bezmaksas) Spotify lietotni. Atskaņošanas sākšanai vajadzīgs Spotify Premium.",
  "Spotify plays on another device": "Spotify skan citā ierīcē",
  "Style": "Stils",
- "Use another Spotify app": "Izmantot citu Spotify lietotni"
+ "Use another Spotify app": "Izmantot citu Spotify lietotni",
+ "At the game start": "Spēles sākumā",
+ "Chat is disabled on this server.": "Tērzēšana šajā serverī ir izslēgta.",
+ "Now playing: pause, skip, volume": "Pašlaik skan: pauze, nākamā, skaļums",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Pogā Mūzika galvenās izvēlnes augšējā labajā stūrī redzama dziesma ar pogām un skaļumu.",
+ "Use the current playlist": "Izmantot pašreizējo atskaņošanas sarakstu"
 }

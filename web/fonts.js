@@ -38,7 +38,7 @@
     return f;
   }
 
-  var GLYPH_Q = "high";   // "medium" tested (03.12.): no measurable difference in the pixel comparison
+  var GLYPH_Q = "low";   // bilinear, like the game draws its atlas (GL_LINEAR): "high" (bicubic) gave harder edges - the text looked bolder (2026-12-13)
   var cache = {};
   // Masks in real device resolution (devicePixelRatio), displayed in CSS pixels -> sharp on scaled screens
   // The game fonts have only a box for the typographic characters of their code page (Windows-1252 0x80-0xA0:
@@ -51,6 +51,14 @@
     "†": "+", "‡": "+", "‰": "%" };
   var PLAIN_RE = /[‘’‚‛′“”„‟″‒-―…•€‹›˜ˆ™ ŠšŽžŒœŸƒ†‡‰]/g;
   function plain(text) { text = String(text === undefined || text === null ? "" : text); return PLAIN_RE.test(text) ? (PLAIN_RE.lastIndex = 0, text.replace(PLAIN_RE, function (c) { return PLAIN[c]; })) : text; }
+  // Edge pixels as coverage x coverage: the game's text is thinner at its edges than a plain alpha mask of the same atlas
+  // (measured 2026-12-13 in the main menu, bright pixels against the game's own drawing: vector font +13.6 %, atlas mask +7.3 %,
+  // atlas mask with this +3.9 %, same width to 1 px) - the text no longer looks bolder than the original
+  function edgeLikeGame(ctx, w, h) {
+    var d = ctx.getImageData(0, 0, w, h), px = d.data;
+    for (var i = 3; i < px.length; i += 4) px[i] = (px[i] * px[i] + 127) / 255 | 0;
+    ctx.putImageData(d, 0, 0);
+  }
   function mask(name, text, hPxCss) {
     text = plain(text);
     var f = load(name);
@@ -85,6 +93,7 @@
       if (gw > 0 && gh > 0) ctx.drawImage(f.img, g[3], g[5], gw, gh, padL + (x + g[0]) * s, 0, gw * s, gh * s);
       x += g[0] + g[1] + g[2];
     });
+    edgeLikeGame(ctx, cw, hPx);
     // ol/or: overhang left/right in CSS pixels - the label is shifted by it so the text stays where the game puts it
     var res = { url: cv.toDataURL("image/png"), w: cw / dpr, h: hPx / dpr, ol: padL / dpr, or: (cw - padL - w * s) / dpr };
     cache[key] = res;
@@ -116,7 +125,7 @@
     if (!text) return;
     if (isBitmap(fontFile)) {
       var an = atlas(fontFile), f = load(an);
-      if (f.ready && f.vector) {   // vector font: the browser draws it, cell top = y, line height = hPx
+      if (f.ready && f.vector && !atlasFirst()) {   // vector font: the browser draws it, cell top = y, line height = hPx
         var vw = measure(an, text, hPx), vx = align === 1 ? x - vw : align === 2 ? x - vw / 2 : x;
         ctx.font = hPx + "px \"" + f.vector + "\""; ctx.fillStyle = color; ctx.textBaseline = "top"; ctx.textAlign = "left";   // ascent + descent = 1 em = the cell
         if (maxW) { ctx.save(); ctx.beginPath(); ctx.rect(vx - hPx, y, maxW + hPx, hPx * 1.2); ctx.clip(); }
@@ -177,6 +186,11 @@
   function atlas(fontFile) { var m = /^(main|chat|data)(\.fnt)?$/i.exec(fontFile || ""); return m ? m[1].toLowerCase() : null; }
   // vector font family of a game font, if loaded (null: use mask()/the atlas)
   function vector(name) { var f = name && fonts[name]; return f && f.ready && f.vector ? f.vector : null; }
+  // Labels and drawn text use the game's own glyph atlas, scaled like the game draws it (soft edges): the traced vector font is
+  // sharper and looked bolder than the original (measured 2026-12-13: 11-14 % more bright pixels in the main menu). The vector
+  // font stays for typing (input fields, chat) and own pages' CSS text. Theme switch --game-font-render: vector = the old look.
+  function atlasFirst() { var t = themeFont(); return t.render !== "vector"; }
+  function display(name) { var f = name && fonts[name]; return f && f.ready && f.vector && !atlasFirst() ? f.vector : null; }
   function isBitmap(fontFile) { var a = atlas(fontFile); return !!a && themeFont().game && !themeFont().per[a]; }
   // Theme switches (themes/*.css, :root):  --game-font: on | off   (off = do not use the original bitmap font)
   //                                        --ui-font: "My Font", sans-serif   (replaces Arial or the bitmap font)
@@ -190,7 +204,8 @@
         var f = cs.getPropertyValue("--font-" + n).trim();
         if (f) per[n] = { family: f, weight: parseInt(cs.getPropertyValue("--font-" + n + "-weight"), 10) || 400 };
       });
-      themeCfg = { game: cs.getPropertyValue("--game-font").trim() !== "off", font: cs.getPropertyValue("--ui-font").trim(), per: per };
+      themeCfg = { game: cs.getPropertyValue("--game-font").trim() !== "off", font: cs.getPropertyValue("--ui-font").trim(), per: per,
+                   render: cs.getPropertyValue("--game-font-render").trim() };
     }
     return themeCfg;
   }
@@ -203,6 +218,7 @@
     load: load,
     mask: mask,
     vector: vector,
+    display: display,   // vector family for labels, or null = draw from the atlas (mask) like the game
     onReady: function (cb) { waiters.push(cb); },
     // every font asked for so far has finished loading (atlas and vector version, or failed): text will not jump any more
     settled: function () { return Object.keys(fonts).every(function (k) { var f = fonts[k]; return f.failed || (f.ready && f.vecDone); }); },

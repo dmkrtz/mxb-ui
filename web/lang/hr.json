@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - svaka tema ima svoj izgled chata. Početne vrijednosti dolaze iz teme (",
  " - left alone": " - preskočeno",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - tiho",
  " - starting with ": " - od ",
  " - starting with {0}": " - od {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(oglas - utišano)",
  "(after a crash, at the next start)": "(nakon rušenja, pri sljedećem pokretanju)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - svaka tema ima svoj izgled chata. Početne vrijednosti dolaze iz teme (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; najsporije: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Doseg glasa",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "ažuriranje nepotpuno (web)",
  "Updates": "Ažuriranja",
  "use strict": "use strict",
- "Use the current playlist at game start": "Pri pokretanju igre koristi trenutnu playlistu",
  "Verdana": "Verdana",
  "Version ": "Verzija ",
  "Version {0} installed - reloading ...": "Verzija {0} instalirana - ponovno učitavanje ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify dopušta reprodukciju iz MXB-UI-ja samo preko tvoje (besplatne) Spotify aplikacije. Pokretanje traži Spotify Premium.",
  "Spotify plays on another device": "Spotify svira na drugom uređaju",
  "Style": "Stil",
- "Use another Spotify app": "Koristi drugu Spotify aplikaciju"
+ "Use another Spotify app": "Koristi drugu Spotify aplikaciju",
+ "At the game start": "Pri pokretanju igre",
+ "Chat is disabled on this server.": "Chat je isključen na ovom poslužitelju.",
+ "Now playing: pause, skip, volume": "Sada svira: pauza, sljedeća, glasnoća",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Gumb Glazba gore desno u glavnom izborniku prikazuje pjesmu s gumbima i glasnoćom.",
+ "Use the current playlist": "Koristi trenutni popis pjesama"
 }

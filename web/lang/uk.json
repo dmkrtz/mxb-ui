@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - кожна тема має власний вигляд чату. Початкові значення беруться з теми (",
  " - left alone": " - не чіпано",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - тихо",
  " - starting with ": " - починаючи з ",
  " - starting with {0}": " - починаючи з {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(реклама - без звуку)",
  "(after a crash, at the next start)": "(після збою, під час наступного запуску)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - кожна тема має власний вигляд чату. Початкові значення беруться з теми (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} мс; найповільніший: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Дальність голосу",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "оновлення неповне (web)",
  "Updates": "Оновлення",
  "use strict": "use strict",
- "Use the current playlist at game start": "Використовувати поточний плейлист при запуску гри",
  "Verdana": "Verdana",
  "Version ": "Версія ",
  "Version {0} installed - reloading ...": "Версію {0} встановлено - перезавантаження ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify дозволяє відтворення з MXB-UI лише через твій власний (безкоштовний) застосунок Spotify. Для запуску потрібен Spotify Premium.",
  "Spotify plays on another device": "Spotify грає на іншому пристрої",
  "Style": "Стиль",
- "Use another Spotify app": "Інший застосунок Spotify"
+ "Use another Spotify app": "Інший застосунок Spotify",
+ "At the game start": "Під час запуску гри",
+ "Chat is disabled on this server.": "Чат на цьому сервері вимкнено.",
+ "Now playing: pause, skip, volume": "Зараз грає: пауза, наступна, гучність",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Кнопка «Музика» праворуч угорі в головному меню показує пісню з кнопками та гучністю.",
+ "Use the current playlist": "Використати поточний плейлист"
 }

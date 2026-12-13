@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - fiecare temă își păstrează propriul stil de chat. Valorile inițiale vin din temă (",
  " - left alone": " - lăsat neschimbat",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - silențios",
  " - starting with ": " - începând cu ",
  " - starting with {0}": " - începând cu {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(reclamă - mut)",
  "(after a crash, at the next start)": "(după un crash, la următoarea pornire)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - fiecare temă își păstrează propriul stil de chat. Valorile inițiale vin din temă (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; cel mai lent: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Raza vocii",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "actualizare incompletă (web)",
  "Updates": "Actualizări",
  "use strict": "use strict",
- "Use the current playlist at game start": "Folosește lista curentă la pornirea jocului",
  "Verdana": "Verdana",
  "Version ": "Versiunea ",
  "Version {0} installed - reloading ...": "Versiunea {0} instalată - se reîncarcă ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify permite redarea din MXB-UI doar printr-o aplicație Spotify proprie (gratuită). Pornirea redării cere Spotify Premium.",
  "Spotify plays on another device": "Spotify redă pe alt dispozitiv",
  "Style": "Stil",
- "Use another Spotify app": "Folosește altă aplicație Spotify"
+ "Use another Spotify app": "Folosește altă aplicație Spotify",
+ "At the game start": "La pornirea jocului",
+ "Chat is disabled on this server.": "Chatul este dezactivat pe acest server.",
+ "Now playing: pause, skip, volume": "Acum rulează: pauză, următoarea, volum",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Butonul Muzică din dreapta sus a meniului principal arată melodia cu butoanele și volumul.",
+ "Use the current playlist": "Folosește playlistul curent"
 }

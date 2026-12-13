@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - minden téma megtartja a saját csevegőmegjelenését. A kezdőértékek a témából jönnek (",
  " - left alone": " - érintetlenül hagyva",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - csendes",
  " - starting with ": " - kezdve ezzel: ",
  " - starting with {0}": " - kezdve ezzel: {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(reklám - elnémítva)",
  "(after a crash, at the next start)": "(összeomlás után, a következő indításkor)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - minden téma megtartja a saját csevegőmegjelenését. A kezdőértékek a témából jönnek (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; leglassabb: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Hang hatótávja",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "a frissítés hiányos (web)",
  "Updates": "Frissítések",
  "use strict": "use strict",
- "Use the current playlist at game start": "A jelenlegi lista használata játékindításkor",
  "Verdana": "Verdana",
  "Version ": "Verzió ",
  "Version {0} installed - reloading ...": "A(z) {0} verzió telepítve - újratöltés ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "A Spotify csak saját (ingyenes) Spotify-appon keresztül enged lejátszani az MXB-UI-ból. A lejátszás indításához Spotify Premium kell.",
  "Spotify plays on another device": "A Spotify másik eszközön szól",
  "Style": "Stílus",
- "Use another Spotify app": "Másik Spotify-app használata"
+ "Use another Spotify app": "Másik Spotify-app használata",
+ "At the game start": "A játék indításakor",
+ "Chat is disabled on this server.": "A csevegés ki van kapcsolva ezen a szerveren.",
+ "Now playing: pause, skip, volume": "Most szól: szünet, következő, hangerő",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "A főmenü jobb felső sarkában lévő Zene gomb mutatja a dalt a gombjaival és a hangerővel.",
+ "Use the current playlist": "Az aktuális lejátszási lista használata"
 }

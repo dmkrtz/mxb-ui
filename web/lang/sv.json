@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - varje tema behåller sitt eget chattutseende. Startvärden kommer från temat (",
  " - left alone": " - lämnad orörd",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - tyst",
  " - starting with ": " - börjar med ",
  " - starting with {0}": " - börjar med {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(reklam - ljud av)",
  "(after a crash, at the next start)": "(efter en krasch, vid nästa start)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - varje tema behåller sitt eget chattutseende. Startvärden kommer från temat (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; långsammast: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Rösträckvidd",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "uppdateringen ofullständig (webb)",
  "Updates": "Uppdateringar",
  "use strict": "use strict",
- "Use the current playlist at game start": "Använd nuvarande spellista vid spelstart",
  "Verdana": "Verdana",
  "Version ": "Version ",
  "Version {0} installed - reloading ...": "Version {0} installerad - laddar om ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify tillåter uppspelning från MXB-UI bara via din egen (gratis) Spotify-app. Att starta uppspelning kräver Spotify Premium.",
  "Spotify plays on another device": "Spotify spelar på en annan enhet",
  "Style": "Stil",
- "Use another Spotify app": "Använd en annan Spotify-app"
+ "Use another Spotify app": "Använd en annan Spotify-app",
+ "At the game start": "Vid spelstart",
+ "Chat is disabled on this server.": "Chatten är avstängd på den här servern.",
+ "Now playing: pause, skip, volume": "Spelas nu: paus, nästa, volym",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Musik-knappen uppe till höger i huvudmenyn visar låten med knapparna och volymen.",
+ "Use the current playlist": "Använd aktuell spellista"
 }

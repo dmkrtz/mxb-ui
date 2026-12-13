@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - hvert tema beholder sitt eget chatteutseende. Startverdier kommer fra temaet (",
  " - left alone": " - latt være",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - stille",
  " - starting with ": " - starter med ",
  " - starting with {0}": " - starter med {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(reklame - dempet)",
  "(after a crash, at the next start)": "(etter et krasj, ved neste start)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - hvert tema beholder sitt eget chatteutseende. Startverdier kommer fra temaet (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; tregest: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Stemmerekkevidde",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "oppdatering ufullstendig (web)",
  "Updates": "Oppdateringer",
  "use strict": "use strict",
- "Use the current playlist at game start": "Bruk gjeldende spilleliste ved spillstart",
  "Verdana": "Verdana",
  "Version ": "Versjon ",
  "Version {0} installed - reloading ...": "Versjon {0} installert - laster på nytt ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify tillater bare avspilling fra MXB-UI via din egen (gratis) Spotify-app. Start av avspilling krever Spotify Premium.",
  "Spotify plays on another device": "Spotify spiller på en annen enhet",
  "Style": "Stil",
- "Use another Spotify app": "Bruk en annen Spotify-app"
+ "Use another Spotify app": "Bruk en annen Spotify-app",
+ "At the game start": "Ved spillstart",
+ "Chat is disabled on this server.": "Chatten er slått av på denne serveren.",
+ "Now playing: pause, skip, volume": "Spilles nå: pause, neste, volum",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Musikk-knappen øverst til høyre i hovedmenyen viser sangen med knappene og volumet.",
+ "Use the current playlist": "Bruk gjeldende spilleliste"
 }

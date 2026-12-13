@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - jokainen teema säilyttää oman chat-ulkoasunsa. Alkuarvot tulevat teemasta (",
  " - left alone": " - jätetty rauhaan",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - hiljainen",
  " - starting with ": " - alkaen: ",
  " - starting with {0}": " - alkaen: {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(mainos - mykistetty)",
  "(after a crash, at the next start)": "(kaatumisen jälkeen, seuraavalla käynnistyksellä)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - jokainen teema säilyttää oman chat-ulkoasunsa. Alkuarvot tulevat teemasta (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; hitain: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Äänen kantama",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "päivitys puutteellinen (web)",
  "Updates": "Päivitykset",
  "use strict": "use strict",
- "Use the current playlist at game start": "Käytä nykyistä soittolistaa pelin käynnistyessä",
  "Verdana": "Verdana",
  "Version ": "Versio ",
  "Version {0} installed - reloading ...": "Versio {0} asennettu - ladataan uudelleen ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify sallii toiston MXB-UI:sta vain oman (ilmaisen) Spotify-sovelluksen kautta. Toiston aloitus vaatii Spotify Premiumin.",
  "Spotify plays on another device": "Spotify soi toisella laitteella",
  "Style": "Tyyli",
- "Use another Spotify app": "Käytä toista Spotify-sovellusta"
+ "Use another Spotify app": "Käytä toista Spotify-sovellusta",
+ "At the game start": "Pelin käynnistyessä",
+ "Chat is disabled on this server.": "Chat on poistettu käytöstä tällä palvelimella.",
+ "Now playing: pause, skip, volume": "Nyt soi: tauko, seuraava, äänenvoimakkuus",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Päävalikon oikean yläkulman Musiikki-painike näyttää kappaleen painikkeineen ja äänenvoimakkuuden.",
+ "Use the current playlist": "Käytä nykyistä soittolistaa"
 }

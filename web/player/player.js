@@ -5,6 +5,8 @@
  *                          {cmd:"toggle"|"pause"|"resume"|"next"|"prev"|"stop"}, {cmd:"volume",v}, {cmd:"shuffle",on},
  *                          {cmd:"repeat",v}, {cmd:"fade",ms}, {cmd:"track",on}
  * State to the page:       {playing, title, artist, src, error, ytname, ytlink}
+ * The page reloads (theme change, "Reload", an update): this frame goes with it. Every second it notes what plays (its own
+ * storage) and a new player that finds a note of a few seconds ago plays on there - same song, same time, no new start.
  */
 (function () {
   "use strict";
@@ -149,7 +151,20 @@
       repeat: function (m) { if (player && player.setLoop) player.setLoop(m !== "off"); },
       fadeOut: function (ms) { if (player && this.state().playing) ramp(get, setv, 0, ms, function () { player.pauseVideo(); }); },
       stop: function () { if (player) player.stopVideo(); },
-      seek: function (sec) { if (player && player.seekTo) player.seekTo(sec, true); }
+      seek: function (sec) { if (player && player.seekTo) player.seekTo(sec, true); },
+      // what plays, for the next player after a page reload / playing on from such a note
+      note: function () { var d = player && player.getVideoData ? player.getVideoData() || {} : {}; return { link: link, list: listId, id: d.video_id || "", single: single }; },
+      resumeAt: function (n, t) {
+        var p = parse(n.link); if (!p.list && !p.v) return;
+        link = n.link; named = "";
+        load().then(function () {
+          ++fadeId; fadeOnPlay = false; player.setVolume(volume);
+          single = !p.list; listId = p.list; jump = null;
+          if (p.list) player.loadPlaylist({ list: p.list, listType: "playlist", index: 0, startSeconds: t }), jump = n.id ? { id: n.id } : null;
+          else player.loadVideoById({ videoId: n.id || p.v, startSeconds: t });
+          if (jump) { var once = setInterval(function () { if (player.getPlayerState && player.getPlayerState() === YT.PlayerState.PLAYING && !jump) { clearInterval(once); player.seekTo(t, true); } }, 300); setTimeout(function () { clearInterval(once); }, 15000); }
+        });
+      }
     };
   })();
 
@@ -197,6 +212,30 @@
     }
     setTimeout(post, 300);
   });
-  setInterval(function () { var s = JSON.stringify(state()); if (s !== window.__last) { window.__last = s; post(); } }, 1000);
+  setInterval(function () { var s = JSON.stringify(state()); if (s !== window.__last) { window.__last = s; post(); } save(); }, 1000);
+
+  // ---- playing on after a page reload
+  var KEY = "mxb-player-note";
+  function save() {
+    var st = state(), n = { at: Date.now(), playing: !!st.playing && !trackPaused, src: src, volume: volume, shuffle: shuffle, repeat: repeat, t: st.t || 0 };
+    if (src === "youtube") n.yt = yt.note();
+    else if (src === "local") { n.queue = queue; n.order = order; n.qi = qi; }
+    try { localStorage.setItem(KEY, JSON.stringify(n)); } catch (e) {}
+  }
+  function resume() {
+    var n = null; try { n = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (!n || !n.playing || Date.now() - n.at > 8000) return;   // (only what played a moment ago: not after a game restart)
+    volume = n.volume; shuffle = n.shuffle; repeat = n.repeat; src = n.src;
+    if (src === "youtube" && n.yt && n.yt.link) yt.resumeAt(n.yt, n.t);
+    else if (src === "local" && n.queue && n.queue.length) {
+      queue = n.queue; order = n.order; qi = n.qi || 0;
+      var t = queue[order[qi]]; if (!t) return;
+      audio.src = "https://mxbmusic.example/" + t.u;
+      audio.addEventListener("loadedmetadata", function seekOnce() { audio.removeEventListener("loadedmetadata", seekOnce); audio.currentTime = n.t || 0; }, { once: true });
+      ++fadeId; aset(volume); audio.play().catch(function () {});
+    }
+    post();
+  }
+  resume();
   parent.postMessage({ mxbPlayer: { ready: true } }, PAGE);
 })();

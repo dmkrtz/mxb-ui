@@ -5,7 +5,6 @@
  " - every theme keeps its own chat look. Start values come from the theme (": " - ogni tema mantiene il proprio stile chat. I valori iniziali vengono dal tema (",
  " - left alone": " - lasciato com'è",
  " - MXB-UI ": " - MXB-UI ",
- " - MXB-UI {0}": " - MXB-UI {0}",
  " - silent": " - silenzioso",
  " - starting with ": " - a partire da ",
  " - starting with {0}": " - a partire da {0}",
@@ -31,7 +30,6 @@
  "(advertisement - muted)": "(pubblicità - muto)",
  "(after a crash, at the next start)": "(dopo un crash, al prossimo avvio)",
  "{0} - every theme keeps its own chat look. Start values come from the theme (": "{0} - ogni tema mantiene il proprio stile chat. I valori iniziali vengono dal tema (",
- "{0} - MXB-UI ": "{0} - MXB-UI ",
  "{0} ms; slowest: ": "{0} ms; il più lento: ",
  "& { Wait-Process -Id ": "& { Wait-Process -Id ",
  "←→ Voice range": "←→ Portata della voce",
@@ -762,7 +760,6 @@
  "update incomplete (web)": "aggiornamento incompleto (web)",
  "Updates": "Aggiornamenti",
  "use strict": "use strict",
- "Use the current playlist at game start": "Usa la playlist attuale all'avvio del gioco",
  "Verdana": "Verdana",
  "Version ": "Versione ",
  "Version {0} installed - reloading ...": "Versione {0} installata - ricarico ...",
@@ -952,5 +949,10 @@
  "Spotify only lets you play from MXB-UI through a (free) Spotify app of your own. Starting playback needs Spotify Premium.": "Spotify permette la riproduzione da MXB-UI solo con una tua app Spotify (gratuita). Avviare la riproduzione richiede Spotify Premium.",
  "Spotify plays on another device": "Spotify suona su un altro dispositivo",
  "Style": "Stile",
- "Use another Spotify app": "Usa un'altra app Spotify"
+ "Use another Spotify app": "Usa un'altra app Spotify",
+ "At the game start": "All'avvio del gioco",
+ "Chat is disabled on this server.": "La chat è disattivata su questo server.",
+ "Now playing: pause, skip, volume": "In riproduzione: pausa, successivo, volume",
+ "The Music button top right in the main menu shows the song with its buttons and the volume.": "Il pulsante Musica in alto a destra nel menu principale mostra il brano con i suoi pulsanti e il volume.",
+ "Use the current playlist": "Usa la playlist attuale"
 }

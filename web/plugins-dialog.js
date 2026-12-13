@@ -151,9 +151,10 @@
       return [base({ type: T.DARKBOX, name: n + "_box", color: 0xFFDCDCDC, rect: R(cx, 0, sw, 20) }),
         spin(n, txt, cx, 0, sw, { layout: 1, align: 2, px: 0, b2: { rect: R(cx + sw - 20, 0, 20, 20), hover: 0, down: 0, s1: "arrow_rg1.tga", s2: "arrow_rg2.tga", s3: "arrow_rg3.tga" } })];
     };
-    var out = [], y = 0, items = o.items || [];
+    var out = [], y = 0, items = o.items || [], lastBtn = null;   // (lastBtn: the row of the button before - "inline" buttons follow it)
     items.forEach(function (it, k) {
       if (!it || typeof it !== "object") return;
+      if (it.type !== "button") lastBtn = null;
       var n = "pi_" + k, off = it.enabled === false, tip = it.tooltip ? String(it.tooltip) : "";
       // (the label translated as a whole before it is broken into lines: "Microphone device" became "Mikrofon" + "device:")
       var lbl = (it.modified ? "* " : "")   /* the game font has no bullet */ + (root.MXB && root.MXB.tr ? root.MXB.tr(String(it.label || "")) : String(it.label || ""));
@@ -230,11 +231,19 @@
         }
         case "button": {
           var bt = o.confirm === it.id ? "Click again: " + String(it.confirm || "") : String(it.label || "");
-          if (narrow) put([common(button(n, bt, area.x + 10, -5, area.w - 20))], ROW + 6);   // text like every game button: right   // full width, text centred
-          else put([common(button(n, bt, area.x + 10, -5, Math.min(area.w - 20, Math.max(cw, 300))))]);
+          if (narrow) { put([common(button(n, bt, area.x + 10, -5, area.w - 20))], ROW + 6); lastBtn = null; break; }   // full width, text centred
+          // as wide as its (translated) text needs - never cut; "inline": next to the button before in the same row while it fits
+          var need = Math.round(textW(trT(bt), 20)) + 44, right = area.x + area.w - 30;
+          if (it.inline && lastBtn && lastBtn.x + 10 + need <= right) {
+            var ib = common(button(n, bt, lastBtn.x + 10, -5, need)); ib._row = lastBtn.row; ib._h = ROW; out.push(ib);
+            lastBtn.x += 10 + need; break;
+          }
+          var bw = Math.min(area.w - 20, Math.max(it.inline || (items[k + 1] && items[k + 1].inline) ? 0 : Math.max(cw, 300), need));
+          lastBtn = { x: area.x + 10 + bw, row: y };
+          put([common(button(n, bt, area.x + 10, -5, bw))]);
           break;
         }
-        case "link": row([label(), common(button(n, String(it.text || it.label || ""), cx, -5, cw))]); break;
+        case "link": { var lt = String(it.text || it.label || ""); row([label(), common(button(n, lt, cx, -5, stacked ? cw : Math.max(cw, Math.min(Math.round(textW(trT(lt), 20)) + 44, area.x + area.w - 30 - cx))))]); break; }
         case "qcpreview": {   // quick chat: the overview of the four groups (quickchat.js draws into this box)
           var qh = Math.max(120, +it.height || 220);
           put([base({ type: T.DARKBOX, name: "bc_qc_preview", color: 0xFF202428, rect: R(area.x + 10, 0, area.w - 40, qh) })], qh + 10);

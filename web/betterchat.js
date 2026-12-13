@@ -88,11 +88,21 @@
 
   // Chat history: the game splits a long message into several lines ("<name>: " + the rest below, same colour) - put them back
   // together, the HTML wraps them itself
+  // the game's own line when the server has the chat switched off: never part of a message; the plugin is told (the chat key then
+  // shows a note instead of a chat line that cannot send - and Backspace right after it does not open the pause menu)
+  var CHAT_OFF = /^\s*chat\s+(is\s+)?disabled\b/i, chatOffN = 0;
+  function chatOff(lineText) {
+    var n = (lineText || []).filter(function (l) { return l && CHAT_OFF.test(l[1] || "") && !riderOf(l[1] || ""); }).length;
+    if (n > chatOffN) post("chatoff");
+    chatOffN = n;
+  }
   function merge(lineText) {
+    chatOff(lineText);
     if (!on) return lineText;
     var out = [];
     (lineText || []).forEach(function (l) {
       var prev = out[out.length - 1];
+      if (l && CHAT_OFF.test(l[1] || "")) { var cl = [l[0], l[1]]; cl.rider = false; out.push(cl); return; }   // (its own line)
       // (the name alone on its line: the message is the next line, whatever its colour - unless that is a server line "! ...")
       var nameOnly = prev && prev.rider && /:\s*$/.test(prev[1]) && l[1] && !/^\s*!/.test(l[1]);
       if (prev && prev.rider && (l[0] === prev[0] || nameOnly) && l[1] && !riderOf(l[1]) && !/^\s*!/.test(l[1])) {   // (never a server line)
