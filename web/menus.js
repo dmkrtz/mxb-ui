@@ -341,6 +341,19 @@
       var fk = window.MXBPad.get(), fs = pib.querySelector(".mx-btn-faces");
       if (!fs) { fs = document.createElement("span"); fs.className = "mx-btn-faces"; pib.appendChild(fs); fs._k = ""; }
       if (fs._k !== fk) { fs._k = fk; fs.innerHTML = window.MXBPad.icon("a") + window.MXBPad.icon("b"); }
+      // the hint under it ("A Open keyboard  Y Search  View Layout"): the game font draws no pictures - the set's own button icons
+      // put in after the drawing (the plain names stay the text of the item: tooltip, other renderers)
+      var nl = document.querySelector('.g-dlg[data-name="' + window.MXBMenusDialog.NAME + '" i] [data-item="mx_osk_note" i] .lbl');
+      var tr = function (t) { return window.MXB && window.MXB.tr ? window.MXB.tr(t) : t; }, esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+      var nk = fk + "|" + (window.MXB && window.MXB.uiLang ? window.MXB.uiLang() : "");
+      if (nl && (nl._padK !== nk || !nl.querySelector("img.pad-ic"))) {
+        nl._padK = nk;
+        // (drawn as a mask of the bitmap font: the HTML would be invisible - plain text in the game font's vector version instead)
+        if (nl.classList.contains("bmp")) { nl.classList.remove("bmp"); nl.style.webkitMaskImage = nl.style.maskImage = ""; nl.style.width = nl.style.height = ""; nl.style.marginLeft = nl.style.marginRight = ""; }
+        nl.innerHTML = [["a", "Open keyboard"], ["y", "Search"], ["view", "Layout"]].map(function (p) {
+          return '<span class="mx-hint-item">' + window.MXBPad.icon(p[0]) + " " + esc(tr(p[1])) + "</span>";
+        }).join("");
+      }
     }
     var gen = document.getElementById("generic"); if (!gen) return;
     var keep = ["idd_home", "idd_options", window.MXBMenusDialog.PROMPT, window.MXBMenusDialog.CREDITS].concat(PAGES.map(function (p) { return p.name.toLowerCase(); }));

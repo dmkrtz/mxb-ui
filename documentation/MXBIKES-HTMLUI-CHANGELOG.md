@@ -69,6 +69,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.62 - 2026-12-13
+- Settings > Interface: the controller hint shows the button icons of your set (A / Y / View); Apply and Open theme folder end flush with the theme list; the Updates row no longer prints the notes over "Checked" (they are in the update window).
+- Chat > Quick chat overview: the direction marks are readable (small dark keys - the white D-pads vanished on the light list), the D-pad sits in the middle.
+- Plugin settings: with a dropdown open, the mouse wheel scrolls its list, not the page behind it.
+
 ### 1.0.61 - 2026-12-13
 - Spotify sign-in: "The sign-in did not come from MXB-UI (state)" no longer happens when Connect was pressed twice or MXB-UI reloaded meanwhile (an update): the open sign-ins are kept (encrypted) until they are used. After updating, restart the game once before connecting.
 - Music: the volume setting works again (it never reached the player). Pause / play continue at once at the set volume - only the start fades in.
