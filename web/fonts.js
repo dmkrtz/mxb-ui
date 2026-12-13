@@ -51,14 +51,10 @@
     "†": "+", "‡": "+", "‰": "%" };
   var PLAIN_RE = /[‘’‚‛′“”„‟″‒-―…•€‹›˜ˆ™ ŠšŽžŒœŸƒ†‡‰]/g;
   function plain(text) { text = String(text === undefined || text === null ? "" : text); return PLAIN_RE.test(text) ? (PLAIN_RE.lastIndex = 0, text.replace(PLAIN_RE, function (c) { return PLAIN[c]; })) : text; }
-  // Edge pixels as coverage x coverage: the game's text is thinner at its edges than a plain alpha mask of the same atlas
-  // (measured 2026-12-13 in the main menu, bright pixels against the game's own drawing: vector font +13.6 %, atlas mask +7.3 %,
-  // atlas mask with this +3.9 %, same width to 1 px) - the text no longer looks bolder than the original
-  function edgeLikeGame(ctx, w, h) {
-    var d = ctx.getImageData(0, 0, w, h), px = d.data;
-    for (var i = 3; i < px.length; i += 4) px[i] = (px[i] * px[i] + 127) / 255 | 0;
-    ctx.putImageData(d, 0, 0);
-  }
+  // The game draws its (much larger) atlas scaled down with mipmaps: its letters have soft, slightly rounded edges. A crisp
+  // scaling of the same atlas looked jagged / pixelated and bolder next to it (player's comparison 2026-12-13): the glyphs are
+  // drawn with a light blur of about a third of a device pixel - the game's softness.
+  var GLYPH_SOFT = "blur(0.35px)";
   function mask(name, text, hPxCss) {
     text = plain(text);
     var f = load(name);
@@ -86,6 +82,7 @@
     cv.width = cw; cv.height = hPx;
     var ctx = cv.getContext("2d");
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = GLYPH_Q;
+    if (s < 1) ctx.filter = GLYPH_SOFT;   // (only a scaled-down atlas: the game's own size stays as it is)
     var x = 0;
     codes.forEach(function (g) {
       if (!g) return;
@@ -93,7 +90,6 @@
       if (gw > 0 && gh > 0) ctx.drawImage(f.img, g[3], g[5], gw, gh, padL + (x + g[0]) * s, 0, gw * s, gh * s);
       x += g[0] + g[1] + g[2];
     });
-    edgeLikeGame(ctx, cw, hPx);
     // ol/or: overhang left/right in CSS pixels - the label is shifted by it so the text stays where the game puts it
     var res = { url: cv.toDataURL("image/png"), w: cw / dpr, h: hPx / dpr, ol: padL / dpr, or: (cw - padL - w * s) / dpr };
     cache[key] = res;
@@ -138,6 +134,7 @@
         var px = align === 1 ? x - w : align === 2 ? x - w / 2 : x;
         var tint = tintedAtlas(f, an, color), limit = maxW ? px + maxW : Infinity;
         ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = GLYPH_Q;
+        var fWas = ctx.filter; if (s < 1) ctx.filter = GLYPH_SOFT;   // (like the labels: the game's soft edges)
         for (var i = 0; i < text.length; i++) {
           var c = text.charCodeAt(i); var g = m.glyphs[c > 255 ? 63 : c] || m.glyphs[63]; if (!g) continue;
           var gw = g[4] - g[3], gh = g[6] - g[5];
@@ -145,6 +142,7 @@
           if (gw > 0 && gh > 0) ctx.drawImage(tint, g[3], g[5], gw, gh, px + g[0] * s, y, gw * s, gh * s);
           px += (g[0] + g[1] + g[2]) * s;
         }
+        ctx.filter = fWas;
         return;
       }
     }

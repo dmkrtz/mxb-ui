@@ -952,7 +952,11 @@
  "Use another Spotify app": "Utiliser une autre app Spotify",
  "At the game start": "Au démarrage du jeu",
  "Chat is disabled on this server.": "Le chat est désactivé sur ce serveur.",
- "Now playing: pause, skip, volume": "En cours : pause, suivant, volume",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Le bouton Musique en haut à droite du menu principal affiche le morceau avec ses boutons et le volume.",
- "Use the current playlist": "Utiliser la playlist actuelle"
+ "Use the current playlist": "Utiliser la playlist actuelle",
+ "Mute": "Couper le son",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI : scène, musique, chat ... (F8)",
+ "Now Playing": "En cours",
+ "Play music": "Lire la musique",
+ "Sound on": "Son activé"
 }

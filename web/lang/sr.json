@@ -952,7 +952,11 @@
  "Use another Spotify app": "Koristi drugu Spotify aplikaciju",
  "At the game start": "Pri pokretanju igre",
  "Chat is disabled on this server.": "Ćaskanje je isključeno na ovom serveru.",
- "Now playing: pause, skip, volume": "Sada svira: pauza, sledeća, jačina zvuka",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Dugme Muzika gore desno u glavnom meniju prikazuje pesmu sa dugmićima i jačinom zvuka.",
- "Use the current playlist": "Koristi trenutnu plejlistu"
+ "Use the current playlist": "Koristi trenutnu plejlistu",
+ "Mute": "Isključi zvuk",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: scena, muzika, ćaskanje ... (F8)",
+ "Now Playing": "Sada svira",
+ "Play music": "Pusti muziku",
+ "Sound on": "Zvuk uključen"
 }

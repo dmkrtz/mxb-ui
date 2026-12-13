@@ -257,6 +257,13 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
   --icon-playpause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Cpath d='M17 3 31 16 17 29zM33 3h2v26h-2zM37 3h2v26h-2z'/%3E%3C/svg%3E");
   --icon-gear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M36.43 14.32 L39.42 14.65 L39.42 17.35 L36.43 17.68 L35.15 20.78 L37.03 23.12 L35.12 25.03 L32.78 23.15 L29.68 24.43 L29.35 27.42 L26.65 27.42 L26.32 24.43 L23.22 23.15 L20.88 25.03 L18.97 23.12 L20.85 20.78 L19.57 17.68 L16.58 17.35 L16.58 14.65 L19.57 14.32 L20.85 11.22 L18.97 8.88 L20.88 6.97 L23.22 8.85 L26.32 7.57 L26.65 4.58 L29.35 4.58 L29.68 7.57 L32.78 8.85 L35.12 6.97 L37.03 8.88 L35.15 11.22ZM24.40 16.00 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0Z'/%3E%3C/svg%3E");
   --icon-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Cpath d='M20 5h5v22h-5zM31 5h5v22h-5z'/%3E%3C/svg%3E");
+  --icon-mx-gear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M14 4h4l.6 3.2 2 .8 2.7-1.9 2.8 2.8-1.9 2.7.8 2 3.2.6v4l-3.2.6-.8 2 1.9 2.7-2.8 2.8-2.7-1.9-2 .8L18 28h-4l-.6-3.2-2-.8-2.7 1.9-2.8-2.8 1.9-2.7-.8-2L4 18v-4l3.2-.6.8-2-1.9-2.7 2.8-2.8 2.7 1.9 2-.8zM16 11.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9z'/%3E%3C/svg%3E");
+  --icon-mx-music: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12 8.5 25 6v14.2a3.3 3.3 0 1 1-2-3V10.2l-9 1.8v10.2a3.3 3.3 0 1 1-2-3z'/%3E%3C/svg%3E");
+  --icon-mx-volume: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 13h5l6-5v16l-6-5H6z'/%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' d='M20.5 12.5a5 5 0 0 1 0 7M23.5 9.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E");
+  --icon-mx-prev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 8h3v16H8zM24 8v16L12 16z'/%3E%3C/svg%3E");
+  --icon-mx-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M21 8h3v16h-3zM8 8v16l12-8z'/%3E%3C/svg%3E");
+  --icon-mx-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 7v18l15-9z'/%3E%3C/svg%3E");
+  --icon-mx-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 8h4v16h-4zM18 8h4v16h-4z'/%3E%3C/svg%3E");
   --icon-live: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 32' preserveAspectRatio='none'%3E%3Ccircle cx='21' cy='16.5' r='5'/%3E%3Cpath d='M30 8.5A9.5 9.5 0 0 1 30 24.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M34.5 3.5A16 16 0 0 1 34.5 29.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
   --icon-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E");
   --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='5' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E");
@@ -288,6 +295,13 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
   --sprite-play1: var(--state-r1); --sprite-play2: var(--state-r2); --sprite-play3: var(--state-r3);
   --sprite-live1: var(--state-r1); --sprite-live2: var(--state-r2); --sprite-live3: var(--state-r3);
   --sprite-settings-gear1: var(--state-r1); --sprite-settings-gear2: var(--state-r2); --sprite-settings-gear3: var(--state-r3);
+  /* the MXB-UI settings bar of the main menu: the gear / music tiles stay base.css's dark tiles (on every theme, like the mockup);
+     its plain icons (transport, speaker) take the theme's icon colour - masks below */
+  --sprite-mx-volume1: transparent; --sprite-mx-volume2: transparent; --sprite-mx-volume3: transparent;
+  --sprite-mx-prev1: transparent; --sprite-mx-prev2: transparent; --sprite-mx-prev3: transparent;
+  --sprite-mx-next1: transparent; --sprite-mx-next2: transparent; --sprite-mx-next3: transparent;
+  --sprite-mx-play1: transparent; --sprite-mx-play2: transparent; --sprite-mx-play3: transparent;
+  --sprite-mx-pause1: transparent; --sprite-mx-pause2: transparent; --sprite-mx-pause3: transparent;
   --sprite-pause1: var(--state-r1); --sprite-pause2: var(--state-r2); --sprite-pause3: var(--state-r3);
   --sprite-switch1: var(--state-1);   --sprite-switch2: #a02828;
   --sprite-r_switch1: var(--state-r1); --sprite-r_switch2: var(--state-r3);
@@ -348,6 +362,11 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 [data-sprite="play1"]::after,
 [data-sprite="live1"]::after,
 [data-sprite="settings-gear1"]::after,
+[data-sprite="mx-volume1"]::after,
+[data-sprite="mx-prev1"]::after,
+[data-sprite="mx-next1"]::after,
+[data-sprite="mx-play1"]::after,
+[data-sprite="mx-pause1"]::after,
 [data-sprite="pause1"]::after,
 [data-sprite="open"]::after,
 [data-sprite="r_open"]::after {
@@ -376,6 +395,11 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 [data-sprite="live1"] { --icon: var(--icon-live); }
 [data-sprite="settings-gear1"] { --icon: var(--icon-gear); }
 [data-sprite="pause1"] { --icon: var(--icon-pause); }
+[data-sprite="mx-volume1"] { --icon: var(--icon-mx-volume); }
+[data-sprite="mx-prev1"] { --icon: var(--icon-mx-prev); }
+[data-sprite="mx-next1"] { --icon: var(--icon-mx-next); }
+[data-sprite="mx-play1"] { --icon: var(--icon-mx-play); }
+[data-sprite="mx-pause1"] { --icon: var(--icon-mx-pause); }
 [data-sprite="ff1"],
 [data-sprite="ffend1"],
 [data-sprite="ffone1"],
@@ -387,6 +411,11 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 [data-sprite="play1"],
 [data-sprite="live1"],
 [data-sprite="settings-gear1"],
+[data-sprite="mx-volume1"],
+[data-sprite="mx-prev1"],
+[data-sprite="mx-next1"],
+[data-sprite="mx-play1"],
+[data-sprite="mx-pause1"],
 [data-sprite="pause1"] { --icon-color: var(--state-r-icon); --icon-size: 100% 100%; }
 .w-button.on[data-sprite="ff1"], .w-button:active:not([disabled])[data-sprite="ff1"],
 .w-button.on[data-sprite="ffend1"], .w-button:active:not([disabled])[data-sprite="ffend1"],
@@ -399,6 +428,7 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 .w-button.on[data-sprite="play1"], .w-button:active:not([disabled])[data-sprite="play1"],
 .w-button.on[data-sprite="live1"], .w-button:active:not([disabled])[data-sprite="live1"],
 .w-button.on[data-sprite="settings-gear1"], .w-button:active:not([disabled])[data-sprite="settings-gear1"],
+
 .w-button.on[data-sprite="pause1"], .w-button:active:not([disabled])[data-sprite="pause1"] { --icon-color: var(--state-r-icon3); }
 [data-sprite="b_home1"] { box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(180, 180, 180, .75); --icon-color: rgba(180, 180, 180, .75); }
 .w-button:hover:not([disabled])[data-sprite="b_home1"], .w-button.focus[data-sprite="b_home1"] { box-shadow: inset 0 0 0 calc(2 * var(--u)) #d2d2d2; --icon-color: #d2d2d2; }
@@ -411,6 +441,14 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 .w-check.checked .box[data-sprite="open"] { --icon: var(--icon-tri-l); --icon-color: var(--state-r-icon3); }
 .w-check .box[data-sprite="r_open"] { --icon: var(--icon-tri-l); --icon-color: var(--state-r-icon); --icon-size: 55% auto; }
 .w-check.checked .box[data-sprite="r_open"] { --icon: var(--icon-tri-r); --icon-color: var(--state-r-icon3); }
+
+/* the settings bar's plain icons: red on mouse over, the game's red when pressed */
+.w-button:hover:not([disabled])[data-sprite^="mx-prev"], .w-button:hover:not([disabled])[data-sprite^="mx-next"],
+.w-button:hover:not([disabled])[data-sprite^="mx-play"], .w-button:hover:not([disabled])[data-sprite^="mx-pause"],
+.w-button:hover:not([disabled])[data-sprite^="mx-volume"] { --icon-color: #d04646; }
+.w-button:active:not([disabled])[data-sprite^="mx-prev"], .w-button:active:not([disabled])[data-sprite^="mx-next"],
+.w-button:active:not([disabled])[data-sprite^="mx-play"], .w-button:active:not([disabled])[data-sprite^="mx-pause"],
+.w-button:active:not([disabled])[data-sprite^="mx-volume"] { --icon-color: #f02828; }
 
 /* ---- original-mxbui ---- */
 /* =================================================================================================

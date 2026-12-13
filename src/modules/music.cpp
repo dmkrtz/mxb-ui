@@ -619,6 +619,7 @@ void screen(const char* top) {
 }
 void track(bool on) {
     if (!g_on || !geti("pauseontrack", 1)) return;
+    logf("music: %s (pause on the track: %s)", on ? "on the track" : "back in the menus", g_edge ? "Edge" : get("source", "local").c_str());
     cmd("track", std::string(",\"on\":") + (on ? "true" : "false"));
     if (g_edge) ytCmd(on ? "pause" : "resumefade");
     if (get("source", "local") == "spotify" && g_spotifyOurs) spotifyCmd("PUT", on ? "/me/player/pause" : "/me/player/play");   // (never someone's music on another device)

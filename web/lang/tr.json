@@ -952,7 +952,11 @@
  "Use another Spotify app": "Başka bir Spotify uygulaması kullan",
  "At the game start": "Oyun başlarken",
  "Chat is disabled on this server.": "Bu sunucuda sohbet kapalı.",
- "Now playing: pause, skip, volume": "Şimdi çalıyor: duraklat, sonraki, ses",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Ana menünün sağ üstündeki Müzik düğmesi şarkıyı düğmeleri ve ses düzeyiyle gösterir.",
- "Use the current playlist": "Geçerli çalma listesini kullan"
+ "Use the current playlist": "Geçerli çalma listesini kullan",
+ "Mute": "Sesi kapat",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: sahne, müzik, sohbet ... (F8)",
+ "Now Playing": "Şimdi çalıyor",
+ "Play music": "Müzik çal",
+ "Sound on": "Ses açık"
 }

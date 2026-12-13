@@ -952,7 +952,11 @@
  "Use another Spotify app": "Käytä toista Spotify-sovellusta",
  "At the game start": "Pelin käynnistyessä",
  "Chat is disabled on this server.": "Chat on poistettu käytöstä tällä palvelimella.",
- "Now playing: pause, skip, volume": "Nyt soi: tauko, seuraava, äänenvoimakkuus",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Päävalikon oikean yläkulman Musiikki-painike näyttää kappaleen painikkeineen ja äänenvoimakkuuden.",
- "Use the current playlist": "Käytä nykyistä soittolistaa"
+ "Use the current playlist": "Käytä nykyistä soittolistaa",
+ "Mute": "Mykistä",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: näkymä, musiikki, chat ... (F8)",
+ "Now Playing": "Nyt soi",
+ "Play music": "Toista musiikkia",
+ "Sound on": "Ääni päälle"
 }

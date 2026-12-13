@@ -952,7 +952,11 @@
  "Use another Spotify app": "Folosește altă aplicație Spotify",
  "At the game start": "La pornirea jocului",
  "Chat is disabled on this server.": "Chatul este dezactivat pe acest server.",
- "Now playing: pause, skip, volume": "Acum rulează: pauză, următoarea, volum",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Butonul Muzică din dreapta sus a meniului principal arată melodia cu butoanele și volumul.",
- "Use the current playlist": "Folosește playlistul curent"
+ "Use the current playlist": "Folosește playlistul curent",
+ "Mute": "Fără sunet",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: scenă, muzică, chat ... (F8)",
+ "Now Playing": "Acum rulează",
+ "Play music": "Redă muzică",
+ "Sound on": "Sunet pornit"
 }

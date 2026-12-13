@@ -952,7 +952,11 @@
  "Use another Spotify app": "Інший застосунок Spotify",
  "At the game start": "Під час запуску гри",
  "Chat is disabled on this server.": "Чат на цьому сервері вимкнено.",
- "Now playing: pause, skip, volume": "Зараз грає: пауза, наступна, гучність",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Кнопка «Музика» праворуч угорі в головному меню показує пісню з кнопками та гучністю.",
- "Use the current playlist": "Використати поточний плейлист"
+ "Use the current playlist": "Використати поточний плейлист",
+ "Mute": "Вимкнути звук",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: сцена, музика, чат ... (F8)",
+ "Now Playing": "Зараз грає",
+ "Play music": "Увімкнути музику",
+ "Sound on": "Звук увімк."
 }

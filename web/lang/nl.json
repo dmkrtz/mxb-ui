@@ -952,7 +952,11 @@
  "Use another Spotify app": "Andere Spotify-app gebruiken",
  "At the game start": "Bij het starten van het spel",
  "Chat is disabled on this server.": "De chat is uitgeschakeld op deze server.",
- "Now playing: pause, skip, volume": "Speelt nu: pauze, volgende, volume",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "De knop Muziek rechtsboven in het hoofdmenu toont het nummer met de knoppen en het volume.",
- "Use the current playlist": "Huidige afspeellijst gebruiken"
+ "Use the current playlist": "Huidige afspeellijst gebruiken",
+ "Mute": "Dempen",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: scène, muziek, chat ... (F8)",
+ "Now Playing": "Speelt nu",
+ "Play music": "Muziek afspelen",
+ "Sound on": "Geluid aan"
 }

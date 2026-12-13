@@ -952,7 +952,11 @@
  "Use another Spotify app": "Izmantot citu Spotify lietotni",
  "At the game start": "Spēles sākumā",
  "Chat is disabled on this server.": "Tērzēšana šajā serverī ir izslēgta.",
- "Now playing: pause, skip, volume": "Pašlaik skan: pauze, nākamā, skaļums",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Pogā Mūzika galvenās izvēlnes augšējā labajā stūrī redzama dziesma ar pogām un skaļumu.",
- "Use the current playlist": "Izmantot pašreizējo atskaņošanas sarakstu"
+ "Use the current playlist": "Izmantot pašreizējo atskaņošanas sarakstu",
+ "Mute": "Izslēgt skaņu",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: aina, mūzika, tērzēšana ... (F8)",
+ "Now Playing": "Pašlaik skan",
+ "Play music": "Atskaņot mūziku",
+ "Sound on": "Skaņa ieslēgta"
 }

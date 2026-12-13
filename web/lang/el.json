@@ -952,7 +952,11 @@
  "Use another Spotify app": "Άλλη εφαρμογή Spotify",
  "At the game start": "Κατά την εκκίνηση του παιχνιδιού",
  "Chat is disabled on this server.": "Η συνομιλία είναι απενεργοποιημένη σε αυτόν τον διακομιστή.",
- "Now playing: pause, skip, volume": "Παίζει τώρα: παύση, επόμενο, ένταση",
  "The Music button top right in the main menu shows the song with its buttons and the volume.": "Το κουμπί Μουσική πάνω δεξιά στο κύριο μενού δείχνει το τραγούδι με τα κουμπιά και την ένταση.",
- "Use the current playlist": "Χρήση της τρέχουσας λίστας"
+ "Use the current playlist": "Χρήση της τρέχουσας λίστας",
+ "Mute": "Σίγαση",
+ "MXB-UI: scene, music, chat ... (F8)": "MXB-UI: σκηνή, μουσική, συνομιλία ... (F8)",
+ "Now Playing": "Παίζει τώρα",
+ "Play music": "Αναπαραγωγή μουσικής",
+ "Sound on": "Ήχος ανοιχτός"
 }

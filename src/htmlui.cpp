@@ -3382,11 +3382,11 @@ static std::string g_gameVersion;
 // ---- MXB TrackTalk in the chat (module "Chat"): while on a server, its connection as an own blue line - only on this PC.
 // TrackTalk_State (tracktalk_api.h) once a second: "off" | "connecting" | "connected".
 static void TrackTalkNotes() {
-    static ULONGLONG next = 0; static std::string was; static bool inEvent = false;
+    static ULONGLONG next = 0; static std::string was, said; static bool inEvent = false;
     const ULONGLONG now = GetTickCount64();
     if (now < next) return;
     next = now + 1000;
-    if (!racedata::g_have || !modhost::chatOn() || !g_pageReady) { if (inEvent) { inEvent = false; was.clear(); } return; }
+    if (!racedata::g_have || !modhost::chatOn() || !g_pageReady) { if (inEvent) { inEvent = false; was.clear(); said.clear(); } return; }
     typedef int (*FnState)(char*, int);
     static FnState fn = nullptr;
     if (!fn) { HMODULE m = GetModuleHandleW(L"mxb_tracktalk.dlo"); if (m) fn = (FnState)(void*)GetProcAddress(m, "TrackTalk_State"); }
@@ -3403,7 +3403,9 @@ static void TrackTalkNotes() {
                        (was == "connected" ? "TrackTalk: connection lost - reconnecting ..." : nullptr);
     if (conn == "off" && was.empty()) text = nullptr;
     was = conn;
-    if (!text) return;
+    // (the same note twice in a row - "connecting ..." again after a short other state - says nothing new: reported, two lines)
+    if (!text || said == text) return;
+    said = text;
     std::wstring j = L"{\"type\":\"chatnote\"" + std::wstring(first ? L",\"reset\":true" : L"") + L",\"text\":"; JsonStr(j, text, 200); j += L"}";
     PostJs(j.c_str());
     Log("TrackTalk note: %s", text);

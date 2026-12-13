@@ -12,9 +12,10 @@
   var PLAYER = "https://mxbplayer.example";
   var frame = null, ready = false, pending = [], lib = [], popup = true, lastKey = "";
   var np = null, npUntil = 0, npTimer = 0, npMode = 0, rerender = function () {};   // (npMode: 0 small note bottom left, 1 box top right, 2 box bottom right)
-  // the "Music" button of the main menu (top right, like the old UI): opens the box with the song, the buttons and the volume until
-  // it is pressed again (or the main menu is left); vol: the player's volume (0..100, from the plugin)
-  var pinned = false, vol = null, musicOn = false;
+  // the MXB-UI settings bar of the main menu (top right, nowplaying-dialog.js bar): the gear and the music (the song with its buttons
+  // and the volume while one is loaded, else a note button); vol: the player's volume (0..100, from the plugin), muted: the volume
+  // before the speaker button muted it
+  var vol = null, musicOn = false, muted = null, inMenu = false;
   // ---- the small "Now playing" note bottom left (the old UI's toast; default): fades in at a new song for a few seconds, never in the
   // way (no mouse). And "Spotify plays on another device" at the game start: take it over / leave it (buttons, 30 s)
   function tr(t) { return root.MXB && root.MXB.tr ? root.MXB.tr(t) : t; }
@@ -74,11 +75,11 @@
   }
   // ---- "Now playing": a new song shows it for a while (longer while the mouse is on it); while shown, its time runs on
   var SHOW_MS = /[?&]selftest/.test(location.search) ? 30000 : 7000;   // (self-test: its steps take ~9 s each)
-  function hovered() { return pinned || !!document.querySelector('.g-dlg[data-name="idd_mxbui_nowplaying" i]:hover'); }
+  function hovered() { return !!document.querySelector('.g-dlg[data-name="idd_mxbui_nowplaying" i]:hover'); }
   function schedule() {
     clearTimeout(npTimer);
     npTimer = setTimeout(function tick() {
-      if (!np || !(np.shown || pinned)) return;
+      if (!np || !np.shown) return;
       if (Date.now() < npUntil || hovered()) { if (np.playing) rerender(); npTimer = setTimeout(tick, 1000); return; }
       np.shown = false; rerender();
     }, 1000);
@@ -107,19 +108,22 @@
            t: s.t != null ? +s.t : now(), d: s.d != null ? +s.d : (np ? np.d : 0), at: Date.now(), shown: was || isNew };
     if (isNew && npMode === 0) { np.shown = false; showToast(s); }   // (the small note bottom left - the box stays away)
     else if (isNew) { npUntil = Date.now() + SHOW_MS; schedule(); }
-    if (np.shown || pinned) { rerender(); if (pinned) schedule(); }   // (the open box of the Music button: the song and its time follow)
+    if (np.shown || inMenu) rerender();   // (the settings bar of the main menu shows the song)
   }
   function onPos(p) {   // Spotify / Edge: the time (every few seconds)
     if (!np) return;
     np.t = +p.t || 0; np.d = +p.d || np.d; np.at = Date.now(); if (p.playing != null) np.playing = !!p.playing;
   }
   function onAct(name, action, value) {
-    if (name === "mxm_music") { pinned = !pinned; if (!pinned && np) np.shown = false; else schedule(); rerender(); return true; }
-    if (name === "mxn_vol" && action === "set") {   // the volume slider (whole percent; the plugin keeps it and tells the player)
-      vol = Math.max(0, Math.min(100, Math.round(+value || 0)));
-      send("music\t" + JSON.stringify({ cmd: "vol", v: vol }));
+    // the settings bar: the gear opens / closes MXB-UI's side menu (scene, music, chat ...), the note starts the music
+    if (name === "mxb_gear") {
+      if (root.MXBPlugins && root.MXBPlugins.isFloating()) root.MXBPlugins.closeFloat(); else if (root.MXBPlugins && root.MXBPlugins.openFor) root.MXBPlugins.openFor("mxb-ui", "scene");
       return true;
     }
+    if (name === "mxb_music") { send("music\t" + JSON.stringify({ cmd: "toggle" })); return true; }
+    if (name === "mxb_mute") { setVol(+vol > 0 ? 0 : (muted || 10), +vol > 0 ? vol : null); return true; }
+    if ((name === "mxn_vol" || name === "mxb_vol") && action === "set") { setVol(+value || 0, null); return true; }   // (the volume slider)
+    if (name === "mxb_prev" || name === "mxb_next" || name === "mxb_toggle") name = "mxn_" + name.slice(4);
     if (name === "mxn_prev" || name === "mxn_next" || name === "mxn_toggle") {
       send("music\t" + JSON.stringify({ cmd: name.slice(4) }));
       if (name === "mxn_toggle" && np) { np.t = now(); np.at = Date.now(); np.playing = !np.playing; rerender(); }
@@ -135,33 +139,36 @@
     }
     if (name === "mxn_settings") {
       if (np) np.shown = false;
-      pinned = false;
       if (root.MXBPlugins && root.MXBPlugins.openFor) root.MXBPlugins.openFor("mxb-ui", "music");
       rerender();
       return true;
     }
     return true;
   }
-  // the main menu on the screen, nothing in front of it (no question, no pop-up, no side menu / window, not the idle showcase)
+  // the volume (whole percent): the plugin keeps it and tells the player; keep: the volume before muting (null = not muted)
+  function setVol(v, keep) {
+    vol = Math.max(0, Math.min(100, Math.round(+v || 0))); muted = keep;
+    send("music\t" + JSON.stringify({ cmd: "vol", v: vol }));
+    rerender();
+  }
+  // the main menu on the screen, nothing in front of it (no question, no pop-up, not the idle showcase)
   function mainMenu(st) {
     if (!st || !root.document || root.document.body.classList.contains("mx-showcase")) return false;
-    if (root.MXBPlugins && root.MXBPlugins.isFloating()) return false;
     var ds = (st.dialogs || []).filter(function (d) { return d.visible; });
     return ds.some(function (d) { return /^main_menu$/i.test(d.name || ""); }) && !ds.some(function (d) { return d.modal; });
   }
-  // the dialogs for this render (app.js adds them to the own dialogs): the "Music" button in the main menu, the box
+  // the dialogs for this render (app.js adds them to the own dialogs): the settings bar in the main menu, else the "Now playing" box
   function dialogs(st) {
     var D = root.MXBNowPlayingDialog; if (!D) return [];
-    var out = [], menu = musicOn && mainMenu(st);
-    if (pinned && !menu) pinned = false;   // (left the main menu: the box closes)
-    if (menu) { var b = D.button(pinned); b.onAct = onAct; out.push(b); }
-    if (root.MXBPlugins && root.MXBPlugins.isFloating() && !root.MXBPlugins.isSide()) return out;
-    var box = pinned || (np && np.shown && npMode !== 0);
-    if (!box) return out;
-    var cur = np || { title: tr("Nothing is playing."), artist: "", playing: false, source: "", t: 0, d: 0 };
-    var d = D.build(Object.assign({}, cur, { t: now(), vol: vol, pos: !pinned && npMode === 2 ? 1 : 0 })); d.onAct = onAct;
-    out.push(d);
-    return out;
+    inMenu = mainMenu(st);
+    var side = !!(root.MXBPlugins && root.MXBPlugins.isFloating());
+    if (inMenu) {
+      var b = D.bar({ music: musicOn, song: np, vol: vol, sideOpen: side }); b.onAct = onAct;
+      return [b];
+    }
+    if (!np || !np.shown || npMode === 0 || (side && !(root.MXBPlugins.isSide && root.MXBPlugins.isSide()))) return [];
+    var d = D.build(Object.assign({}, np, { t: now(), pos: npMode === 2 ? 1 : 0 })); d.onAct = onAct;
+    return [d];
   }
   var lastSent = "";
   window.addEventListener("message", function (e) {
@@ -174,13 +181,13 @@
   });
   function listOf(name) { for (var i = 0; i < lib.length; i++) if (lib[i].name === name) return lib[i]; return lib[0] || null; }
   function msg(m) {
-    if (m.vol != null) { vol = +m.vol; if (pinned) rerender(); }
+    if (m.vol != null) { vol = +m.vol; if (inMenu) rerender(); }
     // (music on: the player frame at once - after a page reload (theme change) it plays on what played before, see player.js)
-    if (m.on != null) { musicOn = !!m.on; if (!musicOn) pinned = false; else player(); rerender(); }
+    if (m.on != null && !m.cmd) { musicOn = !!m.on; if (musicOn) player(); rerender(); }
     if (m.volume != null) vol = +m.volume;   // (play commands carry the volume)
     if (m.cmd === "volume" && m.v != null) vol = +m.v;
     if (m.lib) { lib = m.lib; return true; }
-    if (m.vol != null || m.on != null) return true;
+    if (!m.cmd && (m.vol != null || m.on != null)) return true;   // ({"cmd":"track","on":...} is a command for the player - riding)
     if (m.np) { onState(m.np); return true; }   // (Spotify / YouTube in Edge: the plugin reports a new song)
     if (m.pos) { onPos(m.pos); return true; }     // (Spotify / YouTube in Edge: the time)
     if (m.cover !== undefined && m.for) {
@@ -194,7 +201,7 @@
     if (m.popup != null && (m.cmd === "play" || m.cmd === "start")) popup = !!m.popup;
     if (m.cmd === "npmode") { npMode = +m.v === 1 ? 1 : +m.v === 2 ? 2 : 0; if (npMode === 0 && np) np.shown = false; rerender(); return true; }
     if (m.cmd === "popup") { popup = !!m.on; if (!popup && np) { np.shown = false; rerender(); } return true; }
-    if (m.cmd === "stop" && np && np.source !== "spotify") { np.shown = false; rerender(); }
+    if (m.cmd === "stop" && np && np.source !== "spotify") { np = null; rerender(); }   // (stopped: the bar shows the note button again)
     if (m.cmd === "stop" && !frame) return true;
     var c = Object.assign({}, m); delete c.type;
     if ((c.cmd === "play" || c.cmd === "start" || c.cmd === "toggle") && c.src !== "youtube") c.list = listOf(c.local);
