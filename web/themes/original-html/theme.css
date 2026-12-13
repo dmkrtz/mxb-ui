@@ -205,4 +205,3 @@
 .w-check.checked .box[data-sprite="open"] { --icon: var(--icon-tri-l); --icon-color: var(--state-r-icon3); }
 .w-check .box[data-sprite="r_open"] { --icon: var(--icon-tri-l); --icon-color: var(--state-r-icon); --icon-size: 55% auto; }
 .w-check.checked .box[data-sprite="r_open"] { --icon: var(--icon-tri-r); --icon-color: var(--state-r-icon3); }
-
