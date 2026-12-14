@@ -80,6 +80,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.111 - 2026-12-14
+- **Enter in a password field joins**: in the password dialog it presses OK, in the server browser's password field it presses Join (when a server is chosen) - no extra click. With the controller, "Done" on the on-screen keyboard does the same.
+- **T with the plugin window (F8) open also works when the chat window (F5) was opened first** - the chat window's own box counted as an open chat line, so the plugin window stayed open and the typed line was not visible.
+
 ### 1.0.110 - 2026-12-14
 - **Chat with the plugin window (F8) open**: the chat key (T) closes the window and opens the chat as always - with the window open the typed line did not show (it was sent, but you could not see what you typed). In a text field of the window T still types there.
 - **MXB TrackTalk 1.0.25**: no TrackTalk card for changes made in the settings window (it came up bottom right as soon as the window was closed - the window shows them already).
