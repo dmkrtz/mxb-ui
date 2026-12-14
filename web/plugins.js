@@ -27,7 +27,14 @@
   function menuOnly(p) { var d = descs[p.h]; return p.id === "mxb-fixes" || !!(d && (d.menu || (Array.isArray(d.pages) && d.pages.length && d.pages.every(function (x) { return x.menu; })))); }
   function trackList() { if (!riding()) return plugins; var l = plugins.filter(function (p) { return !menuOnly(p); }); return l.length ? l : plugins; }
   // the description as shown: on the track without the menu-only pages (the page list of the window must not offer them)
-  function shownDesc() { var d = desc(); if (!d || !riding() || !Array.isArray(d.pages)) return d; return Object.assign({}, d, { pages: pages() }); }
+  // (the same object as long as the description does not change: a new one each frame rebuilt the window between mouse down and up -
+  // buttons and check boxes lost their clicks on the track)
+  var shownCache = { src: null, out: null };
+  function shownDesc() {
+    var d = desc(); if (!d || !riding() || !Array.isArray(d.pages)) return d;
+    if (shownCache.src !== d) { shownCache.src = d; shownCache.out = Object.assign({}, d, { pages: pages() }); }
+    return shownCache.out;
+  }
   function pages() { var d = desc(), ps = d && Array.isArray(d.pages) ? d.pages : []; return riding() ? ps.filter(function (x) { return !x.menu; }) : ps; }
   function currentItems() {
     var d = desc(); if (!d) return [];

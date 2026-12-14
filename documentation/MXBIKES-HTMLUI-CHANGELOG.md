@@ -80,6 +80,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.105 - 2026-12-14
+- **No Windows mouse pointer while riding**: the white arrow could show on the track (the pointer's display count was left visible after loading); MXB-UI now hides Windows' pointer over the game whenever it does not show its own (plugins that draw their own pointer into the picture, like MXBMRP3, are not affected).
+- **Retry in wide windows (21:9 ...)**: the sides stay black like the game's own connection screen while it reconnects (the menu showed through for a moment).
+
 ### 1.0.104 - 2026-12-14
 - **Retry without the flicker**: while it reconnects, a "Reconnecting ... <server>" window stays on the screen; the server browser and the password dialog it goes through stay hidden behind it. Cancel there stops the retry.
 - **Chat window (F5): the "Say:" line is a dark text field** - white text on the light game picture was hard to read; it has the size, font and left edge of the chat lines above it, the caret sits right after the text.

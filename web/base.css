@@ -110,10 +110,12 @@ body.mx-idle #stage { visibility: hidden; }   /* frozen by the plugin (riding): 
    dropdown lists stay above them. */
 #generic .g-dlg.pop-mode, #generic .g-dlg.own-modal, #generic .g-dlg.mx-modal, #generic .g-dlg.mx-popdlg { z-index: 900 !important; }   /* (!important: the renderer sets z-index inline by the order) */
 #generic .g-dlg[data-name^="idd_mxbui_report" i] { z-index: 1000 !important; }
-#generic .g-dlg[data-name="idd_mxbui_retry" i] { z-index: 901 !important; }
+#generic .g-dlg[data-name="idd_mxbui_retry" i] { z-index: 901 !important; }   /* ("Retry" sits on the connection window, which is a modal at 900 - it was drawn under it, invisible) */
 /* a retry runs (retry.js): only the "Reconnecting ..." window - the server browser and the password dialog it clicks through stay hidden */
 body.mx-retrying #generic .g-dlg:not([data-name="connection_dialog" i]) { visibility: hidden !important; }
-body.mx-retrying #mx-bar, body.mx-retrying #pad-hint { visibility: hidden !important; }   /* ("Retry" sits on the connection window, which is a modal at 900 - it was drawn under it, invisible) */
+body.mx-retrying #mx-bar, body.mx-retrying #pad-hint { visibility: hidden !important; }
+/* ... and outside the 16:9 picture black bars like the game's own connection screen (21:9: the menu showed through at the sides) */
+body.mx-retrying #stage::before { content: ""; position: absolute; inset: 0; outline: 300vmax solid #000; pointer-events: none; z-index: 0; }
 #generic .g-dlg[data-name="idd_mxbui_window" i] { z-index: 800 !important; }   /* the floating plugin window: above every page and widget (it lay under the MXB-Mods widget when that came later in the game's order), below popups (900) */
 .g-dlg { position: absolute; inset: 0; pointer-events: none; }              /* layers let the mouse pass through ... */
 .g-item { position: absolute; pointer-events: auto; }                       /* ... only elements accept the mouse */
