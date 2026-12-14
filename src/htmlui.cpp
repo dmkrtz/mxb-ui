@@ -3263,7 +3263,9 @@ static ULONGLONG g_chatHoldSince = 0;   // better chat: since when the game's ch
 static void DrawModuleCurtain() {
     // (from the frame the game opens its main menu - the scene flashed for a frame before glcap had recognised it)
     if (!G.fnApi || !G.cmdFill || !(modhost::curtain() || (modhost::curtainWanted() && (AnyVisibleDialog("main_menu") || AnyVisibleDialog("idd_home"))))) return;
-    ((items::FnApi)(g_base + G.fnApi))(G.cmdFill, 0.0, 0.0, 1600.0, 900.0, 0xFF000000u);   // fill: x1, y1, x2, y2 (double), colour
+    // fill: x1, y1, x2, y2 (double, the game's 1600 x 900 space), colour - far beyond its edges: on a window that is not 16:9 the game's
+    // 1600 x 900 does not reach the window's edges, and nothing may show at the sides / above / below (2026-12-14); the picture clips the rest
+    ((items::FnApi)(g_base + G.fnApi))(G.cmdFill, -3200.0, -1800.0, 4800.0, 2700.0, 0xFF000000u);
 }
 static int HookUiDrawImpl() {
     if (HoldNativeMenu()) {

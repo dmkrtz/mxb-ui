@@ -13,6 +13,9 @@
   width: calc(var(--cw, 600) * var(--u)); height: calc(var(--ch, 600) * var(--u)); padding: calc(10 * var(--u));
   margin: calc(var(--ct, 150) * var(--u)) auto 0; }
 .mxl-mp-card > * { pointer-events: none; }
+/* the modals among them (password, server info, error, login): in the middle of the window at every window shape and Display ratio - placed
+   from the top (--ct) they sat above the middle in a taller window (4:3: 150 px) */
+.mxl-screen.mxl-mp-modal > .mxl-mp-card.mxl-center { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; }
 .mxl-mp-r { position: relative; display: flex; align-items: flex-start; min-width: 0; margin-top: calc(var(--mt, 10) * var(--u)); flex: none; }
 .mxl-mp-bar { position: relative; margin-top: auto; display: flex; justify-content: space-between; align-items: stretch; height: calc(30 * var(--u)); flex: none; }
 .mxl-mp-bar.mxl-mp-center { justify-content: center; }

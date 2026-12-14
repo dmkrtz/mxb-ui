@@ -367,6 +367,22 @@ The game names a *sprite* for every area, e.g. `button1` (button normal), `butto
 ```
 All sprites are listed in `original/theme.css`, section "Sprites". On the element, the sprite appears as `data-sprite="…"`.
 
+### Popups, modals and dims: automatic in every theme
+Whatever a theme does with them, the renderer (`widgets.js`) keeps three rules - nothing to do in a theme:
+- **Dims cover the whole screen.** A dark box over the whole page (behind a popup / modal, the welcome dialog) and, in fluid
+  themes, a full-screen picture (the loading screen) cover the whole window - also the sides of a narrower Display ratio (16:9 on
+  a 21:9 monitor) and the bands above / below. Class `.mx-ab-screen` (`position: fixed`).
+- **Popups and modals are in the middle of the screen** (`.mx-modal`, `.mx-popup`, `.mx-popdlg`, `.own-modal`, `.pop-mode`): after
+  each layout the box is measured - its elements without the dim and without a page header in the top band - and moved to the
+  window's middle, as one piece when one element holds the whole box (a template's card), else element by element.
+- **Never larger than the screen**: a box larger than the window is scaled down around its middle (98 % of the window).
+Floating windows (the plugin window F8, Now playing, widgets) are no modals and keep their places.
+
+In fluid themes (`--own-flow: 1`) dialogs without a fluid template of their own (the game's layout) also follow the page area
+of the Display ratio: elements in the top band go to its top edge, in the bottom band to its bottom edge (`.mx-ab-top` /
+`.mx-ab-bottom`, a small group like a widget as a whole); `--mx-lb` is the band above / below the 16:9 stage.
+Check a theme at every shape: `tools/layout-check/Check-Ratios.ps1` and `Check-Modals.ps1` (with `ratio-eval.js` / `modal-eval.js`).
+
 ### Popups (one look for every small dialog)
 Every small dialog - the game's popups (exit, errors, "Delete?", "Overwrite?", "Keep resolution?", "Press a key",
 login, server password, edit profile, "Connecting / Syncing", leave race/testing ... 25 in all) and the plugin's own

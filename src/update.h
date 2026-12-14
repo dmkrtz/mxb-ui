@@ -420,6 +420,10 @@ static std::vector<PlugSrc> ScanPlugins() {
         std::string ver = "0.0.0";
         const size_t at = regs.find(std::string(k.name) + " ");
         if (at != std::string::npos) { size_t e = at + strlen(k.name) + 1; std::string v; while (e < regs.size() && (isdigit((unsigned char)regs[e]) || regs[e] == '.')) v += regs[e++]; if (upd::VersionKey(v) >= 0) ver = v; }
+        // Version not known yet: not offered this time. MXB TrackTalk exports its update interface from its core, which its loader
+        // loads after the game start - a check before that saw only the .dlo and offered the same version as "installed: 0.0.0"
+        // (2026-12-14). The next check (every 30 min, Settings > Interface) finds the core and its real version.
+        if (ver == "0.0.0") { static std::set<std::string> waited; if (waited.insert(k.id).second) Log("update: %s loaded, its version not known yet - checked again later", k.name); continue; }
         const std::string base = "https://github.com/dmkrtz/mxb-ui/releases/download/updates/";
         const std::string j = std::string("{\"id\":\"") + k.id + "\",\"name\":\"" + k.name + "\",\"version\":\"" + ver + "\",\"stable\":\"" + base + k.stable +
                               "\",\"preview\":\"" + base + k.preview + "\",\"files\":" + k.files + "}";

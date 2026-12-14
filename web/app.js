@@ -281,6 +281,7 @@
     ownModalToPlugin();
     if (window.MXBRetry) window.MXBRetry.render(st);
     if (window.MXBPolls && window.MXBPolls.render) window.MXBPolls.render(st);   // (poll designs: your vote marked)
+    if (window.MXBGeneric.centerModals) { window.MXBGeneric.centerModals(); requestAnimationFrame(window.MXBGeneric.centerModals); }   // popups / modals: always in the middle of the window, never larger (again after the text fitting)
     if (window.MXBPluginHud && window.MXBPluginHud.decorate) window.MXBPluginHud.decorate();   // (the TrackTalk card's key icon)
     if (window.MXBBadge) window.MXBBadge.place(st);     // version badge: in the bottom bar, next to its buttons
     window.MXBGeneric.closeStalePulls();   // a list whose field is gone (page changed) must not stay open
