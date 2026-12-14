@@ -565,6 +565,7 @@
  "Restart now": "Käynnistä uudelleen nyt",
  "Reconnecting ...": "Yhdistetään uudelleen ...",
  "Retry": "Yritä uudelleen",
+ "Your vote": "Sinun äänesi",
  "Rider": "Ajaja",
  "Rider colours": "Ajajien värit",
  "Rider position (crash while riding)": "Ajajan sijainti (kaatuminen ajon aikana)",
@@ -1023,5 +1024,7 @@
  "Hide": "Piilota",
  "Own words to hide (comma or new line)": "Omat piilotettavat sanat (pilkku tai rivinvaihto)",
  "UI scale": "Käyttöliittymän koko",
- "Size of the menu pages (above 100 % only as far as the window has room)": "Valikkosivujen koko (yli 100 % vain jos ikkunassa on tilaa)"
+ "Size of the menu pages (above 100 % only as far as the window has room)": "Valikkosivujen koko (yli 100 % vain jos ikkunassa on tilaa)",
+ "Anonymous (only counted, no Steam ID sent)": "Nimetön (vain laskettu, Steam ID:tä ei lähetetä)",
+ "Public: others see your name on the server list and your Steam avatar. Anonymous: your Steam ID is not sent at all - you only count as a player (no avatar of yours for others)": "Julkinen: muut näkevät nimesi palvelinlistassa ja Steam-avatarisi. Nimetön: Steam ID:täsi ei lähetetä lainkaan - lasket vain pelaajaksi (muut eivät näe avatariasi)"
 }

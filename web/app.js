@@ -280,6 +280,7 @@
     if (window.MXBPad && window.MXBPad.decorateInputs) window.MXBPad.decorateInputs(visibleDialogs(st));   // Options > Input: the bindings as icons
     ownModalToPlugin();
     if (window.MXBRetry) window.MXBRetry.render(st);
+    if (window.MXBPolls && window.MXBPolls.render) window.MXBPolls.render(st);   // (poll designs: your vote marked)
     if (window.MXBPluginHud && window.MXBPluginHud.decorate) window.MXBPluginHud.decorate();   // (the TrackTalk card's key icon)
     if (window.MXBBadge) window.MXBBadge.place(st);     // version badge: in the bottom bar, next to its buttons
     window.MXBGeneric.closeStalePulls();   // a list whose field is gone (page changed) must not stay open

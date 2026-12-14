@@ -565,6 +565,7 @@
  "Restart now": "Riavvia ora",
  "Reconnecting ...": "Riconnessione ...",
  "Retry": "Riprova",
+ "Your vote": "Il tuo voto",
  "Rider": "Pilota",
  "Rider colours": "Colori dei piloti",
  "Rider position (crash while riding)": "Posizione del pilota (crash in guida)",
@@ -1023,5 +1024,7 @@
  "Hide": "Nascondi",
  "Own words to hide (comma or new line)": "Parole da nascondere (virgola o a capo)",
  "UI scale": "Scala dell'interfaccia",
- "Size of the menu pages (above 100 % only as far as the window has room)": "Dimensione delle pagine del menu (oltre il 100 % solo se la finestra ha spazio)"
+ "Size of the menu pages (above 100 % only as far as the window has room)": "Dimensione delle pagine del menu (oltre il 100 % solo se la finestra ha spazio)",
+ "Anonymous (only counted, no Steam ID sent)": "Anonimo (solo conteggiato, nessun ID Steam inviato)",
+ "Public: others see your name on the server list and your Steam avatar. Anonymous: your Steam ID is not sent at all - you only count as a player (no avatar of yours for others)": "Pubblico: gli altri vedono il tuo nome nella lista dei server e il tuo avatar di Steam. Anonimo: il tuo ID Steam non viene inviato affatto - conti solo come giocatore (nessun tuo avatar per gli altri)"
 }

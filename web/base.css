@@ -965,6 +965,40 @@ body.bc-shape-pill .tpl .mxp-compact { border-radius: calc(var(--u) * 30); }
 .tpl .mxp-banner [item].mxp-q { height: calc(var(--u) * 30); }
 .tpl .mxp-banner [item].mxp-btn { flex: 1 1 0; }   /* (30 high like the game's buttons: their label offset is made for that) */
 .tpl .mxp-banner.mxp-pit { top: calc(var(--u) * 8); }
+/* your vote, plain to see (polls.js render): riding - the keys line as two choices [F2 Yes] [F4 No], the chosen one lit (yes green,
+   no red, a tick and "Your vote"), the other faded; pit - the chosen Yes / No button marked the same way. The game's own keys / vote
+   texts (.mxp-src) are shown only while the keys text could not be read as two choices. */
+.tpl .mxp .mxp-choices { display: none; gap: calc(var(--u) * 10); min-width: 0; }
+.tpl .mxp.mxp-parsed .mxp-choices { display: flex; }
+.tpl .mxp.mxp-parsed .mxp-srcrow, .tpl .mxp.mxp-parsed [item].mxp-src { display: none !important; }
+.tpl .mxp .mxp-ch { --vc: #9aa3b2; flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: calc(var(--u) * 10); box-sizing: border-box;
+  height: calc(var(--u) * 40); padding: 0 calc(var(--u) * 12); border-radius: calc(var(--u) * var(--bc-radius, 4));
+  background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 calc(var(--u) * 2) rgba(255, 255, 255, .18);
+  font: 700 calc(var(--u) * 20) / 1 Arial, Helvetica, sans-serif; color: #fff; white-space: nowrap; transition: background .15s, box-shadow .15s, opacity .15s; }
+body.bc-shape-square .tpl .mxp .mxp-ch { border-radius: 0; }
+body.bc-shape-pill .tpl .mxp .mxp-ch { border-radius: calc(var(--u) * 20); }
+.tpl .mxp .mxp-ch-yes { --vc: #3ecf6a; } .tpl .mxp .mxp-ch-no { --vc: #ff5a4e; }
+.tpl .mxp .mxp-key { flex: none; min-width: calc(var(--u) * 28); padding: calc(var(--u) * 4) calc(var(--u) * 7); border-radius: calc(var(--u) * 4);
+  background: rgba(255, 255, 255, .9); color: #111; font-size: calc(var(--u) * 15); text-align: center; }
+.tpl .mxp .mxp-lab { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; letter-spacing: .03em; }
+.tpl .mxp .mxp-mine { flex: none; font-size: calc(var(--u) * 14); text-transform: uppercase; letter-spacing: .06em; }
+.tpl .mxp .mxp-mine:not(:empty)::before { content: "\2713"; margin-right: calc(var(--u) * 6); font-size: calc(var(--u) * 20); }
+.tpl .mxp.mxp-voted-yes .mxp-ch-yes, .tpl .mxp.mxp-voted-no .mxp-ch-no { background: var(--vc); box-shadow: 0 0 calc(var(--u) * 14) var(--vc); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.tpl .mxp.mxp-voted-yes .mxp-ch-no, .tpl .mxp.mxp-voted-no .mxp-ch-yes { opacity: .35; }
+.tpl .mxp-compact .mxp-choices { flex: 0 0 auto; }
+.tpl .mxp-compact .mxp-ch { flex: 0 0 auto; height: calc(var(--u) * 30); font-size: calc(var(--u) * 17); padding: 0 calc(var(--u) * 8); gap: calc(var(--u) * 6); }
+.tpl .mxp-compact .mxp-ch .mxp-mine { display: none; }   /* (one line: the colour and the tick say it) */
+.tpl .mxp-compact.mxp-voted-yes .mxp-ch-yes .mxp-lab::after, .tpl .mxp-compact.mxp-voted-no .mxp-ch-no .mxp-lab::after { content: " \2713"; }
+.tpl .mxp-banner .mxp-ch { height: calc(var(--u) * 48); font-size: calc(var(--u) * 24); justify-content: center; }
+.tpl .mxp-banner .mxp-lab { flex: 0 1 auto; }
+/* pit: the chosen button */
+.tpl .mxp [item="ID_YES" i] { --vc: #3ecf6a; } .tpl .mxp [item="ID_NO" i] { --vc: #ff5a4e; }
+/* (the inset shadow paints over the button's sprite, under its label) */
+.tpl .mxp .g-item.mxp-chosen { box-shadow: inset 0 0 0 calc(var(--u) * 60) var(--vc), 0 0 calc(var(--u) * 14) var(--vc); }
+.tpl .mxp .g-item.mxp-chosen::after { content: "\2713"; position: absolute; right: calc(var(--u) * 10); top: 50%; translate: 0 -50%; color: #fff;
+  font: 700 calc(var(--u) * 20) / 1 Arial, Helvetica, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.tpl .mxp .g-item.mxp-other { opacity: .4; }
+.tpl .mxp.mxp-pit.mxp-voted [item].mxp-vote { visibility: hidden; }   /* (the game's "YES" between the buttons: the marked button says it) */
 
 /* chat window (F5) open: the "Say:" line at its bottom (betterchat.js sayLine), the messages at the top stay away */
 .w-edit.bc-chatlog.bc-has-say .log-lines { bottom: calc(var(--u) * 30); }

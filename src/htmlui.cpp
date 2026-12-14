@@ -3257,6 +3257,7 @@ static void DrawLoadingText() {
 }
 static void DrawKeptItems(bool customs);
 static int HookUiDrawFallback();
+static ULONGLONG g_chatHoldSince = 0;   // better chat: since when the game's chat line / poll box is held back without the layer (HookUiDrawImpl)
 // Optional modules: the start curtain also in the game's own picture (the old UI drew it in OpenGL) - the HTML layer
 // shows it too, but in the frame before the layer is uncovered the game's menu would flash through
 static void DrawModuleCurtain() {
@@ -3323,7 +3324,49 @@ static int HookUiDrawImpl() {
             }
         }
         if (hid) { if (!hideSince) hideSince = GetTickCount64(); } else if (!(RidePage(g_lastPage) && AnyVisibleDialog("test_panel"))) hideSince = 0;
+        // Better chat: the game's own chat lines at the top of the riding HUD (idd_multi_hud ID_CHAT1..3) and - with a poll design of
+        // ours - its poll box (idd_poll_hud) are never drawn by the game. A new line makes the layer come up (RideNeedsHtml), and for the
+        // frames that takes (about 100 ms, longer at a low frame rate) the line showed in the game's look and was then replaced by ours.
+        // (Same 1.5 s limit as above: if the layer does not come, the game's own lines show after all - a chat line is never lost.)
+        uintptr_t chatHid[4]; int nc = 0, pollIdx = -1;
+        if (g_chatModule && RidePage(g_lastPage) && g_htmlMode && g_pageReady && !g_wvFailed && PageSupported(g_lastPage)) {
+            // something to hold back: a chat line with text, or a poll box. g_chatHoldSince: since when (0 = nothing, or the layer came)
+            const ULONGLONG now = GetTickCount64();
+            const bool hold = !g_chatHoldSince || now - g_chatHoldSince < 1500;
+            bool any = false;
+            const int n = StackCount();
+            for (int i = 0; i < n; i++) {
+                StackEntry e = StackAt(i); uintptr_t d = e.visible ? DlgPtr(e.handle) : 0;
+                if (!d) continue;
+                const char* nm = (const char*)(d + 8);
+                if (!_stricmp(nm, "idd_poll_hud") && modhost::chatValue("poll") != 0) {
+                    any = true;
+                    if (!hold) continue;
+                    *reinterpret_cast<int*>(A(G.gStack) + (uintptr_t)i * 0x14 + 4) = 0; pollIdx = i;
+                    FnDlgCb cb = rd<FnDlgCb>(d + G.dlgCallback);   // (its frame message, like above)
+                    if (cb) GAME(cb(e.handle, 5, rd<int>(d + G.dlgBlocked), nullptr));
+                    continue;
+                }
+                if (_stricmp(nm, "idd_multi_hud")) continue;
+                for (int k = 0; k < 100 && nc < 4; k++) {
+                    uintptr_t it = rd<uintptr_t>(d + 0x40 + 8 * k);
+                    if (!it || rd<int>(it + 0x3C) || items::CheckType(it) < 0 || rd<int>(it + 0x38) != off::IT_TEXT) continue;
+                    if (_strnicmp((const char*)(it + 4), "ID_CHAT", 7)) continue;
+                    uintptr_t sub = rd<uintptr_t>(it + 0x88);
+                    if (sub && items::Readable(sub + 0x6C) && *(const char*)(sub + 0x6C)) any = true;
+                    if (hold) { *reinterpret_cast<int*>(it + 0x3C) = 1; chatHid[nc++] = it; }
+                }
+            }
+            if (!any) g_chatHoldSince = 0;
+            else if (!g_chatHoldSince) {
+                g_chatHoldSince = now;
+                static int logged = 0;   // (the first lines of a game: enough to see it work, no log line per chat message)
+                if (logged < 10) { logged++; Log("better chat: game's chat line / poll held back until the layer is up (frame %d)", g_frame); }
+            }
+        }
         int r; GAME(r = ((FnUiDraw)A(G.fnUiDraw))());
+        for (int k = 0; k < nc; k++) *reinterpret_cast<int*>(chatHid[k] + 0x3C) = 0;
+        if (pollIdx >= 0 && pollIdx < StackCount()) *reinterpret_cast<int*>(A(G.gStack) + (uintptr_t)pollIdx * 0x14 + 4) = 1;
         for (int k = 0; k < nh; k++) if (hiddenIdx[k] < StackCount()) *reinterpret_cast<int*>(A(G.gStack) + (uintptr_t)hiddenIdx[k] * 0x14 + 4) = 1;
         if (g_raw) {
             *reinterpret_cast<uintptr_t*>(g_apiVar) = g_base + G.fnApi; g_raw = nullptr;
@@ -3338,6 +3381,11 @@ static int HookUiDrawImpl() {
         }
         MaybeGlShot(); MaybeHtmlShot();
         return r;
+    }
+    if (g_chatHoldSince) {   // (the layer is here: chat lines held back in the frames before are shown by the page now)
+        static int logged = 0;
+        if (logged < 10) { logged++; Log("better chat: layer up %llu ms after the line came (frame %d)", GetTickCount64() - g_chatHoldSince, g_frame); }
+        g_chatHoldSince = 0;
     }
     // HTML active. Preferred: let the original draw, but hide the dialogs rendered by the HTML
     // (all with a visible button/text) for this call and suppress mouse pointer/tooltip.
