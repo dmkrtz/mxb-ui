@@ -1058,18 +1058,9 @@
       colors(el, it.c1, it.c2, it.c3);
       setVar(el, "--head-text1", argb(it.hc1, "#000"));
       setVar(el, "--head-text2", it.hc2 && (it.hc2 >>> 24) ? argb(it.hc2) : argb(it.hc1, "#000"));
-      var cs = getComputedStyle(el), v = function (n) { return cs.getPropertyValue(n).trim(); };
-      el._css = { back: v("--list-back"), headBack: v("--list-head-back"), text: v("--list-text"), sel: v("--list-text-selected"),
-                  hover: v("--list-text-hover"), head: v("--list-head-text"), headHover: v("--list-head-text-hover"),
-                  // (selBold: the selected row bold - only if the theme wants it, --list-sel-bold: 1)
-                  selBold: v("--list-sel-bold") === "1",
-                  // a fill behind the selected row / the row under the mouse (--list-sel-back / --list-hover-back; none by default: the game's
-                  // lists show them only by the text colour - for the replay's standings that is no change at all)
-                  selBack: v("--list-sel-back"), hoverBack: v("--list-hover-back"),
-                  groupBack: v("--list-group-back"), groupText: v("--list-group-text"),
-                  // cells in the table's normal text colour (the game's c1, dark grey) take the theme's text colour: --list-cell-text: theme
-                  // (dark themes - else Best Laps / the pit tables were dark grey on dark); cells in another colour keep theirs
-                  cellTheme: v("--list-cell-text") === "theme" };
+      // (only while on the page: a list updated before it is attached would read no theme colours and stay light grey;
+      // drawList reads them as soon as it is attached - seen 1.1.0: Plugins page list light on its second opening)
+      el._css = el.isConnected ? listCss(el) : null;
       // scrollbar: sprites from the .mnu
       var s = it.sb, sb = el._sb;
       // scrollbar: right (original) | left | none
@@ -1089,8 +1080,24 @@
         sb._track.style.top = bh1 + "%"; sb._track.style.bottom = bh2 + "%";
       } else sb.style.display = "none";
       drawList(el);
+      if (!el._css) requestAnimationFrame(function () { if (el.isConnected) drawList(el); });
     }
   };
+  function listCss(el) {
+    var cs = getComputedStyle(el), v = function (n) { return cs.getPropertyValue(n).trim(); };
+    if (!v("--list-back") && !v("--list-text")) return null;   // theme not on it (yet): read again at the next draw
+    return { back: v("--list-back"), headBack: v("--list-head-back"), text: v("--list-text"), sel: v("--list-text-selected"),
+             hover: v("--list-text-hover"), head: v("--list-head-text"), headHover: v("--list-head-text-hover"),
+             // (selBold: the selected row bold - only if the theme wants it, --list-sel-bold: 1)
+             selBold: v("--list-sel-bold") === "1",
+             // a fill behind the selected row / the row under the mouse (--list-sel-back / --list-hover-back; none by default: the game's
+             // lists show them only by the text colour - for the replay's standings that is no change at all)
+             selBack: v("--list-sel-back"), hoverBack: v("--list-hover-back"),
+             groupBack: v("--list-group-back"), groupText: v("--list-group-text"),
+             // cells in the table's normal text colour (the game's c1, dark grey) take the theme's text colour: --list-cell-text: theme
+             // (dark themes - else Best Laps / the pit tables were dark grey on dark); cells in another colour keep theirs
+             cellTheme: v("--list-cell-text") === "theme" };
+  }
 
   function i0vc(d, row) {
     if (!window.MXBVoiceCounts || !/^id_sessionlist$/i.test(d._name || "") || !row.c || !row.c[0]) return 0;
@@ -1129,6 +1136,7 @@
     var x0 = sbOn && sbLeft ? d._sb.offsetLeft + d._sb.offsetWidth : 0;
     var rowsW = sbOn ? (sbLeft ? W0 - x0 : d._sb.offsetLeft) : W0;
     g.setTransform(dpr, 0, 0, dpr, x0 * dpr, 0);
+    if (!d._css && d.isConnected) d._css = listCss(d);   // (update ran while the list was not on the page)
     var C = d._css || {};   // colors from the theme (--list-*), read in update()
     var headH = it.sortbar ? (it.sortbarH || 0.03) * sh : 0, rowH = (it.rowH || 0.022) * sh;
     var vis = Math.max(1, Math.floor((H0 - headH) / rowH)), maxTop = Math.max(0, it.rows.length - vis);
