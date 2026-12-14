@@ -287,6 +287,9 @@ static void Frame() {
     VoiceCounts();
     // the own server's address for the presence heartbeat (online.h): from the list, by the event's name and track
     online::s_listAddr = racedata::g_have ? AddrOf(racedata::g_event, racedata::g_track) : std::string();
+    // ... else by the server the player picked in the browser: the list shows the SERVER's name ("dmkrtz"), the event has its own
+    // ("Test") and the track may be named differently ("Club" / "MXB Club") - a server in the own network was "waiting" for ever
+    if (online::s_listAddr.empty() && racedata::g_have && !online::s_joined.empty()) online::s_listAddr = AddrOf(online::s_joined, "");
     online::s_listKnows = [](const std::string& a) { return s_list.count(a) > 0; };
     {   // diagnosis + fallback: in an event without a match in the list (once per event; server names are public)
         static bool had = false; static ULONGLONG since = 0; static bool told = false;

@@ -80,6 +80,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.114 - 2026-12-14
+- **Plugin window undocked: Dock and Close work** - a press on them started moving the window (the title's box reached under them), so the click was lost - most of all on pages with a live level.
+- **Online Services on a server in your own network** (or any server whose event has another name than the server): the status said "waiting for a multiplayer server". The server's public address is now found by the server you picked in the server browser (its name in the list), not only by the event's name and track.
+
 ### 1.0.113 - 2026-12-14
 - **Esc on the track opens the pause menu every time**: when the page had the keyboard (after using the chat window or the plugin window), it saw the same Esc as the game and closed the pause menu the game had just opened - it seemed to open only sometimes. That Esc of the page is now dropped while the press that opened the menu is held.
 - Plugin window: its click area includes everything it shows (title bar with Dock / Close), not only the panel behind it.

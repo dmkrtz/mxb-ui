@@ -30,6 +30,7 @@
     if (!server || server.name !== txt(r.c[0])) pw = null;
     server = { name: txt(r.c[0]), track: txt(r.c[1]), item: item0.toLowerCase() === "id_spectate" ? "ID_SPECTATE" : "id_join", tab: w.name };
     send("log\tretry: remembered the server to join (" + server.item + ")");
+    send("joined\t" + server.name);   // (Online Services: the server's address by its name in the list - the event's own name differs)
   }
   // Only the hang: "Syncing..." with "Waiting" below it (the game's languages). While it loads (Bike Graphics, tyres, track ...) the
   // line below changes and Retry stays away - the 2 s count from the moment "Waiting" shows.
