@@ -193,6 +193,28 @@ Toolbar options:
 | **Show grid** | Draw the grid over the preview. |
 | **Outlines** | Dashed outline around every element (on by default). |
 
+### 4.3a Layout themes (mxbui-original, mxbui-dark)
+
+The themes **mxbui-original** and **mxbui-dark** build every page with Flexbox / Grid: an element has no coordinates, its
+container (the screen's title bar, body and bottom bar, panels, rows and columns) places it - so the page adapts to every window
+shape and texts can make their fields wider. The editor works with that instead of X / Y:
+
+- **Element list:** a tree - `screen` > `head` / `body` / `foot` > panels, rows, columns (marked *layout*) > the game's elements.
+  Containers can be selected like elements.
+- **Preview:** a click selects the innermost element under the mouse (Alt+click: the one below, e.g. its row). **Dragging**
+  moves the element **between its neighbours** in its row or column - a light blue line shows where it lands. Elements laid
+  over their group (backgrounds, the logo) and several at once are not moved.
+- **Handles:** only right, bottom and the corner - they set the element's **width / height** in template pixels.
+- **Inspector > Layout:** width / height (template px), *Fill the free room* (the element takes the room left in its row),
+  margin (top right bottom left), alignment in its row / column; for a container also direction, gap, spread (main axis),
+  alignment (cross axis), padding and wrap. Empty = as the theme has it.
+- **Align / distribute**, arrow-key nudging and X / Y / W / H do not apply to layout elements (they are aligned by their
+  container - select the container and set its alignment).
+- **Window** (toolbar): 16:9 (the template), 21:9, 32:9, 16:10, 4:3, 5:4 - shows how the layout adapts, like the player's
+  window or the *Display ratio* setting in the game. Only for layout themes; the classic themes are always 16:9.
+- **Global styles > Typeface & adaptive layout:** the game's typeface (real / traced, as text or as the game's font picture),
+  *texts that fit* (on / off) and the layout's spacing (gap, margins, panel surface and corner radius).
+
 ### 4.4 The inspector (Element tab)
 
 For one selected element:
@@ -349,6 +371,11 @@ theme's CSS and declares it in `theme.json` (`extends`).
 Changing the base when you already have changes **starts a new theme** after a confirmation; the current one is saved
 under Projects first. Without changes it simply switches.
 
+Bases: **original** (the game's textures, 1:1), **original-html** (1:1 in CSS), **mxbui-original** (MXB-UI's theme: the
+original look as an adaptive Flexbox / Grid layout with every improvement and widget - see 4.3a), **mxbui-dark** (the same
+in dark). Projects made on the older bases `original-mxbui` / `dark-mxbui` (until 1.0.88) open on `mxbui-original` /
+`mxbui-dark`; exported themes built on the old names keep working in the game.
+
 ### 5.2 Theme info
 
 Shown in the game under **Settings > Interface**:
@@ -482,7 +509,7 @@ All other keys go to the preview; only Ctrl+E and zoom (Ctrl++ / Ctrl+- / Ctrl+0
 
 ### 8.3 Zoom and pan
 
-The preview shows a **15 px margin** around the 1600 x 900 picture (the dark frame), so selection outlines and handles of elements at the picture's edge stay visible.
+The preview shows a **15 px margin** around the 1600 x 900 picture (the dark frame), so selection outlines and handles of elements at the picture's edge stay visible. With a layout theme the **Window** option makes the picture wider or narrower (900 high, e.g. 2100 x 900 for 21:9).
 
 | Control | Effect |
 |---|---|

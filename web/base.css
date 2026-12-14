@@ -905,3 +905,6 @@ body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { dis
   box-shadow: var(--m-shadow, 0 calc(var(--u) * 6) calc(var(--u) * 20) rgba(0, 0, 0, .4)); border: var(--m-border, 0);
   font: 700 calc(var(--u) * 18) Arial, sans-serif; opacity: 0; transition: opacity .25s ease; }
 #mx-chatoff-flash.show { opacity: 1; }
+
+/* the replay (also the live replay of a server): no MXB TrackTalk voice list and no plugin status cards - they lay over the replay's own panels */
+body.on-replay #mx-voicelist, body.on-replay .g-dlg[data-name="idd_mxbui_pluginhud" i] { display: none !important; }

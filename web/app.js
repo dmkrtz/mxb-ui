@@ -34,8 +34,9 @@
   // Label of an item: runtime text of the game (already in the active language), otherwise text ID via MXB.t
   function label(it) {
     // "?????" = the game's placeholder while it waits for an answer; in the connection dialog (ID_INFO) it was the only text,
-    // so the dialog stood empty - a readable line instead
-    if (it.text === "?????" && /^id_info$/i.test(it.name || "")) return t("htmlui.connecting", "Connecting to the server ...");
+    // so the dialog stood empty - a readable line instead. Only that text field (it has a font): the replay's info toggle is also
+    // called ID_INFO, has no font (the game draws no text on it) - "Connecting to the server" stood over its Rider row
+    if (it.text === "?????" && /^id_info$/i.test(it.name || "") && it.font) return t("htmlui.connecting", "Connecting to the server ...");
     if (it.text && it.text.trim() && it.text !== "?????") return it.text;
     if (it.textid) return t(it.textid, "");
     return "";
@@ -222,6 +223,7 @@
     // riding (mtrack*): the game types into its chat itself (its own "chat open" state ends only with its own Enter / Esc), the page only
     // shows it - see widgets.js (edit box) and nav.js (rideLock)
     document.body.classList.toggle("ride", /^mtrack/i.test(st.page || ""));
+    document.body.classList.toggle("on-replay", /(^|\/)replay(\/|$)/i.test(st.page || ""));   // (replay: no TrackTalk list / plugin cards over its panels)
     if (st.mxbSample && st !== sampleFor) applySample(st);   // editor page with sample riders / quick chat (tools/editor_states.py)
     // the quick chat belongs to the multiplayer track: another page (or an editor page without it) closes it
     if (window.MXBPlayers && window.MXBPlayers.isOpen() && !(st.mxbSample ? st.mxbSample.players : (window.MXB_PV_ANYTRACK ? /^mtrack/ : /^mtrackm/).test(st.page || ""))) window.MXBPlayers.close();

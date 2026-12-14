@@ -1466,7 +1466,9 @@ struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControll
         IUnknown* fv = g_cfg.inFrame ? inframe::CreateVisual(Log) : nullptr;
         HRESULT h2 = fv ? g_comp->put_RootVisualTarget(fv) : E_FAIL;
         if (fv && FAILED(h2)) { Log("in-frame: the WebView did not take the visual (0x%08lx)", h2); inframe::Shutdown(); }
-        if (fv && SUCCEEDED(h2)) {   // one page pixel = one pixel of the game's picture (else it rendered at the monitor's scaling: 300 % -> 3x too large)
+        if (FAILED(h2) && !AttachDComp()) { g_wvFailed = true; return S_OK; }
+        {   // one page pixel = one pixel of the game's picture - in the frame and over the window alike (else the page took the monitor's
+            // scaling: at 300 % it was 3x too large, or - with "High DPI scaling: Application" for mxbikes.exe - a quarter in the top left)
             ICoreWebView2Controller3* c3 = nullptr;
             if (SUCCEEDED(g_ctrl->QueryInterface(kIID_Ctrl3, (void**)&c3)) && c3) {
                 double was = 0; c3->get_RasterizationScale(&was);
@@ -1474,10 +1476,9 @@ struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControll
                 c3->put_BoundsMode(COREWEBVIEW2_BOUNDS_MODE_USE_RAW_PIXELS);
                 c3->put_RasterizationScale(1.0);
                 c3->Release();
-                Log("in-frame: page scale 1 (the monitor's was %.2f)", was);
+                Log("%s: page scale 1 (the monitor's was %.2f)", SUCCEEDED(h2) ? "in-frame" : "over the window", was);
             }
         }
-        if (FAILED(h2) && !AttachDComp()) { g_wvFailed = true; return S_OK; }
 
         ICoreWebView2Controller2* c2 = nullptr;
         if (SUCCEEDED(g_ctrl->QueryInterface(kIID_Ctrl2, (void**)&c2)) && c2) {
