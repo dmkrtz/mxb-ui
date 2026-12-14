@@ -86,7 +86,9 @@ try {
     $sums | Set-Content -LiteralPath (Join-Path $rel 'SHA256SUMS.txt') -Encoding ASCII
     $assets = @('mxb-htmlui-latest.zip', 'mxb-ui-sdk.zip', 'SHA256SUMS.txt' | ForEach-Object { Join-Path $rel $_ })
     $tag = "v$ver"
-    $notes = "MXB-UI $ver (with MXB TrackTalk). Install: close MX Bikes and copy the **plugins** folder from mxb-htmlui-latest.zip into your MX Bikes folder (next to mxbikes.exe); updates then come through the game.`n`nWhat's new: https://$owner.github.io/$name/changelog.html"
+    $notes = "MXB-UI $ver (with MXB TrackTalk and MXB Runtime Fixes). Install: close MX Bikes, unpack mxb-htmlui-latest.zip and run Install.cmd (or copy the **plugins** folder into your MX Bikes folder, next to mxbikes.exe); updates then come through the game.`n`nWhat's new: https://$owner.github.io/$name/changelog.html"
+    $notesFile = Join-Path $Root 'documentation\RELEASE-NOTES.md'   # the release text of a Stable release (written for it; {VERSION} is replaced)
+    if (Test-Path -LiteralPath $notesFile) { $notes = ([IO.File]::ReadAllText($notesFile, [Text.Encoding]::UTF8)).Replace('{VERSION}', $ver) }
     $tags = @(& $gh release list --repo $Repo --limit 200 --json tagName --jq '.[].tagName')
     if ($tags -contains $tag) { & $gh release upload $tag --repo $Repo --clobber @assets }
     else { & $gh release create $tag --repo $Repo --title "MXB-UI $ver" --notes $notes --latest @assets }
