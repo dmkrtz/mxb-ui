@@ -28,6 +28,8 @@ DOCS = [  # (slug, title, source, short description)
      "How MX Bikes was analysed, what does what in the game, and how each problem is solved"),
     ("developer", "Technical Reference", os.path.join(DOCDIR, "MXBIKES-HTMLUI-DEVELOPER.md"),
      "How MXB-UI works inside: plugin interface, game <-> HTML protocol, actions, engine API, updates, performance, test tools"),
+    ("facts", "Notes for MXB Facts", os.path.join(DOCDIR, "MXBIKES-HTMLUI-FACTS-NOTES.md"),
+     "Where the author thinks the MXB Facts rules read differently from what the tools do - G3, C2, T1, the Public default, G2, build and signing"),
     ("changelog", "Changelog", os.path.join(DOCDIR, "MXBIKES-HTMLUI-CHANGELOG.md"),
      "Everything that was built and fixed, version by version - newest first"),
 ]
@@ -35,7 +37,7 @@ DOCS = [d for d in DOCS if os.path.exists(d[2])]   # (a document of a repository
 MD_FILE = {slug: "mxb-htmlui-%s.md" % slug for slug, _, _, _ in DOCS}
 LINKS = {os.path.basename(src): slug for slug, _, src, _ in DOCS}   # cross-references between the documents
 # the sidebar's groups and the header's main links
-GROUPS = [("Get started", ["user", "safety"]), ("Build", ["plugins", "tracktalk", "editor", "themes"]), ("Background", ["analysis", "developer", "changelog"])]
+GROUPS = [("Get started", ["user", "safety"]), ("Build", ["plugins", "tracktalk", "editor", "themes"]), ("Background", ["analysis", "developer", "facts", "changelog"])]
 TOPNAV = [("user", "Guide"), ("safety", "Safety"), ("plugins", "Plugin API"), ("tracktalk", "TrackTalk"), ("themes", "Themes"), ("changelog", "Changelog")]
 SOURCE = {   # "View on GitHub" of each document
     "tracktalk": "https://github.com/dmkrtz/mxb-tracktalk/blob/main/docs/TRACKTALK.md",
