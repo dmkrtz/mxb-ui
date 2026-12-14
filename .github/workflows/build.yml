@@ -75,7 +75,7 @@ jobs:
           $mk = 'C:\Program Files (x86)\NSIS\makensis.exe'
           if (-not (Test-Path $mk)) { throw 'makensis not found' }
           New-Item -ItemType Directory -Force dist\release | Out-Null
-          .\package\Build-Installer.ps1 -Out dist\release -Makensis $mk
+          .\package\Build-Installer.ps1 -Out (Join-Path $PWD 'dist\release') -Makensis $mk
           # the ZIP: the plugins folder as the build made it, without the game graphics and the editor's preview backgrounds (like package\Build-Package.ps1)
           $stage = Join-Path $env:RUNNER_TEMP 'zip'; New-Item -ItemType Directory -Force "$stage\plugins" | Out-Null
           Copy-Item dist\plugins\* "$stage\plugins" -Recurse
