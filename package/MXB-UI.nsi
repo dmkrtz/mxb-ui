@@ -263,8 +263,22 @@ Section "un.MXB-UI (the interface)" UNSEC_UI
     ${AndIf} $3 != "dark-mxbui"
     ${AndIf} ${FileExists} "$UnGame\plugins\mxb_htmlui_data\web\themes\$3\*.*"
       CreateDirectory "$UnSave\MXB-UI themes (kept)"
-      Rename "$UnGame\plugins\mxb_htmlui_data\web\themes\$3" "$UnSave\MXB-UI themes (kept)\$3"
-      DetailPrint "Your own theme $3 was kept: $UnSave\MXB-UI themes (kept)\$3"
+      ; copied (works across drives) under a free name, and only counted as kept when the copy worked - else the uninstall stops and nothing is deleted
+      StrCpy $4 "$UnSave\MXB-UI themes (kept)\$3"
+      StrCpy $5 1
+      ${While} ${FileExists} "$4\*.*"
+        IntOp $5 $5 + 1
+        StrCpy $4 "$UnSave\MXB-UI themes (kept)\$3 ($5)"
+      ${EndWhile}
+      ClearErrors
+      CopyFiles /SILENT "$UnGame\plugins\mxb_htmlui_data\web\themes\$3\*.*" "$4"
+      ${If} ${Errors}
+      ${OrIfNot} ${FileExists} "$4\*.*"
+        MessageBox MB_OK|MB_ICONSTOP "Your own theme $3 could not be copied to $UnSave. Nothing was deleted - copy the theme folder by hand, then run the uninstaller again." /SD IDOK
+        FindClose $2
+        Abort "Your own theme $3 could not be kept."
+      ${EndIf}
+      DetailPrint "Your own theme $3 was kept: $4"
     ${EndIf}
     FindNext $2 $3
   ${Loop}

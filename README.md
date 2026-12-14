@@ -37,11 +37,15 @@ and the [Technical Reference](https://dmkrtz.github.io/mxb-ui/developer.html) (a
 | Update check (`update_url` in `htmlui.ini`) | Signed update description; nothing is installed without a valid signature. `off` disables it. |
 | `servers.mxb-mods.com` | Online Services (optional, can be switched off): live server list, player presence. |
 | `mxb-mods.com` API | MXB-Mods widget (trending / popular / new mods). |
-| Problem reports (`report_url`) | Only when the player sends a report; anonymised before the preview. |
+| Problem reports (`report_url`) | When the player sends a report (anonymised, with a preview) - and crash reports: by default after a question, optionally automatically (Features > Crash reports). |
+| MXB-Mods browser | A second WebView2 window on `mxb-mods.com` and file hosts, only after a click. |
+| YouTube / Spotify (Music module) | Only when the player plays a YouTube link or signs in to Spotify with their own client id. |
+| MXB TrackTalk | Off until switched on: room request to `servers.mxb-mods.com`, signalling at `voice.mxb-mods.com`, STUN, and peer to peer with the riders of the room. |
+| Full list with data, timing and switches | [Privacy & Safety](documentation/MXBIKES-HTMLUI-SAFETY.md) |
 
 ## Building
 
-Windows, MinGW-w64 g++ (winlibs, UCRT, posix-seh; GCC 16) – path in `MXBUI_GXX` or on `PATH`, Python 3 for the
+Windows, MinGW-w64 g++ (winlibs, UCRT, posix-seh; GCC 16) – path in `MXBUI_GXX` or on `PATH`, Node.js and Python 3 for the
 documentation. MXB TrackTalk is built along when its repository is checked out as `voice\`.
 
 ```
@@ -51,7 +55,7 @@ python tools\docs2html.py --out <folder>    # the documentation website
 ```
 
 Third-party parts and their licences: `third_party/` (MinHook, WebView2 SDK), `web/pad/` (Kenney input prompts,
-SVG Repo icon). Game graphics are not part of this repository: the build converts them from an installed game.
+SVG Repo icon). Game graphics are not part of this repository or of the download: the plugin makes them at its first start from the player's own `ui.pkz`.
 
 ## Credits
 
