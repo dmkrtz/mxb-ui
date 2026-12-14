@@ -28,8 +28,8 @@ DOCS = [  # (slug, title, source, short description)
      "How MX Bikes was analysed, what does what in the game, and how each problem is solved"),
     ("developer", "Technical Reference", os.path.join(DOCDIR, "MXBIKES-HTMLUI-DEVELOPER.md"),
      "How MXB-UI works inside: plugin interface, game <-> HTML protocol, actions, engine API, updates, performance, test tools"),
-    ("facts", "Notes for MXB Facts", os.path.join(DOCDIR, "MXBIKES-HTMLUI-FACTS-NOTES.md"),
-     "Where the author thinks the MXB Facts rules read differently from what the tools do - G3, C2, T1, the Public default, G2, build and signing"),
+    ("facts", "Why things are the way they are", os.path.join(DOCDIR, "MXBIKES-HTMLUI-FACTS-NOTES.md"),
+     "Behaviours that can look unusual - held keys, the game's graphics made from your own files, the WebView2 loader, the Public default, how the game is changed, build, antivirus results"),
     ("changelog", "Changelog", os.path.join(DOCDIR, "MXBIKES-HTMLUI-CHANGELOG.md"),
      "Everything that was built and fixed, version by version - newest first"),
 ]
