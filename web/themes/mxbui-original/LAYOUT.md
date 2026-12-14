@@ -73,6 +73,7 @@ differs by design (the list / panel takes the extra space) - there you only chec
 node tools/mxbui-shot.js --list <part of the name>                       # recorded states of the page
 node tools/mxbui-shot.js --theme mxbui-original --compare ref-original-mxbui --state <state> --size 1920x1080 --out _dev/shots/<family>
 node tools/mxbui-shot.js --theme mxbui-original --state <state> --size 3440x1440,1280x1024 --out _dev/shots/<family>
+node tools/mxbui-shot.js --theme mxbui-original --compare ref-original-mxbui --state <a,b,c...> --jobs 4    # many pages at once (all 134: ~80 s)
 ```
 Open the PNGs and LOOK at them (Read tool). The audit under each size must show: `outside the window: 0`, `overlaps: 0` (or only intended ones),
 `clipped labels: 0`, `WITHOUT PLACEHOLDER: 0`. Compare with the original (`--theme ref-original-mxbui`, 1920x1080): **the two images must look the same** - positions, sizes, spacing, grouping (toggle between them; differences of 1-2 px are fine). Then check the other sizes. Typical states per dialog:
