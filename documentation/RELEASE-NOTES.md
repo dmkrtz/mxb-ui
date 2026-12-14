@@ -5,11 +5,15 @@ many features the game lacks. It comes with **MXB TrackTalk** (proximity voice c
 loading, crash fixes). Standalone and Steam version.
 
 ### Install, update, remove
-- **Install:** close MX Bikes, unpack `mxb-htmlui-latest.zip`, double-click **Install.cmd** (or copy the `plugins` folder into the game folder by hand).
-  A game in `C:\Program Files` needs administrator rights for the copy - Windows asks; the plugins themselves never do.
+- **Install - two ways, the same files:**
+  - **`MXB-UI-Setup.exe`** (the easy way): a wizard that finds your game (Steam or standalone) or asks for the folder, lets you choose MXB-UI / MXB TrackTalk / MXB Runtime Fixes
+    (all preselected) and installs them. Windows asks for administrator rights when the game is in `C:\Program Files`; the plugins themselves never do. The installer is not code-signed,
+    so Windows' SmartScreen may say "unknown publisher" (More info > Run anyway). Silent: `MXB-UI-Setup.exe /S [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`.
+  - **`mxb-htmlui-latest.zip`**: close MX Bikes, unpack it and copy the `plugins` folder into the game folder (next to `mxbikes.exe`).
 - **Update:** from 1.0.0 the game offers the update itself (Settings > Interface > Updates; signed, installed only after you click). If your 1.0.0 menus
   stay invisible (that version could not draw in full screen), install again from this download.
-- **Remove:** **Uninstall.cmd** removes all three plugins, their data folders and MXB-UI's caches. Your settings stay (`-RemoveSettings` deletes them too).
+- **Remove:** **`Uninstall MXB-UI.exe`** (in the game's `plugins` folder, or Windows' Installed apps) - choose which parts go and whether your settings and data go with them (ticked by default).
+  Your music and downloads folders are never touched. With the ZIP, delete the plugin files by hand (list in [Privacy & Safety](https://dmkrtz.github.io/mxb-ui/safety.html)).
 - The game's own graphics are **not** in the download - MXB-UI makes the ones it needs from your own `ui.pkz` at the first start.
 
 ### What is new since 1.0.0
@@ -41,17 +45,17 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 ### Privacy and safety - what changed and why
 Everything MXB-UI does on your PC - every connection, file, change to the game, update and switch - is explained in **[Privacy & Safety](https://dmkrtz.github.io/mxb-ui/safety.html)**.
 In short:
-- **Nothing is sent before you decide.** The first-start window asks about Online Services (live server list, lap times, avatars): you must tick the agreement or choose Off. Since this release that also holds for an installation upgraded from an older version.
+- **Nothing is sent before you decide.** The first-start window asks about Online Services (live server list, lap times, and the Steam avatars and names Better Chat and the player view show - why "Public" is the default is explained in Privacy & Safety): you must tick the agreement or choose Off. Since this release that also holds for an installation upgraded from an older version.
 - **Online Services send only while you are on a multiplayer server** (not in the menus). "Public" also sends your Steam ID; "Anonymous" does not (your rider name and number are in the event's rider list every player sees).
 - **Updates are signed and asked for:** an update is installed only after you click Install; a wrong signature or hash means nothing is installed.
 - **No game file is changed.** The game's program is patched in memory only, at spots found by a byte pattern that must match exactly once - on any difference MXB-UI stays passive. Network functions are only watched, never altered.
-- No administrator rights, service, driver, scheduled task, autostart or registry entry. The helper for Spotify (127.0.0.1) exists only if you set up Spotify.
+- The plugins need no administrator rights and install no service, driver, scheduled task or autostart (the installer writes one "Installed apps" entry, the uninstaller removes it). The helper for Spotify (127.0.0.1) exists only if you set up Spotify.
 - TrackTalk is off until you switch it on; its peers see your public IP address (that is how direct voice works).
 
 ### Known limitations (we say them ourselves)
-- Official releases are built on the author's PC; a CI build of the same tree exists but a byte-for-byte comparison with the release is not published yet. The plugin files are not Authenticode-signed (updates are signed with the author's key).
+- Official releases are built on the author's PC; a CI build of the same tree exists but a byte-for-byte comparison with the release is not published yet. The plugin files and the installer are not Authenticode-signed (updates are signed with the author's key).
 - MXB-UI can hide keys from the game while one of its windows is open (report, welcome, quick chat, player view).
-- TrackTalk keeps the microphone device open (muted) while you are in a server room but not riding.
+- TrackTalk stays in the room while you are not riding but is muted both ways; the microphone device (and Windows' indicator) stays on while you are in a server room.
 - The theme preview pictures and the website's editor show the game (PiBoSo's property, shown only to identify it). MXB-UI is an unofficial fan project.
 - The WebView2 runtime is a Microsoft component with its own update and telemetry behaviour.
 
