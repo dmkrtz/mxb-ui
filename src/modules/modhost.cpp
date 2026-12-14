@@ -168,9 +168,9 @@ static std::string onlinePage() {
     j += heading("Me as a player") + ",";
     j += toggle("online_on", "Online Services", on, "What it is for: the live server list on servers.mxb-mods.com and in the game (which riders are on which "
                 "server, live values of the events) and the Steam avatars of MXB-UI riders in chat and player view") + ",";
-    j += choice("online_vis", "Show me as", onlineVisibility(), {"Anonymous (only counted, no Steam ID sent)", "Public (name and Steam avatar)"}, on,
-                "Public: others see your name on the server list and your Steam avatar. Anonymous: your Steam ID is not sent at all - "
-                "you only count as a player (no avatar of yours for others)") + ",";
+    j += choice("online_vis", "Show me as", onlineVisibility(), {"Anonymous (no Steam ID sent)", "Public (name and Steam avatar)"}, on,
+                "Public: others see your name on the server list and your Steam avatar. Anonymous: your Steam ID is not sent - your rider name and number "
+                "still are, because they are part of the event's rider list every player sees; others get no avatar of yours") + ",";
     j += note("Status: " + g_onlineStatus) + ",";
     j += heading("What is sent") + ",";
     j += note("While you are on a multiplayer server about once a minute (every 15 s while lap times change): your Steam ID (the game GUID), "

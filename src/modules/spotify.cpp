@@ -245,6 +245,7 @@ void init(const std::string& configIni, int port, const std::string& key) {
     logf("spotify: client id %s, %s", g_clientId.empty() ? "missing" : "set", g_refresh.empty() ? "not signed in" : "signed in before");
 }
 std::string redirectUri() { std::lock_guard<std::mutex> lk(g_mx); return g_redirect; }
+bool configured() { std::lock_guard<std::mutex> lk(g_mx); return !g_clientId.empty(); }
 
 void setClientId(const std::string& id) {
     std::lock_guard<std::mutex> resumeLock(g_resumeMx);

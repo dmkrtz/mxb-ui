@@ -6,6 +6,7 @@ namespace spotify {
 void init(const std::string& configIni, int port, const std::string& key);
 std::string redirectUri();
 void setClientId(const std::string& id);
+bool configured();   // a client id is set (the player chose to use Spotify): only then the local helper server runs
 bool login();
 // signedIn: true only when this answer completed a sign-in MXB-UI started (the caller acts on nothing else)
 std::string callback(const std::string& code, const std::string& state, const std::string& error, bool* signedIn = nullptr);

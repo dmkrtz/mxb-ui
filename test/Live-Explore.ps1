@@ -201,6 +201,13 @@ elseif (-not (LogHas 'HTML layer ON' 60)) { throw 'Main menu/HTML not reached' }
         elseif ($s -like 'mode:*') { SetUiMode $s.Substring(5) }   # mode:native / mode:html (classic UI or HTML, same game state)
         elseif ($s -like 'mod:*') { Set-Content (Join-Path $data 'modules.req') $s.Substring(4) -Encoding ASCII; Start-Sleep -Milliseconds 700 }   # an event of the MXB-UI settings page (optional modules), e.g. mod:{"type":"step","id":"cam_rot","dir":1}
         elseif ($s -like 'float:*') { Set-Content (Join-Path $data 'float.req') $s.Substring(6) -Encoding ASCII; "  Floating window $($s.Substring(6))"; Start-Sleep 2 }   # open (1) / close (0) the floating plugin window like its key
+        elseif ($s -like 'final:*') {   # the game's picture after the HTML layer was drawn into it (in-frame): final:name -> name.png
+            $fb = Join-Path $data 'final-shot.bmp'; Remove-Item $fb -ErrorAction SilentlyContinue
+            Set-Content (Join-Path $data 'final.req') 'x'
+            for ($i = 0; $i -lt 40 -and -not (Test-Path $fb); $i++) { Start-Sleep -Milliseconds 250 }
+            Start-Sleep -Milliseconds 300
+            if (Test-Path $fb) { $b = [Drawing.Bitmap]::new($fb); $b.Save((Join-Path $out ($s.Substring(6) + '.png')), [Drawing.Imaging.ImageFormat]::Png); $b.Dispose(); "  Final " + $s.Substring(6) + '.png' } else { Write-Warning 'no final-shot (not a test build / the game did not draw?)' }
+        }
         elseif ($s -like 'at:*') { $xy = $s.Substring(3).Split(','); "  Click at $($xy[0]) $($xy[1])"; Tool "click mxbikes.exe $($xy[0]) $($xy[1])" }   # click at a fixed window position (e.g. in the classic UI)
         elseif ($s -like 'size:*') { Set-Content (Join-Path $data 'size.req') $s.Substring(5) -Encoding ASCII; Start-Sleep -Milliseconds 1500 }   # resize the game window (client area), also beyond the screen, e.g. size:1920x1080
         elseif ($s -like 'pad:*') { Set-Content (Join-Path $data 'pad.req') $s.Substring(4) -Encoding ASCII; Start-Sleep -Milliseconds 900 }   # gamepad buttons via the plugin's test input (bit mask, e.g. pad:4096 = A)

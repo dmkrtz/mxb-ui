@@ -576,7 +576,8 @@ void start(const std::string& cfgIni, const std::string& savePath, bool on) {
     migrate();
     spotify::init(g_ini, kPort, musicsrv::key());
     ytedge::init(g_data);
-    musicsrv::start(kPort, serve);
+    // the local helper (127.0.0.1, Spotify sign-in and background player) runs only for a player who set a Spotify client id - nobody else has a listening socket
+    if (spotify::configured()) musicsrv::start(kPort, serve);
     spotifyPoll();
     edgePoll();
     if (on && spotifySignedIn()) loadSpotifyLists();
@@ -862,9 +863,9 @@ bool event(const std::string& type, const std::string& id, double v, double dir,
         }
     }
     // Spotify
-    else if (type == "set" && id == "mu_spclient") { spotify::setClientId(text); }   // (never logged)
-    else if (type == "press" && id == "mu_splogin") { spotify::login(); }
-    else if (type == "press" && id == "mu_spclear") { spotify::setClientId(""); }
+    else if (type == "set" && id == "mu_spclient") { spotify::setClientId(text); if (spotify::configured()) musicsrv::start(kPort, serve); else musicsrv::stop(); }   // (never logged)
+    else if (type == "press" && id == "mu_splogin") { if (spotify::configured()) musicsrv::start(kPort, serve); spotify::login(); }
+    else if (type == "press" && id == "mu_spclear") { spotify::setClientId(""); musicsrv::stop(); }
     else if (type == "press" && id == "mu_splogout") { spotify::stopWebPlayer(); spotify::logout(); g_spotifyOurs = false; }
     else if (type == "press" && id == "mu_splists") loadSpotifyLists();
     else if (type == "set" && id == "mu_splist" && v >= 1) {
