@@ -118,6 +118,13 @@ No global keyboard hook, no `RegisterHotKey`, no keylogging. MXB-UI **reacts** t
 Esc, the report shortcut Alt+Shift+F, menu navigation) - but a few of them (F9, F8, Esc, Return, Ctrl) are *read* every frame without looking at the focus first; what is read when another program is in front is thrown away. MXB-UI draws its own mouse pointer in the menus. TrackTalk reads its keys (push to talk, card key I, mute Ctrl+M) only while the game is in front (since 1.0.24; before, I and M were read first and discarded when another program was in front) - push to talk can be allowed in the background with "talk while the game is in the background".
 MXB-UI presses a key for the game in one case: the game's own chat key (and Enter), when you open or close the chat through MXB-UI (its chat and quick chat).
 
+What MXB-UI holds back or decides about your own key presses (locally - nothing the game sends is changed):
+- **Menus only:** an action of the page started by Enter / Space / Esc / Backspace / pad A / B reaches the game when the key is **released**, so the question it opens ("Discard changes?", "assign a control") is not answered by the same, still held key.
+- **On the track, with the plugin window (F8) open:** Esc closes that window, the chat key (T) closes it and opens the chat. An Esc that the page saw at the same time as the game is dropped while the press that opened the pause menu is held.
+- While one of MXB-UI's own windows is open (report, first start, quick chat, player view), the game does not get the keyboard / pad. While riding, **Windows' mouse pointer** is hidden over the game window when MXB-UI shows no pointer of its own.
+
+**Retry (joining a server that hangs on "Syncing... / Waiting", e.g. after the game crashed while you were on it):** after 2 s a Retry button appears. It presses the game's Cancel, picks the same server in the server browser and presses Join again - and, for a password-protected server, types the **password you entered for that server** into the password dialog. That password is kept **only in memory, only for this button and only for that server**: it is never written to a file, never logged, never sent anywhere but to the game's own password field, and it is gone when you join another server or close the game.
+
 ## 8. Crashes
 
 If the game crashes with MXB-UI or TrackTalk involved, a small note (exception code, up to 32 `module+offset` entries, versions, plugin names) is

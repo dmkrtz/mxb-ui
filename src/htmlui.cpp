@@ -308,6 +308,7 @@ static void LoadConfig() {
     g_cfg.startHtml = GetPrivateProfileIntW(L"htmlui", L"start_html", 1, ini.c_str()) != 0;
     g_cfg.pluginHuds = GetPrivateProfileIntW(L"htmlui", L"plugin_huds", 1, ini.c_str()) != 0;
     g_cfg.inFrame = GetPrivateProfileIntW(L"htmlui", L"in_frame", 1, ini.c_str());
+    inframe::ForceMemory(GetPrivateProfileIntW(L"htmlui", L"in_frame_gpu", 1, ini.c_str()) == 0);   // (0: the picture always through memory - a driver whose graphics card path shows nothing)
     g_cfg.devtools  = GetPrivateProfileIntW(L"htmlui", L"devtools", 0, ini.c_str()) != 0;
     g_cfg.slowCpu   = GetPrivateProfileIntW(L"htmlui", L"slowcpu", 0, ini.c_str());
     { LARGE_INTEGER f; QueryPerformanceFrequency(&f); g_qpfInv = 1e6 / (double)f.QuadPart; }

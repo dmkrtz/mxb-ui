@@ -64,6 +64,8 @@ ULONGLONG g_frames = 0;
 GLuint g_tex = 0; int g_texW = 0, g_texH = 0;
 GLuint g_prog = 0; bool g_progTried = false;
 bool g_interop = false;                // WGL_NV_DX_interop2
+bool g_forceMemory = false;            // htmlui.ini in_frame_gpu=0 (ForceMemory)
+int g_lockFails = 0;                   // the interop lock failed this many frames in a row
 HANDLE g_ioDev = nullptr, g_ioObj = nullptr;
 ID3D11Texture2D* g_shared = nullptr;   // interop: our texture GL reads (the capture's own buffers rotate)
 ID3D11Texture2D* g_staging = nullptr;  // memory path
@@ -218,7 +220,7 @@ bool StartCapture(HDC dc) {
         h = g_session->StartCapture();
     }
     if (FAILED(h)) { LOG("in-frame: capture 0x%08lx", h); return false; }
-    g_interop = gl.dxOpen && (g_ioDev = gl.dxOpen(g_dev)) != nullptr;
+    g_interop = !g_forceMemory && gl.dxOpen && (g_ioDev = gl.dxOpen(g_dev)) != nullptr;
     LOG("in-frame: capture started %dx%d, into OpenGL %s (game thread %lu, GL thread %lu)", g_poolW, g_poolH,
         g_interop ? "on the graphics card (WGL_NV_DX_interop2)" : "through memory", g_gameThread, GetCurrentThreadId());
     return true;
@@ -404,10 +406,20 @@ void Draw(HDC dc) {
     if (!g_shown || !g_have) return;
     HWND wnd = WindowFromDC(dc);
     if (!wnd) return;
-    if (g_interop) { if (!gl.dxLock(g_ioDev, 1, &g_ioObj)) return; }
+    // the graphics card path that fails while running (a driver whose interop locks fail - AMD / Intel were never tested): 30 frames in
+    // a row and the layer goes through memory from then on - nothing at all was drawn before (an invisible interface)
+    if (g_interop) {
+        if (!gl.dxLock(g_ioDev, 1, &g_ioObj)) {
+            if (++g_lockFails >= 30) { LOG("in-frame: the graphics card path does not lock (%lu) - through memory from now on", GetLastError()); DropTexture(); g_interop = false; g_lockFails = 0; }
+            return;
+        }
+        g_lockFails = 0;
+    }
     Quad(wnd);
     if (g_interop) gl.dxUnlock(g_ioDev, 1, &g_ioObj);
 }
+
+void ForceMemory(bool on) { g_forceMemory = on; }
 
 void Shutdown() {
     // (GL objects: only while their context is current - at shutdown the game's context may be gone; the process ends or the

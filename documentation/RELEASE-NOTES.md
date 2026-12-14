@@ -34,8 +34,8 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 
 **Menus and extras:** a settings bar with Scene and Music, menu music (local files, YouTube, Spotify), the MXB-Mods widget and in-game browser, the report window (Alt+Shift+F), "Restart MX Bikes" after an update, plugin settings for other plugins (Settings > Plugins).
 
-**MXB TrackTalk 1.0.24:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window, peer to peer (WebRTC), updates through MXB-UI.
-**MXB Runtime Fixes 1.0.7:** faster loading (INI cache, checksum, libdeflate, archive cache, mip levels on all cores, no 3 s splash), three crash fixes, menu animation length fix.
+**MXB TrackTalk 1.0.25:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window, peer to peer (WebRTC), updates through MXB-UI.
+**MXB Runtime Fixes 1.0.8:** faster loading (INI cache, checksum, libdeflate, archive cache, mip levels on all cores, no 3 s splash), three crash fixes, menu animation length fix.
 
 ### Fixed since 1.0.0 (a selection - the full list is in the changelog)
 - Menus invisible in borderless / exclusive full screen.
