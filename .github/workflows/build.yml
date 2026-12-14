@@ -29,8 +29,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
           submodules: true
-          # while mxb-tracktalk is private: a read-only token for it (repository secret TRACKTALK_TOKEN)
-          token: ${{ secrets.TRACKTALK_TOKEN || github.token }}
 
       - name: Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
@@ -69,12 +67,31 @@ jobs:
           } | Set-Content dist\SHA256SUMS.txt -Encoding ascii
           Get-Content dist\SHA256SUMS.txt | Select-String '\.(dlo|dll)$'
 
+      - name: Installer (NSIS) and the download ZIP
+        shell: pwsh
+        run: |
+          # NSIS 3.x from Chocolatey (the package checks the installer's hash); the installer's files are the same as the ZIP's
+          choco install nsis --version 3.11 --no-progress -y | Out-Null
+          $mk = 'C:\Program Files (x86)\NSIS\makensis.exe'
+          if (-not (Test-Path $mk)) { throw 'makensis not found' }
+          New-Item -ItemType Directory -Force dist\release | Out-Null
+          .\package\Build-Installer.ps1 -Out dist\release -Makensis $mk
+          # the ZIP: the plugins folder as the build made it, without the game graphics and the editor's preview backgrounds (like package\Build-Package.ps1)
+          $stage = Join-Path $env:RUNNER_TEMP 'zip'; New-Item -ItemType Directory -Force "$stage\plugins" | Out-Null
+          Copy-Item dist\plugins\* "$stage\plugins" -Recurse
+          Remove-Item "$stage\plugins\mxb_htmlui_data\web\img", "$stage\plugins\mxb_htmlui_data\web\preview" -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem "$stage\plugins\mxb_htmlui_data\web" -Filter '_preview*' -ErrorAction SilentlyContinue | Remove-Item -Force
+          Compress-Archive -Path "$stage\plugins" -DestinationPath dist\release\mxb-htmlui-latest.zip
+          Get-ChildItem dist\release | Select-Object Name, Length
+          Get-FileHash dist\release\* -Algorithm SHA256 | ForEach-Object { '{0}  {1}' -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf) } | Set-Content dist\release\SHA256SUMS-release.txt -Encoding ascii
+
       - name: Upload the build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
           name: mxb-ui-plugins-${{ github.sha }}
           path: |
             dist/plugins
+            dist/release
             dist/SHA256SUMS.txt
 
       - name: Build provenance
@@ -86,14 +103,16 @@ jobs:
             dist/plugins/mxb_htmlui_data/mxbui_core.dll
             dist/plugins/mxb_tracktalk.dlo
             dist/plugins/mxb_tracktalk_data/tracktalk_core.dll
+            dist/plugins/mxb_fixes.dlo
+            dist/release/MXB-UI-Setup.exe
+            dist/release/mxb-htmlui-latest.zip
 
-      - name: Release of the version tag
+      - name: Release of the version tag (a pre-release: it never becomes the "latest" download)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = $env:GITHUB_REF_NAME
-          Compress-Archive -Path dist\plugins -DestinationPath "dist\mxb-ui-plugins-$tag.zip"
-          $notes = "Built by GitHub Actions from $tag ($env:GITHUB_SHA). SHA256SUMS.txt lists every file of dist/plugins - the plugin files of the official release are these files (the release package adds only the game graphics, which are converted from an installed game)."
-          gh release create $tag "dist\mxb-ui-plugins-$tag.zip" dist\SHA256SUMS.txt --title "MXB-UI $tag (CI build)" --notes $notes --verify-tag
+          $notes = "Built by GitHub Actions from $tag ($env:GITHUB_SHA) - the files of the official release can be compared with these. SHA256SUMS.txt lists every program file, SHA256SUMS-release.txt the ZIP and the installer; build provenance (who built what from which commit) is attached to them and can be checked with 'gh attestation verify <file> --repo $env:GITHUB_REPOSITORY'."
+          gh release create "ci-$tag" dist\release\MXB-UI-Setup.exe dist\release\mxb-htmlui-latest.zip dist\release\SHA256SUMS-release.txt dist\SHA256SUMS.txt --title "MXB-UI $tag (CI build)" --notes $notes --prerelease --target $env:GITHUB_SHA
