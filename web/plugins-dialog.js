@@ -218,7 +218,7 @@
           var mtx = it.text !== undefined ? String(root.MXB && root.MXB.tr ? root.MXB.tr(String(it.text)) : it.text) : "", tw = Math.max(100, Math.min(Math.round(cw / 2), mtx.length * 13));
           var mv = Math.max(0, Math.min(100, +it.value || 0)), bw = cw - tw - 10, fill = Math.round(bw * mv / 100);
           var parts = [base({ type: T.DARKBOX, name: n + "_bar", color: 0xFF6E6E6E, rect: R(cx, 6, bw, 10) })];
-          if (fill > 0) parts.push(base({ type: T.DARKBOX, name: n + "_fill", color: it.on ? 0xFF3CB450 : 0xFF283CF0, raw: 1, rect: R(cx, 6, fill, 10) }));   // (raw: the level colour is the content - dark themes must not convert it)   // (green while it would send)
+          parts.push(base({ type: T.DARKBOX, name: n + "_fill", color: it.on ? 0xFF3CB450 : 0xFF283CF0, raw: 1, rect: R(cx, 6, Math.max(fill, 0.001), 10) }));   // (always there, also at 0: plugins.js livePatch sets its width)   // (raw: the level colour is the content - dark themes must not convert it)   // (green while it would send)
           if (it.mark !== undefined && it.mark !== null) parts.push(base({ type: T.DARKBOX, name: n + "_mark", color: BLACK, rect: R(cx + Math.round(bw * Math.max(0, Math.min(100, +it.mark)) / 100) - 1, 2, 3, 18) }));
           parts.push(Object.assign(text(n + "_value", it.text !== undefined ? mtx : mv + " %", cx + cw - tw, 0, tw, GRAY), { noTranslate: 1 }));
           row([label()].concat(parts.map(common)));

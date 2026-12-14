@@ -913,8 +913,10 @@ static bool g_overOverlayFwd();   // (below: the mouse over the floating window 
 // On the track the pointer only shows while the mouse is really being moved (and 2.5 s after) - riding with the pointer standing in the
 // picture looked broken; a menu over the track (pause menu, plugin window) or a mouse move brings it back at once.
 static ULONGLONG g_mouseMovedAt = 0;
-static bool PointerIdleOnTrack() { return RidePage(g_lastPage) && GetTickCount64() - g_mouseMovedAt > 2500; }
-static bool HwCursorWanted() { return g_hwShow && g_hwCur && g_shown && (g_active || g_overOverlayFwd()) && !PointerIdleOnTrack(); }
+// (the plugin window (F8) open on the track: our pointer everywhere and all the time - it is needed to use the window; Windows' arrow stays off)
+static bool FloatOnTrack() { return g_floatOpen && RidePage(g_lastPage); }
+static bool PointerIdleOnTrack() { return RidePage(g_lastPage) && !FloatOnTrack() && GetTickCount64() - g_mouseMovedAt > 2500; }
+static bool HwCursorWanted() { return g_hwShow && g_hwCur && g_shown && (g_active || g_overOverlayFwd() || FloatOnTrack()) && !PointerIdleOnTrack(); }
 static void HwCursorApply() {
     if (HwCursorWanted()) {
         if (!g_hwShowAdds) { int c; do { c = ShowCursor(TRUE); g_hwShowAdds++; } while (c < 0 && g_hwShowAdds < 32); }
@@ -2986,11 +2988,7 @@ static int HookUiInputImpl(int dt) {
     // Riding (chat, chat history, messages): the HTML only shows the dialogs, the game reads its keys itself - its chat (T, typing,
     // Enter / Esc) works only through its own input. Skipping it while the layer was on made T open a chat that took no letters,
     // and the game stayed in its chat mode.
-    // ... and Esc while riding without the pause menu is ALWAYS the game's (it opens the pause menu from its own input): with the plugin
-    // window (F8) open AND the chat window (F5) shown, the layer is on and the game's input was skipped - Esc did nothing at all.
-    const bool escForPause = RidePage(g_lastPage) && !AnyVisibleDialog("test_panel") && !g_pvOpen && !g_qcOpen && !report::g_open &&
-                             !g_escOurs && !g_chatEscMask && (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
-    if (RideGameKeys() || escForPause) {
+    if (RideGameKeys()) {
         GAME(RunCommands());
         int r; GAME(r = ((FnUiInput)A(G.fnUiInput))(dt)); return r;
     }

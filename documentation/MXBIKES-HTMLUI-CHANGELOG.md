@@ -80,6 +80,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.106 - 2026-12-14
+- **Esc opens the pause menu at once again** - since 1.0.101 the same press reached the game twice while riding and closed the pause menu it had just opened (it took several presses).
+- **Plugin window (F8) usable on pages with live values** (MXB TrackTalk "Talking" with its microphone level): the window was rebuilt for every update (~30 per second), clicks, check boxes, tabs and dropdowns did not get through and the window flickered. Now an update that changes only a live value moves just that bar, in place; the window itself is rebuilt only for real changes (the numbers next to a bar at most 4 times a second), and never while a mouse button is held.
+- **Our pointer while the plugin window is open on the track** - everywhere, not only over the window (1.0.105 hid Windows' arrow, which left no pointer outside the window).
+
 ### 1.0.105 - 2026-12-14
 - **No Windows mouse pointer while riding**: the white arrow could show on the track (the pointer's display count was left visible after loading); MXB-UI now hides Windows' pointer over the game whenever it does not show its own (plugins that draw their own pointer into the picture, like MXBMRP3, are not affected).
 - **Retry in wide windows (21:9 ...)**: the sides stay black like the game's own connection screen while it reconnects (the menu showed through for a moment).
