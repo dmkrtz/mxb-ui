@@ -107,7 +107,7 @@ jobs:
             dist/release/MXB-UI-Setup.exe
             dist/release/mxb-htmlui-latest.zip
 
-      - name: Release of the version tag (a pre-release: it never becomes the "latest" download)
+      - name: Release of the version tag (a pre-release, never the latest download)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
