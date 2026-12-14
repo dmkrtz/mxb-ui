@@ -93,10 +93,16 @@ body.preview button { cursor: pointer; }
 /* modals with the game's layout (calibration, widgets.js MODAL_DIALOGS): the text and button bar of every modal */
 .g-dlg.mx-modal .w-text { --text: var(--m-text-color); }
 .g-dlg.mx-modal > .w-dark:not(.full) { background: var(--m-bar-back, var(--back)); border-radius: var(--m-bar-round, 0); }
-.g-dlg[data-name="idd_mxbui_window" i].mx-docked { animation: mx-side-in .28s cubic-bezier(.2, .8, .2, 1); }
+/* docked: slides in from the right. Fluid themes: the window's frame (.mxl-own-win) is position: fixed (the page area's edge, in screen
+   pixels) - a transform on the dialog would make the dialog its reference: during the slide the window stood at the monitor's edge
+   (16:9 on 21:9: 440 px further right) and jumped to the page area's edge at the end. So the frame itself slides there. */
+.g-dlg[data-name="idd_mxbui_window" i].mx-docked:not(:has(.mxl-own-win)) { animation: mx-side-in .28s cubic-bezier(.2, .8, .2, 1); }
+.g-dlg[data-name="idd_mxbui_window" i].mx-docked .mxl-own-win { animation: mx-side-in .28s cubic-bezier(.2, .8, .2, 1); }
 .g-dlg[data-name="idd_mxbui_window" i]:not(.mx-docked) [data-item="mxf_title" i] { cursor: move; }
 .g-dlg[data-name="idd_mxbui_window" i] [data-item="mxf_grip" i] { cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, .45) 50%, rgba(0, 0, 0, .45) 60%, transparent 60%, transparent 70%, rgba(0, 0, 0, .45) 70%, rgba(0, 0, 0, .45) 80%, transparent 80%); }
-@keyframes mx-side-in { from { transform: translateX(100%); opacity: .2; } to { transform: none; opacity: 1; } }
+/* (it slides in by its own width, and the clip runs the other way, so the visible part stays still on the screen: the window comes in
+   inside its own place at the page area's right edge and never shows outside it) */
+@keyframes mx-side-in { from { transform: translateX(100%); clip-path: inset(0 100% 0 -100%); opacity: .2; } to { transform: none; clip-path: inset(0 0 0 0); opacity: 1; } }
 body.mx-idle #stage { visibility: hidden; }   /* frozen by the plugin (riding): nothing old shows up when it wakes */
 #devbar { position: fixed; right: 8px; bottom: 8px; font: 12px monospace; color: #fff; background: #000c; padding: 6px 8px; border-radius: 6px; max-width: 45vw; }
 
