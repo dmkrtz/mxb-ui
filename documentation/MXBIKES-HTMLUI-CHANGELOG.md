@@ -80,6 +80,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.0 - 2026-12-14 - Stable
+- The first Stable release since 1.0.0: everything of the previews 1.0.1 - 1.0.115 (the release text on GitHub lists the main points). Built by GitHub Actions from the tag, with build provenance; MXB TrackTalk 1.0.25, MXB Runtime Fixes 1.0.8.
+
 ### 1.0.115 - 2026-12-14
 - **Graphics fallback for cards nobody has tested yet** (AMD / Intel): when drawing into the game's frame on the graphics card keeps failing while the game runs, MXB-UI switches to the slower way through memory by itself (before, the interface could stay invisible). `in_frame_gpu=0` in `htmlui.ini` forces that way from the start - for a driver that shows nothing without reporting a failure.
 - **MXB Runtime Fixes 1.0.8**: a module whose hooks cannot all be switched on stays off (never half enabled).

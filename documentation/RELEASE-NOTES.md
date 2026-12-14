@@ -26,13 +26,13 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 - Interface texts in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian, Finnish and Polish.
 - Your settings (favourites, server history and filters, language, keyboard, ratio, scale ...) also live in a file in `Documents\PiBoSo\MX Bikes\mxb-ui\store` - a backup that survives a reinstall.
 
-**Server browser:** a History tab (re-join your last servers), a **Filter** window (class, track, session, ping, order, grouping by provider, hide full / password / spam / rude names, own words), favourites, live riders and TrackTalk counts.
+**Server browser:** a History tab (re-join your last servers), a **Filter** window (class, track, session, ping, order, grouping by provider, hide full / password / spam / rude names, own words), favourites, live riders and TrackTalk counts. **Retry** when joining hangs on "Syncing... / Waiting" (e.g. after a crash; it types the server password again from memory), **Enter** in a password field joins at once, and with the controller the list has the focus, **Y** searches by name and **X** shows the server info.
 
 **Chat and riding:** Better Chat (own look, polls in three designs, quick chat, Steam avatars and names, a clear note when a server has the chat switched off, the chat log with its own "Say:" line), the mouse pointer hides on the track, a rider list with a TrackTalk mute button.
 
 **Replay:** pick a rider in the standings, full controller control (rider, play / pause, camera, rewind / forward).
 
-**Menus and extras:** a settings bar with Scene and Music, menu music (local files, YouTube, Spotify), the MXB-Mods widget and in-game browser, the report window (Alt+Shift+F), "Restart MX Bikes" after an update, plugin settings for other plugins (Settings > Plugins).
+**Menus and extras:** the plugin window (F8) on the track with only what is worth setting while riding (Esc closes it, T opens the chat), a settings bar with Scene and Music, menu music (local files, YouTube, Spotify), the MXB-Mods widget and in-game browser, the report window (Alt+Shift+F), "Restart MX Bikes" after an update, plugin settings for other plugins (Settings > Plugins).
 
 **MXB TrackTalk 1.0.25:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window, peer to peer (WebRTC), updates through MXB-UI.
 **MXB Runtime Fixes 1.0.8:** faster loading (INI cache, checksum, libdeflate, archive cache, mip levels on all cores, no 3 s splash), three crash fixes, menu animation length fix.
@@ -54,7 +54,8 @@ In short:
 
 ### Known limitations (we say them ourselves)
 - The files of an official release come from a **GitHub Actions build of the public tag** (with GitHub's build provenance), and a rebuild on another machine gives the program files **byte for byte** (hashes and steps in Privacy & Safety), so you can check it yourself. The plugin files and the installer are not Authenticode-signed (updates are signed with the author's key).
-- MXB-UI can hide keys from the game while one of its windows is open (report, welcome, quick chat, player view).
+- MXB-UI can hide keys from the game while one of its windows is open (report, welcome, quick chat, player view), and in the menus an action by Enter / Esc / B happens when the key is released (all listed in Privacy & Safety).
+- On VirusTotal a single heuristic engine may flag the core or the installer (a "dropper"-like behaviour: MXB-UI writes the game graphics from your own `ui.pkz` instead of shipping PiBoSo's files) - a false positive; the results and the reason are in Privacy & Safety.
 - TrackTalk stays in the room while you are not riding but is muted both ways; the microphone device (and Windows' indicator) stays on while you are in a server room.
 - The theme preview pictures and the website's editor show the game (PiBoSo's property, shown only to identify it). MXB-UI is an unofficial fan project.
 - The WebView2 runtime is a Microsoft component with its own update and telemetry behaviour.
