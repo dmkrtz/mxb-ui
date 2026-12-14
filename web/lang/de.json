@@ -1008,5 +1008,16 @@
  "Compact (one line under the chat)": "Kompakt (eine Zeile unter dem Chat)",
  "Banner (wide, top centre)": "Banner (breit, oben mittig)",
  "Menu animation length": "Länge der Menü-Animation",
- "the rider's animation in the 3D menus plays exactly once, start to end - the game's fixed ui_animlength froze or cut it": "die Fahrer-Animation in den 3D-Menüs läuft genau einmal von Anfang bis Ende - die feste ui_animlength des Spiels fror sie ein oder schnitt sie ab"
+ "the rider's animation in the 3D menus plays exactly once, start to end - the game's fixed ui_animlength froze or cut it": "die Fahrer-Animation in den 3D-Menüs läuft genau einmal von Anfang bis Ende - die feste ui_animlength des Spiels fror sie ein oder schnitt sie ab",
+ "Filter ...": "Filter ...",
+ "Filter ({0}) ...": "Filter ({0}) ...",
+ "Server filter": "Serverfilter",
+ "{0} of {1} servers shown": "{0} von {1} Servern angezeigt",
+ "Session": "Session",
+ "Ping": "Ping",
+ "Order and grouping": "Reihenfolge und Gruppierung",
+ "Order": "Reihenfolge",
+ "Grouping": "Gruppierung",
+ "Hide": "Ausblenden",
+ "Own words to hide (comma or new line)": "Eigene Wörter zum Ausblenden (Komma oder neue Zeile)"
 }

@@ -76,6 +76,4 @@
 
 /* ---- Server browser (web/serverbrowser.js): the filter bar is in this theme's template; group headings of the list ---- */
 :root { --sb-toolbar: on; }
-.mxsb-row { flex-wrap: wrap; gap: calc(14 * var(--u)); align-items: center; }
-.mxsb-row2 { margin-top: calc(4 * var(--u)); margin-bottom: calc(6 * var(--u)); }
 .g-dlg[data-name="idd_multi_world" i] .w-list { --list-group-back: rgba(0, 0, 0, .13); --list-group-text: #000; }

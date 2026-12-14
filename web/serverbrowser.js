@@ -171,9 +171,10 @@
       text: entries[sel] || "", entries: entries, rect: [0, 0.1, 0.2, 0.222], box: [0.0125, 0.1, 0.2, 0.222], arrowRect: [0, 0.0125, 0.2, 0.222] }, DROP);
   }
   // the size of our items = the placeholders' in the theme's template (the boxes and arrows of an item are sized relative to its rectangle)
-  var SIZE = { mx_sb_hide: 60, mx_sb_full: 80, mx_sb_pass: 130, mx_sb_spam: 85, mx_sb_rude: 130, mx_sb_words: 220, mx_sb_reset: 140 };
+  // the size of our items = the placeholders' in the theme's template (the boxes and arrows of an item are sized relative to its rectangle)
+  var SIZE = { mx_sb_filter: 200 };
   function put(dlg, it) {
-    if (SIZE[it.name]) it.rect = [0.05, 0.05 + SIZE[it.name] / 1600, 0.2, 0.2 + 20 / 900];
+    if (SIZE[it.name]) it.rect = [0.05, 0.05 + SIZE[it.name] / 1600, 0.2, 0.2 + 30 / 900];
     dlg.items.push(it); return it;
   }
   function distinct(rows, fn, limit) {
@@ -183,61 +184,86 @@
   var PINGS = [0, 50, 80, 120, 180, 250];
   var ORDERS = ["Game order", "Most riders", "Lowest ping", "Running first", "Name A-Z", "Best choice"];
   var GROUPS = ["No groups", "By class", "By track", "By session", "By provider"];
+  var EMPTY = { cls: "", track: "", sess: 0, ping: 0, full: 0, pass: 0, spam: 0, rude: 0, words: "", order: 0, group: 0 };
+  // how many of the filters are on (the number on the button)
+  function activeCount() { return ["cls", "track", "sess", "ping", "full", "pass", "spam", "rude", "order", "group"].filter(function (k) { return cfg[k]; }).length + (customWords().length ? 1 : 0); }
+  var fopen = false, counts = { shown: 0, base: 0 };   // the filter window (a popup, like "Report a problem")
+  // the bar in the server browser: the two filters used most (class, track) next to "Host World", and a button "Filter ..." (the rest is in its window)
   function toolbar(world, all, shown, base) {
-    var chk = item(world, "id_filteremtpy"), btn = item(world, "id_refreshlist"), txt = item(world, "id_text"), edit = item(world, "id_filter");
-    if (!chk || !btn || !txt || !edit) return;
+    var btn = item(world, "id_refreshlist");
+    if (!btn) return;
+    counts = { shown: shown, base: base };
     facets.cls = distinct(all, classOf, 60); facets.track = distinct(all, trackOf, 300);
     if (cfg.cls && facets.cls.indexOf(cfg.cls) < 0) facets.cls.push(cfg.cls);
     if (cfg.track && facets.track.indexOf(cfg.track) < 0) facets.track.push(cfg.track);
     var ce = [tr("All classes")].concat(facets.cls), te = [tr("All tracks")].concat(facets.track);
-    var se = [tr("Any session")].concat(SESS.slice(1).map(tr));
-    var pe = PINGS.map(function (p) { return p ? "< " + p + " ms" : tr("Any ping"); });
     put(world, pullItem("mx_sb_class", ce, Math.max(0, ce.indexOf(cfg.cls)), false));
     put(world, pullItem("mx_sb_track", te, Math.max(0, te.indexOf(cfg.track)), true));
-    put(world, pullItem("mx_sb_sess", se, cfg.sess, false));
-    put(world, pullItem("mx_sb_ping", pe, Math.max(0, PINGS.indexOf(cfg.ping)), false));
-    put(world, pullItem("mx_sb_order", ORDERS.map(tr), cfg.order, false));
-    put(world, pullItem("mx_sb_group", GROUPS.map(tr), cfg.group, false));
-    put(world, Object.assign({}, txt, { name: "mx_sb_hide", text: tr("Hide:"), textid: "", hidden: 0, own: 1 }));
-    var check = function (name, text, on) { return put(world, Object.assign({}, chk, { name: name, text: text, textid: "", checked: on ? 1 : 0, hidden: 0, disabled: 0, own: 1 })); };
-    check("mx_sb_full", tr("full"), cfg.full); check("mx_sb_pass", tr("password"), cfg.pass);
-    check("mx_sb_spam", tr("spam"), cfg.spam); check("mx_sb_rude", tr("rude names"), cfg.rude);
-    put(world, Object.assign({}, edit, { name: "mx_sb_words", text: cfg.words || "", textid: "", placeholder: tr("Hide words ..."), hidden: 0, disabled: 0, own: 1, focused: 0 }));
-    var any = cfg.cls || cfg.track || cfg.sess || cfg.ping || cfg.full || cfg.pass || cfg.spam || cfg.rude || cfg.words || cfg.order || cfg.group;
-    put(world, Object.assign({}, btn, { name: "mx_sb_reset", text: any ? tr("Reset") + " " + shown + "/" + base : tr("Reset"), textid: "", hidden: 0, disabled: any ? 0 : 1, own: 1 }));
+    var n = activeCount();
+    put(world, Object.assign({}, btn, { name: "mx_sb_filter", text: n ? tr("Filter ({0}) ...").replace("{0}", n) : tr("Filter ..."), textid: "", hidden: 0, disabled: 0, own: 1 }));
     world.onAct = function (name, action, value) {
-      var n = String(name || "").toLowerCase();
-      if (n.indexOf("mx_sb_") !== 0) return false;
+      var nm = String(name || "").toLowerCase();
+      if (nm.indexOf("mx_sb_") !== 0) return false;
       var pick = action === "pick" || action === "select";
-      if (n === "mx_sb_class" && pick) cfg.cls = +value > 0 ? ce[+value] : "";
-      else if (n === "mx_sb_track" && pick) cfg.track = +value > 0 ? te[+value] : "";
-      else if (n === "mx_sb_sess" && pick) cfg.sess = +value | 0;
-      else if (n === "mx_sb_ping" && pick) cfg.ping = PINGS[+value | 0] || 0;
-      else if (n === "mx_sb_order" && pick) cfg.order = +value | 0;
-      else if (n === "mx_sb_group" && pick) cfg.group = +value | 0;
-      else if ((n === "mx_sb_class" || n === "mx_sb_track" || n === "mx_sb_sess" || n === "mx_sb_ping" || n === "mx_sb_order" || n === "mx_sb_group") && action === "step") {   // (arrow buttons: next / previous)
-        var cur = n === "mx_sb_class" ? Math.max(0, ce.indexOf(cfg.cls)) : n === "mx_sb_track" ? Math.max(0, te.indexOf(cfg.track)) : n === "mx_sb_sess" ? cfg.sess : n === "mx_sb_ping" ? Math.max(0, PINGS.indexOf(cfg.ping)) : n === "mx_sb_order" ? cfg.order : cfg.group;
-        var len = n === "mx_sb_class" ? ce.length : n === "mx_sb_track" ? te.length : n === "mx_sb_sess" ? se.length : n === "mx_sb_ping" ? pe.length : n === "mx_sb_order" ? ORDERS.length : GROUPS.length;
-        var nv = Math.max(0, Math.min(len - 1, cur + (+value > 0 ? 1 : -1)));
-        if (n === "mx_sb_class") cfg.cls = nv > 0 ? ce[nv] : ""; else if (n === "mx_sb_track") cfg.track = nv > 0 ? te[nv] : ""; else if (n === "mx_sb_sess") cfg.sess = nv;
-        else if (n === "mx_sb_ping") cfg.ping = PINGS[nv]; else if (n === "mx_sb_order") cfg.order = nv; else cfg.group = nv;
+      if (nm === "mx_sb_class" && pick) cfg.cls = +value > 0 ? ce[+value] : "";
+      else if (nm === "mx_sb_track" && pick) cfg.track = +value > 0 ? te[+value] : "";
+      else if ((nm === "mx_sb_class" || nm === "mx_sb_track") && action === "step") {   // (arrow buttons: next / previous)
+        var cls = nm === "mx_sb_class", cur = cls ? Math.max(0, ce.indexOf(cfg.cls)) : Math.max(0, te.indexOf(cfg.track));
+        var nv = Math.max(0, Math.min((cls ? ce : te).length - 1, cur + (+value > 0 ? 1 : -1)));
+        if (cls) cfg.cls = nv > 0 ? ce[nv] : ""; else cfg.track = nv > 0 ? te[nv] : "";
       }
-      else if (n === "mx_sb_full") cfg.full = cfg.full ? 0 : 1;
-      else if (n === "mx_sb_pass") cfg.pass = cfg.pass ? 0 : 1;
-      else if (n === "mx_sb_spam") cfg.spam = cfg.spam ? 0 : 1;
-      else if (n === "mx_sb_rude") cfg.rude = cfg.rude ? 0 : 1;
-      else if (n === "mx_sb_words" && (action === "input" || action === "commit")) cfg.words = String(value || "");
-      else if (n === "mx_sb_reset" && (action === "click" || action === "press" || action === undefined)) { var w = cfg.words; cfg = { cls: "", track: "", sess: 0, ping: 0, full: 0, pass: 0, spam: 0, rude: 0, words: "", order: 0, group: 0 }; if (w) cfg.words = ""; collapsed = {}; }
+      else if (nm === "mx_sb_filter" && (action === "click" || action === "press" || action === undefined)) { fopen = true; redraw(); return true; }
       else return true;
       saveCfg(); redraw(); return true;
     };
+  }
+
+  // ------------------------------------------------------------------ the filter window (a popup in the theme's look, popup.js)
+  var PNAME = "idd_mxbui_sbfilter", PHANDLE = 0x7f00a020;
+  function dialogs() {
+    if (!fopen || !root.MXBPopup) return [];
+    var se = [tr("Any session")].concat(SESS.slice(1).map(tr)), pe = PINGS.map(function (p) { return p ? "< " + p + " ms" : tr("Any ping"); });
+    var d = root.MXBPopup.build({
+      name: PNAME, handle: PHANDLE, title: tr("Server filter"), width: 760,
+      text: [tr("{0} of {1} servers shown").replace("{0}", counts.shown).replace("{1}", counts.base)],
+      selects: [
+        { name: "mx_sbf_sess", label: tr("Session"), entries: se, sel: cfg.sess, heading: tr("Show") },
+        { name: "mx_sbf_ping", label: tr("Ping"), entries: pe, sel: Math.max(0, PINGS.indexOf(cfg.ping)) },
+        { name: "mx_sbf_order", label: tr("Order"), entries: ORDERS.map(tr), sel: cfg.order, heading: tr("Order and grouping") },
+        { name: "mx_sbf_group", label: tr("Grouping"), entries: GROUPS.map(tr), sel: cfg.group }
+      ],
+      checks: { heading: tr("Hide"), cols: 4, items: [
+        { name: "mx_sbf_full", text: tr("full"), checked: !!cfg.full }, { name: "mx_sbf_pass", text: tr("password"), checked: !!cfg.pass },
+        { name: "mx_sbf_spam", text: tr("spam"), checked: !!cfg.spam }, { name: "mx_sbf_rude", text: tr("rude names"), checked: !!cfg.rude } ] },
+      inputs: [{ name: "mx_sbf_words", heading: tr("Own words to hide (comma or new line)"), value: cfg.words || "", maxlen: 2000, rows: 5, newlines: true }],
+      buttons: [{ name: "mx_sbf_reset", text: tr("Reset") }, { name: "id_cancel", text: tr("Done") }]
+    });
+    d.items.forEach(function (it) { if (it.name === "mx_sbf_reset") it.disabled = activeCount() ? 0 : 1; });
+    d.onAct = function (name, action, value) {
+      var n = String(name || "").toLowerCase();
+      var flag = function (k) { cfg[k] = action === "set" ? (+value === 1 ? 1 : 0) : (cfg[k] ? 0 : 1); };
+      if (n === "mx_sbf_sess" && (action === "pick" || action === "select")) cfg.sess = +value | 0;
+      else if (n === "mx_sbf_ping" && (action === "pick" || action === "select")) cfg.ping = PINGS[+value | 0] || 0;
+      else if (n === "mx_sbf_order" && (action === "pick" || action === "select")) cfg.order = +value | 0;
+      else if (n === "mx_sbf_group" && (action === "pick" || action === "select")) cfg.group = +value | 0;
+      else if (n === "mx_sbf_full") flag("full");
+      else if (n === "mx_sbf_pass") flag("pass");
+      else if (n === "mx_sbf_spam") flag("spam");
+      else if (n === "mx_sbf_rude") flag("rude");
+      else if (n === "mx_sbf_words") { if (action === "cancel") return true; cfg.words = String(value == null ? "" : value).slice(0, 2000); saveCfg(); redraw(); return true; }   // (typing: the list follows)
+      else if (n === "mx_sbf_reset" && (action === "click" || action === "select")) { cfg = Object.assign({}, EMPTY); collapsed = {}; }
+      else if ((n === "id_cancel" || n === "id_ok") && (action === "click" || action === "select")) { fopen = false; }
+      else return true;
+      saveCfg(); redraw(); return true;
+    };
+    return [d];
   }
 
   // ------------------------------------------------------------------ the state, before it is drawn
   var GROUPHEAD = 0xFF282828;
   function inject(st) {
     var sb = vis(st, "idd_server_browser");
-    if (!sb) { histMode = false; worldAsked = 0; return; }
+    if (!sb) { histMode = false; worldAsked = 0; fopen = false; return; }
     var world = vis(st, "idd_multi_world"), lan = vis(st, "idd_multi_lan");
     var tw = item(sb, "id_world"), tl = item(sb, "id_local"), tf = item(sb, "mx_fav_tab");
     // the tab "History" after Favorites
@@ -291,6 +317,7 @@
       var items = world.items.filter(function (it) { return !/^mx_sb_/i.test(it.name || ""); });
       world.items = items;   // (rebuilt)
       if (!histMode) toolbar(world, all, real, all.length);
+      else fopen = false;
     }
   }
   function click(dlg, name) {
@@ -298,6 +325,6 @@
     var st = root.MXB_STATE ? root.MXB_STATE() : null; if (!st) return;
     remember(st, String(name).toLowerCase() === "id_spectate" ? "id_spectate" : "id_join");
   }
-  root.MXBServers = { inject: inject, click: click, setHistory: function (a) { hist = Array.isArray(a) ? a : []; saveHist(); redraw(); }, config: function () { return cfg; }, history: function () { return hist.slice(); }, rude: rude, spam: spam,
+  root.MXBServers = { inject: inject, click: click, dialogs: dialogs, isOpen: function () { return fopen; }, setHistory: function (a) { hist = Array.isArray(a) ? a : []; saveHist(); redraw(); }, config: function () { return cfg; }, history: function () { return hist.slice(); }, rude: rude, spam: spam,
                       mode: function () { return histMode ? "history" : "world"; } };
 })(window);

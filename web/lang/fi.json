@@ -1009,5 +1009,16 @@
  "Compact (one line under the chat)": "Kompakti (yksi rivi chatin alla)",
  "Banner (wide, top centre)": "Banneri (leveä, ylhäällä keskellä)",
  "Menu animation length": "Valikkoanimaation pituus",
- "the rider's animation in the 3D menus plays exactly once, start to end - the game's fixed ui_animlength froze or cut it": "ajajan animaatio 3D-valikoissa toistuu täsmälleen kerran alusta loppuun - pelin kiinteä ui_animlength jäädytti tai katkaisi sen"
+ "the rider's animation in the 3D menus plays exactly once, start to end - the game's fixed ui_animlength froze or cut it": "ajajan animaatio 3D-valikoissa toistuu täsmälleen kerran alusta loppuun - pelin kiinteä ui_animlength jäädytti tai katkaisi sen",
+ "Filter ...": "Suodatin ...",
+ "Filter ({0}) ...": "Suodatin ({0}) ...",
+ "Server filter": "Palvelinsuodatin",
+ "{0} of {1} servers shown": "{0} / {1} palvelinta näkyvissä",
+ "Session": "Istunto",
+ "Ping": "Ping",
+ "Order and grouping": "Järjestys ja ryhmittely",
+ "Order": "Järjestys",
+ "Grouping": "Ryhmittely",
+ "Hide": "Piilota",
+ "Own words to hide (comma or new line)": "Omat piilotettavat sanat (pilkku tai rivinvaihto)"
 }
