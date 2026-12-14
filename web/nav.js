@@ -275,7 +275,10 @@
       var fi = el.querySelector("input, textarea");
       if (fi && !fi.readOnly && !fi.disabled) {
         fi.focus();
-        window.MXBOsk.open({ input: fi, title: "", onClose: function () { fi.blur(); } });
+        window.MXBOsk.open({ input: fi, title: "", onClose: function (ok) {
+          // (Done on a password field: like Enter - the password is taken and the join starts, app.js)
+          if (ok && /^id_password$/i.test(el.dataset.item || "")) fi.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+          fi.blur(); } });
         return;
       }
     }

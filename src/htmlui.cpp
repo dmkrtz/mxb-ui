@@ -616,7 +616,7 @@ static bool RideChatEditing(int histOnly = 0) {
         uintptr_t d = e.visible ? DlgPtr(e.handle) : 0;
         if (!d) continue;
         const bool hist = !_stricmp((const char*)(d + 8), "idd_chat_history");
-        if (histOnly ? !hist : (hist && g_histStale)) continue;
+        if (histOnly == 1 ? !hist : histOnly == 2 ? hist : (hist && g_histStale)) continue;   // (2: only the HUD's chat line, never the chat window's own box)
         for (int k = 0; k < 100; k++) {
             uintptr_t it = rd<uintptr_t>(d + 0x40 + 8 * k);
             if (!it || rd<int>(it + 0x3C) || items::CheckType(it) < 0 || rd<int>(it + 0x38) != off::IT_EDITBOX) continue;
@@ -1730,7 +1730,7 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             const bool isChatKey = chatDik > 0 ? sc == chatDik : w == 'T';
             // the chat key with the plugin window (F8) open (not typing in one of its fields): the window closes and the chat opens as
             // always - with the window open the typed line did not show (neither in the chat window's Say line nor on the HUD)
-            if (isChatKey && !(l & 0x40000000) && g_floatOpen && !g_pageKbd && !RideChatEditing()) SetFloat(false, "chat key");
+            if (isChatKey && !(l & 0x40000000) && g_floatOpen && !g_pageKbd && !RideChatEditing(2)) SetFloat(false, "chat key");   // (the chat window's (F5) own box counted as an open chat line: with F5 open first, T did not close the window)
             if (isChatKey && !(l & 0x40000000) && !g_chatOpenAtKey && (!g_chatOpenFrame || GetTickCount64() - g_chatOpenedAt < 400) && RideChatEditing()) {
                 g_chatOpenAtKey = true; g_dropChars = true;
                 Log("chat: key %u that opened the chat dropped (not typed)", (unsigned)w);

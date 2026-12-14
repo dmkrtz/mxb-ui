@@ -159,6 +159,16 @@
       if (dlg.onAct && dlg.onAct(item, action, value) !== false) { window.MXB_STATE_N = (window.MXB_STATE_N || 0) + 1; return; }
       optNote(dlg, item);
       send("act\t" + dlg.h + "\t" + item + "\t" + action + "\t" + (value === undefined ? "" : value));
+      // Enter in a password field joins at once: the password dialog's OK, or the server browser's Join (only when a server is chosen -
+      // the game enables Join then). The password is sent first (above), the click follows.
+      if (action === "commit" && /^id_password$/i.test(item || "")) {
+        var pick = function (d) { return d && (d.items || []).filter(function (i) { return /^(id_ok|id_join)$/i.test(i.name || "") && !i.hidden && !i.disabled; })[0]; };
+        var gd = dlg, go = pick(dlg);
+        if (!go && state) {   // (the server browser: the field is in the World / LAN tab, Join in the browser's frame)
+          gd = (state.dialogs || []).filter(function (d) { return d.visible && /^idd_server_browser$/i.test(d.name || ""); })[0]; go = pick(gd);
+        }
+        if (go) setTimeout(function () { CTX.click(gd, go.name); }, 60);
+      }
     },
     label: label,
     log: function (msg) { send("log\t" + msg); },
