@@ -80,6 +80,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.102 - 2026-12-14
+- **Plugin window on the track (F8): MXB-UI offers exactly Music, Chat, Players and Online** - the page list no longer shows Scene, MXB-Mods and Features (choosing one of them jumped to Music).
+- **Spinner values ("Show me as" ...) run only when they really do not fit** - they are measured again once the font is loaded and whenever the field changes size (a value measured too early ran although it fitted), and a running value stays inside its box instead of sliding behind the arrows.
+- **Retry on "Syncing... / Waiting" after 2 s** (was 6 s; joining takes 2-3 s normally) - and it works for **password-protected servers**: the server is remembered from Join / double click through the password dialog, and Retry types the password again (kept in memory only, never written or logged).
+- **Pit in a window taller than 16:9** (3:2, 16:10 - fluid themes): the "Chat" button sits in the bottom bar again, the chat box fills the panel's height, and "Reset Track" / "Admin" sit at the panel's bottom (they floated in the middle).
+
 ### 1.0.101 - 2026-12-14
 - **Installer and uninstaller need no administrator rights any more**: they start as the normal user and write their "Installed apps" entry for the current user. Only when the game's `plugins` folder is protected, they start themselves again through Windows' administrator prompt.
 - **Esc with the plugin window (F8) open while riding closes that window** - it used to open the pause menu hidden behind the window (the game paused with nothing to see), and with the chat window (F5) shown as well Esc did nothing at all. The next Esc opens the pause menu as always.

@@ -198,22 +198,36 @@
   }
   // The value of a spinner / dropdown longer than its field (a long option, a translation): instead of cut, it runs to its end and
   // back (pauses at both ends) - measured after the layout; left-aligned while it runs
+  // Measured again whenever the field or the text changes size (the font arrives later, the plugin window slides in / is resized):
+  // a value measured once too early ran although it fitted. While it runs, the field is clipped at the text's own left edge - it
+  // never slides out of its box behind the spinner's arrows.
+  var runRO = typeof ResizeObserver === "function" ? new ResizeObserver(function (es) { es.forEach(function (e) { var t = e.target, l = t._runLbl || t; if (l._runEl && l.isConnected) runMeasure(l._runEl, l); }); }) : null;
+  function runMeasure(el, l) {
+    var avail = el.clientWidth, w = l.offsetWidth;
+    if (!avail || !w) return;
+    var running = l.classList.contains("mx-run");
+    var centred = !!l._center || (!running && l.style.transform !== "") || !!l._runCentred;
+    var left = running && l._runStart !== undefined ? l._runStart : l.offsetLeft;
+    var start = centred ? 4 : Math.max(0, left), over = start + w - avail + 2;
+    if (over <= 2) {   // fits: plain text again (centred as it was)
+      if (running) { l.classList.remove("mx-run"); l.style.removeProperty("--run"); el.style.clipPath = ""; if (l._runCentred) { l.style.left = "50%"; l.style.transform = "translateX(-50%)"; } }
+      l._runCentred = false; l._runStart = undefined; return;
+    }
+    if (centred && !l._runCentred) { l._runCentred = true; l.style.left = start + "px"; l.style.transform = ""; }
+    l._runStart = start;
+    el.style.clipPath = "inset(-50% 0 -50% " + Math.max(0, start - 1) + "px)";
+    l.style.setProperty("--run", -Math.round(over + 4) + "px");
+    l.style.setProperty("--run-t", (3 + over / 35).toFixed(1) + "s");
+    l.classList.add("mx-run");
+  }
   function runIfCut(el, l) {
     var c = el.classList; if (!c) return;
     if (!(c.contains("spin-text") || (c.contains("value") && !!el.parentNode && el.parentNode.classList.contains("w-pull")))) return;
-    l.classList.remove("mx-run"); l.style.removeProperty("--run");
-    requestAnimationFrame(function () {
-      if (!l.isConnected) return;
-      var avail = el.clientWidth, left = l.offsetLeft, w = l.offsetWidth;
-      if (!avail || !w) return;
-      var centred = !!l._center || l.style.transform !== "";
-      var start = centred ? 4 : Math.max(0, left), over = start + w - avail + 6;
-      if (over <= 2) return;
-      if (centred) { l.style.left = start + "px"; l.style.transform = ""; }
-      l.style.setProperty("--run", -Math.round(over) + "px");
-      l.style.setProperty("--run-t", (3 + over / 35).toFixed(1) + "s");
-      l.classList.add("mx-run");
-    });
+    l.classList.remove("mx-run"); l.style.removeProperty("--run"); el.style.clipPath = ""; l._runCentred = false; l._runStart = undefined;
+    l._runEl = el; el._runLbl = l;
+    if (runRO && !l._runObs) { l._runObs = true; runRO.observe(el); runRO.observe(l); }
+    requestAnimationFrame(function () { if (l.isConnected) runMeasure(el, l); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (l.isConnected) runMeasure(el, l); });
   }
   // Text top / middle / bottom in its element (theme switch --text-valign: top | center | bottom; buttons only: --button-valign) -
   // plain CSS (base.css .lbl.va-*): the label's box is trimmed to the capital letters and the baseline (text-box: trim-both cap

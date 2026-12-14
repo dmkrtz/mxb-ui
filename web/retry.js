@@ -8,10 +8,11 @@
 (function (root) {
   "use strict";
   var send = function () {}, rerender = function () {};
-  var NAME = "idd_mxbui_retry", HANDLE = 0x7f00a00d, WAIT_MS = 6000, STEP_MS = 25000;
+  var NAME = "idd_mxbui_retry", HANDLE = 0x7f00a00d, WAIT_MS = 2000, STEP_MS = 25000;
   var server = null;      // {name, track, item: "id_join" | "ID_SPECTATE"} - the last server joined from the list
   var syncSince = 0;      // since when "Syncing..." / "Waiting..." shows
-  var run = null;         // a retry in progress: {step, at, refreshed}
+  var run = null, shownLogged = false;         // a retry in progress: {step, at, refreshed}
+  var pw = null;          // the password typed for this server (password dialog or the browser's field) - only in memory, never written or logged
   function vis(st, name) { return (st.dialogs || []).filter(function (d) { return d.visible && (d.name || "").toLowerCase() === name; })[0]; }
   function item(d, name) { return d && (d.items || []).filter(function (i) { return (i.name || "").toLowerCase() === name; })[0]; }
   function txt(c) { return c ? String(c.t || "").trim() : ""; }
@@ -21,6 +22,7 @@
     if (!/^(id_join|id_spectate)$/i.test(item0)) return;
     var w = vis(st, "idd_multi_world") || vis(st, "idd_multi_lan"), list = item(w, "id_sessionlist"), r = rowOf(list);
     if (!r || !r.c) return;
+    if (!server || server.name !== txt(r.c[0])) pw = null;
     server = { name: txt(r.c[0]), track: txt(r.c[1]), item: item0.toLowerCase() === "id_spectate" ? "ID_SPECTATE" : "id_join", tab: w.name };
     send("log\tretry: remembered the server to join (" + server.item + ")");
   }
@@ -31,7 +33,7 @@
   function render(st) {
     if (!st) return;
     var c = syncing(st);
-    if (c) { if (!syncSince) syncSince = Date.now(); } else if (!run) syncSince = 0;
+    if (c) { if (!syncSince) syncSince = Date.now(); } else if (!run) { syncSince = 0; shownLogged = false; }
     if (!run) return;
     if (Date.now() - run.at > STEP_MS) { send("log\tretry: gave up at step " + run.step + " (the server was not found in the list)"); run = null; rerender(); return; }
     if (run.step === 1) {   // back in the server browser: the same server in the list
@@ -48,16 +50,30 @@
       }
       if (list.sel !== hit.i) { if (!run.selAt || Date.now() - run.selAt > 600) { run.selAt = Date.now(); send("act\t" + w.h + "\tid_sessionlist\tselect\t" + hit.i); } return; }
       var b = vis(st, "idd_server_browser");
-      if (b && item(b, server.item.toLowerCase())) { send("click\t" + b.h + "\t" + server.item); send("log\tretry: joining again"); run = null; syncSince = 0; rerender(); }
+      if (b && item(b, server.item.toLowerCase())) { send("click\t" + b.h + "\t" + server.item); send("log\tretry: joining again"); run = { step: 2, at: Date.now() }; syncSince = 0; rerender(); }
+      return;
+    }
+    if (run.step === 2) {   // the server asks for its password again: the one typed before, then OK
+      var pd = vis(st, "idd_password");
+      if (pd && pw !== null) {
+        // (typed once - the state may hide the field's text - then OK a moment later)
+        if (!run.pwAt) { run.pwAt = Date.now(); send("act\t" + pd.h + "\tID_PASSWORD\tinput\t" + pw); setTimeout(rerender, 450); return; }
+        if (Date.now() - run.pwAt < 400) return;
+        send("click\t" + pd.h + "\tID_OK"); send("log\tretry: password entered again"); run = null; rerender(); return;
+      }
+      if (syncing(st) || Date.now() - run.at > 4000) { run = null; rerender(); }   // (no password asked: done)
     }
   }
   function dialogs(st) {
     var c = st && syncing(st);
+    if (c && !syncSince) syncSince = Date.now();   // (dialogs() runs before render(): the wait starts here, not at 0)
     if (!c || !server || run || Date.now() - syncSince < WAIT_MS) { if (c && server && !run) setTimeout(rerender, WAIT_MS); return []; }
     var cancel = item(c, "id_cancel"); if (!cancel || !cancel.rect) return [];
-    var r = cancel.rect, w = r[1] - r[0], gap = 0.00625;
-    var it = Object.assign({}, cancel, { name: "mx_retry", text: "Retry", textid: "", disabled: 0, hidden: 0, rect: [r[0] - w - gap, r[0] - gap, r[2], r[3]] });
+    // left of Cancel, a little narrower (it stays inside the window's card), the label centred
+    var r = cancel.rect, w = (r[1] - r[0]) * 0.8, gap = 0.00625;
+    var it = Object.assign({}, cancel, { name: "mx_retry", text: "Retry", textid: "", disabled: 0, hidden: 0, align: 2, px: 0, rect: [r[0] - w - gap, r[0] - gap, r[2], r[3]] });
     var d = { h: HANDLE, name: NAME, visible: 1, modal: 0, blocked: 0, own: true, items: [it] };
+    if (!shownLogged) { shownLogged = true; send("log	retry: button shown (" + server.name + ")"); }
     d.onAct = function (name) {
       if (name !== "mx_retry") return true;
       var cc = syncing(lastState() || st) || c;
@@ -69,5 +85,5 @@
     return [d];
   }
   root.MXBRetry = { init: function (s, r) { send = s || send; rerender = r || rerender; }, click: function (d, i) { var st = lastState(); if (st && d && /^idd_server_browser$/i.test(d.name || "")) click(st, i); },
-                    render: render, dialogs: dialogs };
+                    render: render, dialogs: dialogs, password: function (v) { pw = v; } };
 })(window);

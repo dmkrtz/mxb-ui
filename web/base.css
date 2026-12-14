@@ -110,6 +110,7 @@ body.mx-idle #stage { visibility: hidden; }   /* frozen by the plugin (riding): 
    dropdown lists stay above them. */
 #generic .g-dlg.pop-mode, #generic .g-dlg.own-modal, #generic .g-dlg.mx-modal, #generic .g-dlg.mx-popdlg { z-index: 900 !important; }   /* (!important: the renderer sets z-index inline by the order) */
 #generic .g-dlg[data-name^="idd_mxbui_report" i] { z-index: 1000 !important; }
+#generic .g-dlg[data-name="idd_mxbui_retry" i] { z-index: 901 !important; }   /* ("Retry" sits on the connection window, which is a modal at 900 - it was drawn under it, invisible) */
 #generic .g-dlg[data-name="idd_mxbui_window" i] { z-index: 800 !important; }   /* the floating plugin window: above every page and widget (it lay under the MXB-Mods widget when that came later in the game's order), below popups (900) */
 .g-dlg { position: absolute; inset: 0; pointer-events: none; }              /* layers let the mouse pass through ... */
 .g-item { position: absolute; pointer-events: auto; }                       /* ... only elements accept the mouse */
@@ -777,6 +778,14 @@ body.ph-dark .g-dlg[data-name="idd_mxbui_pluginhud" i] .g-item.w-button.pk-has .
 body.mx-fluid { --mx-lb: calc((100vh - min(100vh, calc(var(--mx-w, 100vw) * 9 / 16))) / 2); }
 body.mx-fluid .g-dlg[data-name="idd_mxbui_mods" i], body.mx-fluid .g-dlg[data-name="idd_mxbui_nowplaying" i] { translate: 0 var(--mx-lb); }
 body.mx-fluid #mx-bar { translate: 0 calc(-1 * var(--mx-lb)); }
+/* the pit's chat (idd_chat) and its "Chat" switch (idd_chatswitch) have no fluid page of their own - placed on the 16:9 stage they
+   floated in the middle of a taller window (3:2: the "Chat" button above the bottom bar, the chat box not flush with the panel). Like the
+   fluid pages: top-anchored parts to the window's top, bottom-anchored ones to its bottom, the box in between grows */
+body.mx-fluid .g-dlg[data-name="idd_chatswitch" i] .bound, body.mx-fluid .g-dlg[data-name="idd_chat" i] .bound:has(> .g-item[data-item="id_chattext" i]) { translate: 0 var(--mx-lb); }
+body.mx-fluid .g-dlg[data-name="idd_chat" i] .bound:has(> .g-item[data-item="ID_CLIENTS" i]) { translate: 0 calc(-1 * var(--mx-lb)); }
+body.mx-fluid .g-dlg[data-name="idd_chat" i] .bound:has(> .g-item[data-item="idc_darkbox1" i]),
+body.mx-fluid .g-dlg[data-name="idd_chat" i] .bound:has(> .g-item[data-item="ID_CHATTABLE" i]) {
+  translate: 0 calc(-1 * var(--mx-lb)); height: calc(round(calc((var(--y) + var(--h)) * var(--u)), 1px) - var(--t) + 2 * var(--mx-lb)); }
 /* ---- MXB-Mods widget of the main menu (idd_mxbui_mods, mods-dialog.js): drawn by the theme like every dialog; the cards (buttons
    without sprites over image + texts) get a frame in the theme's focus colour on mouse over */
 .g-dlg[data-name="idd_mxbui_mods" i] .g-item.w-button[data-item^="mxm_card" i] { border-radius: calc(4 * var(--u)); transition: box-shadow .12s; }

@@ -26,6 +26,8 @@
   // window on the track - it lists what is worth setting while riding
   function menuOnly(p) { var d = descs[p.h]; return p.id === "mxb-fixes" || !!(d && (d.menu || (Array.isArray(d.pages) && d.pages.length && d.pages.every(function (x) { return x.menu; })))); }
   function trackList() { if (!riding()) return plugins; var l = plugins.filter(function (p) { return !menuOnly(p); }); return l.length ? l : plugins; }
+  // the description as shown: on the track without the menu-only pages (the page list of the window must not offer them)
+  function shownDesc() { var d = desc(); if (!d || !riding() || !Array.isArray(d.pages)) return d; return Object.assign({}, d, { pages: pages() }); }
   function pages() { var d = desc(), ps = d && Array.isArray(d.pages) ? d.pages : []; return riding() ? ps.filter(function (x) { return !x.menu; }) : ps; }
   function currentItems() {
     var d = desc(); if (!d) return [];
@@ -93,7 +95,7 @@
     var vis = trackList();
     if (plugin() && vis.indexOf(plugin()) < 0) { send({ type: "close" }); cur = plugins.indexOf(vis[0]); page = ""; scroll = 0; fixPage(); send({ type: "open", page: page }); }
     fixPage();
-    var d = F.build({ plugins: vis, plugin: Math.max(0, vis.indexOf(plugin())), desc: desc(), page: page, items: currentItems(), scroll: scroll, capture: capture, confirm: confirm, win: sideWin() });
+    var d = F.build({ plugins: vis, plugin: Math.max(0, vis.indexOf(plugin())), desc: shownDesc(), page: page, items: currentItems(), scroll: scroll, capture: capture, confirm: confirm, win: sideWin() });
     scroll = d.scroll; lastBuilt = d;
     d.onAct = onAct;
     return d;
