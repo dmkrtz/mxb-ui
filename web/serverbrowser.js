@@ -171,7 +171,7 @@
       text: entries[sel] || "", entries: entries, rect: [0, 0.1, 0.2, 0.222], box: [0.0125, 0.1, 0.2, 0.222], arrowRect: [0, 0.0125, 0.2, 0.222] }, DROP);
   }
   // the size of our items = the placeholders' in the theme's template (the boxes and arrows of an item are sized relative to its rectangle)
-  var SIZE = { mx_sb_hide: 45, mx_sb_full: 65, mx_sb_pass: 105, mx_sb_spam: 70, mx_sb_rude: 115, mx_sb_words: 125, mx_sb_reset: 130 };
+  var SIZE = { mx_sb_hide: 60, mx_sb_full: 80, mx_sb_pass: 130, mx_sb_spam: 85, mx_sb_rude: 130, mx_sb_words: 220, mx_sb_reset: 140 };
   function put(dlg, it) {
     if (SIZE[it.name]) it.rect = [0.05, 0.05 + SIZE[it.name] / 1600, 0.2, 0.2 + 20 / 900];
     dlg.items.push(it); return it;
