@@ -200,7 +200,7 @@
     put(world, pullItem("mx_sb_class", ce, Math.max(0, ce.indexOf(cfg.cls)), false));
     put(world, pullItem("mx_sb_track", te, Math.max(0, te.indexOf(cfg.track)), true));
     var n = activeCount();
-    put(world, Object.assign({}, btn, { name: "mx_sb_filter", text: n ? tr("Filter ({0}) ...").replace("{0}", n) : tr("Filter ..."), textid: "", hidden: 0, disabled: 0, own: 1 }));
+    put(world, Object.assign({}, btn, { name: "mx_sb_filter", text: n ? tr("Filter ({0}) ...").replace("{0}", n) : tr("Filter ..."), textid: "", hidden: 0, disabled: 0, own: 1, on: n ? 1 : 0 }));   // (on = the button shows its active look while a filter is set)
     world.onAct = function (name, action, value) {
       var nm = String(name || "").toLowerCase();
       if (nm.indexOf("mx_sb_") !== 0) return false;
@@ -250,7 +250,12 @@
       else if (n === "mx_sbf_pass") flag("pass");
       else if (n === "mx_sbf_spam") flag("spam");
       else if (n === "mx_sbf_rude") flag("rude");
-      else if (n === "mx_sbf_words") { if (action === "cancel") return true; cfg.words = String(value == null ? "" : value).slice(0, 2000); saveCfg(); redraw(); return true; }   // (typing: the list follows)
+      else if (n === "mx_sbf_words") {   // typing: kept and saved at once, the window is redrawn only when the field is left (the field keeps its focus while typing)
+        if (action !== "input" && action !== "blur" && action !== "commit") return true;
+        cfg.words = String(value == null ? "" : value).slice(0, 2000); saveCfg();
+        if (action !== "input") redraw();
+        return true;
+      }
       else if (n === "mx_sbf_reset" && (action === "click" || action === "select")) { cfg = Object.assign({}, EMPTY); collapsed = {}; }
       else if ((n === "id_cancel" || n === "id_ok") && (action === "click" || action === "select")) { fopen = false; }
       else return true;

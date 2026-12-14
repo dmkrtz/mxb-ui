@@ -80,6 +80,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.95 - 2026-12-14
+- Server browser: while a filter is set, the **Filter ...** button is lit in the theme's active colour and shows the number ("Filter (2) ...") - also after a restart, because the filters are remembered (class, track, hide options, session, ping, order, grouping, own words).
+- The own words are saved while you type; the window's list refreshes when you leave the field.
+
 ### 1.0.94 - 2026-12-14
 - Server browser, filter bar reworked: no extra rows any more. Class and track sit in the free room next to "Host World"; the button **Filter ...** (same look as Refresh / Info, the number of active filters in its text) opens a window with everything else: hide full / password / spam / rude names, session, ping, order, grouping, and the own words to hide as a multi-line field. The window shows how many servers are left and has Reset.
 
