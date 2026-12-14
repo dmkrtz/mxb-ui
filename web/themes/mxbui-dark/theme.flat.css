@@ -642,6 +642,9 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 .mxl-panel.mxl-race-nobg { background: none; }
 .mxl-race-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .mxl-body.mxl-race-body.mxl-race-left { width: calc(630 * var(--u)); }
+/* the row with "Reset Track" (and "Admin") sits at the panel's bottom like in the original - in a taller window (3:2, 16:10) it
+   stayed under the last line and floated in the middle of the panel */
+.mxl-panel.mxl-race-panel > .mxl-race-ln:has(> [item="ID_RESETTRACK" i]) { margin-top: auto !important; }
 
 /* Theme mxbui - family "replay-and-modes": CSS for the dialogs of this family only. Selectors start with .mxl-rm-.
  * (theme.css is loaded after this file: equal specificity loses there, so the rules below use .mxl-screen / .tpl prefixes.) */

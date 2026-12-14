@@ -478,7 +478,7 @@ static std::string build() {
          choice("mods_style", "Look", modhost::modsStyle(), {"Like the main menu (attached to it)", "Window (the theme's dialogs)"}, module("mods"),
                 "Like the main menu: the same dark panel, attached to the menu at the bottom. Window: the theme's dialog look - fits every theme, also own main menus") + "]},";
     // ---- page "Features": what is on (everything, until you switch it off)
-    j += "{\"id\":\"features\",\"label\":\"Features\",\"items\":[" +
+    j += "{\"id\":\"features\",\"label\":\"Features\",\"menu\":1,\"items\":[" +
          note("Everything is on. Switch off what you do not need.") + "," +
          toggle("mod_camera", "Camera", cam, "Own view per menu, smart camera in the bike selection, showcase when idle, start intro") + "," +
          toggle("mod_scene", "Sun and background", scn, "Sun height / direction / strength and the menu background colour") + "," +
