@@ -18,6 +18,9 @@
     document.write('<link rel="stylesheet" id="theme" href="themes/' + name + '/theme.' + flat + 'css" onerror="MXB_themeFail(this)">');
   })();
 </script>
+<!-- The player's settings from the file <save path>\mxb-ui\store\ui-settings.js (plugin: virtual host mxbuser.example), read before every other script; store.js mirrors changes back -->
+<script>if (window.chrome && window.chrome.webview) document.write('<script src="https://mxbuser.example/ui-settings.js"><\/script>');</script>
+<script src="store.js"></script>
 </head>
 <body>
   <!-- Stage in 16:9 format, like the native UI ("ratio 16:9" in ui.ui) -->

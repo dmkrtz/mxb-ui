@@ -5,7 +5,7 @@
  */
 
 /* Unit for themes: 1 --u = 1 pixel of the original template (1600 x 900). At 1920 x 1080, 1 --u = 1.2 px. */
-:root { --u: calc(min(var(--mx-w, 100vw), 100vh * 16 / 9) / 1600); }   /* --mx-w: width of the page area when a fluid theme narrows it (ratio.js "Display ratio"); unset = the window */
+:root { --u: calc(min(var(--mx-w, 100vw), 100vh * 16 / 9) / 1600 * var(--ui-scale, 1)); }   /* --mx-w: width of the page area when a fluid theme narrows it (ratio.js "Display ratio"); unset = the window */
 /* Icon "settings-gear" (own: not in the game's ui.pkz), 56 x 32 like the replay page's buttons: 1 = normal, 2 = mouse over, 3 = pressed.
  * Any theme can replace --sprite-settings-gear1/2/3 (colour, gradient, image) - the music "Now playing" uses it for its Settings button. */
 :root {

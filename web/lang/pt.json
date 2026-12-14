@@ -1020,5 +1020,7 @@
  "Order": "Ordem",
  "Grouping": "Agrupar",
  "Hide": "Ocultar",
- "Own words to hide (comma or new line)": "Palavras próprias a ocultar (vírgula ou nova linha)"
+ "Own words to hide (comma or new line)": "Palavras próprias a ocultar (vírgula ou nova linha)",
+ "UI scale": "Escala da interface",
+ "Size of the menu pages (above 100 % only as far as the window has room)": "Tamanho das páginas do menu (acima de 100 % só se a janela tiver espaço)"
 }

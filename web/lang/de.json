@@ -1019,5 +1019,7 @@
  "Order": "Reihenfolge",
  "Grouping": "Gruppierung",
  "Hide": "Ausblenden",
- "Own words to hide (comma or new line)": "Eigene Wörter zum Ausblenden (Komma oder neue Zeile)"
+ "Own words to hide (comma or new line)": "Eigene Wörter zum Ausblenden (Komma oder neue Zeile)",
+ "UI scale": "UI-Größe",
+ "Size of the menu pages (above 100 % only as far as the window has room)": "Größe der Menüseiten (über 100 % nur soweit das Fenster Platz hat)"
 }

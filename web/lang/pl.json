@@ -1020,5 +1020,7 @@
  "Order": "Kolejnosc",
  "Grouping": "Grupowanie",
  "Hide": "Ukryj",
- "Own words to hide (comma or new line)": "Wlasne slowa do ukrycia (przecinek lub nowa linia)"
+ "Own words to hide (comma or new line)": "Wlasne slowa do ukrycia (przecinek lub nowa linia)",
+ "UI scale": "Skala interfejsu",
+ "Size of the menu pages (above 100 % only as far as the window has room)": "Rozmiar stron menu (powyzej 100 % tylko gdy okno ma miejsce)"
 }

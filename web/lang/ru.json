@@ -1020,5 +1020,7 @@
  "Order": "Порядок",
  "Grouping": "Группировка",
  "Hide": "Скрыть",
- "Own words to hide (comma or new line)": "Свои слова для скрытия (запятая или новая строка)"
+ "Own words to hide (comma or new line)": "Свои слова для скрытия (запятая или новая строка)",
+ "UI scale": "Масштаб интерфейса",
+ "Size of the menu pages (above 100 % only as far as the window has room)": "Размер страниц меню (выше 100 % только если в окне хватает места)"
 }

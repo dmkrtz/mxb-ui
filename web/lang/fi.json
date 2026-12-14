@@ -1020,5 +1020,7 @@
  "Order": "Järjestys",
  "Grouping": "Ryhmittely",
  "Hide": "Piilota",
- "Own words to hide (comma or new line)": "Omat piilotettavat sanat (pilkku tai rivinvaihto)"
+ "Own words to hide (comma or new line)": "Omat piilotettavat sanat (pilkku tai rivinvaihto)",
+ "UI scale": "Käyttöliittymän koko",
+ "Size of the menu pages (above 100 % only as far as the window has room)": "Valikkosivujen koko (yli 100 % vain jos ikkunassa on tilaa)"
 }
