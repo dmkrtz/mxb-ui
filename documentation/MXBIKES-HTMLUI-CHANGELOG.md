@@ -80,6 +80,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.94 - 2026-12-14
+- Server browser, filter bar reworked: no extra rows any more. Class and track sit in the free room next to "Host World"; the button **Filter ...** (same look as Refresh / Info, the number of active filters in its text) opens a window with everything else: hide full / password / spam / rude names, session, ping, order, grouping, and the own words to hide as a multi-line field. The window shows how many servers are left and has Reset.
+
 ### 1.0.93 - 2026-12-14
 - Server browser filter bar: less crowded - two rows with more room (class, track, session, ping, order, grouping and Reset on the first; "Hide" options and the word list on the second).
 - Dropdowns (all pages): the text stays inside the field's own box, it no longer runs out under the arrow.

@@ -180,7 +180,7 @@
     requestAnimationFrame(function () {
       interactiveQueued = false;
       var interactive = Array.prototype.some.call(document.querySelectorAll("#generic .w-button, #generic .w-tab, #generic .w-check, #generic .w-spin, #generic .w-slider, #generic .w-edit, #generic .w-list, #generic .w-pull"),
-        function (el) { return !!el.offsetParent; }) || !document.getElementById("main-menu").hidden || !!(window.MXBPlayers && window.MXBPlayers.isOpen()) || !!(window.MXBReport && window.MXBReport.isOpen());
+        function (el) { return !!el.offsetParent; }) || !document.getElementById("main-menu").hidden || !!(window.MXBPlayers && window.MXBPlayers.isOpen()) || !!(window.MXBReport && window.MXBReport.isOpen()) || !!(window.MXBServers && window.MXBServers.isOpen && window.MXBServers.isOpen());
       var was = document.body.classList.contains("passive");
       if (was && interactive && Date.now() - lastMove > 400) pointerIdle(true);   // (operable now - the pointer waits for the mouse)
       document.body.classList.toggle("passive", !interactive);
@@ -211,6 +211,7 @@
     if (window.MXBRetry) own = own.concat(window.MXBRetry.dialogs(st));   // "Retry" when joining hangs on "Syncing..." (retry.js)
     if (window.MXBMusic) own = own.concat(window.MXBMusic.dialogs(st));   // music: the "Music" button of the main menu, "Now playing"
     if (window.MXBWelcome) own = own.concat(window.MXBWelcome.dialogs(st));   // welcome dialog of a new installation (welcome.js)
+    if (window.MXBServers && window.MXBServers.dialogs) own = own.concat(window.MXBServers.dialogs());   // the server browser's filter window (serverbrowser.js)
     if (window.MXBReport) own = own.concat(window.MXBReport.dialogs());   // "Report a problem": the theme's popups, on top of everything
     if (window.MXBPluginHud) own = own.concat(window.MXBPluginHud.dialogs(st));   // other plugins' live status card while riding (MXB TrackTalk)
     // a plugin asked for its window (ShowWindow - e.g. MXB TrackTalk's first setup): opened in the main menu once no popup / modal of

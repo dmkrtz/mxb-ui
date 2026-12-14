@@ -1009,5 +1009,16 @@
  "Compact (one line under the chat)": "Компактно (одна строка под чатом)",
  "Banner (wide, top centre)": "Баннер (широкий, сверху по центру)",
  "Menu animation length": "Длина анимации меню",
- "the rider's animation in the 3D menus plays exactly once, start to end - the game's fixed ui_animlength froze or cut it": "анимация гонщика в 3D-меню проигрывается ровно один раз, от начала до конца - фиксированное значение ui_animlength в игре замораживало или обрезало её"
+ "the rider's animation in the 3D menus plays exactly once, start to end - the game's fixed ui_animlength froze or cut it": "анимация гонщика в 3D-меню проигрывается ровно один раз, от начала до конца - фиксированное значение ui_animlength в игре замораживало или обрезало её",
+ "Filter ...": "Фильтр ...",
+ "Filter ({0}) ...": "Фильтр ({0}) ...",
+ "Server filter": "Фильтр серверов",
+ "{0} of {1} servers shown": "Показано серверов: {0} из {1}",
+ "Session": "Сессия",
+ "Ping": "Пинг",
+ "Order and grouping": "Порядок и группировка",
+ "Order": "Порядок",
+ "Grouping": "Группировка",
+ "Hide": "Скрыть",
+ "Own words to hide (comma or new line)": "Свои слова для скрытия (запятая или новая строка)"
 }
