@@ -1924,7 +1924,7 @@
     D.root.classList.toggle("mx-popup", !!dlg.popup);   // own popups (popup.js): one hook for themes
     D.seen = true;
     var nativeRects = dlg.items.filter(function (it) { return it.native && !it.hidden && it.rect; }).map(function (it) { return it.rect; });
-    var seen = {}, count = {}, bound = [];
+    var seen = {}, count = {}, bound = [], anchors = [];
     dlg.items.forEach(function (it, idx) {
       var key = dlg.own ? it.name : it.name + "#" + idx;   // own pages: names are unique - scrolling must not recreate elements
       seen[key] = true;
@@ -1974,6 +1974,7 @@
         el._clipTop = (it.clipTop || 0) + (it.clipBottom || 0);
       }
       setHpx(el, it.rect);
+      if (!flowItem && it.rect && !it.hidden && !it.native) anchors.push({ el: host || el, r: it.rect, host: !!host, type: it.type });
       Wt.update(el, applyTemplate(el, it, host), dlg, ctx);   // template attributes (.mnu translation) take precedence
       // tooltip/hint box (uiglobal.js): text ID from the template, otherwise from the game
       el._tip = (host && host.getAttribute("tooltip")) || it.tooltip || "";
@@ -1990,7 +1991,96 @@
     Object.keys(D.items).forEach(function (k) { if (!seen[k]) { D.items[k].remove(); delete D.items[k]; } });
     if (flowItem) flowLayout(D, flowList, flowItem.rect);
     if (D.hosts) Object.keys(D.hosts).forEach(function (n) { D.hosts[n].forEach(function (h) { if (bound.indexOf(h) < 0) h.classList.remove("bound"); }); });
+    anchorFluid(D, dlg, flowItem ? [] : anchors);
     return true;
+  }
+
+  // ---- Dialogs on the 16:9 stage in a fluid theme (no fluid template of their own: the game's layout, or the theme "original"'s):
+  // in a window - or a Display ratio (Settings > Interface; "Game": the Graphics page's Screen ratio) - taller than 16:9 the stage is
+  // centred (--mx-lb above and below it), and the page's top / bottom bars floated in the middle while the fluid pages reach the edges
+  // (2026-12-14: the viewer's bar, the replay's controls, the loading picture with black stripes, popup dims leaving the header bright).
+  // Every element is anchored by where the game puts it: in the top band -> to the top edge of the page area, in the bottom band -> to
+  // its bottom edge, over the whole height (dims, backgrounds) -> stretched over it; the rest stays centred. A small group (a widget, a
+  // note, a button) moves as a whole with the band it is in. --mx-lb is 0 at 16:9 and in themes that are not fluid: nothing moves there.
+  // Not here: dialogs with a fluid template (mxl- layout) and the ones base.css places itself (the pit's chat).
+  var ANCHOR_SKIP = /^(idd_chat|idd_chatswitch|idd_home)$/i;
+  var MODAL_SEL = ".mx-modal, .own-modal, .mx-popdlg, .mx-popup, .pop-mode";   // the game's popups, own popups, own modal windows
+
+  // ---- Popups and modals: ALWAYS in the middle of the window and never larger than it - in every theme, also a theme's own template
+  // (a card placed from the top sat above the middle in a taller window; Calibration sat 24 px above it even at 16:9). After each
+  // layout the box is measured (its elements without the dim, which covers the window, and without a page header in the top band) and
+  // moved - as one piece (the smallest element holding the whole box: a template's card) or element by element (the game's layout).
+  // Floating windows (F8, Now playing, widgets) are no modals and keep their places.
+  function centerModals() {
+    if (document.body.classList.contains("mx-edframe")) return;   // (the UI editor: the game's positions, 1:1)
+    var W = window.innerWidth, H = window.innerHeight;
+    document.querySelectorAll("#generic .g-dlg").forEach(function (d) {
+      (d._mxc || []).forEach(function (t) { t.style.transform = t._mxcOld || ""; t.style.transformOrigin = t._mxcOrg || ""; });
+      d._mxc = [];
+      if (!d.matches(MODAL_SEL) || d.hidden || d.offsetParent === null) return;
+      var box = [];
+      d.querySelectorAll(".g-item").forEach(function (e) {
+        if (e.closest(".pop-outside, .mx-ab-screen") || e.matches(".screen")) return;
+        var q = e.getBoundingClientRect();
+        if (q.width < 2 || q.height < 2 || (e.matches(".w-dark") && q.width >= W * 0.95 && q.height >= H * 0.95)) return;   // (a dim)
+        if (q.top < H * 0.06 && q.bottom <= H * 0.2) return;   // (the page header: logo, title)
+        if (getComputedStyle(e).visibility === "hidden") return;
+        box.push({ e: e.closest("[item]") || e, q: q });
+      });
+      if (!box.length) return;
+      var l = 1e9, t = 1e9, r = -1e9, b = -1e9;
+      box.forEach(function (x) { l = Math.min(l, x.q.left); t = Math.min(t, x.q.top); r = Math.max(r, x.q.right); b = Math.max(b, x.q.bottom); });
+      var dx = Math.round(W / 2 - (l + r) / 2), dy = Math.round(H / 2 - (t + b) / 2), s = Math.min(1, (W * 0.98) / (r - l), (H * 0.98) / (b - t));
+      if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && s >= 0.999) return;
+      // the smallest element that holds every box element (and no dim / header): moved as one piece
+      var lca = box[0].e.parentElement;
+      while (lca && lca !== d && !box.every(function (x) { return lca.contains(x.e); })) lca = lca.parentElement;
+      var one = lca && lca !== d && d.contains(lca) && !lca.querySelector(".mx-ab-screen, .screen");
+      var targets = one ? [lca] : box.map(function (x) { return x.e; }).filter(function (e, i, a) { return a.indexOf(e) === i && !a.some(function (o) { return o !== e && o.contains(e); }); });
+      targets.forEach(function (el) {
+        el._mxcOld = el.style.transform; el._mxcOrg = el.style.transformOrigin;
+        var tr = "translate(" + dx + "px, " + dy + "px)";
+        if (one && s < 0.999) {   // larger than the window: scaled around the box's middle
+          var o = el.getBoundingClientRect();
+          el.style.transformOrigin = ((l + r) / 2 - o.left) + "px " + ((t + b) / 2 - o.top) + "px";
+          tr += " scale(" + s.toFixed(4) + ")";
+        }
+        el.style.transform = (el._mxcOld ? el._mxcOld + " " : "") + tr;
+        d._mxc.push(el);
+      });
+    });
+  }
+  window.addEventListener("resize", function () { requestAnimationFrame(centerModals); });
+  function anchorFluid(D, dlg, list, perItem) {
+    var old = D.anchored || [];
+    old.forEach(function (e) { e.classList.remove("mx-ab-top", "mx-ab-bottom", "mx-ab-fill", "mx-ab-screen"); e.style.removeProperty("--ab-h"); });
+    D.root.classList.remove("mx-ab-top", "mx-ab-bottom");
+    D.anchored = [];
+    if (!list.length || ANCHOR_SKIP.test(dlg.name || "")) return;
+    // Over the whole stage: a dim (in every theme) or, in a fluid theme, a full-screen picture covers the whole WINDOW - also the sides
+    // of a narrower Display ratio (a 21:9 monitor with 16:9) and the bands above / below: nothing of the game shows through at the edges
+    // (a fluid template places its own pictures: there only dims)
+    var fluidBody = document.body.classList.contains("mx-fluid"), fluidTpl = !perItem && !!D.root.querySelector(".mxl-screen, [class*='mxl-']");
+    list = list.filter(function (a) {
+      var r = a.r, whole = r[0] <= 0.01 && r[1] >= 0.99 && r[2] <= 0.01 && r[3] >= 0.99;
+      if (!whole || (a.type !== T.DARKBOX && (!fluidBody || fluidTpl))) return true;
+      a.el.classList.add("mx-ab-screen"); D.anchored.push(a.el);
+      return false;
+    });
+    // a modal keeps its place here - centerModals() puts it in the middle of the window after the layout
+    if (!list.length || fluidTpl || D.root.matches(MODAL_SEL)) return;
+    var top = 1, bot = 0;
+    list.forEach(function (a) { top = Math.min(top, a.r[2]); bot = Math.max(bot, a.r[3]); });
+    if (!perItem && bot - top < 0.45) {   // a small group: as a whole
+      if (top < 0.12) D.root.classList.add("mx-ab-top"); else if (bot > 0.93) D.root.classList.add("mx-ab-bottom");
+      return;
+    }
+    list.forEach(function (a) {
+      var r = a.r, cls = r[2] <= 0.01 && r[3] >= 0.99 ? "mx-ab-fill" : r[2] < 0.12 && r[3] < 0.5 ? "mx-ab-top" : r[3] > 0.93 && r[2] > 0.5 ? "mx-ab-bottom" : "";
+      if (!cls) return;
+      a.el.classList.add(cls); D.anchored.push(a.el);
+      if (cls === "mx-ab-fill") a.el.style.setProperty("--ab-h", a.host ? "calc(round(calc((var(--y) + var(--h)) * var(--u)), 1px) - var(--t))" : (a.el.style.height || "100%"));
+    });
   }
 
   // ------------------------------------------------------------------ Popups: one look for every small dialog
@@ -2176,7 +2266,12 @@
     // outside the box: at the game positions (dimming, page title, logo, background ...)
     D.root.classList.toggle("pop-sectioned", dlg.items.some(function (it) { return it.section && !it.hidden; }));
     var outside = (P.dim ? [P.dim] : []).concat(P.outside);
-    outside.forEach(function (it) { var el = put(it, D.back); el.classList.remove("pop-item"); place(el, it.rect); el.style.zIndex = dlg.items.indexOf(it); (W[it.type] || unknownType(it.type)).update(el, it, dlg, ctx); });
+    var popAnchors = [];
+    outside.forEach(function (it) {
+      var el = put(it, D.back); el.classList.remove("pop-item"); place(el, it.rect); el.style.zIndex = dlg.items.indexOf(it); (W[it.type] || unknownType(it.type)).update(el, it, dlg, ctx);
+      if (it.rect && !it.hidden && !it.native) popAnchors.push({ el: el, r: it.rect, host: false, type: it.type });
+    });
+    anchorFluid(D, dlg, popAnchors, true);   // (the dim over the whole page area; the box itself is centred by the popup layout)
     // title
     if (P.title) { var tel = put(P.title, D.slots.title, 0); tel.classList.add("pop-item"); textLines(tel, P.title, textOf(P.title), true); }
     // body rows in the game's order: message lines and form rows (label + field)
@@ -2497,6 +2592,7 @@
     busy: function () { return loading > 0 || spritePending > 0; },   // a template is still loading: the page is not complete yet
     // load dialog templates ahead of time (own pages: their layout areas are then known before the first picture)
     prefetch: function (names) { (names || []).forEach(function (n) { template(n); }); },
+    centerModals: centerModals,   // (app.js after every render: popups / modals in the middle of the window)
     // position of a placeholder straight from the template text (before the dialog is on the page): {x,y,w,h} or null
     templateRect: function (dlgName, item) {
       var t = templates[String(dlgName).toLowerCase()];

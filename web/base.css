@@ -781,7 +781,21 @@ body.ph-dark .g-dlg[data-name="idd_mxbui_pluginhud" i] .g-item.w-button.pk-has .
 /* fluid themes (body.mx-fluid, ratio.js): their pages use the window's whole height, the 16:9 stage of the own widgets is centred in it - in a
  * taller window (3:2, 16:10, 4:3) the widgets of the main menu go to the window's top / bottom edge like the menu's panel does */
 body.mx-fluid { --mx-lb: calc((100vh - min(100vh, calc(var(--mx-w, 100vw) * 9 / 16))) / 2); }
-body.mx-fluid .g-dlg[data-name="idd_mxbui_mods" i], body.mx-fluid .g-dlg[data-name="idd_mxbui_nowplaying" i] { translate: 0 var(--mx-lb); }
+/* dialogs on the 16:9 stage (widgets.js anchorFluid): elements in the top / bottom band go to the page area's top / bottom edge, full-height
+   ones (dims, backgrounds) are stretched over it; a small group (MXB-Mods widget, Now playing, the Scene button ...) moves as a whole */
+body.mx-fluid .mx-ab-top { translate: 0 calc(-1 * var(--mx-lb)); }
+body.mx-fluid .mx-ab-bottom { translate: 0 var(--mx-lb); }
+body.mx-fluid .mx-ab-fill { translate: 0 calc(-1 * var(--mx-lb)); height: calc(var(--ab-h) + 2 * var(--mx-lb)) !important; }
+/* over the whole stage (widgets.js anchorFluid): a dim - in every theme - or a fluid theme's full-screen picture covers the whole window,
+   also the sides of a narrower Display ratio (21:9 monitor with 16:9) - nothing of the game shows through at an edge. The stage's
+   offset in the window is the same expression as #stage's left / top. */
+:root { --st-l: round(down, calc((100vw - min(var(--mx-w, 100vw), calc(100vh * 16 / 9))) / 2), 1px);
+        --st-t: round(down, calc((100vh - min(100vh, calc(var(--mx-w, 100vw) * 9 / 16))) / 2), 1px); }
+.mx-ab-screen { position: fixed !important; left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; translate: none !important; }   /* (fixed: the window, whatever box the dialog is in - the game's modals sit in their own) */
+.mx-ab-screen.w-bitmap:not(.panel), .mx-ab-screen > .w-bitmap:not(.panel) { background-size: cover !important; background-position: center !important; }
+body.mx-editor .mx-ab-screen, body.mx-edframe .mx-ab-screen { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }   /* (the editor's fixed 1600 x 900 frame) */
+/* (a full-height picture - the loading screen's - keeps its shape: scaled to the taller area and cut at the sides instead of stretched) */
+body.mx-fluid .mx-ab-fill.w-bitmap:not(.panel), body.mx-fluid .mx-ab-fill > .w-bitmap:not(.panel) { background-size: cover !important; background-position: center !important; }
 body.mx-fluid #mx-bar { translate: 0 calc(-1 * var(--mx-lb)); }
 /* the pit's chat (idd_chat) and its "Chat" switch (idd_chatswitch) have no fluid page of their own - placed on the 16:9 stage they
    floated in the middle of a taller window (3:2: the "Chat" button above the bottom bar, the chat box not flush with the panel). Like the

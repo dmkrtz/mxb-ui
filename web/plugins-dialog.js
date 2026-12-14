@@ -47,11 +47,17 @@
   }
   // own-flow themes (theme switch --own-flow: 1, widgets.js flowLayout): the window lives in the real screen's template pixels (1 px = --u), so the docked
   // window hugs the right edge and fills the height at any window shape. {w, h} in template px, or null (every other theme: the 1600 x 900 stage as before)
+  // The same numbers as base.css: the page area is the Display ratio's (Settings > Interface; ratio.js: narrower than the window on a
+  // wider screen), --u = the 16:9 stage in it / 1600 x the UI scale. right = the page area's right edge in template px (the docked
+  // window hugs it - it hung at the monitor's edge with a 16:9 ratio on a 21:9 screen, and was short with a 4:3 ratio, 2026-12-14).
   function viewTpl() {
     try {
-      if (!root.document || root.getComputedStyle(root.document.documentElement).getPropertyValue("--own-flow").trim() !== "1") return null;
-      var iw = root.innerWidth, ih = root.innerHeight, u = Math.min(iw, ih * 16 / 9) / 1600;
-      return u > 0 ? { w: iw / u, h: ih / u, u: u } : null;
+      var de = root.document && root.document.documentElement;
+      if (!de || root.getComputedStyle(de).getPropertyValue("--own-flow").trim() !== "1") return null;
+      var iw = root.innerWidth, ih = root.innerHeight, r = root.MXBRatio && root.MXBRatio.effective ? root.MXBRatio.effective() : 0;
+      var pw = r > 0 ? Math.min(iw, ih * r) : iw, sc = parseFloat(de.style.getPropertyValue("--ui-scale")) || 1;
+      var u = Math.min(pw, ih * 16 / 9) / 1600 * sc;
+      return u > 0 ? { w: iw / u, h: ih / u, u: u, right: (iw + pw) / 2 / u } : null;
     } catch (e) { return null; }
   }
   var R = function (x, y, w, h) { return [x / 1600, (x + w) / 1600, y / 900, (y + h) / 900]; };
@@ -351,7 +357,7 @@
     o = Object.assign({ plugins: [], plugin: 0, desc: null, page: "", items: [], scroll: 0 }, o || {});
     var L = windowLayout(), RH = L.row; o.rowH = RH; o.labelPct = L.label;
     var V = viewTpl();   // (own-flow: the real screen; else null)
-    var w = o.win || (V ? { x: Math.round(V.w) - L.width, y: SWIN.y, w: L.width, h: Math.round(V.h) - SWIN.y - 30 } : { x: 1600 - L.width, y: SWIN.y, w: L.width, h: SWIN.h }), undocked = !!o.win;   // o.win = the undocked rectangle
+    var w = o.win || (V ? { x: Math.round(V.right) - L.width, y: SWIN.y, w: L.width, h: Math.round(V.h) - SWIN.y - 30 } : { x: 1600 - L.width, y: SWIN.y, w: L.width, h: SWIN.h }), undocked = !!o.win;   // o.win = the undocked rectangle
     var d = o.desc || {}, plugins = o.plugins || [], p = plugins[o.plugin];
     var pages = Array.isArray(d.pages) ? d.pages : [], pi = Math.max(0, pages.findIndex(function (x) { return x.id === o.page; }));
     // pages as tabs (mockup 2026-12-07: "Scene | Music"), the dropdown only for many pages or grouped pages
