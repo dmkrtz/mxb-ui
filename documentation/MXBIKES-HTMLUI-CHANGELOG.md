@@ -80,6 +80,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.115 - 2026-12-14
+- **Graphics fallback for cards nobody has tested yet** (AMD / Intel): when drawing into the game's frame on the graphics card keeps failing while the game runs, MXB-UI switches to the slower way through memory by itself (before, the interface could stay invisible). `in_frame_gpu=0` in `htmlui.ini` forces that way from the start - for a driver that shows nothing without reporting a failure.
+- **MXB Runtime Fixes 1.0.8**: a module whose hooks cannot all be switched on stays off (never half enabled).
+- Privacy & Safety: a new section on which of your key presses MXB-UI holds back or decides about, and what the Retry button does with a server password (kept in memory only, for that server and that button).
+- Credits: the layout of the game's plugin interface structures (PiBoSo's `mxb_example.c`), MinHook's disassembler (Vyacheslav Patkov).
+
 ### 1.0.114 - 2026-12-14
 - **Plugin window undocked: Dock and Close work** - a press on them started moving the window (the title's box reached under them), so the click was lost - most of all on pages with a live level.
 - **Online Services on a server in your own network** (or any server whose event has another name than the server): the status said "waiting for a multiplayer server". The server's public address is now found by the server you picked in the server browser (its name in the list), not only by the event's name and track.
