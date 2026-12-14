@@ -1,0 +1,13 @@
+/* =================================================================================================
+ * Theme "mxbui-dark" (test) - the modern MXB-UI layout (mxbui: every page in Flexbox / Grid, adaptive to the window, texts that fit
+ * their fields) in the dark palette of dark-mxbui. Nothing of the layout is repeated here: the pages come from mxbui, the colours,
+ * shapes and font from dark-mxbui/palette.css (the same file dark-mxbui uses - one dark for both).
+ * ================================================================================================= */
+@import url("../mxbui/theme.css");            /* builds on mxbui (theme.json "extends") */
+@import url("../dark-mxbui/palette.css");     /* the dark palette */
+
+:root {
+  /* the layout's own surfaces (mxbui draws its panels and bars itself) in the dark palette */
+  --mx-panel: var(--dk-panel);
+  --mx-round: var(--dk-radius);
+}

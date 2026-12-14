@@ -484,7 +484,8 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
  * typeable slider values, stepped sliders with fields, proportional scrollbars, keyboard/gamepad navigation.
  * A small, calm palette: one panel color, one field color, one control color, one text color, one accent.
  * Try it: in htmlui.ini  theme=dark  (or in the browser index.html?theme=dark) */
-
+/* The dark palette of MXB-UI: colours, shapes, font of the dark themes. No @import here - used by dark-mxbui (on original-mxbui)
+ * and mxbui-dark (on the modern mxbui layout). */
 :root {
   /* ---- Palette ---------------------------------------------------------------------------------- */
   --dk-panel: rgba(30, 32, 38, .94);   /* dialog surfaces (original: light gray panels) */
@@ -588,3 +589,4 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
    theme's normal and hover text colour are the same, so the icons (drawn in the text colour) did not react at all */
 .g-dlg[data-name^="idd_input" i] .g-item.w-button:hover:not([disabled]), .g-dlg[data-name^="idd_input" i] .g-item.w-button.focus,
 .g-item.w-button.pk-has:hover:not([disabled]), .g-item.w-button.pk-has.focus { --text: var(--accent); }
+

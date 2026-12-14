@@ -1,0 +1,7 @@
+{
+    "extends": "mxbui",
+    "description": "MXB-UI modern layout in dark (test): the adaptive Flex/Grid pages of mxbui with the palette of dark-mxbui",
+    "author": "MXB-UI",
+    "version": "0.1",
+    "game": "beta21"
+}

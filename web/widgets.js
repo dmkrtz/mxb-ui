@@ -1843,6 +1843,7 @@
     // own dialogs that are modal but laid out by their own code (the welcome dialog): the navigation keeps the focus inside them and
     // B / Esc press their Cancel / Close like in the popups (nav.js candidates, padicons.js modal)
     D.root.classList.toggle("own-modal", !!(dlg.own && dlg.modal));
+    D.root.classList.toggle("mx-popdlg", !!P);   // a popup the theme laid out itself (its own template): still on the popups' layer, above every page and widget
     D.root.classList.toggle("own", !!dlg.own);   // (the game's dialogs: texts are not clipped, like in the game - base.css)
     if (D.root.parentNode !== container) container.appendChild(D.root);
     D.root.classList.toggle("mx-chassis", !!dlg.chassis || fixedModal);   // own dialogs with the modal chassis (plugin window, widgets)
@@ -1907,6 +1908,7 @@
       }
       if (flowItem && !host && !inScroll(it) && el.parentNode === D.root) el.remove();   // (was placed by rect before the switch)
       if (flowItem && !host && inScroll(it) && el.parentNode !== D.root) { if (el._cell) el._cell.remove(); D.root.appendChild(el); el.classList.remove("fill"); }   // (a row that was in the flow)
+      el.classList.toggle("mx-inscroll", !!(flowItem && !host && inScroll(it)));   // (marked: placed by its rect on purpose - for themes and the layout check)
       if (host) {
         // inside the placeholder: fills it completely; position/size are determined by the template
         bound.push(host);

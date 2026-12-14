@@ -108,8 +108,9 @@ body.mx-idle #stage { visibility: hidden; }   /* frozen by the plugin (riding): 
 /* modals (the game's popups, own popups, own modal windows, Calibration) with their dimmed background: always above every other dialog -
    widgets like the MXB-Mods box of the main menu lay over the dark background before. Report (1000) and open
    dropdown lists stay above them. */
-#generic .g-dlg.pop-mode, #generic .g-dlg.own-modal, #generic .g-dlg.mx-modal { z-index: 900 !important; }   /* (!important: the renderer sets z-index inline by the order) */
+#generic .g-dlg.pop-mode, #generic .g-dlg.own-modal, #generic .g-dlg.mx-modal, #generic .g-dlg.mx-popdlg { z-index: 900 !important; }   /* (!important: the renderer sets z-index inline by the order) */
 #generic .g-dlg[data-name^="idd_mxbui_report" i] { z-index: 1000 !important; }
+#generic .g-dlg[data-name="idd_mxbui_window" i] { z-index: 800 !important; }   /* the floating plugin window: above every page and widget (it lay under the MXB-Mods widget when that came later in the game's order), below popups (900) */
 .g-dlg { position: absolute; inset: 0; pointer-events: none; }              /* layers let the mouse pass through ... */
 .g-item { position: absolute; pointer-events: auto; }                       /* ... only elements accept the mouse */
 .g-item.native, .w-bitmap, .w-text { pointer-events: none; }
@@ -824,7 +825,7 @@ body.mx-showcase .mx-np-note:not(.np-ask) { opacity: 0; }
 .g-item[data-item="mx_osk_note" i] .lbl .mx-hint-item { margin: 0 .9em; white-space: nowrap; }
 /* (the hint is HTML, not the game font's picture: the game font's vector version, like the other texts of the page - without a family the browser used a serif font) */
 .g-item[data-item="mx_osk_note" i] .lbl { font-family: "MXB-main", var(--ui-font, Arial, sans-serif); font-weight: 400; font-style: normal; font-synthesis: none;
-  left: 0 !important; right: 0 !important; width: auto !important; margin: 0 !important; display: flex; justify-content: center; align-items: center; }   /* (centred by CSS: the offset the label code computed was for the plain text "A Open keyboard ..." - with the PlayStation names "Cross ..." it was another one, the line moved) */   /* (the traced font is already bold and italic - no extra bold / slant) */
+  left: 0 !important; right: 0 !important; width: auto !important; margin: 0 !important; transform: none !important; display: flex; justify-content: center; align-items: center; }   /* (centred by CSS - no translateX from the label code either: it moved the line half its width to the left, "Open keyboard" was cut off;: the offset the label code computed was for the plain text "A Open keyboard ..." - with the PlayStation names "Cross ..." it was another one, the line moved) */   /* (the traced font is already bold and italic - no extra bold / slant) */
 .g-item[data-item="mx_osk_note" i] .lbl img.pad-ic.pad-img { width: 1.3em; height: 1.3em; margin: -.2em .15em 0 0; }
 /* quick chat overview (page Chat): the direction marks are white D-pads with the lit direction in red - on the light list the white
    vanished: recoloured in place (no box - the rows are low): the white turns dark grey, the red stays red (invert, then turn the hue
