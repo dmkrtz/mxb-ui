@@ -1733,7 +1733,10 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             }
         }
     } else g_chatOpenAtKey = false;
-    if (m == WM_SETCURSOR && LOWORD(l) == HTCLIENT && HwCursorWanted()) { SetCursor(g_hwCur); return TRUE; }   // the theme's pointer (hardware)
+    if (m == WM_SETCURSOR && LOWORD(l) == HTCLIENT && HwCursorWanted()) { SetCursor(g_hwCur); return TRUE; }
+    // riding and our pointer not wanted: no Windows pointer at all over the game (the white arrow showed while riding, e.g. when the
+    // display count was left at 0 - other plugins such as MXBMRP3 draw their pointer into the picture, they do not need Windows' one)
+    if (m == WM_SETCURSOR && LOWORD(l) == HTCLIENT && RidePage(g_lastPage)) { SetCursor(nullptr); return TRUE; }   // the theme's pointer (hardware)
     if (m == WM_CLOSE) modhost::gameExit();   // (Alt+F4 / window closed: the game saves the profile - our camera values out first)
     if (m == WM_ACTIVATEAPP) {   // Alt+Tab: log it; when the game comes back, attach the layer again (see ReattachLayer)
         Log("Game window %s", w ? "activated" : "deactivated");
@@ -2613,6 +2616,10 @@ static void PerFrame() {
             }
         }
         else if (hw && GetCursor() != g_hwCur) SetCursor(g_hwCur);
+        else if (!hw && RidePage(g_lastPage) && GetCursor() && GameFront()) {   // (riding: no Windows pointer - see WM_SETCURSOR)
+            SetCursor(nullptr);
+            static int logged = 0; if (logged < 3) { logged++; Log("hardware pointer: Windows pointer hidden while riding"); }
+        }
         if (hw && (g_frame % 30) == 0) {   // the game may hide the Windows pointer again (ShowCursor): raise the count again
             CURSORINFO ci = { sizeof ci }; GetCursorInfo(&ci);
             static int logged = 0;
