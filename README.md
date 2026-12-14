@@ -8,15 +8,36 @@ Website, documentation, UI editor and downloads: **<https://dmkrtz.github.io/mxb
 
 ## Features
 
-- **Native look, any theme** – every game page is drawn from the game's own menu data; themes restyle or rearrange it.
-- **UI editor** in the browser – move elements, change fonts, colours and sprites, export a theme.
-- **Controller navigation** with button prompts, on-screen keyboard.
-- **Plugin settings in the game** – other plugins describe their settings as JSON and appear under Settings > Plugins and
-  in a floating window while riding ([Plugin API](https://dmkrtz.github.io/mxb-ui/plugins.html)).
-- **Modules** – scene and camera, menu music, better chat, online player view, server browser with live riders,
-  MXB-Mods widget and in-game browser, problem reports.
-- **Signed self-update** – updates are installed only with a valid signature of the author's key.
-- Ships **MXB TrackTalk**, proximity voice chat (its own repository).
+All of them with pictures: **[Features](https://dmkrtz.github.io/mxb-ui/features.html)**.
+
+![The server browser with Favorites and History (theme mxbui-original, sample data)](docs/img/features/server-browser.jpg)
+
+- **Every page, rebuilt** – the whole menu interface, the pit box, the riding HUD's chat and the replay, drawn into the
+  game's own picture in every display mode (windowed, borderless, exclusive full screen); any window shape (16:9 to
+  32:9, 4:3), UI scale 80 - 200 %, nine languages. **F9** brings back the game's own menus.
+- **Themes** – mxbui-original (default), mxbui-dark, original, original-html; build your own by hand or with the
+  **UI editor** in the browser.
+- **Controller and keyboard** – every page with the gamepad (Xbox, DualShock, DualSense, DirectInput): focus ring,
+  button prompts, on-screen keyboard; actions on release, so no press answers the question it opened.
+- **Server browser** – favorites, history, filters (class, track, session, ping, full / password / spam / rude names,
+  order, grouping), live riders and TrackTalk counts, **Retry** when joining hangs on "Syncing... / Waiting", Enter joins
+  from the password field, Y / X search and info with the controller.
+- **Better chat** – your chat look, Steam avatars and names, coloured server messages, the F5 window with its own
+  "Say:" line, polls as card / line / banner that show your vote, **quick chat** for the gamepad, private messages, a
+  clear note when the server has the chat switched off.
+- **Online player view** (Tab) – every rider with lap times and penalties next to a live track map, private message in
+  two keys, a TrackTalk mute button.
+- **Plugin window** (F8) on the track, **replay** with full controller control, the mouse pointer only while you move it.
+- **Main menu** – settings bar, scene and camera per menu, smart camera, sun and background, menu music (files, YouTube,
+  Spotify), MXB-Mods widget and in-game browser.
+- **Plugin settings in the game** – other plugins describe their settings as JSON and get native pages under
+  Settings > Plugins, live cards on the track and one update window
+  ([Plugin API](https://dmkrtz.github.io/mxb-ui/plugins.html)).
+- **Signed self-update** (Stable / Preview), installer and uninstaller, settings backup file, report window (Alt+Shift+F),
+  optional anonymous crash reports.
+- Ships **[MXB TrackTalk](https://github.com/dmkrtz/mxb-tracktalk)** (proximity voice chat, off until you switch it on)
+  and **[MXB Runtime Fixes](https://github.com/dmkrtz/mxb-runtime-fixes)** (faster loading, crash fixes) - each its own
+  repository.
 
 ## How it works
 

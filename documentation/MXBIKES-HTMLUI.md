@@ -2,6 +2,8 @@
 
 *The MX Bikes UI total overhaul mod*
 
+*New here? The [Features](features.html) page shows everything MXB-UI 1.1.0 brings, with pictures. This guide explains how to use it, its files and settings.*
+
 Replaces the entire menu UI in **both the standalone and the Steam version** (all pages under `home/*`: main menu, settings,
 testing, bike selection, profiles, best times, server browser ...) with an HTML/CSS/JS interface in the **original look**
 (layout, colors, sprites and font taken from the game files). All 12 control types are implemented.
@@ -14,16 +16,26 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
 
 ## Usage
 
-* Install: close the game, open the download (`mxb-htmlui-latest.zip`) and copy its `plugins` folder into the MX Bikes
-  folder (next to `mxbikes.exe`, e.g. `C:\Program Files\MX Bikes` or `...\steamapps\common\MX Bikes`), allow replacing
-  files. That is all - updates come through the game afterwards. Remove: delete `plugins\mxb_htmlui.dlo` and the folder
-  `plugins\mxb_htmlui_data` (and `%LOCALAPPDATA%\MXBikesHtmlUI` for installed updates and settings of the interface,
-  and `mxb-ui` in the game's profile folder, `Documents\PiBoSo\MX Bikes\mxb-ui`, for your settings, music and downloads).
-  MXB TrackTalk (`mxb_tracktalk.dlo`, `mxb_tracktalk_data`) and MXB Runtime Fixes (`mxb_fixes.dlo`, `mxb_fixes`) come
-  with MXB-UI and are removed the same way.
-  The download is always the newest release (Preview); the game then follows the channel chosen in Settings > Interface.
-* First start after installing: a welcome dialog in the main menu explains MXB-UI and offers the first choices (theme,
-  menu background, update channel); "Let's ride" closes it for good (player's settings.ini `welcome=0`).
+* Install - two ways, the same files:
+  * **`MXB-UI-Setup.exe`** (the easy way): finds your game (Steam or standalone) or asks for the folder, lets you choose
+    MXB-UI / MXB TrackTalk / MXB Runtime Fixes and installs them - no administrator rights unless the game's `plugins`
+    folder is protected. The installer is not code-signed, so Windows' SmartScreen may say "unknown publisher" (More info >
+    Run anyway). Silent: `MXB-UI-Setup.exe /S [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`.
+  * **`mxb-htmlui-latest.zip`**: close the game and copy its `plugins` folder into the MX Bikes folder (next to
+    `mxbikes.exe`, e.g. `C:\Program Files\MX Bikes` or `...\steamapps\common\MX Bikes`), allow replacing files.
+
+  That is all - updates come through the game afterwards. The download on the website is the newest Stable release; the
+  game then follows the channel chosen in Settings > Interface (Stable or Preview).
+* Remove: **`Uninstall MXB-UI.exe`** (in the game's `plugins` folder, or Windows' Installed apps) asks which parts go and
+  whether your settings and data go with them; your music and downloads folders are never touched. By hand: delete
+  `plugins\mxb_htmlui.dlo` and the folder `plugins\mxb_htmlui_data` (and `%LOCALAPPDATA%\MXBikesHtmlUI` for installed
+  updates and settings of the interface, and `mxb-ui` in the game's profile folder, `Documents\PiBoSo\MX Bikes\mxb-ui`,
+  for your settings, music and downloads). MXB TrackTalk (`mxb_tracktalk.dlo`, `mxb_tracktalk_data`) and MXB Runtime
+  Fixes (`mxb_fixes.dlo`, `mxb_fixes`) come with MXB-UI and are removed the same way.
+* First start after installing: a welcome dialog in the main menu shows what you get and asks about **Online Services**
+  (Public / Anonymous / Off - "Let's ride" stays locked until you tick the agreement or choose Off, and nothing is sent
+  before), the update channel, and your interface (theme, menu background, language). "Let's ride" closes it for good
+  (player's settings.ini `welcome=0`).
 * Development: `Tools\mxb-ui\Deploy.ps1` (`-Check`, `-Uninstall`) installs the build into all installations found (standalone `C:\Program Files\MX Bikes`, Steam folder from the registry; to override: `Tools\mxb-ui\deploy.json` with `{"gameDirs": ["..."]}`). Close the game first.
 * In the game: the main menu appears as HTML. **F9** switches to the original UI and back (key set in `htmlui.ini`).
   Settings > Interface > "Classic interface" does the same.
@@ -60,7 +72,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   pads (buttons in the usual order A B X Y LB RB View Start, D-pad, left stick; no LT/RT).
   The game itself reads controllers through DirectInput anyway - for riding, bind them in Settings > Input as usual.
 * **Version badge** (Ctrl+V in the game, bottom right): in the HTML menus it replaces the game's version text with the
-  game version, the plugins and MXB-UI, e.g. `beta21g - MXBMRP3 1.36.1.1 - MXB-UI 0.9.7` - bottom right, growing to the
+  game version, the plugins and MXB-UI, e.g. `beta21g - MXBMRP3 1.36.1.1 - MXB-UI 1.1.0` - bottom right, growing to the
   left and, when long, upwards in further lines; line height, colour and font of the bottom bar. Like the original it
   lies under all other elements (readable in the main menu). Not changeable by themes or the editor. While riding the
   game's own badge (game version only) shows as usual.
@@ -182,9 +194,12 @@ Enabling more pages: add them to `pages` in `htmlui.ini` (for page names see the
 ## Architecture / technology (brief)
 
 * Two CALLs in the frame function are redirected (UI input, UI drawing); the original bytes are verified and written back on exit.
-* Rendering: Edge WebView2 in "Visual Hosting" mode, placed via DirectComposition as a transparent topmost layer on the game window.
-  The game's 3D image remains visible behind it. Mouse input arrives via a window subclass, keys via the window/WebView.
+* Rendering: Edge WebView2 draws the page off screen; MXB-UI puts its picture into the game's own frame (like the Steam
+  overlay) - on the graphics card where the driver allows it (WGL_NV_DX_interop2), otherwise through memory
+  (`in_frame_gpu=0` forces that; `in_frame=0` goes back to the older way, a transparent window over the game). The game's
+  3D image stays visible behind it. Mouse input arrives via a window subclass, keys via the window / WebView.
 * In HTML mode the game keeps drawing; only the replaced dialogs, mouse cursor, tooltip and guide box are hidden for the draw call (the 3D bike in the main menu is drawn by the UI itself).
+  On the track the game's HUD stays the game's; with Better chat its chat lines and poll box are held back until MXB-UI draws them.
 * The game window is located at runtime (largest window of the game thread).
 
 ## Languages / texts
@@ -216,40 +231,6 @@ Enabling more pages: add them to `pages` in `htmlui.ini` (for page names see the
 * Limits: if PiBoSo fundamentally reworks the UI functions, a pattern has to be updated - but in that case the plugin prevents
   misbehavior instead of reacting incorrectly.
 
-## Test status (2026-12-04, Steam version in the real game, test screen with real key presses)
-
-| Check | Result |
-|---|---|
-| Update in the game: signed test update found, question, installed (0.35 s), core swapped while running (0.25 s), other plugins stay registered | ok |
-| Development reload (`reload.req`) of a new build in the running game | ok (0.06 s) |
-| On-screen keyboard: virtual Xbox pad, Profiles > Nickname (text reaches the game, Start confirms); German layout, dropdown search (browser) | ok |
-| Menu with a virtual DualShock 4 (DirectInput, no XInput) | ok |
-| Controller: binding rows on Settings > Input, test mode (Select), B to the tabs, tab "Plugins" | ok |
-| Steam overlay (real Shift+Tab): layer hidden while open, back afterwards | ok |
-| Version badge (real Ctrl+V): replaces the game's text on HTML pages, original while in the classic UI, wraps upwards | ok |
-| Plugin versions in the badge: registration (MXBMRP3), `MXBUI_PLUGIN_INFO`, Windows version resource (test plugins) | ok |
-| Live test (`test\Live-Test.ps1`) | 9/9 |
-| **Not tested:** fallback to the previous core after a broken update (code in place), GitHub as update source, a real PS5 pad | open |
-
-## Test status (2026-12-03, Steam version in the real game)
-
-| Check | Result |
-|---|---|
-| Signature scan standalone (file) / Steam (memory dump), incl. API shift 0 / +2 | ok |
-| Main menu live test (`test\Live-Test.ps1`) | 9/9 |
-| Simulator (`test\simhost.exe`) | 16/16 |
-| Switch tab (settings Input/Graphics/Misc) | ok, game shows the page |
-| Checkbox (3D Grass), slider arrow (Antialiasing 0->1), spin (Filtering Trilinear->Bilinear) | ok |
-| Open dropdown + select (Screen Ratio -> 4:3), paging arrow (track Assen -> Enduro, preview changes) | ok |
-| Type into input field + Enter (profile name), filter field in server browser (list filters) | ok |
-| List: select row (server browser), sort header; rendering in original look (canvas, game font, scrollbar) | ok |
-| Radio with group (date format) | ok |
-| Comparison original/HTML: settings, testing, bike selection, best times, server browser | Images `Tools\mxb-ui\test\live\ref-*`, `html-*` |
-| **Not tested:** F9 on a real screen, fullscreen, standalone in-game, in-game menus (intentionally native) | open |
-
-Test tools: `test\Live-Explore.ps1 -Pages <..> -Open <main-menu button> -Steps <ITEM | ITEM:B1 | ITEM:ROW0 | ITEM:HC0 | OPT:n | type:Text>`
-(backs up and restores game and profile settings), state playback in the browser: `web\index.html?state=<state.json>`.
-Note: with a disconnected RDP session, WebView2 only produces new frames after an input - relevant only for screenshots.
 ## Building
 
 `Tools\mxb-ui\build.ps1` (MinGW g++ 16.2 from `Tools\mingw-winlibs`, statically linked) -> `dist\plugins\`.
@@ -303,15 +284,18 @@ install once with the full installer; the self-update replaces only the core and
 
 ## Online Services (live server list, riders, avatars)
 
-On by default (public) - switch it off or to anonymous in Settings > Plugins > **MXB-UI** > **Online** (also in the F8
-window). The welcome dialog says so. Two parts, each with its own switch:
+You choose at the first start, in the welcome dialog: **Public** (preselected - why is explained in
+[Privacy & Safety](safety.html)), **Anonymous** or **Off**; "Let's ride" stays locked until you tick the agreement or
+choose Off, and nothing is sent before - also after an upgrade from an older version. Change it any time in Settings >
+Plugins > **MXB-UI** > **Online** (also in the F8 window). Nothing is sent outside a multiplayer server (only the
+optional server-list sharing also posts from the menus). Two parts, each with its own switch:
 
 * **Share the server list:** when you open the server browser, the list the game gets from the master server (name,
   address, track, classes, players, event, weather, rules - only public server data) goes to
   [servers.mxb-mods.com](https://servers.mxb-mods.com), at most every 2 minutes. While you are on a server, its current
   number of players goes there too. Nothing is asked from any server: MXB-UI reads only what the game receives anyway.
 * **Me as a player (Online Services):** while you are on a multiplayer server about once a minute - every 15 s while
-  lap times change - and in the menus every 5 minutes: your Steam ID (the game GUID), your rider name and number, the
+  lap times change - and never in the menus: your Steam ID (the game GUID), your rider name and number, the
   server (address, name, track, session) and the event's rider list and timing that every player sees in the game: each
   rider's name, number, bike, category, race position, laps, last and best lap time, gaps and status. In return MXB-UI gets the Steam IDs of the other MXB-UI
   riders on your server who show themselves - their Steam avatars appear in the chat and the player view (the game itself
@@ -321,14 +305,14 @@ window). The welcome dialog says so. Two parts, each with its own switch:
     no ID is shown anywhere.
   * **Off:** nothing is sent.
 
-The welcome dialog of a new installation offers the three (Public is preselected and says what it is for).
+The welcome dialog offers the three (Public is preselected and says what it is for; Anonymous sends no Steam ID).
 
 **Privacy:** nothing about your PC, no positions on the track (map coordinates), no chat. The service keeps the presence only in memory: it ends 3
 minutes after the last message; public players keep only the time "last seen" for 24 hours. IP addresses are used only
 for rate limits, never stored or shown. **Delete my data now** (page Online) removes everything about you at once and
 switches Online Services off. Details and the interface: servers.mxb-mods.com.
 
-## MXB TrackTalk - proximity voice (experimental)
+## MXB TrackTalk - proximity voice
 
 A plugin of its own in the same download (`plugins\mxb_tracktalk.dlo` + `plugins\mxb_tracktalk_data\`; an MXB-UI update brings
 it along once - a player who deletes it does not get it back): talk to the riders
