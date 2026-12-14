@@ -1,0 +1,314 @@
+﻿; MXB-UI.nsi - the installer of MXB-UI (with MXB TrackTalk and MXB Runtime Fixes) and its uninstaller "Uninstall MXB-UI.exe".
+; Built by package\Build-Installer.ps1 (NSIS 3.x, makensis). The ZIP of the same release holds the same files: this is the wizard version of
+; "copy the plugins folder into the game folder".
+;
+; INSTALL: finds the game (Steam, C:\Program Files\MX Bikes ...) or asks for the folder, lets you choose the parts (all three preselected),
+;   copies them into <game>\plugins\, writes "Uninstall MXB-UI.exe" next to them and one entry in Windows' "Installed apps".
+;   Nothing else: no game file is changed. Silent: Setup.exe /S [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]   (/D must be last)
+; UNINSTALL: "Uninstall MXB-UI.exe" (plugins folder) or Windows' Installed apps. Choose what goes: the parts, and - separately - your settings
+;   and data (favourites, server history, filters, Spotify login ...). Your music and downloads folders are never touched.
+; Only the files named below are removed, each folder only when the file that proves it is ours is inside.
+
+Unicode true
+ManifestDPIAware true
+RequestExecutionLevel admin   ; the game is often in C:\Program Files; this is the only part of MXB-UI that asks Windows for it
+SetCompressor /SOLID lzma
+
+!include "MUI2.nsh"
+!include "FileFunc.nsh"
+!include "LogicLib.nsh"
+!include "x64.nsh"
+!insertmacro GetParameters
+!insertmacro GetOptions
+!insertmacro un.GetParent
+
+!ifndef VERSION
+  !define VERSION "0.0.0"
+!endif
+!ifndef STAGE
+  !error "STAGE (the staged plugins folder) is not defined - use package\Build-Installer.ps1"
+!endif
+!ifndef LICENSE_FILE
+  !error "LICENSE_FILE is not defined"
+!endif
+!ifndef OUTFILE
+  !define OUTFILE "MXB-UI-Setup.exe"
+!endif
+
+!define NAME "MXB-UI"
+!define PUBLISHER "dmkrtz"
+!define URL "https://dmkrtz.github.io/mxb-ui/"
+!define UNINST_EXE "Uninstall MXB-UI.exe"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\MXB-UI"
+!define STEAM_APPID "655500"
+
+Name "${NAME} ${VERSION}"
+OutFile "${OUTFILE}"
+InstallDir ""
+BrandingText "MXB-UI ${VERSION} - ${URL}"
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey "ProductName" "MXB-UI"
+VIAddVersionKey "CompanyName" "${PUBLISHER}"
+VIAddVersionKey "FileDescription" "MXB-UI installer"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "LegalCopyright" "(c) 2026 dmkrtz"
+
+!define MUI_ABORTWARNING
+!define MUI_UNABORTWARNING
+; ---- install pages
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_LICENSE "${LICENSE_FILE}"
+!insertmacro MUI_PAGE_COMPONENTS
+!define MUI_DIRECTORYPAGE_TEXT_TOP "Setup installs into the folder of MX Bikes (the folder that holds mxbikes.exe). Steam and the standalone game are found automatically - choose another folder if yours is elsewhere."
+!define MUI_DIRECTORYPAGE_TEXT_DESTINATION "MX Bikes folder"
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE LeaveDirectory
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_TITLE "MXB-UI is installed"
+!define MUI_FINISHPAGE_TEXT "Start MX Bikes. A first-start window asks a few things (theme, language, update channel, and whether to use Online Services - nothing is sent online before you have chosen).$\r$\n$\r$\nThe game's own menus come back with F9. To remove MXB-UI: Windows' Installed apps, or 'Uninstall MXB-UI.exe' in the game's plugins folder."
+!insertmacro MUI_PAGE_FINISH
+; ---- uninstall pages
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "MXB-UI is removed from the folder below. On the next page you choose which parts go."
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_COMPONENTS
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
+
+Var GameDir
+Var Silent
+Var OptTT
+Var OptFX
+
+; ------------------------------------------------------------------ finding the game
+Function IsGameDir        ; in: $0 = folder; out: $1 = 1 when it holds mxbikes.exe
+  StrCpy $1 0
+  ${If} $0 != ""
+  ${AndIf} ${FileExists} "$0\mxbikes.exe"
+    StrCpy $1 1
+  ${EndIf}
+FunctionEnd
+
+Function DetectGame       ; out: $INSTDIR = the game folder, or "" when not found (Steam first, then the standalone defaults)
+  StrCpy $INSTDIR ""
+  SetRegView 64
+  ReadRegStr $0 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App ${STEAM_APPID}" "InstallLocation"
+  Call IsGameDir
+  ${If} $1 == 1
+    StrCpy $INSTDIR $0
+    Return
+  ${EndIf}
+  SetRegView 32
+  ReadRegStr $0 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App ${STEAM_APPID}" "InstallLocation"
+  SetRegView 64
+  Call IsGameDir
+  ${If} $1 == 1
+    StrCpy $INSTDIR $0
+    Return
+  ${EndIf}
+  StrCpy $0 "$PROGRAMFILES64\MX Bikes"
+  Call IsGameDir
+  ${If} $1 == 1
+    StrCpy $INSTDIR $0
+    Return
+  ${EndIf}
+  StrCpy $0 "$PROGRAMFILES32\MX Bikes"
+  Call IsGameDir
+  ${If} $1 == 1
+    StrCpy $INSTDIR $0
+    Return
+  ${EndIf}
+  StrCpy $0 "C:\MX Bikes"
+  Call IsGameDir
+  ${If} $1 == 1
+    StrCpy $INSTDIR $0
+  ${EndIf}
+FunctionEnd
+
+Function .onInit
+  SetRegView 64
+  StrCpy $Silent 0
+  IfSilent 0 +2
+    StrCpy $Silent 1
+  ; a /D=<folder> from the command line (silent installs) is already in $INSTDIR; else look for the game
+  ${If} $INSTDIR == ""
+    Call DetectGame
+  ${EndIf}
+  ${GetParameters} $R0
+  ${GetOptions} $R0 "/NOTRACKTALK" $R1
+  ${IfNot} ${Errors}
+    StrCpy $OptTT "no"
+  ${EndIf}
+  ClearErrors
+  ${GetOptions} $R0 "/NOFIXES" $R1
+  ${IfNot} ${Errors}
+    StrCpy $OptFX "no"
+  ${EndIf}
+  ClearErrors
+  ${If} $Silent == 1
+    StrCpy $0 $INSTDIR
+    Call IsGameDir
+    ${If} $1 != 1
+      SetErrorLevel 2   ; no MX Bikes folder: nothing installed
+      Abort
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+
+Function LeaveDirectory
+  StrCpy $0 $INSTDIR
+  Call IsGameDir
+  ${If} $1 != 1
+    MessageBox MB_OK|MB_ICONEXCLAMATION "mxbikes.exe was not found in this folder.$\r$\n$\r$\nChoose the folder of MX Bikes (the one that contains mxbikes.exe), for example the folder of the Steam game: Steam > MX Bikes > Manage > Browse local files."
+    Abort
+  ${EndIf}
+FunctionEnd
+
+; ------------------------------------------------------------------ install
+Section "MXB-UI (the interface)" SEC_UI
+  SectionIn RO
+  StrCpy $GameDir $INSTDIR
+  ; an older install is replaced as a whole (no stale files), but only a folder that is ours
+  ${If} ${FileExists} "$GameDir\plugins\mxb_htmlui_data\WebView2Loader.dll"
+    RMDir /r "$GameDir\plugins\mxb_htmlui_data"
+  ${EndIf}
+  ClearErrors
+  SetOutPath "$GameDir\plugins"
+  File "${STAGE}\plugins\mxb_htmlui.dlo"
+  IfErrors 0 +3
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "mxb_htmlui.dlo could not be written - is MX Bikes still running? Close it, then choose Retry." /SD IDCANCEL IDRETRY +2
+    Abort "Setup could not write into the plugins folder."
+  SetOutPath "$GameDir\plugins\mxb_htmlui_data"
+  File /r "${STAGE}\plugins\mxb_htmlui_data\*.*"
+SectionEnd
+
+Section "MXB TrackTalk (proximity voice chat - off until you switch it on)" SEC_TT
+  StrCmp $OptTT "no" 0 +2
+    Return   ; (silent install with /NOTRACKTALK)
+  StrCpy $GameDir $INSTDIR
+  ${If} ${FileExists} "$GameDir\plugins\mxb_tracktalk_data\tracktalk_core.dll"
+    RMDir /r "$GameDir\plugins\mxb_tracktalk_data"
+  ${EndIf}
+  SetOutPath "$GameDir\plugins"
+  File "${STAGE}\plugins\mxb_tracktalk.dlo"
+  SetOutPath "$GameDir\plugins\mxb_tracktalk_data"
+  File /r "${STAGE}\plugins\mxb_tracktalk_data\*.*"
+SectionEnd
+
+Section "MXB Runtime Fixes (faster loading, crash fixes)" SEC_FX
+  StrCmp $OptFX "no" 0 +2
+    Return   ; (silent install with /NOFIXES)
+  StrCpy $GameDir $INSTDIR
+  SetOutPath "$GameDir\plugins"
+  File "${STAGE}\plugins\mxb_fixes.dlo"
+SectionEnd
+
+Section "-Finish"
+  StrCpy $GameDir $INSTDIR
+  SetOutPath "$GameDir\plugins"
+  WriteUninstaller "$GameDir\plugins\${UNINST_EXE}"
+  ; one entry in Windows' "Installed apps" (the uninstaller does not need it - it works from its own folder)
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "MXB-UI (MX Bikes interface)"
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "${PUBLISHER}"
+  WriteRegStr HKLM "${UNINST_KEY}" "URLInfoAbout" "${URL}"
+  WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$GameDir"
+  WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" '"$GameDir\plugins\${UNINST_EXE}"'
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$GameDir\mxbikes.exe"
+  WriteRegDWORD HKLM "${UNINST_KEY}" "NoModify" 1
+  WriteRegDWORD HKLM "${UNINST_KEY}" "NoRepair" 1
+SectionEnd
+
+!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_UI} "The interface: replaces the game's menus with themes, a better server browser and chat, controller navigation and more. Required."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_TT} "Proximity voice chat for multiplayer servers: you hear riders near you. Off until you switch it on in the game; peers see your public IP address."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_FX} "Faster loading (INI cache, archive cache, mip levels on all cores, no 3 s splash), three crash fixes and a menu animation fix."
+!insertmacro MUI_FUNCTION_DESCRIPTION_END
+
+; ------------------------------------------------------------------ uninstall
+Var UnGame
+Var UnSave
+
+Section "un.MXB-UI (the interface)" UNSEC_UI
+  SectionIn RO
+  Delete "$UnGame\plugins\mxb_htmlui.dlo"
+  Delete "$UnGame\plugins\mxb_htmlui.dlo.old"
+  ${If} ${FileExists} "$UnGame\plugins\mxb_htmlui_data\WebView2Loader.dll"
+    RMDir /r "$UnGame\plugins\mxb_htmlui_data"
+  ${EndIf}
+  ${If} ${FileExists} "$UnGame\plugins\mxb-ui_data\WebView2Loader.dll"
+    RMDir /r "$UnGame\plugins\mxb-ui_data"
+  ${EndIf}
+  ${If} ${FileExists} "$UnGame\plugins\htmlui\WebView2Loader.dll"
+    RMDir /r "$UnGame\plugins\htmlui"
+  ${EndIf}
+  ; what MXB-UI keeps outside the game folder: log, browser profiles, installed updates, the graphics made from your ui.pkz
+  RMDir /r "$LOCALAPPDATA\MXBikesHtmlUI"
+  Delete "$UnGame\plugins\${UNINST_EXE}"
+  DeleteRegKey HKLM "${UNINST_KEY}"
+  ; (the uninstaller deletes itself last; the plugins folder stays - it holds the game's other plugins)
+SectionEnd
+
+Section /o "un.MXB TrackTalk (proximity voice chat)" UNSEC_TT
+  Delete "$UnGame\plugins\mxb_tracktalk.dlo"
+  Delete "$UnGame\plugins\mxb_tracktalk.dlo.old"
+  ${If} ${FileExists} "$UnGame\plugins\mxb_tracktalk_data\tracktalk_core.dll"
+    RMDir /r "$UnGame\plugins\mxb_tracktalk_data"
+  ${EndIf}
+  ${If} ${FileExists} "$UnGame\plugins\tracktalk_data\tracktalk_core.dll"
+    RMDir /r "$UnGame\plugins\tracktalk_data"
+  ${EndIf}
+  RMDir /r "$LOCALAPPDATA\MXBTrackTalk"
+SectionEnd
+
+Section /o "un.MXB Runtime Fixes (faster loading, crash fixes)" UNSEC_FX
+  Delete "$UnGame\plugins\mxb_fixes.dlo"
+  Delete "$UnGame\plugins\mxb_fixes.dlo.old"
+  ${If} ${FileExists} "$UnGame\plugins\mxb_fixes\mxb_fixes.ini"
+    RMDir /r "$UnGame\plugins\mxb_fixes"
+  ${EndIf}
+SectionEnd
+
+Section "un.My settings and data (favourites, server history, filters, Spotify login ...)" UNSEC_DATA
+  ; <Documents>\PiBoSo\MX Bikes\mxb-ui (and \tracktalk when TrackTalk goes too). The folders music and downloads are YOURS and stay.
+  ${If} ${FileExists} "$UnSave\mxb-ui\*.*"
+    RMDir /r "$UnSave\mxb-ui"
+  ${EndIf}
+  SectionGetFlags ${UNSEC_TT} $0
+  IntOp $0 $0 & ${SF_SELECTED}
+  ${If} $0 != 0
+  ${AndIf} ${FileExists} "$UnSave\tracktalk\*.*"
+    RMDir /r "$UnSave\tracktalk"
+  ${EndIf}
+SectionEnd
+
+Function un.onInit
+  SetRegView 64
+  ; the uninstaller sits in the plugins folder of the game
+  ${un.GetParent} "$INSTDIR" $UnGame
+  ${IfNot} ${FileExists} "$UnGame\mxbikes.exe"
+    MessageBox MB_OK|MB_ICONEXCLAMATION "This uninstaller must stay in the plugins folder of MX Bikes. Nothing was removed." /SD IDOK
+    Abort
+  ${EndIf}
+  SetShellVarContext current
+  StrCpy $UnSave "$DOCUMENTS\PiBoSo\MX Bikes"
+  ; the parts that are not installed are not offered; the others are ticked (settings too: "uninstall with all settings")
+  ${IfNot} ${FileExists} "$UnGame\plugins\mxb_tracktalk.dlo"
+  ${AndIfNot} ${FileExists} "$UnGame\plugins\mxb_tracktalk_data\tracktalk_core.dll"
+    SectionSetText ${UNSEC_TT} ""
+  ${Else}
+    SectionSetFlags ${UNSEC_TT} ${SF_SELECTED}
+  ${EndIf}
+  ${IfNot} ${FileExists} "$UnGame\plugins\mxb_fixes.dlo"
+    SectionSetText ${UNSEC_FX} ""
+  ${Else}
+    SectionSetFlags ${UNSEC_FX} ${SF_SELECTED}
+  ${EndIf}
+  SectionSetFlags ${UNSEC_DATA} ${SF_SELECTED}
+FunctionEnd
+
+!insertmacro MUI_UNFUNCTION_DESCRIPTION_BEGIN
+  !insertmacro MUI_DESCRIPTION_TEXT ${UNSEC_UI} "Removes MXB-UI, its caches and its browser profiles. The game's own menus come back."
+  !insertmacro MUI_DESCRIPTION_TEXT ${UNSEC_TT} "Removes MXB TrackTalk and its caches (untick to keep it)."
+  !insertmacro MUI_DESCRIPTION_TEXT ${UNSEC_FX} "Removes MXB Runtime Fixes (untick to keep it)."
+  !insertmacro MUI_DESCRIPTION_TEXT ${UNSEC_DATA} "Deletes your MXB-UI settings in Documents\PiBoSo\MX Bikes\mxb-ui (and TrackTalk's, when it goes too). Untick to keep them for a later reinstall. Your music and downloads folders are never touched."
+!insertmacro MUI_UNFUNCTION_DESCRIPTION_END

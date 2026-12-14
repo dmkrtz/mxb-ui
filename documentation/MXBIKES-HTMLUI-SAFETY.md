@@ -17,8 +17,8 @@ are not perfect, it says so (section 13).
 | Does it change the game? | It changes the game's program **in memory only** (never a game file) to draw the menus and read their state. Every spot is found by a byte pattern and checked; if anything is not as expected, MXB-UI stays passive and the game runs normally. Section 6. |
 | Does it change what happens online (physics, lap times, what the game sends)? | No. Network functions are only *watched* (destination address counted, packet passed on unchanged). Section 6. |
 | Does it install updates by itself? | No. It checks, then **asks**; an update is installed only after you click Install. Every update is signed; a wrong signature or hash means nothing is installed. Section 9. |
-| Does it need administrator rights? | The plugins never do. Only the optional installer asks Windows when the game is in a protected folder. No service, driver, scheduled task, autostart or registry entry. |
-| Can I remove it completely? | Yes: `Uninstall.cmd` (section 5). |
+| Does it need administrator rights? | The plugins never do. Only the optional installer (`MXB-UI-Setup.exe`) asks Windows (the UAC prompt) when the game is in a protected folder such as C:\Program Files. No service, driver, scheduled task or autostart. The installer writes **one** entry for Windows' "Installed apps" (the uninstaller removes it); the plugins write no registry entry. |
+| Can I remove it completely? | Yes: `Uninstall MXB-UI.exe` in the game's plugins folder (or Windows' Installed apps) - you choose what goes, settings included. Section 5. |
 | Is the source public? | Yes, under a source-available licence (read, analyse and verify; no redistribution). Section 10. |
 
 ## 2. What the three plugins are for
@@ -72,9 +72,15 @@ after you tick it (section 9).
 | `%LOCALAPPDATA%\MXBTrackTalk\` | `tracktalk.log` (moved aside above 1 MB), browser profile, a private copy of the voice core |
 | the game's `plugins\mxb_fixes\` | `mxb_fixes.ini`, `mxb_fixes.log`, `loads.log` (track and bike per load), `stalls.log` (only with the stall profiler on; can contain your Windows user name in file paths) |
 
-**Remove it all:** double-click `Uninstall.cmd` of the download (the three plugins, their data folders, and the caches in `%LOCALAPPDATA%`; your
-settings and your music/downloads stay). `Uninstall.cmd -RemoveSettings` deletes the settings in Documents too. By hand: delete the files in the
-first row and the two `%LOCALAPPDATA%` folders. MXB-UI writes no registry entries and installs no service, driver or scheduled task.
+**Install:** two ways, the same files. The **ZIP** is the `plugins` folder: copy it into the game folder (next to `mxbikes.exe`). The **installer** (`MXB-UI-Setup.exe`,
+Stable releases) is a wizard: it finds the game (Steam or the standalone folder) or asks for it, lets you choose the parts (MXB-UI, MXB TrackTalk, MXB Runtime Fixes -
+all preselected), copies them into `<game>\plugins\`, puts **`Uninstall MXB-UI.exe`** next to them and adds one entry to Windows' "Installed apps". Silent:
+`MXB-UI-Setup.exe /S [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`. The installer is not code-signed, so Windows' SmartScreen may warn ("unknown publisher").
+
+**Remove it all:** run `Uninstall MXB-UI.exe` (game's plugins folder, or Windows' Installed apps). It asks which parts go - MXB-UI, MXB TrackTalk, MXB Runtime Fixes - and, as
+a separate choice (ticked by default), **your settings and data** (`Documents\PiBoSo\MX Bikes\mxb-ui`, and `\tracktalk` when TrackTalk goes too). It always removes the caches in
+`%LOCALAPPDATA%` and the Installed-apps entry. Your `music` and `downloads` folders are never touched; it removes only the files and folders named in this section (a folder only if
+the file that proves it is ours is inside). By hand: delete the files in the first row and the two `%LOCALAPPDATA%` folders. The plugins install no service, driver or scheduled task.
 
 ## 6. What it changes in the game - and why
 
@@ -153,15 +159,19 @@ they are PiBoSo's property and shown only to identify the game - MXB-UI is an un
 ## 12. Defaults at a glance
 
 On a new installation: modules on (scene, camera, music player (no source), chat, MXB-Mods widget); Online Services and server-list sharing **wait for your choice** in the first-start
-window (the choice "Public" is preselected, but "Let's ride" stays locked until you tick the agreement or choose Off); TrackTalk **off**; update checks on (asking);
+window ("Public" is preselected - see below - but "Let's ride" stays locked until you tick the agreement or choose Off); TrackTalk **off**; update checks on (asking);
 crash reports "ask". An installation from an older version that never answered the first-start window gets it, too - Online Services wait for it (since 1.0.98).
+
+**Why "Public" is the default.** Online Services is a core function, not an extra: Better Chat and the player view show the **Steam avatar and name** of every rider who uses MXB-UI - and
+that only works when riders let others see who they are. "Public" sends your Steam ID (the game GUID) so others can show your name and avatar, and so you see theirs. It is still your decision: nothing is
+sent before you tick the agreement, "Anonymous" (no Steam ID, no avatar) and "Off" are one click away in the same window, and "Delete my data now" removes everything at the service.
 
 ## 13. What is not perfect (we say it ourselves)
 
 - **Online Services keep your name in the rider list in "Anonymous" mode** - the event's rider list that every player sees contains it. Anonymous only leaves out your Steam ID and avatar.
   What the service keeps and for how long is described on servers.mxb-mods.com; its code is not part of this repository.
 - **MXB-UI can hide keys from the game** while one of its windows is open (section 6). It does so on purpose and gives them back.
-- **TrackTalk keeps the microphone device open** while you are not riding (in the pits, in a replay) - it is muted and nothing is sent or heard, but the device (and
+- **TrackTalk stays in the room while you are not riding** (pits, replay, spectating) but both directions are muted - nothing is sent and nothing is received. The microphone device (and
   Windows' microphone indicator) stays on while you are in a server room with TrackTalk on. TrackTalk's **public IP** is visible to the riders in your room and to the STUN server.
 - TrackTalk's log and other logs can contain rider names. The report function anonymises before sending; the logs on your PC are not anonymised.
 - The theme previews and the editor's website show PiBoSo's game graphics (section 11).

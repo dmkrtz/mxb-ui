@@ -1,5 +1,5 @@
 # Installs the built plugin (dist\plugins, from build.ps1) into the local MX Bikes installations - for development.
-# (Players use the download package: package\Install-HtmlUi.ps1.)
+# (Players: the download is the "plugins" folder - copy it into the game folder; MXB-UI uninstalls itself in the game: Settings > Plugins > MXB-UI.)
 #   .\Deploy.ps1              install/update: plugins\mxb_htmlui.dlo + plugins\mxb_htmlui_data\ (an existing htmlui.ini is
 #                             kept, also taken over from the old folder name plugins\htmlui\); the game's own
 #                             graphics/fonts are made by the plugin from ui.pkz at the next game start (src\gameassets.h)

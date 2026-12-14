@@ -82,11 +82,14 @@ $rel = Join-Path ([IO.Path]::GetTempPath()) ('mxbui-rel-' + [guid]::NewGuid().To
 New-Item -ItemType Directory -Path $rel | Out-Null
 try {
     Copy-Item -LiteralPath $latest, $sdk -Destination $rel
-    $sums = foreach ($f in 'mxb-htmlui-latest.zip', 'mxb-ui-sdk.zip') { '{0}  {1}' -f (Get-FileHash -LiteralPath (Join-Path $rel $f) -Algorithm SHA256).Hash.ToLower(), $f }
+    # the installer (package\Build-Installer.ps1) goes with a Stable release next to the ZIP: ZIP = the plugins folder, EXE = the wizard
+    $setup = Join-Path $Downloads 'MXB-UI-Setup.exe'; $files = @('mxb-htmlui-latest.zip', 'mxb-ui-sdk.zip')
+    if (Test-Path -LiteralPath $setup) { Copy-Item -LiteralPath $setup -Destination $rel; $files += 'MXB-UI-Setup.exe' } else { 'no MXB-UI-Setup.exe in the download folder - the release has the ZIP only (package\Build-Installer.ps1)' }
+    $sums = foreach ($f in $files) { '{0}  {1}' -f (Get-FileHash -LiteralPath (Join-Path $rel $f) -Algorithm SHA256).Hash.ToLower(), $f }
     $sums | Set-Content -LiteralPath (Join-Path $rel 'SHA256SUMS.txt') -Encoding ASCII
-    $assets = @('mxb-htmlui-latest.zip', 'mxb-ui-sdk.zip', 'SHA256SUMS.txt' | ForEach-Object { Join-Path $rel $_ })
+    $assets = @($files + 'SHA256SUMS.txt' | ForEach-Object { Join-Path $rel $_ })
     $tag = "v$ver"
-    $notes = "MXB-UI $ver (with MXB TrackTalk and MXB Runtime Fixes). Install: close MX Bikes, unpack mxb-htmlui-latest.zip and run Install.cmd (or copy the **plugins** folder into your MX Bikes folder, next to mxbikes.exe); updates then come through the game.`n`nWhat's new: https://$owner.github.io/$name/changelog.html"
+    $notes = "MXB-UI $ver (with MXB TrackTalk and MXB Runtime Fixes). Install: close MX Bikes, unpack mxb-htmlui-latest.zip and copy the **plugins** folder into your MX Bikes folder (next to mxbikes.exe); updates then come through the game.`n`nWhat's new: https://$owner.github.io/$name/changelog.html"
     $notesFile = Join-Path $Root 'documentation\RELEASE-NOTES.md'   # the release text of a Stable release (written for it; {VERSION} is replaced)
     if (Test-Path -LiteralPath $notesFile) { $notes = ([IO.File]::ReadAllText($notesFile, [Text.Encoding]::UTF8)).Replace('{VERSION}', $ver) }
     $tags = @(& $gh release list --repo $Repo --limit 200 --json tagName --jq '.[].tagName')
