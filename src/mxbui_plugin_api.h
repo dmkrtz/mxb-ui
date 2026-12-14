@@ -38,6 +38,7 @@
  *   "pages": [                                   // the plugin's pages (left list), in order
  *     { "id": "general", "label": "General", "group": "Basics",   // group: optional heading in the list
  *       "items": [ ... ] },                      // items: optional - see "page" below
+ *                                                // "menu": 1 (optional) - a page about the menus only: not offered in the window on the track
  *     ...
  *   ],
  *   "page": "general",                           // optional: the page the "items" below belong to (lazy plugins)

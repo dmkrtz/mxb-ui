@@ -772,6 +772,11 @@ body.pv-open #mx-voicelist { display: none; }
 body:not(.ph-dark) .g-dlg[data-name="idd_mxbui_pluginhud" i] .g-item.w-button.pk-has .pk-key { background: #141414; }   /* (the key in the card's text colour - dark on light themes) */
 body.ph-dark .g-dlg[data-name="idd_mxbui_pluginhud" i] .g-item.w-button.pk-has .pk-key { background: #f0f0f0; }
 
+/* fluid themes (body.mx-fluid, ratio.js): their pages use the window's whole height, the 16:9 stage of the own widgets is centred in it - in a
+ * taller window (3:2, 16:10, 4:3) the widgets of the main menu go to the window's top / bottom edge like the menu's panel does */
+body.mx-fluid { --mx-lb: calc((100vh - min(100vh, calc(var(--mx-w, 100vw) * 9 / 16))) / 2); }
+body.mx-fluid .g-dlg[data-name="idd_mxbui_mods" i], body.mx-fluid .g-dlg[data-name="idd_mxbui_nowplaying" i] { translate: 0 var(--mx-lb); }
+body.mx-fluid #mx-bar { translate: 0 calc(-1 * var(--mx-lb)); }
 /* ---- MXB-Mods widget of the main menu (idd_mxbui_mods, mods-dialog.js): drawn by the theme like every dialog; the cards (buttons
    without sprites over image + texts) get a frame in the theme's focus colour on mouse over */
 .g-dlg[data-name="idd_mxbui_mods" i] .g-item.w-button[data-item^="mxm_card" i] { border-radius: calc(4 * var(--u)); transition: box-shadow .12s; }
@@ -950,7 +955,7 @@ body.bc-shape-pill .tpl .mxp-compact { border-radius: calc(var(--u) * 30); }
 /* chat window (F5) open: the "Say:" line at its bottom (betterchat.js sayLine), the messages at the top stay away */
 .w-edit.bc-chatlog.bc-has-say .log-lines { bottom: calc(var(--u) * 30); }
 .bc-logsay { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 30); box-sizing: border-box; display: flex; align-items: center; gap: .4em; overflow: hidden; white-space: nowrap;
-  padding: 0 calc(var(--u) * 10); background: rgba(255, 255, 255, .07); border-top: 1px solid rgba(255, 255, 255, .14); font-family: var(--bc-family, inherit); font-size: calc(var(--u) * 17 * var(--bc-scale, 1)); color: #fff; }
+  padding: 0 calc(var(--u) * 10); background: rgba(255, 255, 255, .07); border-top: 1px solid rgba(255, 255, 255, .14); font-family: var(--bc-family, inherit) !important; font-weight: 700; font-synthesis: none; letter-spacing: normal; font-size: calc(var(--u) * 17 * var(--bc-scale, 1)); color: #fff; }   /* (like the lines above: the chat font at the theme's weight, never a computed bold on top of the heavy game font) */
 .bc-logsay .bc-say { opacity: .6; flex: none; }
 .bc-logsay .bc-hint { opacity: .4; font-style: italic; }
 .bc-logsay.typing { background: rgba(255, 255, 255, .13); box-shadow: inset 0 0 0 calc(var(--u) * 1.5) rgba(255, 255, 255, .4); }

@@ -151,6 +151,8 @@
     click: function (dlg, item) { snd(dlg, item, "click"); if (window.MXBRetry) window.MXBRetry.click(dlg, item); if (window.MXBServers) window.MXBServers.click(dlg, item); if (dlg.onAct && dlg.onAct(item, "click") !== false) return; optNote(dlg, item); click(dlg, item); },
     act: function (dlg, item, action, value) {
       snd(dlg, item, action);
+      // a double click on a row of the server list joins like "Join" does: retry.js remembers the server for its Retry button
+      if (action === "dbl" && /^id_sessionlist$/i.test(item || "") && window.MXBRetry) { var sb = { name: "idd_server_browser" }; window.MXBRetry.click(sb, "id_join"); if (window.MXBServers) window.MXBServers.click(sb, "id_join"); }   // (the list is in the world / LAN tab, the Join button in the browser's frame)
       // (handled on the page itself: counts as answered at once for the hold-to-repeat in widgets.js)
       if (dlg.onAct && dlg.onAct(item, action, value) !== false) { window.MXB_STATE_N = (window.MXB_STATE_N || 0) + 1; return; }
       optNote(dlg, item);

@@ -239,6 +239,8 @@ couch.
 ```
 
 * `pages` - your pages, listed on the left; `group` puts a heading above a set of pages (like "GLOBAL" / "PROFILE").
+  A page with `"menu": 1` is about the menus only: it is left out of the plugin window on the track (since 1.0.101; a plugin whose
+  pages are all marked so, or whose description has `"menu": 1`, is not listed there at all).
   A page may carry its `items` directly (small plugins), or ...
 * `page` + `items` - ... you send only the items of the page that is shown (big plugins): you get a `page` event
   when the player opens another page and publish its items then.

@@ -20,7 +20,13 @@
     sendFn("plugin\t" + p.h + "\t" + JSON.stringify(ev));
   }
   // the page shown: from the description (its "page"), else the first page
-  function pages() { var d = desc(); return d && Array.isArray(d.pages) ? d.pages : []; }
+  // (a page marked "menu": 1 is about the menus only - e.g. MXB-UI's "Scene", "MXB-Mods": not offered in the window on the track)
+  function riding() { var st = window.MXB_STATE ? window.MXB_STATE() : null; return !!(st && /^mtrack/i.test(st.page || "")); }
+  // a whole plugin that is about the menus / the game start only (description "menu": 1, or every page marked so; MXB Runtime Fixes): not in the
+  // window on the track - it lists what is worth setting while riding
+  function menuOnly(p) { var d = descs[p.h]; return p.id === "mxb-fixes" || !!(d && (d.menu || (Array.isArray(d.pages) && d.pages.length && d.pages.every(function (x) { return x.menu; })))); }
+  function trackList() { if (!riding()) return plugins; var l = plugins.filter(function (p) { return !menuOnly(p); }); return l.length ? l : plugins; }
+  function pages() { var d = desc(), ps = d && Array.isArray(d.pages) ? d.pages : []; return riding() ? ps.filter(function (x) { return !x.menu; }) : ps; }
   function currentItems() {
     var d = desc(); if (!d) return [];
     if (Array.isArray(d.items) && (!d.page || d.page === page)) return d.items;      // lazy plugins: items of the shown page
@@ -84,8 +90,10 @@
   function sideWin() { var c = cfg(); if (c.dock) return null; clampSide(); return { x: c.x, y: c.y, w: c.w, h: c.h }; }
   function fname() { return F.NAME; }
   function floatDialog() {
+    var vis = trackList();
+    if (plugin() && vis.indexOf(plugin()) < 0) { send({ type: "close" }); cur = plugins.indexOf(vis[0]); page = ""; scroll = 0; fixPage(); send({ type: "open", page: page }); }
     fixPage();
-    var d = F.build({ plugins: plugins, plugin: cur, desc: desc(), page: page, items: currentItems(), scroll: scroll, capture: capture, confirm: confirm, win: sideWin() });
+    var d = F.build({ plugins: vis, plugin: Math.max(0, vis.indexOf(plugin())), desc: desc(), page: page, items: currentItems(), scroll: scroll, capture: capture, confirm: confirm, win: sideWin() });
     scroll = d.scroll; lastBuilt = d;
     d.onAct = onAct;
     return d;
@@ -165,7 +173,9 @@
     var d = desc(), items = currentItems();
     if (name === "mx_plugin_pick") {
       if (action === "pick" || action === "step") {
-        var n = action === "pick" ? D.pickPlugin(plugins, +value) : cur + (+value || 0);   // (the separator line: -1, nothing happens)
+        var list = floating ? trackList() : plugins;
+        var n = action === "pick" ? D.pickPlugin(list, +value) : list.indexOf(plugin()) + (+value || 0);   // (the separator line: -1, nothing happens)
+        n = n >= 0 && n < list.length ? plugins.indexOf(list[n]) : -1;
         if (n >= 0 && n < plugins.length && n !== cur) {
           // floating window: the old plugin's preview ends, the new one's starts (same order as opening/closing the window)
           if (floating) send({ type: "preview", on: false, page: page });

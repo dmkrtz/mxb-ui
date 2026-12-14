@@ -411,7 +411,7 @@ static std::string build() {
     const int set = g == 1 ? 1 : 0;
     const bool have = g >= 0 && camhack::get(set, o);
     const bool camOk = cam && have;
-    j += "{\"id\":\"scene\",\"label\":\"Scene\",\"items\":[";
+    j += "{\"id\":\"scene\",\"label\":\"Scene\",\"menu\":1,\"items\":[";
     // (whole sentences per menu - the page translates a note as a whole, a sentence put together at run time stayed English)
     j += note(g < 0 ? "Open the main menu, the bike selection or the viewer to change its scene." :
               g == 1 ? "The scene of the bike selection: every change shows at once and is saved for this menu." :
@@ -473,7 +473,7 @@ static std::string build() {
     // ---- page "Online" (Online Services)
     j += onlinePage() + ",";
     // ---- page "MXB-Mods" (its own page - on / off and the look: like the main menu or the theme's window)
-    j += std::string("{\"id\":\"mods\",\"label\":\"MXB-Mods\",\"items\":[") +
+    j += std::string("{\"id\":\"mods\",\"label\":\"MXB-Mods\",\"menu\":1,\"items\":[") +
          toggle("mod_mods", "MXB-Mods in the main menu", module("mods"), "Trending, popular and new mods from mxb-mods.com; a click opens the mod's page in the game's browser") + "," +
          choice("mods_style", "Look", modhost::modsStyle(), {"Like the main menu (attached to it)", "Window (the theme's dialogs)"}, module("mods"),
                 "Like the main menu: the same dark panel, attached to the menu at the bottom. Window: the theme's dialog look - fits every theme, also own main menus") + "]},";
