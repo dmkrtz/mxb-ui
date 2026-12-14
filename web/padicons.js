@@ -175,7 +175,7 @@
   }
   // Controller prompts on the menus while the gamepad is used (nav.js): B on the page's back / cancel button (B = back), Start on its main
   // button (Start = the page's main action, nav.js start()), LB / RB beside the tab bar. CSS hooks: .pad-prompt(.pp-btn .pp-tab-l .pp-tab-r)
-  var INFO = ["id_serverinfo"];   // (Y / Triangle: the selected server's info)
+  var INFO = ["id_serverinfo"];   // (X / Square: the selected server's info)
   var BACK = ["id_back", "id_cancel", "id_no", "id_close"], MAIN = ["id_done", "id_start", "id_continue", "id_ok", "id_yes", "id_totrack", "id_join"];
   // A dialog on top (a modal of the game or our own - .pop-mode): only ITS buttons count, by their meaning - positive (Yes / OK / Join ...)
   // = A (Cross), negative (No / Cancel / Close / Back) = B (Circle). Before, the page's Back under the modal got the B and Yes got Start
@@ -242,7 +242,8 @@
     else {
       onButton(back, "b");
       if (main && main !== back) onButton(main, "menu");
-      var info = find(INFO); if (info) onButton(info, "y");   // server browser: Y / Triangle = Info (nav.js)
+      var info = find(INFO); if (info) onButton(info, "x");   // server browser: X / Square = Info, Y / Triangle = the name filter (nav.js)
+      var nf = Array.prototype.filter.call(document.querySelectorAll('#generic .g-dlg .g-item.w-edit[data-item="ID_FILTER" i]'), usable)[0]; if (nf) onButton(nf, "y");
     }
     // the MXB-Mods widget's Trending / Popular / Newest: LB / RB (PgUp / PgDn) switch them - the prompts inside the first and the last tab
     // (beside the last one they sat hidden behind "Browse mxb-mods.com"); the page's own tabs as below

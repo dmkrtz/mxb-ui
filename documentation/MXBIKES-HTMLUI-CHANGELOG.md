@@ -80,6 +80,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.109 - 2026-12-14
+- **Server browser with the controller**: the focus starts on the server list - also after switching tabs with LB / RB - and up from the tab row goes straight to the list. **Y / Triangle** jumps into the name filter with the on-screen keyboard (search at once), **X / Square** opens the server's Info (was Y).
+- **Right stick in a table**: the chosen row moves along with the view - D-pad down then continues where you are instead of jumping back.
+
 ### 1.0.108 - 2026-12-14
 - **Server browser with the controller: the tab row (Local / World / Favorites / History) is part of the page** - up from a tab reaches Refresh and the list, down from Refresh reaches the tabs (it jumped to Back), left / right walk along the row, and B goes back at once instead of first moving to the tabs. Tab columns (Settings) work as before.
 
