@@ -167,10 +167,7 @@ FunctionEnd
 Section "MXB-UI (the interface)" SEC_UI
   SectionIn RO
   StrCpy $GameDir $INSTDIR
-  ; an older install is replaced as a whole (no stale files), but only a folder that is ours
-  ${If} ${FileExists} "$GameDir\plugins\mxb_htmlui_data\WebView2Loader.dll"
-    RMDir /r "$GameDir\plugins\mxb_htmlui_data"
-  ${EndIf}
+  ; an older install is overwritten file by file - NOT deleted first: the folder holds the player's own themes (Settings > Interface > "Open theme folder")
   ClearErrors
   SetOutPath "$GameDir\plugins"
   File "${STAGE}\plugins\mxb_htmlui.dlo"
@@ -204,6 +201,27 @@ SectionEnd
 
 Section "-Finish"
   StrCpy $GameDir $INSTDIR
+  ; a part you did not choose stays out: MXB-UI's updates install TrackTalk / Runtime Fixes for someone who never had them, EXCEPT where the
+  ; player removed them - that is told by these two marker files (the same ones MXB-UI writes itself once the plugin is there)
+  SetShellVarContext current
+  SectionGetFlags ${SEC_TT} $0
+  IntOp $0 $0 & ${SF_SELECTED}
+  ${If} $0 == 0
+  ${OrIf} $OptTT == "no"
+    CreateDirectory "$LOCALAPPDATA\MXBikesHtmlUI"
+    FileOpen $1 "$LOCALAPPDATA\MXBikesHtmlUI\tracktalk.installed" w
+    FileWrite $1 "1"
+    FileClose $1
+  ${EndIf}
+  SectionGetFlags ${SEC_FX} $0
+  IntOp $0 $0 & ${SF_SELECTED}
+  ${If} $0 == 0
+  ${OrIf} $OptFX == "no"
+    CreateDirectory "$LOCALAPPDATA\MXBikesHtmlUI"
+    FileOpen $1 "$LOCALAPPDATA\MXBikesHtmlUI\fixes.installed" w
+    FileWrite $1 "1"
+    FileClose $1
+  ${EndIf}
   SetOutPath "$GameDir\plugins"
   WriteUninstaller "$GameDir\plugins\${UNINST_EXE}"
   ; one entry in Windows' "Installed apps" (the uninstaller does not need it - it works from its own folder)
@@ -232,6 +250,25 @@ Section "un.MXB-UI (the interface)" UNSEC_UI
   SectionIn RO
   Delete "$UnGame\plugins\mxb_htmlui.dlo"
   Delete "$UnGame\plugins\mxb_htmlui.dlo.old"
+  ; the player's own themes (every folder in web\themes that MXB-UI does not ship) are moved to Documents before the folder goes - never deleted
+  FindFirst $2 $3 "$UnGame\plugins\mxb_htmlui_data\web\themes\*.*"
+  ${DoWhile} $3 != ""
+    ${If} $3 != "."
+    ${AndIf} $3 != ".."
+    ${AndIf} $3 != "original"
+    ${AndIf} $3 != "original-html"
+    ${AndIf} $3 != "mxbui-original"
+    ${AndIf} $3 != "mxbui-dark"
+    ${AndIf} $3 != "original-mxbui"
+    ${AndIf} $3 != "dark-mxbui"
+    ${AndIf} ${FileExists} "$UnGame\plugins\mxb_htmlui_data\web\themes\$3\*.*"
+      CreateDirectory "$UnSave\MXB-UI themes (kept)"
+      Rename "$UnGame\plugins\mxb_htmlui_data\web\themes\$3" "$UnSave\MXB-UI themes (kept)\$3"
+      DetailPrint "Your own theme $3 was kept: $UnSave\MXB-UI themes (kept)\$3"
+    ${EndIf}
+    FindNext $2 $3
+  ${Loop}
+  FindClose $2
   ${If} ${FileExists} "$UnGame\plugins\mxb_htmlui_data\WebView2Loader.dll"
     RMDir /r "$UnGame\plugins\mxb_htmlui_data"
   ${EndIf}

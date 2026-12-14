@@ -198,7 +198,7 @@
                          : ui ? tr("MXB-UI is installed and reloaded without restarting the game") : tr("A plugin the game has loaded is used from the next game start"));
     return root.MXBPopup.build({ name: PROMPT, handle: PROMPT_HANDLE, title: one ? "Update available" : "Updates available",
       lines: lines,
-      checks: one ? null : { cols: 1, items: o.map(function (x) { return { name: "mx_upd_ck_" + x.id, text: x.name + " " + x.version + "  (" + tr("installed:") + " " + (x.current || "?") + ")" + (x.restart ? "  - " + tr("restart needed") : ""), checked: !(sel && sel[x.id] === false) }; }) },
+      checks: one ? null : { cols: 1, items: o.map(function (x) { return { name: "mx_upd_ck_" + x.id, text: x.name + " " + x.version + "  (" + tr("installed:") + " " + (x.current || "?") + ")" + (x.restart ? "  - " + tr("restart needed") : ""), checked: sel ? !!sel(x.id) : true }; }) },
       // the changelog: a box of its own with one point per line, so it reads as what is new
       // the window grows with what is new (at least 4 lines, at most 16 - then the box scrolls), never smaller than 300 px
       memo: notes.length ? { name: "mx_upd_pnotes", text: tr("What's new:") + "\n" + notes.join("\n\n"), rows: Math.max(4, Math.min(16, notes.join("\n").split("\n").length + 2)) } : null,

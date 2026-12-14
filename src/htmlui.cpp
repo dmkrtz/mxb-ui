@@ -1293,7 +1293,9 @@ static void WelcomeFromPage(const std::string& s) {   // "done" | "bg\t<index>" 
     else if (s.rfind("online\t", 0) == 0) {   // Online Services: the player's own choice (opt-in)
         const int v = atoi(s.c_str() + 7);
         if (v > 0) modhost::setOnlineVisibility(v == 2);
-        modhost::setOnlineOn(v > 0); Log("welcome: online services %s", v == 0 ? "off" : v == 1 ? "on (anonymous)" : "on (public)");
+        modhost::setOnlineOn(v > 0);
+        if (v == 0) modhost::setOnlineListOn(false);   // "Off - nothing is sent": the server list is not shared either
+        Log("welcome: online services %s", v == 0 ? "off" : v == 1 ? "on (anonymous)" : "on (public)");
     }
 }
 

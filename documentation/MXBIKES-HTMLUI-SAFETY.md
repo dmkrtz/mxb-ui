@@ -36,16 +36,16 @@ except the update check (which carries no data of yours).
 
 | What | Host | When | What is sent | Switch |
 |---|---|---|---|---|
-| **Update check** | `github.com/dmkrtz/mxb-ui/releases/download/updates/` (signed JSON) | At the start, every 30 min in the menus, when you open Settings > Interface | Only the request itself (your IP, the program name and version). The address carries the uptime in ms as a cache-buster. | Settings > Interface > Updates: Off. Or `update_url=off` in `htmlui.ini`. |
-| **MXB-Mods widget** (main menu) | `mxb-mods.com` | When the main menu is shown (cached 5 min) | Nothing about you (a shared public API key, the version). The site sees your IP. | Features > MXB-Mods: Off |
+| **Update check** | `github.com/dmkrtz/mxb-ui/releases/download/updates/` (signed JSON) | At the start, every 30 min in the menus, when you open Settings > Interface. It also asks for TrackTalk's and Runtime Fixes' update descriptions (when loaded) and for the address any other loaded plugin names for its updates. | Only the request itself (your IP, the program name and version). The address carries the uptime in ms as a cache-buster. | Settings > Interface > Updates: Off. Or `update_url=off` in `htmlui.ini`. |
+| **MXB-Mods widget** (main menu) | `mxb-mods.com` | When the main menu is shown and the first-start window is closed (cached 5 min). The mod pictures come from whatever address the site names. | Nothing about you (a shared public API key, the version). The site sees your IP. | Features > MXB-Mods: Off |
 | **MXB-Mods browser** | `mxb-mods.com`, file hosts (Google Drive, MEGA, Dropbox, GitHub ...) | Only after you click a mod or "Browse". Everything else opens in your normal browser. Sign-ins (Discord, Google, Steam) open in your normal browser. | What a browser sends. Downloads go to `Documents\PiBoSo\MX Bikes\downloads`. | Features > MXB-Mods: Off |
-| **Online Services** (live server list, live lap times, Steam avatars of MXB-UI riders) | `servers.mxb-mods.com` | **Only while you are on a multiplayer server**, and only after you agreed in the first-start window (a checkbox you must tick, or choose Off). About once a minute, every 15 s while lap times change. When you leave a server, a "left" message. In the menus nothing is sent. | A random install id, the plugin version, your game rider name and number, the server (address, name, track, session), the event's rider list as every player sees it (names, numbers, bikes, positions, laps, lap times, gaps). **Public** additionally: your Steam ID (the game GUID) - others see your name and avatar. **Anonymous**: no Steam ID. Never positions on the track, chat or anything about your PC. | Settings > Plugins > MXB-UI > Online: switch off; "Show me as" Public / Anonymous; "Delete my data now" removes it all at the service and switches off. |
+| **Online Services** (live server list, live lap times, Steam avatars of MXB-UI riders) | `servers.mxb-mods.com` | **Only while you are on a multiplayer server**, and only after you agreed in the first-start window (a checkbox you must tick, or choose Off). About once a minute, every 15 s while lap times change. When you leave a server, a "left" message. In the menus nothing is sent. | A random install id, the plugin version, your game rider name and number, the server (address, name, track, session), the event's rider list as every player sees it (names, numbers, bikes, positions, laps, lap times, gaps). **Public** additionally: your Steam ID (the game GUID) - others see your name and avatar. **Anonymous**: no Steam ID. The service hands the Steam IDs of the **Public** riders on a server to anyone who asks for that server (so Better Chat can show their avatars) - that is what "Public" means; its code is not in this repository. Never positions on the track, chat or anything about your PC. | Settings > Plugins > MXB-UI > Online: switch off; "Show me as" Public / Anonymous; "Delete my data now" removes it all at the service and switches off. |
 | **Server list sharing** | `servers.mxb-mods.com` | After the same agreement; at most every 2 minutes after the server browser filled | The server list the game itself received (server names, addresses, track, players) - no data about you. Also the count of TrackTalk riders per server is fetched. | Settings > Plugins > MXB-UI > Online: "Share the server list" |
 | **Report a problem** | `reports.mxb-mods.com` (becomes a public GitHub issue) | Only when you click **Send**. "Show what is sent" first. | Category, your text, versions, Windows version, current page, the last 2000 log lines, optionally a screenshot (off by default). Before sending, your Windows user name, PC name, profile name, rider names, Steam IDs, GUIDs and IP addresses are replaced by placeholders (the screenshot is not anonymised - it says so). | Don't click Send. |
 | **Crash reports** | same | After a crash in which MXB-UI or TrackTalk took part: the next start **asks** and shows exactly what would be sent | Exception code, up to 32 stack frames (file names + offsets), versions, loaded plugin names, the previous log (anonymised as above). | Features > Crash reports: Ask / Automatically / Off |
-| **Music: YouTube** | `youtube.com` (player), `i.ytimg.com` (thumbnail) | Only when you play a YouTube link | What YouTube's player does. No sign-in. Known ad and tracking addresses are blocked. | Features > Music: Off |
+| **Music: YouTube** | `youtube.com` (player, title lookup `oembed`), `i.ytimg.com` (thumbnail) | Only when you play a YouTube link. A video that cannot be embedded is handed to a **hidden Edge/Chrome window** (off-screen, InPrivate, closed with the game) that MXB-UI steers through its local debugging port; MXB-UI injects a small script and clicks through Google's consent page for it. | What YouTube's player does. No sign-in anywhere. Known ad and tracking addresses are blocked. | Features > Music: Off |
 | **Music: Spotify** | `accounts.spotify.com`, `api.spotify.com`, `sdk.scdn.co` | Only after you entered **your own** Spotify client id and signed in (in your normal browser) | Spotify's own protocol (your Spotify account, playback). The login token is stored encrypted with Windows (DPAPI). | Features > Music: Off, or "Sign out". |
-| **TrackTalk** | `servers.mxb-mods.com` (room), `voice.mxb-mods.com` (signalling), `stun.cloudflare.com` (STUN), **the other riders in your room (peer to peer)** | Only if you switched TrackTalk on, on a multiplayer server | The room request: a random install id, plugin version, your Steam ID (GUID), rider name, race number, server name/address, track. Signalling: a signed room token, WebRTC offers and a statistics line about every 10 s (version, name, mic on/off, link quality). Peers: **your public IP address** (that is how a direct voice link works) and your voice. **No positions** are sent - they are used locally to decide who you hear. | TrackTalk > off (its settings; `enabled=0`). |
+| **TrackTalk** | `servers.mxb-mods.com` (room), `voice.mxb-mods.com` (signalling), `stun.cloudflare.com` (STUN), **the other riders in your room (peer to peer)** | Only if you switched TrackTalk on, on a multiplayer server | The room request: a random install id, plugin version, your Steam ID (GUID), rider name, race number, server name/address, track. Signalling: a signed room token, WebRTC offers and a status line on every change, at most once a second (version, rider name, mic on/off, **whether you are transmitting right now**, mode, range, noise filter, number of links, round trip, loss, relay count) - the service's operator sees it with your Steam ID. Peers: **your public IP address** (that is how a direct voice link works) and your voice. **No positions** are sent - they are used locally to decide who you hear. | TrackTalk > off (its settings; `enabled=0`). |
 | **Steam** | none by the plugin | - | Names and avatars come from the Steam client on your PC (`steam_api64.dll`), which does its own downloads. | Chat page: "Steam avatars" / "Steam names" |
 
 Other plugins can offer their own update address to MXB-UI's update window; it is contacted only if that plugin is loaded, and installed only
@@ -56,7 +56,9 @@ after you tick it (section 9).
 - **MXB-UI**: only if you set up **Spotify** (a client id): a helper on `127.0.0.1:8765` - your PC only (not the network), every address except the
   sign-in callback needs a random key made at each start. Without a Spotify client id the socket is not opened at all. It closes when you remove the client id.
   With `devtools=1` in `htmlui.ini` (off, development only) the browser's debugging port 9333 on 127.0.0.1.
-- **TrackTalk**: no listening socket. WebRTC uses ordinary outgoing/ephemeral UDP; **other riders in your room can reach your public IP over it** -
+  Also on 127.0.0.1 only, and only while it runs: the **debugging port of the hidden Edge/Chrome** that plays a YouTube video that cannot be embedded, and that of the Spotify web player (section 3).
+  Any program on your PC (not the network, not a website) can reach those ports; the Spotify one needs the random key.
+- **TrackTalk**: no listening socket. Its browser engine (WebView2) is started with the game even while TrackTalk is switched off - no microphone, no connection - and is only used once you switch TrackTalk on. WebRTC uses ordinary outgoing/ephemeral UDP; **other riders in your room can reach your public IP over it** -
   that is how peer-to-peer voice works (and why TrackTalk is off until you switch it on). No website in a browser can reach the plugin.
 - **MXB Runtime Fixes**: nothing.
 
@@ -74,12 +76,14 @@ after you tick it (section 9).
 
 **Install:** two ways, the same files. The **ZIP** is the `plugins` folder: copy it into the game folder (next to `mxbikes.exe`). The **installer** (`MXB-UI-Setup.exe`,
 Stable releases) is a wizard: it finds the game (Steam or the standalone folder) or asks for it, lets you choose the parts (MXB-UI, MXB TrackTalk, MXB Runtime Fixes -
-all preselected), copies them into `<game>\plugins\`, puts **`Uninstall MXB-UI.exe`** next to them and adds one entry to Windows' "Installed apps". Silent:
+all preselected), copies them into `<game>\plugins\` (overwriting an older install file by file - **your own themes in `mxb_htmlui_data\web\themes` stay**), puts **`Uninstall MXB-UI.exe`** next to them and adds one entry to Windows' "Installed apps".
+The installer and the uninstaller **always ask Windows for administrator rights** (the UAC prompt), also for a game in a folder you could write to. Silent:
 `MXB-UI-Setup.exe /S [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`. The installer is not code-signed, so Windows' SmartScreen may warn ("unknown publisher").
 
 **Remove it all:** run `Uninstall MXB-UI.exe` (game's plugins folder, or Windows' Installed apps). It asks which parts go - MXB-UI, MXB TrackTalk, MXB Runtime Fixes - and, as
 a separate choice (ticked by default), **your settings and data** (`Documents\PiBoSo\MX Bikes\mxb-ui`, and `\tracktalk` when TrackTalk goes too). It always removes the caches in
-`%LOCALAPPDATA%` and the Installed-apps entry. Your `music` and `downloads` folders are never touched; it removes only the files and folders named in this section (a folder only if
+`%LOCALAPPDATA%` and the Installed-apps entry. **Your own themes** (folders in `web\themes` that MXB-UI does not ship) are not deleted: they are moved to `Documents\PiBoSo\MX Bikes\MXB-UI themes (kept)`. (The uninstaller works in the
+profile of the user who confirmed the UAC prompt - with another account's administrator password, your caches and settings stay in your own profile.) Your `music` and `downloads` folders are never touched; it removes only the files and folders named in this section (a folder only if
 the file that proves it is ours is inside). By hand: delete the files in the first row and the two `%LOCALAPPDATA%` folders. The plugins install no service, driver or scheduled task.
 
 ## 6. What it changes in the game - and why
@@ -88,9 +92,13 @@ The game is changed **in memory only**, while it runs. Why at all: the game has 
 see the menu data the game builds and to press the game's own buttons exactly as a mouse click would. How the game was analysed and why each part
 works the way it does: [Game Analysis](analysis.html).
 
-**How a spot is found and checked.** Every spot is found by a **byte pattern** in the game's program that must match **exactly once**; the game's
-draw/input call sites must be exactly where the pattern expects. If anything differs (a game update), MXB-UI **stays passive** and the game runs with
-its classic menus. Nothing is patched from a fixed address.
+**How a spot is found and checked.** The main spots - the menu's input and draw call sites, the functions that open dialogs and send events - are found by a **byte pattern** in the
+game's program that must match **exactly once**; the call sites must be exactly where the pattern expects, and the bytes are compared again before patching. If anything differs
+(a game update), MXB-UI **stays passive** and the game runs with its classic menus. Not everything is equally strict (as counted in our own pre-release check: 33 places that change something in the game,
+24 verified by comparing bytes or pointers before the change): some places use **fixed offsets** inside the game's menu structures (dialog stack, item fields, the menu camera, the sun, the rider rig, the version badge)
+and are protected by plausibility checks only (offset ranges, "does this look like a dialog"); about ten hooks (OpenGL, DirectInput, `ws2_32`, user32) are found by the **exported name** of the function, with no byte comparison; the game window's
+message handler is replaced by ours (subclassing, restored at exit) and the crash filter is installed before the passive-mode check. Hooks also touch **other software in the game process**: the Steam overlay's drawing code
+(to draw next to it), and the import of the controller plugin `xinput64.dli` (both restored at exit).
 
 | What | Why | Online relevance |
 |---|---|---|
@@ -101,7 +109,7 @@ its classic menus. Nothing is patched from a fixed address.
 | The rider rig function (menu rider walks, helmet etc.) | The 3D menu scene | Menu only (cleared when an event starts) |
 | A few plain writes: the menu clock, dialog visibility flags, the menu camera floats and sun (restored before the game saves your profile), a UI sound sample in memory | Menu drawing and scene | Menus only |
 | A crash handler (`SetUnhandledExceptionFilter`) | To know when MXB-UI or TrackTalk crashed (the note is local, a report only after you agree) | It only records; it chains to the next handler. It puts itself first again every 5 s. |
-| **MXB Runtime Fixes**: 14 modules, each found by pattern, run **next to** the game's own function for the first calls and compared byte for byte (any difference switches the module off for good); the crash fixes are written all-or-nothing at start; the splash fix and the menu animation fix check their bytes first | Faster loading, three crashes, a 3-second splash, the menu animation length | **No fix touches network code, lap times or timing.** The two fixes inside the physics (`crash_ground_nan`, `crash_fence_nan`) are **off** and labelled "possible gameplay change". With the INI cache on, Windows' `CreateFile` is hooked for the whole game (it passes every call on). |
+| **MXB Runtime Fixes**: 14 modules, each found by pattern, run **next to** the game's own function for the first calls and compared byte for byte (any difference switches the module off for good); the crash fixes are written all-or-nothing at start; the splash fix checks its bytes first; the menu animation fix finds its one number by the text "ui_animlength" and checks that it looks plausible (and stays off in the standalone game, where it finds nothing) | Faster loading, three crashes, a 3-second splash, the menu animation length | **No fix touches network code, lap times or timing.** The two fixes inside the physics (`crash_ground_nan`, `crash_fence_nan`) are **off** and labelled "possible gameplay change". With the INI cache on, Windows' `CreateFile` is hooked for the whole game (it passes every call on). |
 | **MXB TrackTalk**: one pointer swap of the game's `sendto` import | The server address for the voice room. **Only while TrackTalk is on** (since 1.0.23). | Observation only (as above) |
 
 What MXB-UI reads outside the game's plugin interface: the menu data (dialogs, items, strings), the game's `global.ini`, the profile's `profile.ini`
@@ -110,8 +118,8 @@ and `controls.txt` (nickname, race number, chat key), and your own `ui.pkz` (for
 
 ## 7. Keyboard, mouse and controller
 
-No global keyboard hook, no `RegisterHotKey`, no keylogging. Keys are read only while the **game window is in front** (F9 switch, F8 plugin window,
-Esc, the report shortcut Alt+Shift+F, menu navigation). MXB-UI draws its own mouse pointer in the menus. TrackTalk reads its push-to-talk key only while the game is in front (unless you turn on "talk while the game is in the background").
+No global keyboard hook, no `RegisterHotKey`, no keylogging. MXB-UI **reacts** to keys only while the **game window is in front** (F9 switch, F8 plugin window,
+Esc, the report shortcut Alt+Shift+F, menu navigation) - but a few of them (F9, F8, Esc, Return, Ctrl) are *read* every frame without looking at the focus first; what is read when another program is in front is thrown away. MXB-UI draws its own mouse pointer in the menus. TrackTalk reads its keys (push to talk, card key I, mute Ctrl+M) only while the game is in front (since 1.0.24; before, I and M were read first and discarded when another program was in front) - push to talk can be allowed in the background with "talk while the game is in the background".
 MXB-UI presses a key for the game in one case: the game's own chat key (and Enter), when you open or close the chat through MXB-UI (its chat and quick chat).
 
 ## 8. Crashes
@@ -124,11 +132,14 @@ Off, deletes it. Crashes in which neither took part are only logged.
 
 - The update JSON (version, file, SHA-256, size, core hash) is **signed** with the author's key (ECDSA P-256 / SHA-256, public key in
   `src/update_pubkey.h`, checked with Windows' own crypto). A wrong signature, a wrong hash or a file larger than 64 MB = nothing is installed.
-- Download and install happen **only after you click Install** (or Install now for TrackTalk / Runtime Fixes in the same window). After an update, the new core is
+- Download and install happen **only after you click Install** in the update window. MXB-UI's own parts (MXB-UI, TrackTalk, Runtime Fixes) are ticked there; **an update of another plugin is not ticked** (it comes from that plugin's own address and key). After an update, the new core is
   loaded in the menus - never while you ride - and "Restart MX Bikes" is offered when a plugin file changed.
 - An update installs the core and web files in `%LOCALAPPDATA%\MXBikesHtmlUI\versions\<version>\` (your game folder is not touched) and, for the three
   plugins listed above only, copies their files into the game's `plugins\` - the plugin files that come with an update you installed are copied at the next start
-  without a second click. At every start the loader checks the signature and the core hash again.
+  without a second click. At every start the loader checks the signature and the core hash again. An update also brings TrackTalk and Runtime Fixes to an installation that never had them
+  - **unless** you declined them: the installer marks a part you did not choose, and a plugin you delete yourself stays deleted.
+- "Restart now" in the restart notice starts a hidden Windows PowerShell with a fixed command (no input of yours in it) that waits for the game to end and starts it again; the core runs from a private copy
+  `%LOCALAPPDATA%\MXBikesHtmlUI\run\` so a new core can replace the old one while the game runs.
 - TrackTalk's own loader replaces its voice core when a new file appears in its data folder (the hot swap); the check of the signature happens in MXB-UI's
   update step, not in that loader. Whoever can write into your game's `plugins\` folder could replace the plugin anyway.
 - **Other plugins** that support MXB-UI's update window name their own update address and key; MXB-UI replaces only the files they list, only after you

@@ -69,15 +69,17 @@
     return true;
   }
   var promptSince = 0;
-  var updSel = {};   // the update window's ticks: id -> false = unticked (all ticked by default)
+  var updSel = {};   // the update window's ticks: id -> true / false; MXB-UI's own parts are ticked by default, another plugin's update is NOT (it comes from that plugin's own address and key)
+  var OWN_UPDATES = ["mxb-ui", "tracktalk", "runtime-fixes"];
+  function updTicked(id) { return updSel[id] === undefined ? OWN_UPDATES.indexOf(id) >= 0 : updSel[id] !== false; }
   function offerKey(m) { return window.MXBMenusDialog.offers(m || upd).map(function (x) { return x.id + ":" + x.version; }).join(","); }
   function promptAct(item, action, value) {
     // the first second after it appeared: no input (a press meant for the menu must not install or dismiss it)
     if (Date.now() - promptSince < 1000) return true;
     var ck = /^mx_upd_ck_(.+)$/.exec(item || "");
-    if (ck) { updSel[ck[1]] = !(updSel[ck[1]] !== false); request(); return true; }   // (a tick: toggled)
+    if (ck) { updSel[ck[1]] = !updTicked(ck[1]); request(); return true; }   // (a tick: toggled)
     if (item === "mx_upd_pinstall") {
-      var ids = window.MXBMenusDialog.offers(upd).map(function (x) { return x.id; }).filter(function (id) { return updSel[id] !== false; });
+      var ids = window.MXBMenusDialog.offers(upd).map(function (x) { return x.id; }).filter(updTicked);
       if (!ids.length) return true;   // (nothing ticked: nothing to do)
       sendFn("update\tinstall\t" + ids.join(",")); startInstalling(ids.indexOf("mxb-ui") >= 0);
     }
@@ -273,7 +275,7 @@
     if (promptOpen && st.page === "home/main_menu" && !EDITOR) {   // the update question: a pop-up in the main menu only
       promptShown = true;
       if (!wasShown) promptSince = Date.now();
-      var q = window.MXBMenusDialog.prompt(upd, updSel); q.onAct = promptAct; out.push(q);
+      var q = window.MXBMenusDialog.prompt(upd, updTicked); q.onAct = promptAct; out.push(q);
     }
     if (creditsOpen && OPEN === "menus" && !EDITOR) {
       var c = window.MXBMenusDialog.credits();
