@@ -200,7 +200,7 @@ static const ChatKey kChatKeys[] = {
     {"names", 0, 0, 5}, {"avatars", 1, 0, 1}, {"steamname", 0, 0, 1}, {"ridercolors", 0, 0, 2}, {"syscolor", 1, 0, 1},
     {"sys", 0, 0, 9}, {"bad", 1, 0, 9}, {"good", 2, 0, 9}, {"gap", 6, 0, 30}, {"size", 100, 70, 180}, {"back", 45, 0, 100},
     {"wrap", 1, 0, 1}, {"width", 760, 300, 1600}, {"radius", 4, 0, 20}, {"shape", 1, 0, 2}, {"pos", 0, 0, 4}, {"mx", 16, 0, 600}, {"my", 16, 0, 400}, {"design", 0, 0, 2},
-    {"pad", 6, 0, 20}, {"lh", 130, 90, 180}, {"full", 0, 0, 1},
+    {"pad", 6, 0, 20}, {"lh", 130, 90, 180}, {"full", 0, 0, 1}, {"poll", 1, 0, 3},
     {"qc", 1, 0, 1}, {"qcbtn", 1, 0, 3}, {"qchold", 800, 300, 2000}, {"qckb", 0, 0, 1}, {"qcstyle", 0, 0, 2},
     // text per part: size %, weight (0 normal, 1 bold), italic - names, messages, server messages; quick chat size
     {"nsize", 100, 60, 200}, {"nweight", 1, 0, 1}, {"nital", 0, 0, 1}, {"msize", 100, 60, 200}, {"mweight", 1, 0, 1}, {"mital", 0, 0, 1},
@@ -217,7 +217,7 @@ static const ChatKey kChatKeys[] = {
 // start values of the classic design (the game's own chat look: plain lines at x 5 / y 0, 20 px per line, no background); the table above
 // holds those of the modern design. Only what the player changed is stored (config.ini [chat]) - everything else follows the design.
 struct ChatDef { const char* key; int v; };
-static const ChatDef kChatClassic[] = {{"gap", 0}, {"back", 50}, {"radius", 0}, {"shape", 0}, {"width", 1600}, {"wrap", 0}, {"mx", 0}, {"my", 0}, {"pad", 0}, {"lh", 100}, {"full", 1}};
+static const ChatDef kChatClassic[] = {{"gap", 0}, {"back", 50}, {"radius", 0}, {"shape", 0}, {"width", 1600}, {"wrap", 0}, {"mx", 0}, {"my", 0}, {"pad", 0}, {"lh", 100}, {"full", 1}, {"poll", 0}};
 static const int kChatKeyN = sizeof kChatKeys / sizeof kChatKeys[0];
 static int g_chat[kChatKeyN]; static bool g_chatOwn[kChatKeyN]; static bool g_chatRead = false; static int g_chatVer = 1;
 // Per theme: every theme keeps its own chat settings - [chat.<theme>] holds what the player changed in that theme,
@@ -365,6 +365,9 @@ static std::string chatPage() {
     snprintf(t, sizeof t, "%d px", chatGet("pad")); j += own(stepper("chat_pad", "Inner space of the messages", t, on, "Space between the background and the text / avatar"), chatOwn("pad")) + ",";
     snprintf(t, sizeof t, "%d %%", chatGet("lh")); j += own(stepper("chat_lh", "Line height", t, on, "5 % per click"), chatOwn("lh")) + ",";
     j += own(choice("chat_wrap", "Long messages", chatGet("wrap"), {"Cut at the edge (like the original)", "Wrap onto the next line"}, on, ""), chatOwn("wrap")) + ",";
+    j += heading("Polls") + ",";
+    j += own(choice("chat_poll", "Poll design", chatGet("poll"), {"Like the game", "Card (top centre)", "Compact (one line under the chat)", "Banner (wide, top centre)"}, on,
+                    "How a vote of the server looks (\"Poll: Start Race2\" ... F2 Yes / F4 No) - on the track and in the pit, in the colours and shape of the chat messages"), chatOwn("poll")) + ",";
     j += heading("Quick chat (gamepad)") + ",";
     j += own(choice("chat_qcstyle", "Quick chat design", chatGet("qcstyle"), {"Adapt to the theme", "Center cross", "Floating"}, on && chatGet("qc") != 0,
                     "Adapt to the theme: like its menus. Center cross: the messages where the D-pad points, a D-pad in the middle. Floating: theme buttons on a veil as transparent as the chat lines"), chatOwn("qcstyle")) + ",";

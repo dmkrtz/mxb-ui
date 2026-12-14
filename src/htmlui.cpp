@@ -902,7 +902,11 @@ static HCURSOR g_hwCur = nullptr;
 static bool g_hwShow = false;
 static int g_hwShowAdds = 0;   // ShowCursor(TRUE) calls made by us (the game hides the Windows pointer) - undone when hidden
 static bool g_overOverlayFwd();   // (below: the mouse over the floating window / a card while riding)
-static bool HwCursorWanted() { return g_hwShow && g_hwCur && g_shown && (g_active || g_overOverlayFwd()); }
+// On the track the pointer only shows while the mouse is really being moved (and 2.5 s after) - riding with the pointer standing in the
+// picture looked broken; a menu over the track (pause menu, plugin window) or a mouse move brings it back at once.
+static ULONGLONG g_mouseMovedAt = 0;
+static bool PointerIdleOnTrack() { return RidePage(g_lastPage) && GetTickCount64() - g_mouseMovedAt > 2500; }
+static bool HwCursorWanted() { return g_hwShow && g_hwCur && g_shown && (g_active || g_overOverlayFwd()) && !PointerIdleOnTrack(); }
 static void HwCursorApply() {
     if (HwCursorWanted()) {
         if (!g_hwShowAdds) { int c; do { c = ShowCursor(TRUE); g_hwShowAdds++; } while (c < 0 && g_hwShowAdds < 32); }
@@ -2526,6 +2530,7 @@ static void TeardownWebView() {
 static void PerFrame() {
     g_frame++;
     {   // hardware pointer: follow the layer's state (menus / track / Steam overlay); the game must not take it away
+        { static POINT last = { -1, -1 }; POINT pt; if (GetCursorPos(&pt) && (pt.x != last.x || pt.y != last.y)) { if (last.x != -1) g_mouseMovedAt = GetTickCount64(); last = pt; } }   // (a real move: the position changed)
         static bool lastHw = false; const bool hw = HwCursorWanted();
         if (hw != lastHw) {
             lastHw = hw; HwCursorApply();

@@ -1484,6 +1484,9 @@
     t = templates[key] = { state: "loading", quiet: !!quiet };
     var over = window.MXB_TEMPLATE_OVERRIDE && window.MXB_TEMPLATE_OVERRIDE[key];   // editor: template being edited
     if (over !== undefined && over !== null) { t.state = "ok"; t.html = over; t.src = "editor"; return t; }
+    // an MXB-UI module that brings its own look for a game dialog (polls.js: the poll in the chat's style) - in every theme
+    var mod = window.MXBTemplateHook && window.MXBTemplateHook(key);
+    if (mod) { t.state = "ok"; t.html = mod; t.src = "module"; return t; }
     Promise.all([themeChain(), manifest()]).then(function (r) {
       var chain = r[0], m = r[1], e = m && m[THEME];
       // shipped theme: the manifest says which folder has the template (one request, or none when no theme has it)
