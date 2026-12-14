@@ -80,6 +80,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.108 - 2026-12-14
+- **Server browser with the controller: the tab row (Local / World / Favorites / History) is part of the page** - up from a tab reaches Refresh and the list, down from Refresh reaches the tabs (it jumped to Back), left / right walk along the row, and B goes back at once instead of first moving to the tabs. Tab columns (Settings) work as before.
+
 ### 1.0.107 - 2026-12-14
 - **B / Esc that opens a question no longer answers it**: B on Settings with changes opens "Discard changes?" - the game saw the still held B and cancelled the question at once. Like A already does, an action by B, Esc or Backspace now happens when the key is released, and the question waits for the next press.
 

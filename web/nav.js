@@ -114,6 +114,14 @@
     return cur;
   }
   // nearest control in direction dx/dy: distance along the direction + 2x the sideways offset, overlap preferred
+  // the tabs as a row (the server browser's Local / World / Favorites / History at the bottom) instead of a column (Settings): then they
+  // are ordinary controls of the page - up / down leave the row and reach it, left / right walk along it, B does not stop there
+  function tabRow(tabs) {
+    if (tabs.length < 2) return false;
+    var r = tabs.map(function (t) { return t.getBoundingClientRect(); }), h = Math.max.apply(null, r.map(function (x) { return x.height; })) || 1;
+    var top = r[0].top;
+    return r.every(function (x) { return Math.abs(x.top - top) < h / 2; }) && (Math.max.apply(null, r.map(function (x) { return x.left; })) - Math.min.apply(null, r.map(function (x) { return x.left; }))) > h;
+  }
   function move(dx, dy) {
     var list = candidates(); if (!list.length) return;
     if (!cur || list.indexOf(cur) < 0) { show(first(list)); return; }
@@ -122,7 +130,9 @@
     var isTab = function (el) { return el.classList.contains("w-tab"); }, inTabs = isTab(cur);
     var tabs = list.filter(isTab), content = list.filter(function (el) { return !isTab(el); });
     var target;
-    if (inTabs) {
+    if (tabRow(tabs) && !(scroller && scroller.contains(cur))) {
+      target = inTabs && dx ? nearest(tabs, dx, 0) : nearest(list, dx, dy);   // (a row of tabs: plain neighbours)
+    } else if (inTabs) {
       if (dx > 0 && content.length) {   // into the content: where we left it, else the nearest control
         var m = memory[lastPage + "#content"];
         target = (m && content.filter(function (el) { return key(el) === m; })[0]) || nearest(content, dx, dy) || first(content);
@@ -197,7 +207,7 @@
   function toTabs() {
     if (!cur || cur.classList.contains("w-tab")) return false;
     var tabs = candidates().filter(function (el) { return el.classList.contains("w-tab"); });
-    if (!tabs.length) return false;
+    if (!tabs.length || tabRow(tabs)) return false;   // (a row of tabs: B goes back at once)
     memory[lastPage + "#content"] = key(cur);
     show(activeTab(tabs)); return true;
   }
