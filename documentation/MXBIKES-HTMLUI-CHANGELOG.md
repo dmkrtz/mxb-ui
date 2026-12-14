@@ -80,6 +80,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.112 - 2026-12-14
+- **Plugin window with a live level (MXB TrackTalk "Talking"): only the level moves** - the bar and the number beside it are updated in place; the rest of the window is not touched at all any more (Close, Dock, tabs and buttons jittered under the mouse and could not be pressed - the window was still rebuilt for the number 4 times a second).
+- **Esc on the track opens the pause menu again with the plugin window's live level running** - since 1.0.107 the game did not get the Esc while the page had anything queued (only meant for "Discard changes?" in the menus; now limited to the menus).
+
 ### 1.0.111 - 2026-12-14
 - **Enter in a password field joins**: in the password dialog it presses OK, in the server browser's password field it presses Join (when a server is chosen) - no extra click. With the controller, "Done" on the on-screen keyboard does the same.
 - **T with the plugin window (F8) open also works when the chat window (F5) was opened first** - the chat window's own box counted as an open chat line, so the plugin window stayed open and the typed line was not visible.

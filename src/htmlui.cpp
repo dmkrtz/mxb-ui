@@ -3003,7 +3003,10 @@ static int HookUiInputImpl(int dt) {
     static ULONGLONG heldSince = 0;
     // ... and the same for "back" (pad B, Esc, Backspace): B on Settings with changes opens "Discard changes?" - the game saw the still
     // held B and answered its own question at once (cancelled). The question opens when the key is released and waits for the next press.
-    const bool held = !g_cmds.empty() && (((GetAsyncKeyState(VK_RETURN) | GetAsyncKeyState(VK_SPACE) | GetAsyncKeyState(VK_ESCAPE) | GetAsyncKeyState(VK_BACK)) & 0x8000) || (g_padBits & (0x1000 | 0x2000)));
+    // (the "back" keys only in the menus: on the track the game opens its pause menu from the same Esc - held back there, the pause menu
+    // never opened while the page had anything queued, e.g. with the plugin window and a live level open)
+    const bool backKeys = !RidePage(g_lastPage) && ((((GetAsyncKeyState(VK_ESCAPE) | GetAsyncKeyState(VK_BACK)) & 0x8000) != 0) || (g_padBits & 0x2000));
+    const bool held = !g_cmds.empty() && ((((GetAsyncKeyState(VK_RETURN) | GetAsyncKeyState(VK_SPACE)) & 0x8000) != 0) || (g_padBits & 0x1000) || backKeys);
     if (held && (!heldSince || GetTickCount64() - heldSince < 2000)) {
         if (!heldSince) { heldSince = GetTickCount64(); Log("action waits for Enter / Space / Esc / Backspace / A / B to be released"); }
         *reinterpret_cast<int*>(A(G.gUiTime)) += dt;

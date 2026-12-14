@@ -380,6 +380,13 @@
         var v = Math.max(0, Math.min(100, +it.value || 0));
         fill.style.width = (bar.offsetWidth * v / 100).toFixed(1) + "px";
         fill.style.backgroundColor = it.on ? "rgb(80, 180, 60)" : "rgb(240, 60, 40)";
+        // the text beside the bar: only this one label is drawn again (the game's font), nothing else
+        var val = dlg.querySelector('.g-item[data-item="pi_' + k + '_value" i]');
+        var vit = val && (val._it || (lastBuilt && (lastBuilt.items || []).filter(function (x) { return x.name === "pi_" + k + "_value"; })[0]));   // (the text item as last built)
+        if (val && vit && window.MXBGeneric && window.MXBGeneric.util && window.MXBGeneric.util.label) {
+          var t = it.text !== undefined ? String(window.MXB && window.MXB.tr ? window.MXB.tr(String(it.text)) : it.text) : v + " %";
+          if (val._liveText !== t) { val._liveText = t; var nit = Object.assign({}, vit, { text: t }); val._it = nit; window.MXBGeneric.util.label(val, nit, t); }
+        } else if (val) done = false;
       });
     });
     return done;
@@ -390,9 +397,7 @@
     if (!shown) return;
     var p = plugin(), sig = liveSig(descs[h]), same = !!old && shownSig[h] === sig;
     shownSig[h] = sig;
-    if (same && p && p.h === h && livePatch()) {   // only live values: the bars now, the texts at most 4 / s
-      if (Date.now() - lastFull < 250) { if (!descRaf && !descPending) { descPending = true; setTimeout(function () { if (!descRaf && !mouseHeld) descRaf = (window.requestAnimationFrame || setTimeout)(flushDesc); }, 260); } return; }
-    }
+    if (same && p && p.h === h && livePatch()) return;   // only live values: bar and text in place - the window is not rebuilt at all
     descPending = true;
     if (!descRaf && !mouseHeld) descRaf = (window.requestAnimationFrame || setTimeout)(flushDesc);
   }
