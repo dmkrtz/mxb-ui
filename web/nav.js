@@ -86,6 +86,9 @@
     if (later) return later;
     var tabs = list.filter(function (el) { return el.classList.contains("w-tab"); });
     var tabOpen = tabs.some(function (t) { return t.classList.contains("active"); });
+    // the server browser: always the server list first (also after LB / RB or a tab) - picking a server is what the page is for
+    var sessions = list.filter(function (el) { return /^id_sessionlist$/i.test(el.dataset.item || ""); })[0];
+    if (sessions) { fromTab = false; return sessions; }
     if (fromTab && tabOpen) { fromTab = false; return activeTab(tabs); }   // a tab was picked: the focus stays on it
     fromTab = false;
     var hit = m && list.filter(function (el) { return key(el) === m; })[0];
@@ -132,6 +135,7 @@
     var target;
     if (tabRow(tabs) && !(scroller && scroller.contains(cur))) {
       target = inTabs && dx ? nearest(tabs, dx, 0) : nearest(list, dx, dy);   // (a row of tabs: plain neighbours)
+      if (inTabs && dy < 0) { var sl0 = content.filter(function (el) { return /^id_sessionlist$/i.test(el.dataset.item || ""); })[0]; if (sl0) target = sl0; }   // (server browser: up = the server list)
     } else if (inTabs) {
       if (dx > 0 && content.length) {   // into the content: where we left it, else the nearest control
         var m = memory[lastPage + "#content"];
@@ -223,6 +227,8 @@
     n.click();
     // the focus goes along (our own pages Menus/Plugins do not change the game's page, so nothing else would move it)
     if (navMode) show(n);
+    // (the server browser: back to the server list of the new tab once it is drawn)
+    setTimeout(function () { var sl = candidates().filter(function (el) { return /^id_sessionlist$/i.test(el.dataset.item || ""); })[0]; if (sl) show(sl); }, 120);
   }
 
   // ------------------------------------------------------------------ actions on the focused control
@@ -407,9 +413,15 @@
         if (isValue(el) || (isList(el) && editEl !== el)) setEdit(el); else ok(el, src);
         break;
       case "back": ctx.send("esc"); break;
-      case "y": {   // Y / Triangle: "Info" of the selected server (server browser; the game enables it only with a server chosen)
+      case "x": {   // X / Square: "Info" of the selected server (server browser; the game enables it only with a server chosen)
+        if (repeatNow) break;
         var info = candidates().filter(function (e) { return /^id_serverinfo$/i.test(e.dataset.item || ""); })[0];
         if (info) info.click();
+        break;
+      }
+      case "y": {   // Y / Triangle: the server browser's name filter - straight into typing (on-screen keyboard)
+        var nf = candidates().filter(function (e) { return /^id_filter$/i.test(e.dataset.item || ""); })[0];
+        if (nf) { show(nf); setEdit(null); ok(nf, src); }
         break;
       }
       case "tabprev": stepTab(-1); break;
@@ -455,6 +467,16 @@
     if (cur && isList(cur) && cur.isConnected) {   // a table: move its view like the mouse wheel (selection stays)
       var r = cur.getBoundingClientRect();
       cur.dispatchEvent(new WheelEvent("wheel", { deltaY: dy * 40, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true }));
+      // ... and the chosen row goes along: when it left the view, the nearest visible row is chosen - D-pad down goes on from there
+      var it = cur._it, L = cur._L;
+      if (it && L && it.rows && it.rows.length && L.vis) {
+        var top = cur._top || 0, k = it.rows.findIndex(function (x) { return x.i === it.sel; });
+        if (k < top || k > top + L.vis - 1) {
+          var n = dy > 0 ? top : Math.min(it.rows.length - 1, top + L.vis - 1);
+          while (it.rows[n] && it.rows[n].skip && n >= top && n <= top + L.vis - 1) n += dy > 0 ? 1 : -1;
+          if (it.rows[n] && !it.rows[n].skip) act(cur, "select", it.rows[n].i);
+        }
+      }
     }
     else {   // otherwise a read-only text box of the page that scrolls (Menus: the credits)
       var lg = Array.prototype.filter.call(document.querySelectorAll("#generic .w-edit.log:not(.bc-chatlog) .log-lines"), function (e) { return e.scrollHeight > e.clientHeight + 2 && visible(e); })[0];
