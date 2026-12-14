@@ -7,9 +7,9 @@ Before the Stable release we ran the author's check (rubric v10, rules at commit
 Nothing here asks for a better mark than the facts earn; it asks that the card says *what* happens. Evidence for everything is in the repositories and in [Privacy & Safety](safety.html).
 
 ## G3 - "Does it change the game while you're on online servers?" (MXB-UI)
-**What MXB-UI does that touches online play - complete list:**
+**What MXB-UI does that touches online play - the main items (also: the "Continue" click on the pause menu, swallowed Tab messages, characters dropped after the chat key, pad D-pad buttons withheld while an MXB-UI window is open):**
 1. On a server that has the **chat switched off** (the game's own "Chat Disabled" text, recognised in every game language), MXB-UI keeps the game from receiving the chat key and closes a chat line that opens anyway, and shows "Chat is disabled on this server" instead. Why: without it the player opens a line, types, presses Enter and the message silently never arrives.
-2. While riding on a multiplayer track, **Esc is held back for up to 0.5 s** so that "Esc held" can open MXB-UI's player view; a short Esc reaches the game after that delay.
+2. While riding on a multiplayer track, MXB-UI watches how long **Esc** is held (1.5 s opens its player view); a short press reaches the game at once.
 3. While one of MXB-UI's own windows is open (report, first-start, quick chat, player view) the **game does not receive keyboard / pad input** - otherwise typing in the window would also steer the bike.
 
 None of this changes physics, timing, lap data, or **anything the game sends**; the network functions are only watched (the destination address is counted, the packet is passed on unchanged). What changes is **which of the player's own key presses the game receives, locally.**
@@ -30,10 +30,10 @@ and "Delete my data now" removes everything at the service. So we answered these
 
 ## G2 - how we change the game (MXB-UI, Runtime Fixes, TrackTalk)
 Runtime Fixes: every spot is a byte pattern that must match **exactly once**, the replaced routines run next to the game's own and are compared, crash fixes are written all-or-nothing, and the menu animation length (the one value written as data, not code) needs three exact matches and a plausible value. TrackTalk swaps one import slot only after checking it holds ws2_32's real `sendto`.
-**MXB-UI** is the open item: of 33 places that change something, 24 are verified by comparing bytes or pointers first; 7 use fixed offsets in the game's menu structures with plausibility checks only; a few hooks are found by export name. The honest answer for MXB-UI is currently **Yes**, not Partly.
+**MXB-UI** is the open item: of 33 places that change something, 14 are verified by comparing bytes or pointers first; 7 use fixed offsets in the game's menu structures with plausibility checks only; 10 hook families are found by export name; 2 are not checked. The honest answer for MXB-UI is currently **Yes**, not Partly.
 
 ## T3 / T4 / P5 - build and signing
-Official files are now built by **GitHub Actions** from the public tag (pinned compiler with checksum, pinned actions) with GitHub's build provenance attached, and a fresh rebuild on another machine/folder gives the released program files **byte for byte** (hashes in Privacy & Safety). The plugin files and the installer are **not Authenticode-signed** (the author does not buy a certificate); the update path is signed with the author's own key.
+The program files of a release are built by a **GitHub Actions** workflow from the public tag (started by the author per release) (pinned compiler with checksum, pinned actions) with GitHub's build provenance attached, and a fresh rebuild on another machine/folder gives the released program files **byte for byte** (hashes in Privacy & Safety). The plugin files and the installer are **not Authenticode-signed** (the author does not buy a certificate); the update path is signed with the author's own key.
 
 ## P1 - antivirus
 Hash lookups on VirusTotal only (SHA-256, nothing uploaded); the results are published with the release.

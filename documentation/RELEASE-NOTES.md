@@ -7,7 +7,7 @@ loading, crash fixes). Standalone and Steam version.
 ### Install, update, remove
 - **Install - two ways, the same files:**
   - **`MXB-UI-Setup.exe`** (the easy way): a wizard that finds your game (Steam or standalone) or asks for the folder, lets you choose MXB-UI / MXB TrackTalk / MXB Runtime Fixes
-    (all preselected) and installs them. Windows asks for administrator rights when the game is in `C:\Program Files`; the plugins themselves never do. The installer is not code-signed,
+    (all preselected) and installs them. Windows always asks for administrator rights for the installer and the uninstaller; the plugins themselves never do. The installer is not code-signed,
     so Windows' SmartScreen may say "unknown publisher" (More info > Run anyway). Silent: `MXB-UI-Setup.exe /S [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`.
   - **`mxb-htmlui-latest.zip`**: close MX Bikes, unpack it and copy the `plugins` folder into the game folder (next to `mxbikes.exe`).
 - **Update:** from 1.0.0 the game offers the update itself (Settings > Interface > Updates; signed, installed only after you click). If your 1.0.0 menus
@@ -34,8 +34,8 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 
 **Menus and extras:** a settings bar with Scene and Music, menu music (local files, YouTube, Spotify), the MXB-Mods widget and in-game browser, the report window (Alt+Shift+F), "Restart MX Bikes" after an update, plugin settings for other plugins (Settings > Plugins).
 
-**MXB TrackTalk 1.0.23:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window, peer to peer (WebRTC), updates through MXB-UI.
-**MXB Runtime Fixes 1.0.6:** faster loading (INI cache, checksum, libdeflate, archive cache, mip levels on all cores, no 3 s splash), three crash fixes, menu animation length fix.
+**MXB TrackTalk 1.0.24:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window, peer to peer (WebRTC), updates through MXB-UI.
+**MXB Runtime Fixes 1.0.7:** faster loading (INI cache, checksum, libdeflate, archive cache, mip levels on all cores, no 3 s splash), three crash fixes, menu animation length fix.
 
 ### Fixed since 1.0.0 (a selection - the full list is in the changelog)
 - Menus invisible in borderless / exclusive full screen.
@@ -46,14 +46,14 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 Everything MXB-UI does on your PC - every connection, file, change to the game, update and switch - is explained in **[Privacy & Safety](https://dmkrtz.github.io/mxb-ui/safety.html)**.
 In short:
 - **Nothing is sent before you decide.** The first-start window asks about Online Services (live server list, lap times, and the Steam avatars and names Better Chat and the player view show - why "Public" is the default is explained in Privacy & Safety): you must tick the agreement or choose Off. Since this release that also holds for an installation upgraded from an older version.
-- **Online Services send only while you are on a multiplayer server** (not in the menus). "Public" also sends your Steam ID; "Anonymous" does not (your rider name and number are in the event's rider list every player sees).
+- **Online Services send only while you are on a multiplayer server** (not in the menus; the optional server-list sharing also posts from the menus). "Public" also sends your Steam ID; "Anonymous" does not (your rider name and number are in the event's rider list every player sees).
 - **Updates are signed and asked for:** an update is installed only after you click Install; a wrong signature or hash means nothing is installed.
-- **No game file is changed.** The game's program is patched in memory only, at spots found by a byte pattern that must match exactly once - on any difference MXB-UI stays passive. Network functions are only watched, never altered.
+- **No game file is changed.** The game's program is patched in memory only: the main spots by byte patterns that must match exactly once (on any difference MXB-UI stays passive), others by function name, import slot or fixed offset (listed in Privacy & Safety). Network functions are only watched, never altered.
 - The plugins need no administrator rights and install no service, driver, scheduled task or autostart (the installer writes one "Installed apps" entry, the uninstaller removes it). The helper for Spotify (127.0.0.1) exists only if you set up Spotify.
 - TrackTalk is off until you switch it on; its peers see your public IP address (that is how direct voice works).
 
 ### Known limitations (we say them ourselves)
-- Official releases are built on the author's PC, not by CI. A fresh rebuild from the tag with the named compiler gives the released program files **byte for byte** (hashes and the steps are in Privacy & Safety), so you can check it yourself. The plugin files and the installer are not Authenticode-signed (updates are signed with the author's key).
+- The files of an official release come from a **GitHub Actions build of the public tag** (with GitHub's build provenance), and a rebuild on another machine gives the program files **byte for byte** (hashes and steps in Privacy & Safety), so you can check it yourself. The plugin files and the installer are not Authenticode-signed (updates are signed with the author's key).
 - MXB-UI can hide keys from the game while one of its windows is open (report, welcome, quick chat, player view).
 - TrackTalk stays in the room while you are not riding but is muted both ways; the microphone device (and Windows' indicator) stays on while you are in a server room.
 - The theme preview pictures and the website's editor show the game (PiBoSo's property, shown only to identify it). MXB-UI is an unofficial fan project.
