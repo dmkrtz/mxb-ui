@@ -80,6 +80,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.110 - 2026-12-14
+- **Chat with the plugin window (F8) open**: the chat key (T) closes the window and opens the chat as always - with the window open the typed line did not show (it was sent, but you could not see what you typed). In a text field of the window T still types there.
+- **MXB TrackTalk 1.0.25**: no TrackTalk card for changes made in the settings window (it came up bottom right as soon as the window was closed - the window shows them already).
+- Server browser: the Y prompt on the name filter sits at the field's right end (it covered the typed text).
+
 ### 1.0.109 - 2026-12-14
 - **Server browser with the controller**: the focus starts on the server list - also after switching tabs with LB / RB - and up from the tab row goes straight to the list. **Y / Triangle** jumps into the name filter with the on-screen keyboard (search at once), **X / Square** opens the server's Info (was Y).
 - **Right stick in a table**: the chosen row moves along with the view - D-pad down then continues where you are instead of jumping back.

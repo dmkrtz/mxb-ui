@@ -1728,6 +1728,9 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             // the next key - the first letter - was dropped instead (a test log: "chat: key 72 ... dropped" = "H" of "Hi")
             const int chatDik = modhost::chatKeyDik(), sc = (int)((l >> 16) & 0xFF);
             const bool isChatKey = chatDik > 0 ? sc == chatDik : w == 'T';
+            // the chat key with the plugin window (F8) open (not typing in one of its fields): the window closes and the chat opens as
+            // always - with the window open the typed line did not show (neither in the chat window's Say line nor on the HUD)
+            if (isChatKey && !(l & 0x40000000) && g_floatOpen && !g_pageKbd && !RideChatEditing()) SetFloat(false, "chat key");
             if (isChatKey && !(l & 0x40000000) && !g_chatOpenAtKey && (!g_chatOpenFrame || GetTickCount64() - g_chatOpenedAt < 400) && RideChatEditing()) {
                 g_chatOpenAtKey = true; g_dropChars = true;
                 Log("chat: key %u that opened the chat dropped (not typed)", (unsigned)w);
