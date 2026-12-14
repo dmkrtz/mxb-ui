@@ -1091,6 +1091,25 @@ static void ReattachLayer() {
 
 static bool TestMode() { static const bool t = g_cfg.devtools || g_cfg.url.find(L"selftest") != std::wstring::npos; return t; }
 static ULONGLONG g_fakeReadyAt = 0;   // test (slowstart.req): "ready" is delivered late
+// store.js: the page sends the player's settings (one JSON object) - written atomically to <save path>\mxb-ui\store\ui-settings.js
+// ("window.__MXB_USER={...};", read back by the page before its other scripts)
+static void StoreSave(const std::string& json) {
+    if (g_userIni.empty() || json.size() < 2 || json.size() > 512 * 1024 || json.front() != '{' || json.back() != '}') return;
+    if (json.find('\0') != std::string::npos) return;
+    const std::wstring ui = g_userIni.substr(0, g_userIni.find_last_of(L"\\/"));
+    CreateDirectoryW(ui.c_str(), nullptr);
+    const std::wstring sdir = ui + L"\\store";
+    CreateDirectoryW(sdir.c_str(), nullptr);
+    const std::wstring f = sdir + L"\\ui-settings.js", t = f + L".tmp";
+    const std::string body = "window.__MXB_USER=" + json + ";\n";
+    FILE* fp = _wfopen(t.c_str(), L"wb");
+    if (!fp) { Log("store: cannot write %s", W2U(t).c_str()); return; }
+    const bool ok = fwrite(body.data(), 1, body.size(), fp) == body.size();
+    fclose(fp);
+    if (!ok || !MoveFileExW(t.c_str(), f.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) { Log("store: writing %s failed (%lu)", W2U(f).c_str(), GetLastError()); DeleteFileW(t.c_str()); return; }
+    static int n = 0; if (n++ < 3) Log("store: settings written (%d bytes)", (int)json.size());
+}
+
 struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
     MsgHandler() : HandlerBase(kIID_MsgRecv) {}
     HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2*, ICoreWebView2WebMessageReceivedEventArgs* a) override {
@@ -1120,6 +1139,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
                 CreateDirectoryW(dir.c_str(), nullptr);
                 detached::Open(dir); Log("theme folder opened");
             }   // Menus page opened: list the theme folders again (themes added while the game runs)
+            else if (s.rfind("store\t", 0) == 0) StoreSave(s.substr(6));
             else if (s.rfind("plugin\t", 0) == 0) ExtFromPage(s);
         else if (s.rfind("update\t", 0) == 0) UpdateFromPage(s);
             else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1', "page");
@@ -1523,6 +1543,12 @@ struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControll
                 const std::wstring music = ui.substr(0, ui.find_last_of(L"\\/")) + L"\\music";     // <save path>\music
                 CreateDirectoryW(music.c_str(), nullptr);
                 w3->SetVirtualHostNameToFolderMapping(L"mxbmusic.example", music.c_str(), COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY_CORS);
+                // the player's settings file (store.js): <save path>\mxb-ui\store\ui-settings.js, read by the page before its other scripts
+                CreateDirectoryW(ui.c_str(), nullptr);
+                const std::wstring sdir = ui + L"\\store";
+                CreateDirectoryW(sdir.c_str(), nullptr);
+                HRESULT hs = w3->SetVirtualHostNameToFolderMapping(L"mxbuser.example", sdir.c_str(), COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY_CORS);
+                Log("Folder mapping mxbuser.example -> %s: 0x%08lx", W2U(sdir).c_str(), hs);
             }
             w3->Release();
         }

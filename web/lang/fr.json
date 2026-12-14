@@ -1020,5 +1020,7 @@
  "Order": "Tri",
  "Grouping": "Regroupement",
  "Hide": "Masquer",
- "Own words to hide (comma or new line)": "Mots à masquer (virgule ou nouvelle ligne)"
+ "Own words to hide (comma or new line)": "Mots à masquer (virgule ou nouvelle ligne)",
+ "UI scale": "Échelle de l'interface",
+ "Size of the menu pages (above 100 % only as far as the window has room)": "Taille des pages du menu (au-dessus de 100 % seulement si la fenêtre a la place)"
 }

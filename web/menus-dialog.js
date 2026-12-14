@@ -123,7 +123,7 @@
     var uiName = (l.list.filter(function (e) { return e[0] === l.ui; })[0] || ["en", "English"])[1];
     var langs = ["Auto - " + uiName].concat(l.list.map(function (e) { return e[1]; }));
     var lsel = 0; l.list.forEach(function (e, i) { if (e[0] === l.choice) lsel = i + 1; });
-    var bw = Math.floor((w - 20) / 2), dy = o.ratio ? 35 : 0;
+    var bw = Math.floor((w - 20) / 2), dy = o.ratio ? 70 : 0;
     return [heading("mx_ui_head", "Interface", X, y, W)]
       .concat(row("mx_lang", "MXB-UI language", langs, lsel, x, y + 40, w, { noTranslate: 1, tooltip: "Auto: the language of the game (Profile > Language)" }))
       // MXB-UI's own menu sounds: played by the game (default) or by the page (fallback) - web/sound.js
@@ -131,6 +131,8 @@
                   { tooltip: o.soundRoute === "page" ? "Fallback: the interface plays them - may use another audio output" : "Like the game's own sounds - same audio output" }))
       // Display ratio (themes with the fluid layout only): the shape of the pages - ratio.js
       .concat(o.ratio ? row("mx_ratio", "Display ratio", o.ratio.list, o.ratio.sel, x, y + 110, w, { tooltip: "Auto: the pages use the whole window. Game: the game's Screen ratio (Graphics). Or a fixed shape" }) : [])
+      // UI scale (same themes): sizes of the menu pages - ratio.js. Above 100 % only as far as the window has room (16:9: 100 %)
+      .concat(o.ratio && o.ratio.scales ? row("mx_uiscale", "UI scale", o.ratio.scales, o.ratio.scaleSel, x, y + 145, w, { noTranslate: 1, tooltip: o.ratio.scaleNote || "Size of the menu pages" }) : [])
       .concat([
         Object.assign(button("mx_reload", "Reload interface", x, y + 115 + dy, bw), { align: 2 }),
         Object.assign(button("mx_classic", "Classic interface", x + bw + 20, y + 115 + dy, w - bw - 20), { align: 2 }),
@@ -211,7 +213,7 @@
     // Theme (full width): the list left, preview + details + Apply right
     var lw = Math.round(W * 0.55), ix = L + lw + 20, iw = W - lw - 20;
     // Interface | Controller (two columns), Updates (full width), Credits & licenses | Report a problem (the last row)
-    var midY = y + 280, updY = midY + 200 + (o.ratio ? 35 : 0), botY = bot - 38, half = Math.floor((W - 20) / 2);
+    var midY = y + 280, updY = midY + 200 + (o.ratio ? 70 : 0), botY = bot - 38, half = Math.floor((W - 20) / 2);
     return {
       h: HANDLE, name: NAME, visible: 1, modal: 0, blocked: 0, own: true,
       items: [
