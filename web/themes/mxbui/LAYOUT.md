@@ -48,6 +48,12 @@ Lists: `class="mxl-i mxl-grow mxl-tall"`, keep `columns`; set `grow="N"` so that
 * Text must never be cut or overlap at any window size from 1280x1024 to 3440x1440 (italic game fonts need room: do not use `overflow:hidden`
   on text boxes without `padding-inline: .25em; margin-inline: -.25em`).
 * No recolouring, no extra effects, no new decoration: the style is the original's.
+* **Texts fit their fields** (`--text-fit: on`, `web/textfit.js`, after every render): a text that is too long first makes its element wider -
+  the last item of a flex row grows into the empty room (or the spacer after it); a label in front of its control widens its whole column (every
+  `.mxl-i` with the same left edge and width in the rows of the same parent) so the controls move right together and the rows stay in line - only
+  as far as every row has room. What is still too long gets a smaller font (down to 75 %). So: build forms as rows of `label | control` in one
+  parent and leave the free room at the row's end - then longer translations just work. Check with real translations:
+  `--translate <map.json>` (`{ "English": "other language" }`) and the audit's `clipped labels` (a text that runs out of its element).
 
 ## Native views (3D picture of the game)
 Some pages show the game's 3D scene (bike in the garage / bike choice, the pit, the replay). The scene is drawn by the game behind the page; leave

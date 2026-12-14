@@ -69,6 +69,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.88 - 2026-12-14
+- Theme mxbui: the texts use the game's real typeface, Enter Sansman Bold Italic (included with its licence), and Arial Bold for the data font - drawn by the browser, sharp at every size, placed and sized like the game's own letters (measured against its font pictures). Lists (server browser, results ...) too.
+- Theme mxbui: texts fit their fields. A text that is too long makes its element wider where there is room: a button at the end of a bar or a heading grows into the free space, and a label in front of its control widens the label column of the whole panel - the controls move right together and the rows stay in line. Only where there is no room the text gets a slightly smaller font (down to 75 %). With the English texts at 16:9 the layout stays as it is (a few texts get a slightly smaller font where the real typeface is a little wider than the game's letters). Values of spinners and dropdowns fit as well (e.g. "Game default (grey)" in the plugin window).
+- New test theme **mxbui-dark**: the modern layout of mxbui in the dark palette of dark-mxbui (both dark themes use the same palette file).
+- Settings > Interface: the controller hint shows all three prompts again ("Open keyboard" was cut off - the line sat half its width too far left).
+- The plugin window (F8) always lies above the main menu's widgets - the MXB-Mods widget could draw over it.
+- Theme mxbui: error and info popups (Corrupted Paints, Error, missing bikes / track, login error) lie above the main menu's widgets and dim them, and their single "Close" button has its text in the middle like in original-mxbui.
+
 ### 1.0.87 - 2026-12-14
 - Chat: the line you typed empties right after Enter (it stayed until a second Enter - which sent the message a second time). All text fields take the game's answer after Enter.
 - Better chat: no empty lines between MXB-UI's notes and the server's messages (the game's blank lines are left out).

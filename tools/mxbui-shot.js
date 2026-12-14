@@ -2,6 +2,7 @@
 // sizes, and checks the layout (elements outside the window, overlaps, clipped texts).
 //
 //   node tools/mxbui-shot.js --theme mxbui --state multi-world [--size 1920x1080,3440x1440,1280x1024] [--out DIR] [--wait 4500] [--no-audit]
+//   ... [--translate map.json]  the game's texts replaced by { "English": "other" } (layout with longer texts)
 //   node tools/mxbui-shot.js --list [text]          list the recorded pages (optionally only those containing text)
 //
 // --state: the file name or a part of it (first match; the same page can be rendered with several states by listing them: a,b).
@@ -26,8 +27,14 @@ const server = http.createServer((req, res) => {
   let f = p.startsWith("/states/") ? path.join(statesDir, p.slice(8)) : path.join(web, p === "/" ? "index.html" : p);
   if (!path.resolve(f).startsWith(path.resolve(web)) && !path.resolve(f).startsWith(path.resolve(statesDir))) { res.writeHead(403); return res.end(); }
   if (/theme\.flat\.css$|themes\/manifest\.json$/.test(p)) { res.writeHead(404); return res.end(); }   // (live: the chain's own files, no generated flat copies)
-  fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": mime[path.extname(f).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" }); res.end(d); });
+  fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end(); }
+    if (TR && p.startsWith("/states/")) {   // --translate: the game's texts in another language (as the game would send them)
+      const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") for (const k in o) { if (k === "text" && typeof o[k] === "string" && TR[o[k].trim()]) o[k] = TR[o[k].trim()]; else walk(o[k]); } };
+      try { const j = JSON.parse(d); walk(j); d = Buffer.from(JSON.stringify(j)); } catch (x) {}
+    } res.writeHead(200, { "Content-Type": mime[path.extname(f).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" }); res.end(d); });
 });
+// --translate map.json: { "English text": "other text" } - the recorded pages with the texts of another language (long texts: does the layout fit them?)
+const TR = opt.translate ? JSON.parse(fs.readFileSync(opt.translate, "utf8")) : null;
 const PREVIEW_BG = "body.preview.home-bg{background:#2a2c31 url(preview/menu-bg.jpg) center/cover no-repeat!important}body.preview.home-bg.bikes-bg{background-image:url(preview/bikes-bg.jpg)!important}body.preview.pit-bg{background:#2a2c31 url(preview/pit-bg.jpg) center/cover no-repeat!important}body.preview.gate-bg{background:#2a2c31 url(preview/gate-bg.jpg) center/cover no-repeat!important}body.preview #stage{background:none!important}";   // (preview only: the recorded game picture behind the page over the whole window, not only the 16:9 stage)
 const AUDIT = `(function () {
   var W = innerWidth, H = innerHeight, out = { outside: [], overlap: [], clipped: [], auto: [], items: 0 };
@@ -36,11 +43,13 @@ const AUDIT = `(function () {
   var inter = [];
   items.forEach(function (e) {
     var r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
-    if (e.parentElement && e.parentElement.classList.contains('tpl') && !e.hidden) out.auto.push(name(e) + " (no placeholder in the template: drawn at the game's old 16:9 position)");
+    if (e.parentElement && e.parentElement.classList.contains('tpl') && !e.hidden && !e.classList.contains('mx-inscroll')) out.auto.push(name(e) + " (no placeholder in the template: drawn at the game's old 16:9 position)");
     var kind = (e.className.match(/w-(\\w+)/) || [])[1] || ""; out.items++;
     if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) out.outside.push(name(e) + " [" + Math.round(r.left) + "," + Math.round(r.top) + "," + Math.round(r.right) + "," + Math.round(r.bottom) + "]");
     if (!/^(bitmap|dark|list)$/.test(kind) && !e.classList.contains("panel")) inter.push({ e: e, r: r, n: name(e), kind: kind });
-    var l = e.querySelector(".lbl"); if (l && kind !== "list" && (l.scrollWidth > e.clientWidth + 2) && getComputedStyle(l).overflow === "hidden") out.clipped.push(name(e));
+    // a text that runs out of its element (it is cut at the element's edge or runs into the neighbour)
+    var l = e.querySelector(":scope > .lbl, :scope > .spin-text > .lbl, :scope > .value > .lbl");
+    if (l && kind !== "list" && !l.classList.contains("marquee") && l.textContent.trim()) { var lr = l.getBoundingClientRect(); if (lr.right > r.right + 3 || lr.left < r.left - 3) out.clipped.push(name(e) + " (" + Math.round(Math.max(lr.right - r.right, r.left - lr.left)) + " px: " + l.textContent.trim().slice(0, 30) + ")"); }
   });
   for (var i = 0; i < inter.length; i++) for (var j = i + 1; j < inter.length; j++) {
     var a = inter[i].r, b = inter[j].r, w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);

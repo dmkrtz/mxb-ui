@@ -7,6 +7,29 @@
   "use strict";
   var fonts = {}, waiters = [];
 
+  // the real typefaces of the game fonts (tools: measured against the atlases - main: cap height 48 px of 80, baseline at 61.9)
+  // base: baseline from the cell top as a share of the cell (= ascent x size-adjust) - for canvas text
+  var REAL = {
+    main: { src: "url(fonts/enter-sansman/entsani.ttf)", size: "83.75%", asc: "92.44%", desc: "26.96%", base: 0.7742 },
+    data: { src: "local('Arial Bold'), local('Arial-BoldMT')", size: "89.99%", asc: "91.67%", desc: "19.45%", base: 0.8249 }
+  };
+  // the page has loaded (the theme's CSS applies now): a font loaded before as the traced one while the theme wants the real one is loaded anew
+  window.addEventListener("load", function () {
+    themeCfg = null;
+    var t = themeFont();
+    Object.keys(fonts).forEach(function (n) {
+      var f = fonts[n];
+      if (!REAL[n] || !(window.FontFace && document.fonts) || !!f.real === (t.source === "real")) return;
+      if (f.face) { try { document.fonts.delete(f.face); } catch (e) {} }
+      var real = t.source === "real" ? REAL[n] : null;
+      var ff = real ? new FontFace("MXB-" + n, real.src, { unicodeRange: "U+0020-007E, U+00C0-00FF", style: "normal", weight: "400", sizeAdjust: real.size, ascentOverride: real.asc, descentOverride: real.desc, lineGapOverride: "0%" })
+                    : new FontFace("MXB-" + n, "url(img/fonts/" + n + ".otf)", { unicodeRange: "U+0020-007E, U+00C0-00FF" });
+      f.face = ff; f.real = !!real; f.vector = null;
+      ff.load().then(function (x) { if (f.face !== ff) return; document.fonts.add(x); f.vector = "MXB-" + n; f.vecDone = true; cache = {}; fitCache = {}; waiters.forEach(function (cb) { cb(); }); }).catch(function () {});
+    });
+    cache = {}; fitCache = {};
+    waiters.forEach(function (cb) { cb(); });
+  });
   function load(name) {
     if (fonts[name]) return fonts[name];
     var f = fonts[name] = { ready: false, failed: false, vecDone: !(window.FontFace && document.fonts) };
@@ -25,8 +48,15 @@
       // unicodeRange = what the game font really has (ASCII + Latin-1): its box glyphs for typographic quotes / dashes / bullets
       // (code page 1252 0x80-0x9F) and everything it lacks (Cyrillic, Greek ...) come from the fallback font instead - password
       // dots, O'Neal with a typographic apostrophe, names in other scripts
-      var ff = new FontFace("MXB-" + name, "url(img/fonts/" + name + ".otf)", { unicodeRange: "U+0020-007E, U+00C0-00FF" });
-      ff.load().then(function (x) { document.fonts.add(x); f.vector = "MXB-" + name; f.vecDone = true; cache = {}; fitCache = {}; if (f.ready) waiters.forEach(function (cb) { cb(); }); })
+      // a theme with --game-font-source: real: the game's real typeface instead of the traced one (Enter Sansman Bold Italic, included
+      // with its licence in web/fonts; Arial Bold from Windows for the data font) - sized and placed like the atlas: size-adjust = em / cell,
+      // ascent / descent so that the line box is the atlas cell and the baseline sits where the game draws it (measured from the atlas)
+      var real = REAL[name] && themeFont().source === "real" ? REAL[name] : null;
+      var ff = real ? new FontFace("MXB-" + name, real.src, { unicodeRange: "U+0020-007E, U+00C0-00FF", style: "normal", weight: "400",
+                                                             sizeAdjust: real.size, ascentOverride: real.asc, descentOverride: real.desc, lineGapOverride: "0%" })
+                    : new FontFace("MXB-" + name, "url(img/fonts/" + name + ".otf)", { unicodeRange: "U+0020-007E, U+00C0-00FF" });
+      f.face = ff; f.real = !!real;
+      ff.load().then(function (x) { if (f.face !== ff) return; document.fonts.add(x); f.vector = "MXB-" + name; f.vecDone = true; cache = {}; fitCache = {}; if (f.ready) waiters.forEach(function (cb) { cb(); }); })
         .catch(function () { f.vecDone = true; waiters.forEach(function (cb) { cb(); }); });
     }
     fetch("img/fonts/" + name + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) {
@@ -154,9 +184,12 @@
       var an = atlas(fontFile), f = load(an);
       if (f.ready && f.vector && !atlasFirst()) {   // vector font: the browser draws it, cell top = y, line height = hPx
         var vw = measure(an, text, hPx), vx = align === 1 ? x - vw : align === 2 ? x - vw / 2 : x;
-        ctx.font = hPx + "px \"" + f.vector + "\""; ctx.fillStyle = color; ctx.textBaseline = "top"; ctx.textAlign = "left";   // ascent + descent = 1 em = the cell
+        ctx.font = hPx + "px \"" + f.vector + "\""; ctx.fillStyle = color; ctx.textAlign = "left";   // ascent + descent = 1 em = the cell
+        // canvas "top" is the top of the em box and ignores ascent-override: the real typeface (em != cell) is placed by its baseline instead
+        var rb = f.real && REAL[an] ? REAL[an].base : 0;
+        ctx.textBaseline = rb ? "alphabetic" : "top";
         if (maxW) { ctx.save(); ctx.beginPath(); ctx.rect(vx - hPx, y, maxW + hPx, hPx * 1.2); ctx.clip(); }
-        ctx.fillText(text, vx, y);
+        ctx.fillText(text, vx, rb ? y + hPx * rb : y);
         if (maxW) ctx.restore();
         return;
       }
@@ -224,14 +257,15 @@
   //                                        --font-main-weight ... (optional, default 400)
   var themeCfg = null;
   function themeFont() {
-    if (!themeCfg) {
+    if (!themeCfg || themeCfg.early) {   // (before the page has loaded the theme's CSS may not apply yet: read again until then)
       var cs = getComputedStyle(document.documentElement), per = {};
       ["main", "chat", "data"].forEach(function (n) {
         var f = cs.getPropertyValue("--font-" + n).trim();
         if (f) per[n] = { family: f, weight: parseInt(cs.getPropertyValue("--font-" + n + "-weight"), 10) || 400 };
       });
       themeCfg = { game: cs.getPropertyValue("--game-font").trim() !== "off", font: cs.getPropertyValue("--ui-font").trim(), per: per,
-                   render: cs.getPropertyValue("--game-font-render").trim() };
+                   render: cs.getPropertyValue("--game-font-render").trim(), source: cs.getPropertyValue("--game-font-source").trim(),
+                   early: document.readyState !== "complete" };
     }
     return themeCfg;
   }
