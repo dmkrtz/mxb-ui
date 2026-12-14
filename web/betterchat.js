@@ -182,6 +182,7 @@
     document.body.classList.toggle("bc-full", !!cfg.full);
     if (!drag) setLog(cfg.logx > -9000 && cfg.logw > 0 ? clampRect(cfg.logx, cfg.logy, cfg.logw, cfg.logh) : null);
     ["bc-shape-square", "bc-shape-rounded", "bc-shape-pill"].forEach(function (c, i) { document.body.classList.toggle(c, (cfg.shape === undefined ? 1 : cfg.shape | 0) === i); });
+    if (root.MXBPolls) root.MXBPolls.setDesign(on && cfgFromPlugin ? cfg.poll | 0 : 0);   // (polls.js: the poll in the chat's style - module on)
   }
 
   var GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.7h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';

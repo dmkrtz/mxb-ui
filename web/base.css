@@ -908,3 +908,40 @@ body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { dis
 
 /* the replay (also the live replay of a server): no MXB TrackTalk voice list and no plugin status cards - they lay over the replay's own panels */
 body.on-replay #mx-voicelist, body.on-replay .g-dlg[data-name="idd_mxbui_pluginhud" i] { display: none !important; }
+
+/* ---- polls in the style of Better chat (polls.js, setting "Poll design"): our template for the game's idd_poll_hud (riding) and idd_poll
+   (pit) - the game's texts and Yes / No buttons inside; background, corner radius and shape like the chat messages (--bc-*) ---- */
+.tpl .mxp { position: absolute; box-sizing: border-box; display: flex; gap: calc(var(--u) * 6); pointer-events: none; color: #fff;
+  padding: calc(var(--u) * 10) calc(var(--u) * 14); background: rgba(0, 0, 0, var(--bc-back-a, .45)); border-radius: calc(var(--u) * var(--bc-radius, 4));
+  box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 16) rgba(0, 0, 0, .35); }
+body.bc-shape-square .tpl .mxp { border-radius: 0; }
+body.bc-shape-pill .tpl .mxp { border-radius: calc(var(--u) * 16); }
+body.bc-shape-pill .tpl .mxp-compact { border-radius: calc(var(--u) * 30); }
+.tpl .mxp [item].mxp-i { position: relative; left: auto; top: auto; width: auto; height: calc(var(--u) * 24); flex: 1 1 auto; min-width: 0; }
+.tpl .mxp [item].mxp-btn { height: calc(var(--u) * 30); flex: 0 0 calc(var(--u) * 150); pointer-events: auto; }
+.tpl .mxp .mxp-head, .tpl .mxp .mxp-row { display: flex; align-items: center; gap: calc(var(--u) * 10); min-width: 0; }
+.tpl .mxp .mxp-tag { flex: none; padding: calc(var(--u) * 2) calc(var(--u) * 8); border-radius: calc(var(--u) * 4); background: var(--bc-good, #5be37a); color: #10140f;
+  font: 700 calc(var(--u) * 14) / 1.25 Arial, Helvetica, sans-serif; text-transform: uppercase; letter-spacing: .05em; }
+.tpl .mxp [item].mxp-creator { opacity: .7; }
+.tpl .mxp [item].mxp-q { height: calc(var(--u) * 28); }
+.tpl .mxp [item].mxp-vote { flex: 0 0 calc(var(--u) * 110); }
+.tpl .mxp [item].mxp-help { opacity: .85; }
+/* Card: top centre on the track, at the game's place in the pit */
+.tpl .mxp-card { flex-direction: column; left: 50%; translate: -50% 0; top: calc(var(--u) * 16); width: calc(var(--u) * 560); }
+.tpl .mxp-card.mxp-pit { top: calc(var(--u) * 8); }   /* (pit: top centre too - at the game's place it covered the event info) */
+.tpl [item].mxp-hide { display: none !important; }
+/* Compact: one line under the chat (where the game has it) */
+.tpl .mxp-compact { flex-direction: row; align-items: center; left: calc(var(--u) * var(--bc-mx, 16)); top: calc(var(--u) * 120); width: calc(var(--u) * 900); padding: calc(var(--u) * 6) calc(var(--u) * 12); }
+.tpl .mxp-compact.mxp-pit { left: 50%; translate: -50% 0; top: calc(var(--u) * 24); width: calc(var(--u) * 820); }
+.tpl .mxp-compact [item].mxp-q { flex: 1 1 auto; height: calc(var(--u) * 24); }
+.tpl .mxp-compact [item].mxp-help { flex: 0 0 calc(var(--u) * 200); }
+.tpl .mxp-compact [item].mxp-creator { flex: 0 1 calc(var(--u) * 240); }
+.tpl .mxp-compact [item].mxp-vote { flex: 0 0 calc(var(--u) * 60); }
+.tpl .mxp-compact [item].mxp-btn { flex: 0 0 calc(var(--u) * 110); height: calc(var(--u) * 28); }
+/* Banner: wide at the top centre, big buttons */
+.tpl .mxp-banner { flex-direction: column; left: 50%; translate: -50% 0; top: calc(var(--u) * 16); width: calc(var(--u) * 900); padding: calc(var(--u) * 14) calc(var(--u) * 20); gap: calc(var(--u) * 8); }
+.tpl .mxp-banner .mxp-head { justify-content: center; }
+.tpl .mxp-banner [item].mxp-creator { flex: 0 1 calc(var(--u) * 420); }
+.tpl .mxp-banner [item].mxp-q { height: calc(var(--u) * 30); }
+.tpl .mxp-banner [item].mxp-btn { flex: 1 1 0; }   /* (30 high like the game's buttons: their label offset is made for that) */
+.tpl .mxp-banner.mxp-pit { top: calc(var(--u) * 8); }

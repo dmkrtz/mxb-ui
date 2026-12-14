@@ -79,6 +79,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.91 - 2026-12-14
+- Better chat: polls in the chat's style - setting "Poll design" on the page Chat: like the game, **Card** (top centre: a "Poll" tag, who asked, the question, the vote keys and your vote), **Compact** (one line under the chat) or **Banner** (wide at the top centre, big buttons). On the track and in the pit (Yes / No still work with mouse, keyboard and controller), in the background, corner radius and shape of the chat messages. The modern chat starts with Card, the classic one like the game.
+- On the track the mouse pointer only shows while you move the mouse (and 2.5 s after) - it no longer stands in the picture while riding.
+- MXB TrackTalk 1.0.22: the voice chat works only while riding - in the pit menus, a replay or when spectating (also a server's live replay) the microphone is closed and nobody is heard; the room stays joined, so the voice is there at once on the track. The microphone test on the settings page works everywhere.
+
 ### 1.0.90 - 2026-12-14
 - Replay (also the live replay on a server): the red info button showed "Connecting to the server ..." over the Rider row - that text belongs only to the connection window.
 - Replay: no MXB TrackTalk badges / card over it any more - the replay counted as "on the track" (MXB TrackTalk 1.0.21: draws its badges and card only while riding - not in a replay and not when spectating, which is what the live replay on a server is; also without MXB-UI. MXB-UI hides its voice list there too).
