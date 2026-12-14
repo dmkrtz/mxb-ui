@@ -94,7 +94,11 @@ try {
     if (Test-Path -LiteralPath $notesFile) { $notes = ([IO.File]::ReadAllText($notesFile, [Text.Encoding]::UTF8)).Replace('{VERSION}', $ver) }
     $tags = @(& $gh release list --repo $Repo --limit 200 --json tagName --jq '.[].tagName')
     if ($tags -contains $tag) { & $gh release upload $tag --repo $Repo --clobber @assets }
-    else { & $gh release create $tag --repo $Repo --title "MXB-UI $ver" --notes $notes --latest @assets }
+    else {
+        # (the text from a file: Windows PowerShell passes double quotes inside an argument wrongly - "Syncing..." split the notes into arguments)
+        $nf = Join-Path $env:TEMP ('mxbui-notes-' + [guid]::NewGuid().ToString('N') + '.md'); [IO.File]::WriteAllText($nf, $notes, (New-Object Text.UTF8Encoding $false))
+        try { & $gh release create $tag --repo $Repo --title "MXB-UI $ver" --notes-file $nf --latest @assets } finally { Remove-Item -LiteralPath $nf -ErrorAction SilentlyContinue }
+    }
     if ($LASTEXITCODE -ne 0) { throw 'release failed' }
     "release ${tag}: https://github.com/$Repo/releases/tag/$tag"
 } finally { Remove-Item -LiteralPath $rel -Recurse -Force -ErrorAction SilentlyContinue }
