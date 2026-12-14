@@ -12,6 +12,8 @@ REPO = "https://github.com/dmkrtz/mxb-ui"
 # Markdown sources: MXBUI_DOCS, else <repository>\documentation
 DOCDIR = os.environ.get("MXBUI_DOCS") or os.path.join(ROOT, "documentation")
 DOCS = [  # (slug, title, source, short description)
+    ("features", "Features", os.path.join(DOCDIR, "MXBIKES-HTMLUI-FEATURES.md"),
+     "Everything MXB-UI brings, with pictures: server browser, chat, player view, controller, themes, plugins, TrackTalk, Runtime Fixes"),
     ("user", "User Guide", os.path.join(DOCDIR, "MXBIKES-HTMLUI.md"),
      "For players: installation, usage, settings, controller, updates"),
     ("safety", "Privacy & Safety", os.path.join(DOCDIR, "MXBIKES-HTMLUI-SAFETY.md"),
@@ -39,8 +41,8 @@ DOCS = [d for d in DOCS if os.path.exists(d[2])]   # (a document of a repository
 MD_FILE = {slug: "mxb-htmlui-%s.md" % slug for slug, _, _, _ in DOCS}
 LINKS = {os.path.basename(src): slug for slug, _, src, _ in DOCS}   # cross-references between the documents
 # the sidebar's groups and the header's main links
-GROUPS = [("Get started", ["user", "safety", "known"]), ("Build", ["plugins", "tracktalk", "editor", "themes"]), ("Background", ["analysis", "developer", "facts", "changelog"])]
-TOPNAV = [("user", "Guide"), ("safety", "Safety"), ("plugins", "Plugin API"), ("tracktalk", "TrackTalk"), ("themes", "Themes"), ("changelog", "Changelog")]
+GROUPS = [("Get started", ["features", "user", "safety", "known"]), ("Build", ["plugins", "tracktalk", "editor", "themes"]), ("Background", ["analysis", "developer", "facts", "changelog"])]
+TOPNAV = [("features", "Features"), ("user", "Guide"), ("safety", "Safety"), ("plugins", "Plugin API"), ("tracktalk", "TrackTalk"), ("themes", "Themes"), ("changelog", "Changelog")]
 SOURCE = {   # "View on GitHub" of each document
     "tracktalk": "https://github.com/dmkrtz/mxb-tracktalk/blob/main/docs/TRACKTALK.md",
     "themes": REPO + "/blob/main/web/themes/README.md",
@@ -147,6 +149,13 @@ details.toc-m { display:none; }
 .card .more { font-size:14px; font-weight:600; }
 .card .kicker { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--link); font-weight:700; margin-bottom:6px; }
 .split { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.feats { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
+.feat { display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); color:var(--fg); transition:transform .15s, box-shadow .15s; }
+.feat:hover { text-decoration:none; transform:translateY(-2px); box-shadow:0 6px 20px rgba(16,24,40,.12); }
+.feat img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; object-position:top left; background:#14161b; border-bottom:1px solid var(--line); }
+.feat .t { padding:14px 16px 16px; } .feat h3 { margin:0 0 4px; font-size:1.05em; } .feat p { margin:0; color:var(--muted); font-size:14.5px; line-height:1.55; }
+.feat-more { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; color:var(--muted); font-size:14.5px; }
+article img { border:1px solid var(--line); border-radius:8px; }
 .band { background:var(--surface); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
 
 /* ---- footer */
@@ -242,6 +251,29 @@ def page(title, active, body, stamp, desc=""):
             '<body>%s<main>%s</main>%s</body></html>') % (html.escape(title), meta, CSS_VER, head, body, foot)
 
 
+# the landing page's feature tiles: (picture in img/features, title, text, anchor on features.html)
+FEATURES = [
+    ("main-menu.jpg", "Every page, rebuilt", "The whole menu interface as a web page in the original look - in every display mode, any window shape, nine languages. F9 brings back the game's own menus.", "works-everywhere"),
+    ("server-browser.jpg", "A smarter server browser", "Favorites, history, filters, live riders, Retry when joining hangs on \"Syncing\", Enter joins from the password field.", "server-browser"),
+    ("chat-window.jpg", "Better chat", "Your chat look, Steam avatars and names, coloured server messages, polls that show your vote, quick chat for the gamepad.", "chat"),
+    ("players.jpg", "Online player view", "Tab: every rider with lap times and penalties next to a live track map - and a private message in two keys.", "riding-online"),
+    ("quick-chat.jpg", "Made for the controller", "Every page with the gamepad: focus ring, button prompts, on-screen keyboard, quick chat, replay control.", "controller-and-keyboard"),
+    ("side-menu.jpg", "Your menu, your scene", "Camera per menu, smart camera, sun and background, menu music from your files, YouTube or Spotify.", "main-menu-and-scene"),
+    ("plugins.jpg", "Plugins in the game", "Other plugins get native settings pages in your theme, live cards on the track and one update window.", "plugins-in-the-game"),
+    ("theme-dark.jpg", "Themes and the UI editor", "Four themes included - build your own by hand or visually in the browser.", "looks-and-themes"),
+]
+
+
+def features():
+    tiles = "".join(
+        '<a class="feat" href="features.html#%s"><img src="img/features/%s" alt="%s" loading="lazy"><div class="t"><h3>%s</h3><p>%s</p></div></a>'
+        % (a, img, html.escape(t), html.escape(t), html.escape(d)) for img, t, d, a in FEATURES)
+    extra = ('<div class="feat-more"><div><b>Also inside:</b> MXB TrackTalk proximity voice chat &middot; MXB Runtime Fixes (faster loading, crash fixes) &middot; '
+             'signed updates &middot; installer &middot; report window &middot; MXB-Mods browser &middot; settings backup file</div>'
+             '<a class="btn" href="features.html">All features &rarr;</a></div>')
+    return '<section class="wrap"><h2>What you get</h2><p class="lead">MXB-UI 1.1.0 at a glance - pictures from the theme mxbui-original.</p><div class="feats">%s</div>%s</section>' % (tiles, extra)
+
+
 def landing():
     titles = {s: (t, d) for s, t, _, d in DOCS}
     def card(s, kicker=""):
@@ -258,16 +290,17 @@ def landing():
         '<div class="cta"><a class="btn primary big" href="%s">Download%s</a>'
         '<a class="btn ghost big" href="editor/">Open the UI Editor</a>'
         '<a class="btn ghost big" href="%s">%s View on GitHub</a></div>'
-        '<div class="fine">For MX Bikes Standalone and Steam. Close the game, copy the <b>plugins</b> folder from the ZIP into your MX Bikes folder '
+        '<div class="fine">For MX Bikes Standalone and Steam. The easy way: <a href="%s">MXB-UI-Setup.exe</a> finds your game and installs it. Or close the game and copy the <b>plugins</b> folder from the ZIP into your MX Bikes folder '
         '(next to mxbikes.exe) &ndash; updates then come through the game. <a href="%s">SHA-256</a></div></div></section>'
+        '%s'
         '<section class="wrap"><h2>Documentation</h2><p class="lead">Everything about using, extending and understanding MXB-UI.</p>'
         '<div class="grid">%s%s%s</div></section>'
         '<section class="band"><div class="wrap"><h2>For plugin developers</h2><p class="lead">Put your plugin into the game&rsquo;s menus, or read the voice state of TrackTalk.</p>'
         '<div class="split">%s%s</div></div></section>'
         '<section class="wrap"><h2>How it&rsquo;s built</h2><p class="lead">How MX Bikes was analysed, and how MXB-UI works inside.</p>'
         '<div class="grid">%s%s%s</div></section>'
-    ) % (download_url(), " v" + html.escape(VERSION) if VERSION else "", REPO, GH_ICON, sums,
-         card("user", "Players"), card("editor", "Themes"), card("themes", "Themes"),
+    ) % (download_url(), " v" + html.escape(VERSION) if VERSION else "", REPO, GH_ICON, (DL_BASE or "download/") + "MXB-UI-Setup.exe", sums, features(),
+         card("features", "Players") + card("user", "Players"), card("editor", "Themes"), card("themes", "Themes"),
          card("plugins", "API"), card("tracktalk", "API"),
          card("analysis"), card("developer"), card("changelog"))
 
