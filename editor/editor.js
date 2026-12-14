@@ -419,6 +419,18 @@
         ctxLink("edit", "edit", "Edit this dialog on this page"); return;
       }
       if (n !== pageDialog() && ctxOpen[n]) { head.classList.add("opened"); ctxLink("lock", "lock", "Lock it again"); }
+      // layout mode of this dialog (themes with the adaptive layout): the theme's automatic layout (Flexbox / Grid) or free positions (x / y /
+      // w / h of the 1600 x 900 template, like the game's own dialogs) - everything for the same dialog, choose per dialog
+      if (/mxl-screen/.test(d.orig)) {
+        const isFlow = /mxl-screen/.test(d.html), s = document.createElement("small"); s.className = "ctx-note layout-mode";
+        s.appendChild(document.createTextNode(isFlow ? "layout: automatic " : "layout: free "));
+        const a = document.createElement("a"); a.href = "#"; a.className = "ctx-edit";
+        a.textContent = isFlow ? "make free" : "back to automatic";
+        a.title = isFlow ? "Every element gets the position and size it has now (x / y / w / h) - then you place everything by hand, in any theme"
+                         : "The theme's own layout of this dialog again (your changes to this dialog are dropped)";
+        a.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); (isFlow ? makeFree : makeAutomatic)(n); };
+        s.appendChild(a); head.appendChild(s);
+      }
       const live = new Set(); (pageState.dialogs.find((x) => x.name.toLowerCase() === n) || { items: [] }).items.forEach((it) => !it.hidden && live.add(it.name.toLowerCase()));
       const orig = parse(d.orig);
       // flat list: top level front layer first (like a layers panel); a flow layout's elements follow their screen in their order, indented
@@ -484,6 +496,35 @@
       });
     });
     $("#tree-count").textContent = count ? "(" + count + ")" : "";
+  }
+
+  // ---- layout mode per dialog: automatic (the theme's Flexbox / Grid) <-> free (x / y / w / h)
+  function makeFree(n) {
+    const b = bridge(), d = S.dialogs[n]; if (!b || !d || !b.getRendered) return;
+    if (shapeW() !== 1600) { status("Set Window to 16:9 first - free positions are in the 1600 x 900 template"); return; }
+    const t = parse(d.html), items = Array.from(t.content.querySelectorAll("[data-ed-id][item]"));
+    const boxes = {}; b.getRendered(items.map((e) => ({ dlg: n, id: e.dataset.edId }))).forEach((r) => { boxes[r.id] = r; });
+    const out = [];
+    items.forEach((e) => {
+      const r = boxes[e.dataset.edId]; if (!r || r.w < 1 || r.h < 1) return;   // (not on this page: no place, not written)
+      const c = e.cloneNode(true);
+      c.className = Array.from(e.classList).filter((x) => !/^mxl-/.test(x)).join(" "); if (!c.className) c.removeAttribute("class");
+      c.removeAttribute("data-ed-id");
+      const keep = styleMap(e); ["--ww", "--hh", "--x", "--y", "--w", "--h", "margin-top", "align-self", "margin-left", "margin"].forEach((k) => delete keep[k]);
+      keep["--x"] = Math.round(r.x); keep["--y"] = Math.round(r.y); keep["--w"] = Math.round(r.w); keep["--h"] = Math.round(r.h);
+      c.setAttribute("style", styleStr(keep));
+      out.push(c.outerHTML);
+    });
+    if (!out.length) { status("Nothing to place on this page"); return; }
+    remember("Free layout of " + n);
+    d.html = withIds("<!-- layout: free - every element at its own position (x / y / w / h of the 1600 x 900 template) -->\n" + out.join("\n"));
+    refreshAll(); status("Free layout of " + n + ": " + out.length + " elements keep their places - drag them, set X / Y / W / H");
+  }
+  function makeAutomatic(n) {
+    const d = S.dialogs[n]; if (!d) return;
+    if (isModified(d) && !confirm("Back to the theme's automatic layout of " + n + "? Your changes to this dialog are dropped.")) return;
+    remember("Automatic layout of " + n);
+    d.html = d.orig; refreshAll(); status("The theme's layout of " + n);
   }
 
   // ------------------------------------------------------------------ inspector

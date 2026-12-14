@@ -185,6 +185,8 @@
     return (list || sel).map(function (k) { var el = find(k); if (!el) return null; var v = vars(el); return { dlg: k.dlg, id: k.id, x: v.x, y: v.y, w: v.w, h: v.h }; }).filter(Boolean);
   };
   B.getSelection = function () { return sel.slice(); };
+  // the boxes as rendered now (template units), whatever laid them out (the flow layout has no coordinates of its own)
+  B.getRendered = function (list) { return (list || []).map(function (k) { var el = find(k); if (!el) return null; var r = rectU(el); return { dlg: k.dlg, id: k.id, x: r.x, y: r.y, w: r.w, h: r.h }; }).filter(Boolean); };
   // window shape of the preview (template px wide, 900 high): the flow layout uses the width like in a 21:9 / 4:3 window
   B.setShape = function (w) { var h = document.documentElement; if (w && w !== 1600) h.style.setProperty("--ed-w", w + "px"); else h.style.removeProperty("--ed-w"); if (window.MXBTextFit) window.MXBTextFit.run(); redraw(); };
   B.isFlow = function (k) { return isFlow(find(k)); };

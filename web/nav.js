@@ -61,6 +61,8 @@
   // lists (tables) the same way: A enters them (green ring), then up/down page the rows, A opens/applies the selected
   // row, B or left/right leave them - otherwise a table catches every up/down
   function isList(el) { return !!(el && el.classList.contains("w-list")); }
+  // the replay's standings need no "enter the table" step: up / down choose the rider, A watches him
+  function autoList(el) { return isList(el) && !!el.closest('.g-dlg[data-name="idd_replay_classification" i]'); }
   function show(el) {
     if (editEl && editEl !== el) setEdit(null);
     document.querySelectorAll(".nav-focus").forEach(function (e) { if (e !== el) e.classList.remove("nav-focus"); });
@@ -289,7 +291,7 @@
 
   // ------------------------------------------------------------------ input
   // name: up down left right ok back tabprev tabnext start bigleft bigright
-  var userActAt = 0;
+  var userActAt = 0, repeatNow = false;   // repeatNow: the call comes from holding the button (not a new press)
   function input(name, src) {
     // every navigation step is activity: the plugin's idle showcase waits (it only knew the mouse and new pad presses)
     if (Date.now() - userActAt > 500) { userActAt = Date.now(); ctx.send("useract"); }
@@ -330,6 +332,8 @@
       }
       return true;
     }
+    // the replay: the buttons that matter while watching are direct (replaypad.js: rider, play / pause, rewind / forward, camera)
+    if (src === "pad" && window.MXBReplayPad && !(editEl && (name === "bigleft" || name === "bigright")) && window.MXBReplayPad.input(name, repeatNow)) return true;
     if (editEl && (editEl !== cur || !editEl.isConnected)) setEdit(null);   // focus went elsewhere / slider gone
     if (editEl && (name === "back" || (name === "ok" && isValue(editEl) && !editEl.classList.contains("w-pull")))) { setEdit(null); return true; }   // leave edit mode
     if (editEl && isValue(editEl) && (name === "up" || name === "down")) setEdit(null);   // value control: and move on
@@ -372,6 +376,7 @@
       case "up": case "down":
         if (isList(el) && editEl === el && el._padHead != null) { padHead(el, null); break; }   // from the column headers back to the rows
         if (isList(el) && editEl === el) { listStep(el, name === "down" ? 1 : -1); break; }   // in the table: rows
+        if (autoList(el) && listStep(el, name === "down" ? 1 : -1)) break;   // the replay's standings: the rows at once (past the ends: on)
         move(0, name === "down" ? 1 : -1); break;
       case "left": case "right":
         // a table with sortable columns (server browser ...), in edit mode: left / right choose a column header, A sorts by it
@@ -386,6 +391,7 @@
         move(name === "right" ? 1 : -1, 0); break;
       case "bigleft": case "bigright": if (!isValue(el) || editEl === el) change(el, name === "bigright" ? 10 : -10); break;
       case "ok":
+        if (autoList(el)) { var li = el._it; if (li && li.rows && li.rows.length) { var cr = li.rows.filter(function (r) { return r.i === li.sel; })[0] || li.rows[0]; act(el, "select", cr.i); } break; }   // watch that rider
         if (isList(el) && editEl === el && el._padHead != null) { el._sortByUser = Date.now(); act(el, "sort", el._padHead); break; }   // sort by the chosen column
         if (el.classList.contains("w-pull") && editEl === el) { setEdit(null); ok(el, src); break; }   // dropdown with arrows: A again opens the list
         if (isValue(el) || (isList(el) && editEl !== el)) setEdit(el); else ok(el, src);
@@ -512,7 +518,7 @@
         // game no heartbeat arrives, and the release would come late - a burst of repeats would land (one press = 9 steps)
         var again = function () {
           if (!(padBits & mask)) return;
-          if (!lastPluginPad || Date.now() - lastPluginPad < 250) input(name, "pad");
+          if (!lastPluginPad || Date.now() - lastPluginPad < 250) { repeatNow = true; try { input(name, "pad"); } finally { repeatNow = false; } }
           repeat = setTimeout(again, 110);
         };
         repeat = setTimeout(again, 380);

@@ -255,7 +255,6 @@ static bool cinematicCameraActive();
 static void frameStart() {
     graphics::menu(!g_inEvent&&g_modGraphics);
     graphics::cinematic(!g_inEvent&&cinematicCameraActive());
-    idle_animation::tick(g_inEvent);
     // every menu but the bike selection / bike info (there he is shown); never on track
     // A walked-out rider is parked far off-screen (whole rig): nothing to hide then. The draw
     // suppression classifies parts by position and took the bike's steer (handlebar) for a

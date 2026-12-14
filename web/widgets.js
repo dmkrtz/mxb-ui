@@ -836,6 +836,7 @@
       }
       inp.readOnly = !!it.readonly; inp.disabled = !!it.disabled || !!dlg.blocked;
       if (inp.maxLength !== (it.maxlen > 2 ? it.maxlen - 2 : 524288) && it.maxlen > 2) inp.maxLength = it.maxlen - 2;
+      if (inp.placeholder !== (it.placeholder || "")) inp.placeholder = it.placeholder || "";   // (our own fields: a hint in an empty field)
       // (while it has the focus the game's text is not taken - the caret would jump while typing; right after Enter it is: the game
       // empties a chat line it sent - the line stayed, a second Enter sent the message again)
       var afterCommit = el._committed && Date.now() - el._committed < 3000 && !el._typed;
@@ -942,7 +943,7 @@
   // and set again when the game forgets it - e.g. the server browser after a refresh. The game toggles the
   // direction on a second click of the same column: up to two clicks, each only after the game showed the last one.
   function keepSort(el, it, dlg, ctx) {
-    if (!it.sortbar || dlg.blocked || document.body.classList.contains("preview")) return;
+    if (!it.sortbar || it.noKeepSort || dlg.blocked || document.body.classList.contains("preview")) return;
     var k = "mxbui.sort." + dlg.name + "." + it.name, now = Date.now(), cur = { c: it.sortFlag ? it.sortCol : -1, d: it.sortDesc ? 1 : 0 };   // (no arrow: not sorted)
     var want; try { want = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { want = null; }
     if (el._sortByUser && now - el._sortByUser < 2000) {   // the player's own click: its result is the new choice
@@ -1013,8 +1014,11 @@
         if (e.button !== 0 || d.classList.contains("off")) return;
         var p = hit(e), L = d._L; if (!L) return;
         var c = colAt(p);
-        if (c >= 0 && d._it.sortbar) { d._sortByUser = Date.now(); d._ctx.act(d._dlg, d._name, "sort", c); return; }
+        if (c >= 0 && d._it.sortbar) { if (d._it.onSort && d._it.onSort(c) === true) return; if (d._it.noSort) return; d._sortByUser = Date.now(); d._ctx.act(d._dlg, d._name, "sort", c); return; }
         var k = rowAt(p);
+        // a group heading folds / unfolds (serverbrowser.js); a row that is only shown (a server that is not online now) cannot be chosen
+        if (k >= 0 && d._it.rows[k].hdr) { if (d._it.onHeader) d._it.onHeader(d._it.rows[k]); return; }
+        if (k >= 0 && (d._it.rows[k].skip || d._it.rows[k].i < 0)) return;
         // the symbol in front of the first column (favorites.js: the star of a server) - its own click, before the row is selected
         if (k >= 0 && d._it.onPreClick && d._preW && p.x - L.x0 >= L.colX[0] && p.x - L.x0 < L.colX[0] + d._preW) {
           if (d._it.onPreClick(d._it.rows[k])) return;
@@ -1023,7 +1027,7 @@
       });
       cv.addEventListener("dblclick", function (e) {
         var k = rowAt(hit(e));
-        if (k >= 0 && d._it.selectable && !d.classList.contains("off")) d._ctx.act(d._dlg, d._name, "dbl", d._it.rows[k].i);
+        if (k >= 0 && d._it.selectable && !d.classList.contains("off") && !d._it.rows[k].skip && !d._it.rows[k].hdr) d._ctx.act(d._dlg, d._name, "dbl", d._it.rows[k].i);
       });
       return d;
     },
@@ -1044,6 +1048,10 @@
                   hover: v("--list-text-hover"), head: v("--list-head-text"), headHover: v("--list-head-text-hover"),
                   // (selBold: the selected row bold - only if the theme wants it, --list-sel-bold: 1)
                   selBold: v("--list-sel-bold") === "1",
+                  // a fill behind the selected row / the row under the mouse (--list-sel-back / --list-hover-back; none by default: the game's
+                  // lists show them only by the text colour - for the replay's standings that is no change at all)
+                  selBack: v("--list-sel-back"), hoverBack: v("--list-hover-back"),
+                  groupBack: v("--list-group-back"), groupText: v("--list-group-text"),
                   // cells in the table's normal text colour (the game's c1, dark grey) take the theme's text colour: --list-cell-text: theme
                   // (dark themes - else Best Laps / the pit tables were dark grey on dark); cells in another colour keep theirs
                   cellTheme: v("--list-cell-text") === "theme" };
@@ -1167,11 +1175,22 @@
     d._marquee = false;
     for (var k = d._top; k < Math.min(it.rows.length, d._top + vis + 1); k++) {
       var row = it.rows[k], y = headH + (k - d._top) * rowH;
+      if (row.hdr) {   // a group heading (serverbrowser.js): a band across the table, a folding triangle, the name with its count
+        var gc = C.groupText || C.head || "#000", ax = px + fs * 0.15, ay = y + rowH / 2, z = fs * 0.32;
+        g.fillStyle = C.groupBack || "rgba(0,0,0,.16)"; g.fillRect(0, y, rowsW, rowH);
+        g.fillStyle = gc; g.beginPath();
+        if (row.open) { g.moveTo(ax, ay - z * 0.55); g.lineTo(ax + z * 1.7, ay - z * 0.55); g.lineTo(ax + z * 0.85, ay + z * 0.75); }
+        else { g.moveTo(ax + z * 0.2, ay - z); g.lineTo(ax + z * 1.4, ay); g.lineTo(ax + z * 0.2, ay + z); }
+        g.closePath(); g.fill();
+        window.MXBFont.draw(g, it.font, window.MXBFont.fit(it.font, String((row.c[0] && row.c[0].t) || ""), fs, rowsW - px - fs * 2.6).text, px + fs * 1.5, y + py, fs, gc, 0);
+        continue;
+      }
       var rc = null, isSel = it.selectable && row.i === it.sel;
-      if (it.selectable) rc = isSel ? C.sel : (k === d._hover ? C.hover : C.text);
+      if (it.selectable && !row.off) rc = isSel ? C.sel : (k === d._hover ? C.hover : C.text);
       // bold for the selected row (theme switch --list-sel-bold: 1; off by default - hard on the eyes): the bitmap font
       // has no bold, so the text is drawn a second time slightly shifted
       var bx = isSel && C.selBold ? Math.max(1, fs * 0.05) : 0;
+      if (it.selectable && (isSel ? C.selBack : k === d._hover ? C.hoverBack : "")) { g.fillStyle = isSel ? C.selBack : C.hoverBack; g.fillRect(0, y, rowsW, rowH); }
       var put = function (t, x, yy, color, mw) {
         window.MXBFont.draw(g, it.font, t, x, yy, fs, color, 0, mw);
         if (bx) window.MXBFont.draw(g, it.font, t, x + bx, yy, fs, color, 0, mw);

@@ -763,6 +763,16 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 .mxl-body.mxl-has-tabs { grid-template-rows: minmax(0, 1fr) var(--mx-tabs-h); gap: 0; }
 .mxl-tabs { display: flex; align-items: stretch; gap: 0; min-width: 0; }
 
+/* ---- Replay: the standings (left) are selectable - the chosen rider's row is filled, the row under the mouse / the controller's cursor too
+   (the game's own colours for them are the same as the normal text there: nothing showed which rider is chosen) ---- */
+.g-dlg[data-name="idd_replay_classification" i] .w-list { --list-sel-back: rgba(255, 255, 255, .24); --list-hover-back: rgba(255, 255, 255, .12);
+  --list-text-selected: #fff; --list-text-hover: #fff; }
+
+/* ---- Server browser (web/serverbrowser.js): the filter bar is in this theme's template; group headings of the list ---- */
+:root { --sb-toolbar: on; }
+.mxsb-row { flex-wrap: wrap; gap: calc(5 * var(--u)); row-gap: calc(4 * var(--u)); align-items: center; }
+.g-dlg[data-name="idd_multi_world" i] .w-list { --list-group-back: rgba(0, 0, 0, .13); --list-group-text: #000; }
+
 /* ---- mxbui-dark ---- */
 /* =================================================================================================
  * Theme "mxbui-dark" - MXB-UI's own theme in dark: the layout of mxbui-original (every page in Flexbox / Grid, adaptive to the
@@ -873,6 +883,10 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
    theme's normal and hover text colour are the same, so the icons (drawn in the text colour) did not react at all */
 .g-dlg[data-name^="idd_input" i] .g-item.w-button:hover:not([disabled]), .g-dlg[data-name^="idd_input" i] .g-item.w-button.focus,
 .g-item.w-button.pk-has:hover:not([disabled]), .g-item.w-button.pk-has.focus { --text: var(--accent); }
+
+/* server browser: group headings (web/serverbrowser.js) and the replay's standings (selected row) on the dark list */
+.g-dlg[data-name="idd_multi_world" i] .w-list { --list-group-back: rgba(255, 255, 255, .08); --list-group-text: var(--dk-text); }
+.g-dlg[data-name="idd_replay_classification" i] .w-list { --list-sel-back: rgba(255, 122, 26, .30); --list-hover-back: rgba(255, 255, 255, .10); --list-text-selected: #fff; --list-text-hover: #fff; }
 
 
 :root {
