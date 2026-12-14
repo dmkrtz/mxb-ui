@@ -59,8 +59,18 @@
     return { x: g("--x"), y: g("--y"), w: g("--w"), h: g("--h") };
   }
   // the page area "mx_plugins_area" of the theme's template (null: an older template that places every element itself)
+  // Laid out (a fluid theme stretches it to the window): its real place in stage units, the units the rows are placed in - the rows were
+  // made for the template's width and ended far left of the panel's edge in a wide window (2.4:1, 2026-12-14). layoutArea(): see decorate().
+  function laidOutArea(h) {
+    var s = document.getElementById("stage"), q = h && h.getBoundingClientRect(), r = s && s.getBoundingClientRect();
+    if (!q || !r || q.width < 50 || q.height < 50 || r.width < 50) return null;
+    var k = 1600 / r.width;
+    return { x: Math.round((q.left - r.left) * k), y: Math.round((q.top - r.top) * k), w: Math.round(q.width * k), h: Math.round(q.height * k) };
+  }
   function pageArea() {
     var h = document.querySelector('.g-dlg.tpl[data-name="' + D.NAME + '" i] [item="mx_plugins_area" i]');
+    var m = h && h.classList.contains("bound") ? laidOutArea(h) : null;
+    if (m) return m;
     if (h && h.style.getPropertyValue("--x") !== "") { var g = function (n) { return parseFloat(h.style.getPropertyValue(n)) || 0; }; return { x: g("--x"), y: g("--y"), w: g("--w"), h: g("--h") }; }
     var tr = window.MXBGeneric.templateRect && window.MXBGeneric.templateRect(D.NAME, "mx_plugins_area");
     if (tr) return tr;
@@ -110,7 +120,7 @@
   function floatRoot() { return document.querySelector('.g-dlg[data-name="' + fname() + '" i]'); }
   function stageScale() { var V = D.viewTpl && D.viewTpl(); if (V) return V.u; var s = document.getElementById("stage"); return s ? s.clientWidth / 1600 : 1; }
   // own-flow themes: the docked window follows the window shape (its rectangle comes from the real screen size)
-  window.addEventListener("resize", function () { if ((floating || stateMode) && D.viewTpl && D.viewTpl()) rerender(); });
+  window.addEventListener("resize", function () { if ((floating || stateMode) && D.viewTpl && D.viewTpl()) rerender(); else if (shown && usedPage) setTimeout(rerender, 0); });   // (Settings > Plugins: the measured area changes with the window)
   function applyOffset() {   // docked: base.css slides it in
     var r = floatRoot(); if (!r) return;
     r.style.transform = ""; r.classList.toggle("mx-docked", !!cfg().dock);
@@ -491,7 +501,8 @@
       stateMode = true;
     },
     // after rendering: the template (theme) may have moved the area only now (first render) -> lay the rows out again
-    afterRender: function () { if ((!shown && !stateMode) || !(usedArea || usedPage)) return; var same = function (a, b) { return a && b ? a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h : a === b; };
+    afterRender: function () { if ((!shown && !stateMode) || !(usedArea || usedPage)) return;   // (2 px of slack: a measured area must not lay the page out again and again)
+      var same = function (a, b) { return a && b ? Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) <= 2 && Math.abs(a.w - b.w) <= 2 && Math.abs(a.h - b.h) <= 2 : a === b; };
       if (usedPage ? !same(pageArea(), usedPage) : (!same(area(), usedArea) || !same(area("mx_footer", D.FOOTER), usedFooter))) setTimeout(rerender, 0); },
     onOpen: function () { shown = true; scroll = 0; fixPage(); send({ type: "open", page: page }); },
     onClose: function () { if (capture) sendFn("kbd\t0"); capture = confirm = null; shown = false; send({ type: "close" }); },
