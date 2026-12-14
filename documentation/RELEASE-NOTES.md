@@ -53,7 +53,7 @@ In short:
 - TrackTalk is off until you switch it on; its peers see your public IP address (that is how direct voice works).
 
 ### Known limitations (we say them ourselves)
-- Official releases are built on the author's PC; a CI build of the same tree exists but a byte-for-byte comparison with the release is not published yet. The plugin files and the installer are not Authenticode-signed (updates are signed with the author's key).
+- Official releases are built on the author's PC, not by CI. A fresh rebuild from the tag with the named compiler gives the released program files **byte for byte** (hashes and the steps are in Privacy & Safety), so you can check it yourself. The plugin files and the installer are not Authenticode-signed (updates are signed with the author's key).
 - MXB-UI can hide keys from the game while one of its windows is open (report, welcome, quick chat, player view).
 - TrackTalk stays in the room while you are not riding but is muted both ways; the microphone device (and Windows' indicator) stays on while you are in a server room.
 - The theme preview pictures and the website's editor show the game (PiBoSo's property, shown only to identify it). MXB-UI is an unofficial fan project.
