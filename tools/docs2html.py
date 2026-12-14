@@ -14,6 +14,8 @@ DOCDIR = os.environ.get("MXBUI_DOCS") or os.path.join(ROOT, "documentation")
 DOCS = [  # (slug, title, source, short description)
     ("user", "User Guide", os.path.join(DOCDIR, "MXBIKES-HTMLUI.md"),
      "For players: installation, usage, settings, controller, updates"),
+    ("safety", "Privacy & Safety", os.path.join(DOCDIR, "MXBIKES-HTMLUI-SAFETY.md"),
+     "What MXB-UI, TrackTalk and Runtime Fixes do on your PC and why: every connection, file, change to the game, update check and switch"),
     ("plugins", "Plugin API", os.path.join(DOCDIR, "MXBIKES-HTMLUI-PLUGINS.md"),
      "Put your plugin's settings into the game's menus - seamless and native: API, step by step, complete C++ skeleton, examples"),
     ("tracktalk", "MXB TrackTalk", os.path.join(ROOT, "voice", "docs", "TRACKTALK.md"),   # (the mxb-tracktalk repository, checked out in voice\)
@@ -33,8 +35,8 @@ DOCS = [d for d in DOCS if os.path.exists(d[2])]   # (a document of a repository
 MD_FILE = {slug: "mxb-htmlui-%s.md" % slug for slug, _, _, _ in DOCS}
 LINKS = {os.path.basename(src): slug for slug, _, src, _ in DOCS}   # cross-references between the documents
 # the sidebar's groups and the header's main links
-GROUPS = [("Get started", ["user"]), ("Build", ["plugins", "tracktalk", "editor", "themes"]), ("Background", ["analysis", "developer", "changelog"])]
-TOPNAV = [("user", "Guide"), ("plugins", "Plugin API"), ("tracktalk", "TrackTalk"), ("themes", "Themes"), ("changelog", "Changelog")]
+GROUPS = [("Get started", ["user", "safety"]), ("Build", ["plugins", "tracktalk", "editor", "themes"]), ("Background", ["analysis", "developer", "changelog"])]
+TOPNAV = [("user", "Guide"), ("safety", "Safety"), ("plugins", "Plugin API"), ("tracktalk", "TrackTalk"), ("themes", "Themes"), ("changelog", "Changelog")]
 SOURCE = {   # "View on GitHub" of each document
     "tracktalk": "https://github.com/dmkrtz/mxb-tracktalk/blob/main/docs/TRACKTALK.md",
     "themes": REPO + "/blob/main/web/themes/README.md",

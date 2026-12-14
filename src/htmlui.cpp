@@ -71,6 +71,7 @@ static GameLayout G;              // addresses/offsets found by signature scan
 static uint8_t*  g_tramp = nullptr;
 static std::wstring g_pluginDir, g_assetDir, g_dataDir;
 static std::wstring g_coreDir, g_webDir;   // folder of this core (installation or update) and its web\ folder
+static bool g_webCopy = false;                // the web files run from a copy in the data folder (the installation's folder is read-only)
 static bool g_stopped = false;             // MXBUICore_Stop ran: only pass things on
 static bool g_padRescan = false;           // WM_DEVICECHANGE: look for DirectInput controllers again (dipad.h)
 static std::string g_compatLayer;          // Windows compatibility mode of the game ("Win7RTM" ...), empty = none
@@ -568,7 +569,9 @@ static bool OnlineConsentPending() {
     const ULONGLONG now = GetTickCount64();
     if (now - at.load() > 2000) {
         at = now;
-        pending = !g_userIni.empty() && GetPrivateProfileIntW(L"htmlui", L"welcome", 0, g_userIni.c_str()) == 1;
+        // (welcome=0 only after "Let's ride"; no key = the dialog is still to come - an installation from before this version or one whose settings were
+        // deleted asks first, too; without a settings file the choice could not be remembered: nothing is sent)
+        pending = g_userIni.empty() || GetPrivateProfileIntW(L"htmlui", L"welcome", 1, g_userIni.c_str()) != 0;
     }
     return pending.load();
 }
@@ -1330,10 +1333,33 @@ typedef BOOL (WINAPI* SwapFn)(HDC);
 static SwapFn g_swapWglOrig = nullptr, g_swapGdiOrig = nullptr;
 static void* g_swapWgl = nullptr; static void* g_swapGdi = nullptr;
 static thread_local int g_inSwap = 0;
+// Diagnostics (test mode): "final.req" in the data folder -> the game's picture AFTER the HTML layer was drawn into it (what the player gets
+// in every display mode, incl. exclusive full screen) as final-shot.bmp
+static void MaybeFinalShot() {
+    if ((g_frame % 15) != 0 || !TestMode()) return;
+    const std::wstring req = g_dataDir + L"final.req";
+    if (GetFileAttributesW(req.c_str()) == INVALID_FILE_ATTRIBUTES) return;
+    DeleteFileW(req.c_str());
+    GLint vp[4] = {0, 0, 0, 0};
+    glGetIntegerv(GL_VIEWPORT, vp);
+    const int w = vp[2], h = vp[3];
+    if (w <= 0 || h <= 0 || w > 8192 || h > 8192) { Log("final-shot: viewport %dx%d unusable", w, h); return; }
+    std::vector<uint8_t> px((size_t)w * h * 4);
+    glReadBuffer(GL_BACK);
+    glReadPixels(0, 0, w, h, 0x80E1 /*GL_BGRA*/, GL_UNSIGNED_BYTE, px.data());
+    FILE* f = _wfopen((g_dataDir + L"final-shot.bmp").c_str(), L"wb");
+    if (!f) return;
+    BITMAPFILEHEADER fh = {}; BITMAPINFOHEADER bi = {};
+    bi.biSize = sizeof bi; bi.biWidth = w; bi.biHeight = h; bi.biPlanes = 1; bi.biBitCount = 32;
+    fh.bfType = 0x4D42; fh.bfOffBits = sizeof fh + sizeof bi; fh.bfSize = fh.bfOffBits + (DWORD)px.size();
+    fwrite(&fh, sizeof fh, 1, f); fwrite(&bi, sizeof bi, 1, f); fwrite(px.data(), 1, px.size(), f); fclose(f);
+    Log("final-shot saved (%dx%d, in-frame active: %d)", w, h, inframe::Active() ? 1 : 0);
+}
 static void OnSwap(HDC dc) {
     if (g_inSwap++ != 0 || g_stopped) return;   // (wglSwapBuffers calls SwapBuffers: once per frame)
     modhost::swapFrame();
     inframe::Draw(dc);
+    MaybeFinalShot();
 }
 static BOOL WINAPI SwapWglHook(HDC dc) { OnSwap(dc); const BOOL r = g_swapWglOrig(dc); --g_inSwap; return r; }
 static BOOL WINAPI SwapGdiHook(HDC dc) { OnSwap(dc); const BOOL r = g_swapGdiOrig(dc); --g_inSwap; return r; }
@@ -3782,12 +3808,40 @@ __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
         for (auto& ch : cl) ch = towlower(ch);
         if (cl.find(L"-dedicated") != std::wstring::npos) { Log("Dedicated server detected -> plugin stays passive"); return 1; }
     }
+    {   // the web folder must be writable: the game's graphics are made into web\img. An installation in a protected folder (Program Files,
+        // a player without administrator rights) is not - then the page runs from a copy of the web files in the player's own data folder
+        // (like an update does), and the installation's themes folder is still the one the player puts his own themes into.
+        const std::wstring probe = g_webDir + L".write-test-" + std::to_wstring(GetCurrentProcessId());
+        FILE* wt = _wfopen(probe.c_str(), L"wb");
+        if (wt) { fclose(wt); DeleteFileW(probe.c_str()); }
+        else {
+            const std::wstring user = g_dataDir + L"web\\" + U2W(MXBUI_VERSION) + L"\\", mark = user + L".copied";
+            {   // (every start: only files that are newer than the copy are copied - a changed installation, a development build)
+                const ULONGLONG t0 = GetTickCount64();
+                const bool first = GetFileAttributesW(mark.c_str()) == INVALID_FILE_ATTRIBUTES;
+                CreateDirectoryW((g_dataDir + L"web").c_str(), nullptr);
+                CopyTree(g_webDir, user, false);
+                if (first) {
+                    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((user + L"themes\*").c_str(), &fd);   // (every copied theme is the installation's: kept in step by SyncThemes)
+                    if (h != INVALID_HANDLE_VALUE) { do { std::wstring n = fd.cFileName; if (n == L"." || n == L".." || !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) continue;
+                        FILE* m = _wfopen((user + L"themes\\" + n + L"\.from-installation").c_str(), L"wb"); if (m) fclose(m); } while (FindNextFileW(h, &fd)); FindClose(h); }
+                    FILE* mf = _wfopen(mark.c_str(), L"wb"); if (mf) fclose(mf);
+                    // the copies of older versions are no longer needed
+                    h = FindFirstFileW((g_dataDir + L"web\*").c_str(), &fd);
+                    if (h != INVALID_HANDLE_VALUE) { do { std::wstring n = fd.cFileName; if (n == L"." || n == L".." || !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
+                        if (n != U2W(MXBUI_VERSION)) { std::wstring old = g_dataDir + L"web\\" + n; old.push_back(L'\0'); SHFILEOPSTRUCTW op = {}; op.wFunc = FO_DELETE; op.pFrom = old.c_str(); op.fFlags = FOF_NO_UI | FOF_SILENT | FOF_NOCONFIRMATION; SHFileOperationW(&op); } } while (FindNextFileW(h, &fd)); FindClose(h); }
+                }
+                Log("web folder: the installation's folder is read-only - the page runs from a copy in %s (%s, %llu ms)", W2U(user).c_str(), first ? "made" : "kept up to date", (unsigned long long)(GetTickCount64() - t0));
+            }
+            g_webDir = user; g_webCopy = true;
+        }
+    }
     {   // the game's own graphics are not shipped: made once from this game's ui.pkz (again when it changes)
         std::wstring game = g_pluginDir; while (!game.empty() && (game.back() == L'\\' || game.back() == L'/')) game.pop_back();
         const size_t cut = game.find_last_of(L"\\/");
-        if (cut != std::wstring::npos) gameassets::Ensure(game.substr(0, cut + 1), g_assetDir + L"web\\img\\");
+        if (cut != std::wstring::npos) gameassets::Ensure(game.substr(0, cut + 1), g_webDir + L"img\\");
     }
-    if (g_coreDir != g_assetDir) SyncFromInstall();   // an update: game graphics and the player's own themes
+    if (g_coreDir != g_assetDir || g_webCopy) SyncFromInstall();   // an update / a copy of the web files: the player's own themes
     crash::Install(g_dataDir, MXBUI_VERSION);   // (also after a reload: the previous core took its filter away at its stop)
     g_holdUntil = GetTickCount64() + (host->reloaded ? 5000 : 20000);   // game start: no classic menu while the page loads
     Install();

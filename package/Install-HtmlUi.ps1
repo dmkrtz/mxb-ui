@@ -1,19 +1,25 @@
 ﻿<#
 .SYNOPSIS
-  Installs MXB-UI into an MX Bikes installation (Standalone or Steam).
+  Installs or removes MXB-UI (with MXB TrackTalk and MXB Runtime Fixes) in an MX Bikes installation (Standalone or Steam).
 .DESCRIPTION
-  Copies plugins\mxb_htmlui.dlo and plugins\mxb_htmlui_data\ into the game folder (an older plugins\htmlui\ is replaced). The original UI graphics and fonts are
-  included in the package (web\img\, property of PiBoSo). With -FromGame they are converted again from the game's own
-  ui.pkz instead (only needed if a future game version changes its UI graphics).
-  An existing htmlui.ini keeps its values (new keys and pages of this version are added). MX Bikes must be closed.
+  INSTALL (default): copies the ZIP's "plugins" folder into <game>\plugins\ - mxb_htmlui.dlo + mxb_htmlui_data\ (MXB-UI),
+  mxb_tracktalk.dlo + mxb_tracktalk_data\ (MXB TrackTalk) and mxb_fixes.dlo (MXB Runtime Fixes). Nothing else in the game folder is
+  touched. The game's own graphics are NOT in the ZIP: MXB-UI makes them from your own ui.pkz at the first start.
+  A game in a protected folder (C:\Program Files ...) needs administrator rights for the copy: Windows asks (UAC) - this script is the
+  only part of MXB-UI that ever asks; the plugins themselves never do.
+  UNINSTALL (-Uninstall): removes all three plugins and their data folders from the game folder, and MXB-UI's / TrackTalk's caches in
+  %LOCALAPPDATA% (logs, browser profiles, installed updates). Your settings stay unless you add -RemoveSettings:
+  Documents\PiBoSo\MX Bikes\mxb-ui (settings, favourites ..., server history, Spotify login), \tracktalk (settings), and the
+  folders music and downloads are then removed as well (music and downloads only when empty).
+  MX Bikes must be closed.
 .EXAMPLE
-  .\Install-HtmlUi.ps1                      # all detected installations (Standalone default folder + Steam)
+  .\Install-HtmlUi.ps1                          # every detected installation (Standalone default folder + Steam)
   .\Install-HtmlUi.ps1 -GameDir "D:\Games\MX Bikes"
-  .\Install-HtmlUi.ps1 -FromGame            # graphics from this game's ui.pkz instead of the included ones
-  .\Install-HtmlUi.ps1 -Uninstall
+  .\Install-HtmlUi.ps1 -Uninstall               # remove the plugins, keep your settings
+  .\Install-HtmlUi.ps1 -Uninstall -RemoveSettings
 #>
 [CmdletBinding()]
-param([string[]]$GameDir = @(), [switch]$Uninstall, [switch]$FromGame)
+param([string[]]$GameDir = @(), [switch]$Uninstall, [switch]$RemoveSettings, [switch]$Elevated)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -24,28 +30,8 @@ function Find-Games {
     if ($st -and $st.PSObject.Properties['InstallLocation'] -and $st.InstallLocation) { $list += [string]$st.InstallLocation }
     $list | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'mxbikes.exe') } | Select-Object -Unique
 }
-
-# An existing htmlui.ini keeps the player's values; keys new in this version are added, and "pages" gets the pages
-# this version handles in addition to the ones listed there (otherwise e.g. Settings in the pit stayed classic).
-function Update-Ini([string]$path, [string]$newPath) {
-    $cur = [Collections.Generic.List[string]](Get-Content -LiteralPath $path)
-    $changed = @()
-    foreach ($line in (Get-Content -LiteralPath $newPath)) {
-        if ($line -notmatch '^\s*([A-Za-z_]+)\s*=(.*)$') { continue }
-        $k = $Matches[1]; $v = $Matches[2].Trim()
-        $i = -1; for ($j = 0; $j -lt $cur.Count; $j++) { if ($cur[$j] -match "^\s*$k\s*=") { $i = $j; break } }
-        if ($i -lt 0) { $cur.Add("$k=$v"); $changed += $k; continue }
-        if ($k -eq 'pages') {
-            $have = @(($cur[$i] -replace '^\s*pages\s*=', '').Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-            if ($have -contains '*') { continue }
-            $add = @($v.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $have -notcontains $_ })
-            if ($add) { $cur[$i] = 'pages=' + (($have + $add) -join ','); $changed += 'pages (+' + ($add -join ',') + ')' }
-        }
-    }
-    if ($changed) { Set-Content -LiteralPath $path -Value $cur -Encoding ASCII; "  htmlui.ini kept, updated: $($changed -join '; ')" }
-}
 # Windows compatibility mode for mxbikes.exe (e.g. "Windows 7", sometimes set by another plugin): the HTML interface
-# cannot run in it (WebView2 refuses its display layer; the game then keeps its classic menus). Warn with the fix.
+# cannot run in it. Warn with the fix.
 function Test-CompatMode([string]$game) {
     $exe = Join-Path $game 'mxbikes.exe'
     foreach ($hive in 'HKCU', 'HKLM') {
@@ -57,38 +43,65 @@ function Test-CompatMode([string]$game) {
         }
     }
 }
+function Remove-IfOurs([string]$path, [string]$marker) {   # a folder is removed only if it holds the file that proves it is ours
+    if ((Test-Path -LiteralPath $path) -and (Test-Path -LiteralPath (Join-Path $path $marker))) { Remove-Item -LiteralPath $path -Recurse -Force; "  removed $path" }
+}
+
 $games = if ($GameDir) { $GameDir } else { @(Find-Games) }
 $games = @($games | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'mxbikes.exe') })
 if (-not $games) { throw 'No MX Bikes installation found. Run again with -GameDir "<folder that contains mxbikes.exe>".' }
+if (-not $Uninstall -and -not (Test-Path -LiteralPath (Join-Path $here 'plugins\mxb_htmlui.dlo'))) { throw 'The "plugins" folder of the download is not next to this script.' }
 
-foreach ($game in $games) {
-    $running = Get-Process -Name mxbikes -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($game, [StringComparison]::OrdinalIgnoreCase) }
-    if ($running) { throw "MX Bikes is running ($game). Please close it first." }
-    $plug = Join-Path $game 'plugins'; $assets = Join-Path $plug 'mxb_htmlui_data'; $old = Join-Path $plug 'htmlui'   # old folder name
+try {
+    foreach ($game in $games) {
+        $running = Get-Process -Name mxbikes -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($game, [StringComparison]::OrdinalIgnoreCase) }
+        if ($running) { throw "MX Bikes is running ($game). Please close it first." }
+        $plug = Join-Path $game 'plugins'
+        if ($Uninstall) {
+            "Removing from $game"
+            foreach ($n in 'mxb_htmlui.dlo', 'mxb_tracktalk.dlo', 'mxb_fixes.dlo') {
+                foreach ($f in @($n, "$n.old")) { $p = Join-Path $plug $f; if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force; "  removed $p" } }
+            }
+            Remove-IfOurs (Join-Path $plug 'mxb_htmlui_data') 'WebView2Loader.dll'
+            Remove-IfOurs (Join-Path $plug 'mxb-ui_data') 'WebView2Loader.dll'      # (older name)
+            Remove-IfOurs (Join-Path $plug 'htmlui') 'WebView2Loader.dll'           # (oldest name)
+            Remove-IfOurs (Join-Path $plug 'mxb_tracktalk_data') 'tracktalk_core.dll'
+            Remove-IfOurs (Join-Path $plug 'tracktalk_data') 'tracktalk_core.dll'   # (older name)
+            Remove-IfOurs (Join-Path $plug 'mxb_fixes') 'mxb_fixes.ini'             # (the fixes' config and logs)
+            continue
+        }
+        New-Item -ItemType Directory -Force -Path $plug | Out-Null
+        Copy-Item -Path (Join-Path $here 'plugins\*') -Destination $plug -Recurse -Force
+        foreach ($n in 'mxb_htmlui.dlo', 'mxb_tracktalk.dlo', 'mxb_fixes.dlo') { Unblock-File -LiteralPath (Join-Path $plug $n) -ErrorAction SilentlyContinue }
+        foreach ($n in 'mxb_htmlui_data', 'mxb_tracktalk_data') { Get-ChildItem -LiteralPath (Join-Path $plug $n) -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue }
+        "Installed into $game  (choose the theme in the game: Settings > Interface; switch to the classic menus: F9)"
+        Test-CompatMode $game
+    }
     if ($Uninstall) {
-        Remove-Item -LiteralPath (Join-Path $plug 'mxb_htmlui.dlo') -Force -ErrorAction SilentlyContinue
-        foreach ($d in @($assets, $old)) { if (Test-Path -LiteralPath (Join-Path $d 'WebView2Loader.dll')) { Remove-Item -LiteralPath $d -Recurse -Force } }
-        $upd = Join-Path $env:LOCALAPPDATA 'MXBikesHtmlUI\versions'   # updates installed in the game (this Windows user)
-        if (Test-Path -LiteralPath $upd) { Remove-Item -LiteralPath $upd -Recurse -Force -ErrorAction SilentlyContinue }
-        "Removed from $game"
-        continue
+        # what MXB-UI / TrackTalk left outside the game folder: caches, logs, browser profiles, installed updates (nothing of yours)
+        foreach ($d in (Join-Path $env:LOCALAPPDATA 'MXBikesHtmlUI'), (Join-Path $env:LOCALAPPDATA 'MXBTrackTalk')) {
+            if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue; "  removed $d" }
+        }
+        $save = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PiBoSo\MX Bikes'
+        $mine = @('mxb-ui', 'tracktalk') | ForEach-Object { Join-Path $save $_ } | Where-Object { Test-Path -LiteralPath $_ }
+        if ($RemoveSettings) {
+            foreach ($d in $mine) { Remove-Item -LiteralPath $d -Recurse -Force; "  removed $d" }
+            foreach ($n in 'music', 'downloads') { $d = Join-Path $save $n; if ((Test-Path -LiteralPath $d) -and -not (Get-ChildItem -LiteralPath $d -Force)) { Remove-Item -LiteralPath $d -Force; "  removed (empty) $d" } }
+        } elseif ($mine) {
+            ''; 'Your settings stay (run again with -RemoveSettings to delete them as well):'
+            $mine | ForEach-Object { "  $_" }
+            "  $(Join-Path $save 'music') and $(Join-Path $save 'downloads') hold your own files - never removed"
+        }
     }
-    New-Item -ItemType Directory -Force -Path $assets | Out-Null
-    if (Test-Path -LiteralPath (Join-Path $old 'WebView2Loader.dll')) {   # update from the old folder name: keep its htmlui.ini, remove it
-        if ((Test-Path -LiteralPath (Join-Path $old 'htmlui.ini')) -and -not (Test-Path -LiteralPath (Join-Path $assets 'htmlui.ini'))) { Copy-Item -LiteralPath (Join-Path $old 'htmlui.ini') -Destination $assets }
-        Remove-Item -LiteralPath $old -Recurse -Force
-    }
-    $hadIni = Test-Path -LiteralPath (Join-Path $assets 'htmlui.ini')
-    Get-ChildItem -LiteralPath (Join-Path $here 'plugins\mxb_htmlui_data') | Where-Object { -not ($hadIni -and $_.Name -eq 'htmlui.ini') } |
-        ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $assets -Recurse -Force }
-    if ($hadIni) { Update-Ini (Join-Path $assets 'htmlui.ini') (Join-Path $here 'plugins\mxb_htmlui_data\htmlui.ini') }
-    Copy-Item -LiteralPath (Join-Path $here 'plugins\mxb_htmlui.dlo') -Destination $plug -Force
-    Get-ChildItem -LiteralPath $assets -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
-    Unblock-File -LiteralPath (Join-Path $plug 'mxb_htmlui.dlo') -ErrorAction SilentlyContinue
-    if ($FromGame) {
-        try { & (Join-Path $here 'tools\Convert-MxbUiAssets.ps1') -Game $game -Out (Join-Path $assets 'web\img') | Out-Null; "Graphics converted from $game\ui.pkz" }
-        catch { "Conversion failed ($($_.Exception.Message)) - the included graphics are used" }
-    }
-    "Installed into $game  (choose the theme in the game: Settings > Menus; toggle in game: F9)"
-    Test-CompatMode $game
+} catch [System.UnauthorizedAccessException] {
+    if ($Elevated) { throw }
+    # a game in a protected folder: Windows asks once (UAC), the same command runs again as administrator
+    $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Elevated')
+    if ($GameDir) { $a += '-GameDir'; $a += ($GameDir | ForEach-Object { "`"$_`"" }) -join ',' }
+    if ($Uninstall) { $a += '-Uninstall' }
+    if ($RemoveSettings) { $a += '-RemoveSettings' }
+    Write-Host 'The game folder is protected - Windows will ask for administrator rights.'
+    $p = Start-Process powershell -Verb RunAs -ArgumentList $a -Wait -PassThru
+    exit $p.ExitCode
 }
+if ($Elevated) { Read-Host 'Done - press Enter to close this window' | Out-Null }

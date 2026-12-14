@@ -85,6 +85,7 @@ if (Test-Path -LiteralPath (Join-Path $root 'fixes\THIRD-PARTY-NOTICES.md')) {
     Copy-Item (Join-Path $root 'fixes\third_party\libdeflate\COPYING') (Join-Path $fxl 'libdeflate-LICENSE.txt') -Force
 }
 Copy-Item (Join-Path $root 'fixes\third_party\libdeflate\COPYING') (Join-Path $assets 'licenses\libdeflate-LICENSE.txt') -Force   # (in the core: reads ui.pkz)
+Copy-Item (Join-Path $root 'voice\data\licenses\MXBMRP3-LICENSE.txt') (Join-Path $assets 'licenses\MXBMRP3-LICENSE.txt') -Force -ErrorAction SilentlyContinue   # (the track map approach of web\players.js)
 # the MinGW-w64 runtime linked into every plugin file (winpthreads: MIT + BSD notices; libgcc / libstdc++: GCC Runtime Library Exception)
 foreach ($d in @((Join-Path $assets 'licenses'), $fxl)) { if (Test-Path -LiteralPath $d) { Copy-Item (Join-Path $root 'fixes\third_party\mingw-runtime\*.txt') $d -Force } }
 Remove-Item (Join-Path $assets 'web') -Recurse -Force -ErrorAction SilentlyContinue   # no leftovers

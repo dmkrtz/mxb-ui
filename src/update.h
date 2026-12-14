@@ -813,7 +813,7 @@ static void CopyTree(const std::wstring& src, const std::wstring& dst, bool only
 // came from the installation, marked .from-installation; the update's own themes stay). At the start, when the theme list is
 // asked for (Settings > Interface) and before "Reload interface".
 static void SyncThemes(const char* why) {
-    if (g_coreDir == g_assetDir) return;   // (running from the installation: its themes folder is the one)
+    if (g_coreDir == g_assetDir && !g_webCopy) return;   // (running from the installation: its themes folder is the one)
     const std::wstring from = g_assetDir + L"web\\themes\\", here = g_webDir + L"themes\\";
     int copied = 0, removed = 0;
     WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((from + L"*").c_str(), &fd);
@@ -849,6 +849,6 @@ static void SyncThemes(const char* why) {
 }
 static void SyncFromInstall() {
     std::wstring from = g_assetDir + L"web\\";
-    if (GetFileAttributesW((from + L"img").c_str()) != INVALID_FILE_ATTRIBUTES) CopyTree(from + L"img\\", g_webDir + L"img\\", false);
+    if (!g_webCopy && GetFileAttributesW((from + L"img").c_str()) != INVALID_FILE_ATTRIBUTES) CopyTree(from + L"img\\", g_webDir + L"img\\", false);   // (a copy of the web files makes its own graphics)
     SyncThemes("start");
 }

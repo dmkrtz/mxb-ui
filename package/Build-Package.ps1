@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Builds the downloadable package (playable plugin + installer) into the docs website.
   The game's own graphics, fonts and texts (property of PiBoSo) are not included: the plugin makes them at its first
@@ -21,9 +21,10 @@ $sig = Get-AuthenticodeSignature -LiteralPath (Join-Path $dist 'mxb_htmlui_data\
 if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notlike 'CN=Microsoft Corporation*') { throw 'WebView2Loader.dll is not validly signed by Microsoft' }
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('mxbui-pkg-' + [guid]::NewGuid().ToString('N'))
 try {
-    # (the download holds only the "plugins" folder - extracted into the game folder it is installed; no installer,
-    # no tools; the SDK for plugin authors is its own download, mxb-ui-sdk.zip)
+    # (the download: the "plugins" folder - copied into the game folder it is installed - plus Install.cmd / Uninstall.cmd (the same
+    # copy, with a clean removal of everything MXB-UI left) and a README; the SDK for plugin authors is its own download, mxb-ui-sdk.zip)
     New-Item -ItemType Directory -Force -Path (Join-Path $stage 'plugins') | Out-Null
+    foreach ($f in 'Install.cmd', 'Uninstall.cmd', 'Install-HtmlUi.ps1', 'README.txt') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $stage }
     Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui.dlo') -Destination (Join-Path $stage 'plugins')
     Copy-Item -LiteralPath (Join-Path $dist 'mxb_htmlui_data') -Destination (Join-Path $stage 'plugins') -Recurse
 # MXB Runtime Fixes: a plugin of its own, in the same download

@@ -263,6 +263,13 @@ static void Frame() {
     { static int sentMe = -2; if (s_meNum != sentMe) { sentMe = s_meNum; wchar_t t[64]; swprintf(t, 64, L"{\"type\":\"players\",\"me\":%d}", s_meNum); PostJs(t); } }   // (the TAB view marks you)
     const ULONGLONG now = GetTickCount64();
     if (now < s_pauseUntil || s_busy) return;
+    // only while the player is on a multiplayer server: in the menus nothing is sent (and the service is told, once, that the player left)
+    if (s_srv.empty() || !racedata::g_have) {
+        if (s_signedOn) { Send(new Job{L"POST", L"/api/presence/leave", "{\"install_id\":\"" + s_installId + "\"}", 1}); s_signedOn = false; s_lastSig.clear(); }
+        { std::lock_guard<std::mutex> g(betterchat::g_apiMx); betterchat::g_apiSids.clear(); }
+        modhost::onlineStatus(std::string("On - waiting for a multiplayer server") + (res.empty() || res == "ok" ? "" : " - " + res));
+        return;
+    }
     // (the service takes 4 per minute: one every 15 s - except right after the server became known: then at once, if fewer than 4
     // went out in the last minute - so the server list shows the player seconds after joining, not up to 15 s later)
     static ULONGLONG sends[4] = {}; static std::string srvWas;
