@@ -92,7 +92,6 @@ template(NP.build({ title: "Song title", artist: "Artist", playing: true, source
   fs.writeFileSync(f, lines.join("\n"));
   console.log("own tabs: placeholders in", f);
 })();
-require(path.join(__dirname, "vertical_settings.js"))();   // original-html: settings with a vertical tab list (incl. these dialogs)
 
 // ---- editor pages: the Settings with our dialog instead of a game settings page
 const i = process.argv.indexOf("--editor-states");

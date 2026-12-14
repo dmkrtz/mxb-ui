@@ -1,10 +1,11 @@
 /* =================================================================================================
- * Theme "mxbui" (test) - the modern MXB-UI layout: every page built with Flexbox / Grid instead of fixed coordinates, adaptive to the window
- * (16:9 ... 21:9 ... 4:3), in the style of the original (colours, fonts, shapes of original-mxbui).
- * Base: original-mxbui. Dialog files in dialogs/ replace the fixed-position templates; missing ones come from the base chain.
+ * Theme "mxbui-original" - MXB-UI's own theme: the modern MXB-UI layout: every page built with Flexbox / Grid instead of fixed coordinates, adaptive to the window
+ * (16:9 ... 21:9 ... 4:3), in the style of the original (colours, fonts, shapes of the original look plus MXB-UI's improvements).
+ * Base: original-html + improvements.css. Dialog files in dialogs/ replace the fixed-position templates; missing ones come from the base chain.
  * The building blocks (tokens + .mxl-* classes) are documented in LAYOUT.md.
  * ================================================================================================= */
-@import url("../original-mxbui/theme.css");
+@import url("../original-html/theme.css");   /* the original look in CSS (theme.json "extends") */
+@import url("improvements.css");             /* MXB-UI's improvements (sliders, scrollbars, typeable values ...) */
 @import url("fam/settings.css");
 @import url("fam/multiplayer.css");
 @import url("fam/garage.css");

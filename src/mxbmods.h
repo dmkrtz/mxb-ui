@@ -1,6 +1,6 @@
 // Module "MXB-Mods" (no mod manager yet): the main menu
 // shows the community's mods from https://mxb-mods.com (Trending 7 days / Popular / Newest, 5 each) - web/mxbmods.js draws it in
-// the showcase themes (original-mxbui, dark-mxbui). A click opens the mod's page in the Steam overlay (stays in the game), without
+// the showcase themes (mxbui-original, mxbui-dark). A click opens the mod's page in the Steam overlay (stays in the game), without
 // Steam in the default browser.
 //   - The site's read-only developer API (GET https://mxb-mods.com/wp-json/dmkrtz-api/v1/...) with MXB-UI's own key: a
 //     public, read-only key for all players (not a secret - it only tells the site which app asks, like the User-Agent

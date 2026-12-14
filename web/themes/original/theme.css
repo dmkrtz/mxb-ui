@@ -201,5 +201,5 @@
 body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11); }
 
 /* Better chat (module, betterchat.js): this theme shows the chat like the game - plain lines at the game's place ("classic").
-   original-mxbui sets "modern". The player can still choose another design (Settings > Plugins > Chat > Design). */
+   mxbui-original sets "modern". The player can still choose another design (Settings > Plugins > Chat > Design). */
 :root { --bc-design: classic; }

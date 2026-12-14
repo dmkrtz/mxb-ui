@@ -1,4 +1,4 @@
-// MXB-UI's own menu sounds ("modern", themes original-mxbui / dark) as WAV files: web/sounds/mxbui_<kind>.wav
+// MXB-UI's own menu sounds ("modern", themes mxbui-original / mxbui-dark) as WAV files: web/sounds/mxbui_<kind>.wav
 //   node tools/make_sounds.js
 // The game plays them itself like its own UI samples (plugin: OwnUiSample loads them into the game's sample table in memory - no file is written), so they run through
 // the game's sound output and follow Settings > Sound > UI (every sound through the game's channel).

@@ -1,7 +1,1 @@
-{
-    "extends": "original-mxbui",
-    "description": "original-mxbui in dark",
-    "author": "MXB-UI",
-    "version": "1.0",
-    "game": "beta21"
-}
+{ "extends": "mxbui-dark", "description": "Old name of mxbui-dark (not listed) - themes made on top of dark-mxbui keep working" }

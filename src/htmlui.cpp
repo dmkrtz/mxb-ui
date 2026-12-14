@@ -366,35 +366,35 @@ static void LoadConfig() {
     // folder: always writable, unlike Program Files), so it happens once; picking "original" later in the game stays.
     // Not in the self-test (the tests choose their theme themselves).
     if (theme.empty() && !g_userIni.empty() && g_cfg.url.find(L"selftest") == std::wstring::npos &&
-        GetFileAttributesW((g_webDir + L"themes\\original-mxbui\\theme.css").c_str()) != INVALID_FILE_ATTRIBUTES) {
-        theme = L"original-mxbui";
+        GetFileAttributesW((g_webDir + L"themes\\mxbui-original\\theme.css").c_str()) != INVALID_FILE_ATTRIBUTES) {
+        theme = L"mxbui-original";
         CreateDirectoryW(g_userIni.substr(0, g_userIni.find_last_of(L"\\/")).c_str(), nullptr);   // (<save path>\mxb-ui may not exist yet)
         const bool saved = WritePrivateProfileStringW(L"htmlui", L"theme", theme.c_str(), g_userIni.c_str()) != FALSE;
-        Log("theme: none chosen yet - original-mxbui (MXB-UI's own theme)%s", saved ? ", saved as the player's choice" : "");
+        Log("theme: none chosen yet - mxbui-original (MXB-UI's own theme)%s", saved ? ", saved as the player's choice" : "");
     }
     if (!theme.empty() && g_cfg.url.find(L"theme=") == std::wstring::npos)
         g_cfg.url += (g_cfg.url.find(L'?') == std::wstring::npos ? L"?theme=" : L"&theme=") + theme;
-    if (theme == L"original-improved") {   // renamed 2026-12-07: the player's choice follows the theme
-        theme = L"original-mxbui";
-        if (!g_userIni.empty()) WritePrivateProfileStringW(L"htmlui", L"theme", theme.c_str(), g_userIni.c_str());
-        size_t at = g_cfg.url.find(L"theme=original-improved");
-        if (at != std::wstring::npos) g_cfg.url.replace(at, 23, L"theme=original-mxbui");
-        Log("theme: original-improved is now called original-mxbui");
-    }
-    if (theme == L"dark") {   // renamed 2026-12-08: the player's choice follows the theme
-        theme = L"dark-mxbui";
-        if (!g_userIni.empty()) WritePrivateProfileStringW(L"htmlui", L"theme", theme.c_str(), g_userIni.c_str());
-        size_t at = g_cfg.url.find(L"theme=dark");
-        if (at != std::wstring::npos) g_cfg.url.replace(at, 10, L"theme=dark-mxbui");
-        Log("theme: dark is now called dark-mxbui");
-    }
-    if (theme == L"modern" || theme == L"example-variants") {   // removed in 1.0.1: the player gets MXB-UI's own theme
+    // old names of MXB-UI's themes: the player's choice follows the theme (renamed / merged / removed over time)
+    static const wchar_t* const kRenamed[][2] = {
+        { L"original-mxbui", L"mxbui-original" },   // 2026-12-14: original-mxbui and the test theme mxbui became mxbui-original
+        { L"mxbui", L"mxbui-original" },
+        { L"original-improved", L"mxbui-original" },   // (2026-12-07: original-improved -> original-mxbui)
+        { L"modern", L"mxbui-original" }, { L"example-variants", L"mxbui-original" },   // (removed in 1.0.1)
+        { L"dark-mxbui", L"mxbui-dark" },            // 2026-12-14: dark-mxbui became mxbui-dark (the dark palette on the new layout)
+        { L"dark", L"mxbui-dark" },                  // (2026-12-08: dark -> dark-mxbui)
+    };
+    for (const auto& r : kRenamed) {
+        if (theme != r[0]) continue;
         const std::wstring was = theme;
-        theme = L"original-mxbui";
+        theme = r[1];
         if (!g_userIni.empty()) WritePrivateProfileStringW(L"htmlui", L"theme", theme.c_str(), g_userIni.c_str());
-        size_t at = g_cfg.url.find(L"theme=" + was);
-        if (at != std::wstring::npos) g_cfg.url.replace(at, 6 + was.size(), L"theme=original-mxbui");
-        Log("theme: %ls was removed - original-mxbui", was.c_str());
+        const std::wstring key = L"theme=" + was;   // (exactly this name: "theme=dark" is also the start of "theme=dark-mxbui")
+        for (size_t at = g_cfg.url.find(key); at != std::wstring::npos; at = g_cfg.url.find(key, at + 1)) {
+            const size_t end = at + key.size();
+            if (end == g_cfg.url.size() || g_cfg.url[end] == L'&' || g_cfg.url[end] == L'#') { g_cfg.url.replace(at, key.size(), L"theme=" + theme); break; }
+        }
+        Log("theme: %ls is now called %ls", was.c_str(), theme.c_str());
+        break;
     }
     g_theme = theme.empty() ? L"original" : theme;
     g_htmlMode = g_cfg.startHtml;
@@ -1185,6 +1185,14 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
 // ---------------------------------------------------------------------------
 // "Menus" settings page (web/menus.js): list installed themes, switch theme (saved in <save path>\mxb-ui\settings.ini), reload
 // ---------------------------------------------------------------------------
+// MXB-UI's own themes of earlier versions that are gone (merged into mxbui-original / mxbui-dark 2026-12-14): an installation can still
+// have their folders (the installer and the updates do not delete folders). Not listed and not taken over into an update's folder - a
+// player's choice of one of them is redirected (kRenamed); themes built on original-mxbui / dark-mxbui use the small ALIAS folders.
+static bool RetiredTheme(const std::wstring& n) {
+    static const wchar_t* const kGone[] = { L"mxbui", L"dark", L"original-improved", L"modern", L"example-variants" };
+    for (const wchar_t* g : kGone) if (_wcsicmp(n.c_str(), g) == 0) return true;
+    return false;
+}
 static bool ValidThemeName(const std::wstring& n) {
     if (n.empty() || n.size() > 64) return false;
     for (wchar_t c : n) if (!(iswalnum(c) || c == L'-' || c == L'_')) return false;
@@ -1199,6 +1207,7 @@ static void PostThemes() {
             if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || !ValidThemeName(n)) continue;
             if (GetFileAttributesW((dir + n + L"\\theme.css").c_str()) == INVALID_FILE_ATTRIBUTES) continue;
             if (GetFileAttributesW((dir + n + L"\\ALIAS").c_str()) != INVALID_FILE_ATTRIBUTES) continue;   // an old name (e.g. original-improved): not listed
+            if (RetiredTheme(n)) continue;   // (an old theme's folder left in the installation)
             js += (first ? L"\"" : L",\"") + n + L"\""; first = false;
         } while (FindNextFileW(h, &fd));
         FindClose(h);

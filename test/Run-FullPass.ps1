@@ -4,9 +4,9 @@
   For "original" with pixel comparison against the native UI (-Compare). Multiplayer ONLY via Race > Local (own LAN server).
   Result: test\live\pass-<theme>-<area>-*.png/state.json and a summary test\live\pass-summary.txt
 .EXAMPLE
-  .\Run-FullPass.ps1 -Themes original,original-mxbui,dark-mxbui
+  .\Run-FullPass.ps1 -Themes original,mxbui-original,mxbui-dark
 #>
-param([string[]]$Themes = @('original', 'original-mxbui', 'dark-mxbui'), [string[]]$Areas = @())
+param([string[]]$Themes = @('original', 'mxbui-original', 'mxbui-dark'), [string[]]$Areas = @())
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $t = $PSScriptRoot; $log = Join-Path $env:LOCALAPPDATA 'MXBikesHtmlUI\htmlui.log'

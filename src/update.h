@@ -821,6 +821,7 @@ static void SyncThemes(const char* why) {
         do {
             std::wstring t = fd.cFileName;
             if (t == L"." || t == L".." || !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
+            if (RetiredTheme(t)) continue;   // (an old theme of MXB-UI still in the installation: not taken over)
             std::wstring dst = here + t + L"\\", mark = dst + L".from-installation";
             const bool own = GetFileAttributesW(dst.c_str()) == INVALID_FILE_ATTRIBUTES || GetFileAttributesW(mark.c_str()) != INVALID_FILE_ATTRIBUTES;
             if (!own) continue;

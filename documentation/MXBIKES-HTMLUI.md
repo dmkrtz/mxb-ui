@@ -44,7 +44,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   keep and save their settings themselves (each in `plugins\<name>_data\`). For plugin authors: the page For Developers: Plugin API (`MXBIKES-HTMLUI-PLUGINS.md`); section 13.
 * **Plugin settings while riding**: `F8` (setting `plugins_key` in `htmlui.ini`) or "Plugin settings" under the pause menu
   opens the plugin settings as a small window over the game - move it by its title, change a HUD and see it live.
-* **original-mxbui and dark**: the Settings have a vertical tab list on the left, like the pit box (room for more tabs). `original` and `original-html` stay 1:1 like the game.
+* **mxbui-original and mxbui-dark**: the Settings have a vertical tab list on the left, like the pit box (room for more tabs). `original` and `original-html` stay 1:1 like the game.
 * **On-screen keyboard for the gamepad** (couch mode without a keyboard): **A** on a text field opens a keyboard laid out
   like on Xbox/PlayStation - letter grid QWERTY (English) or QWERTZ (German, with ä ö ü ß) and a symbol page.
   D-pad/stick move, A type, B cancel, X delete, Y space, LB/RB cursor, LT Shift (twice = caps lock), RT symbols,
@@ -130,7 +130,7 @@ C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\WebView2Loader.dll   Microsoft
 C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\           (= https://mxbui.example/) index.html, base.css, app.js, widgets.js, uiglobal.js, fonts.js, i18n.js, sliders.js,
                                                               nav.js, osk.js, badge.js, menus.js, menus-dialog.js, plugins.js, plugins-dialog.js, editor-bridge.js,
                                                               lang\ (own texts), img\ (game graphics/fonts), preview\ (browser preview only)
-C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\themes\    Themes: <name>\theme.css, theme.json, preview.png, ui.html, dialogs\*.html (original, original-html, original-mxbui, dark-mxbui), index.json, README.md
+C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\themes\    Themes: <name>\theme.css, theme.json, preview.png, ui.html, dialogs\*.html (original, original-html, mxbui-original, mxbui-dark), index.json, README.md
 <game save path>\mxb-ui\settings.ini                          the player's choices (theme, update_check, update_skip)
 ```
 
@@ -149,7 +149,7 @@ installed version.
 
 **Theme = folder** `web\themes\<name>\` with `theme.css` (appearance) and `dialogs\<dialog>.html` (structure, one file per dialog; missing ones are looked up along the `extends` chain in `theme.json`, finally in `original`).
 The 132 original dialogs are generated 1:1 by the translator `tools\mnu2html.py` from the menu files of standalone + Steam (values only where both are identical;
-otherwise the runtime value). Theme `original` = pixel-exact like the game; deviations only in other themes, e.g. `original-mxbui` from `tools\fixes-original-mxbui.json`. Placeholder `<mx-TYPE item="NAME" style="--x;--y;--w;--h">` (pixels 1600x900);
+otherwise the runtime value). Theme `original` = pixel-exact like the game; deviations only in other themes (e.g. `mxbui-original`). Placeholder `<mx-TYPE item="NAME" style="--x;--y;--w;--h">` (pixels 1600x900);
 game elements without a placeholder appear at their game position, and differences between template and game end up in the log ("Template ...: game position differs by N px").
 Guide: `web\themes\README.md`. Separation of concerns:
 `widgets.js` only defines position, values and clicks, and attaches classes, `data-item`/`data-sprite` and the game values as CSS variables
@@ -369,7 +369,7 @@ The main menu shows mods from [mxb-mods.com](https://mxb-mods.com): **Trending**
 
 MXB-UI brings the 3D-menu features of the old UI as optional modules - all of them are **on** for a new player (or one
 who never changed them), switch off what you do not need: Settings > Plugins > **MXB-UI** > Features. A player who never
-chose a theme gets MXB-UI's own theme (original-mxbui), saved once as the choice; a chosen theme stays.
+chose a theme gets MXB-UI's own theme (mxbui-original), saved once as the choice; a chosen theme stays.
 
 * **Camera:** every 3D menu (main menu, bike selection, viewer) has its own view, the camera glides between them
   (also across the game's two camera sets, without a jump). Smart camera in the bike selection: opening / changing a

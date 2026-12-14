@@ -4,7 +4,7 @@
  *   dropdown (pick / arrow step / open) -> ui_pullswitch.wav, slider (value change) -> ui_slider.wav
  * The page only names the sample; the plugin lets the game play it ("sound\t<name>") with the game's UI volume - the
  * samples are never extracted (ui.pkz keeps them encrypted). Theme switch on :root: --ui-sounds: off mutes the menus,
- * --ui-sounds: modern plays MXB-UI's own short, soft sounds instead (original-mxbui, dark): WAV files web/sounds/mxbui_<kind>.wav
+ * --ui-sounds: modern plays MXB-UI's own short, soft sounds instead (mxbui-original, mxbui-dark): WAV files web/sounds/mxbui_<kind>.wav
  * (tools/make_sounds.js), played by the GAME as well, like its own samples - every sound goes through the game's sound output
  * and follows Settings > Sound > UI. Without the game (UI editor) the page plays the files itself.
  *   MXBSound.init(send); MXBSound.play(name); MXBSound.forAction(item, action); MXBSound.hover(el)

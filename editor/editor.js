@@ -879,7 +879,7 @@
         ["--qc-back", "Background", "rgba(0, 0, 0, .5)", "color", "Quick chat"], ["--qc-accent", "Heading \"QUICK CHAT\"", "#ffffff", "color"],
         ["--qc-text", "Messages", "#ffffff", "color"]],
       intro: "The multiplayer chat of MXB-UI: the design the chat starts with in this theme (classic = like the game, modern = messages with their own background - the player can still change everything on the page Chat), the colours of server messages and the quick chat (gamepad). The pages under Riding online show them with sample riders." },
-    pointer: { label: "Mouse pointer & menu sounds", defs: POINTW, intro: "The mouse pointer of the theme: a picture (the game's graphics or your own images - add them under Resources), its shadow and size in template pixels. The tip is the top left corner of the picture. \"MXB-UI pointer\" is the modern white arrow of original-mxbui and dark. Menu sounds: the game's own samples, MXB-UI's modern sounds (short and soft) or none - in the game both are played by the game itself (Settings > Sound > UI). Try both in the test mode." },
+    pointer: { label: "Mouse pointer & menu sounds", defs: POINTW, intro: "The mouse pointer of the theme: a picture (the game's graphics or your own images - add them under Resources), its shadow and size in template pixels. The tip is the top left corner of the picture. \"MXB-UI pointer\" is the modern white arrow of mxbui-original and mxbui-dark. Menu sounds: the game's own samples, MXB-UI's modern sounds (short and soft) or none - in the game both are played by the game itself (Settings > Sound > UI). Try both in the test mode." },
     textpos: { label: "Text position (own fonts)", defs: [
         ["--text-valign", "Texts in their element (buttons, tabs, check boxes, bars, dropdown / spinner values)", "like the game", "align", "Position"],
         ["--button-pad-x", "Button texts: at least this far from the edge (template px)", "like the game", "num"]],
@@ -1401,7 +1401,8 @@
     undo.length = 0; redo.length = 0;   // another project: its own history (undo never jumps into a different project)
     Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, BLANK());
     KEYS.forEach((k) => { if (o[k] !== undefined) S[k] = o[k]; });
-    if (S.base === "original-improved") S.base = "original-mxbui";   // (renamed 2026-12-07)
+    if (/^(original-improved|original-mxbui|mxbui)$/.test(S.base)) S.base = "mxbui-original";   // (renamed 2026-12-07 / 2026-12-14)
+    if (/^(dark|dark-mxbui)$/.test(S.base)) S.base = "mxbui-dark";
     fixRes(); syncHeader();
     for (const n of Object.keys(S.dialogs)) if (!S.dialogs[n].orig) await loadDialog(n);
     select([]); await loadVars(); renderRes(); renderHistory(); if (page) openPage(page); save();

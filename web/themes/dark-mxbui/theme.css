@@ -1,7 +1,3 @@
-/* Theme "dark": original-mxbui in dark - same layout, same shapes, same improvements and widgets, only the colors change.
- * Builds on original-mxbui (all control states in CSS, no textures) and therefore has every improvement:
- * typeable slider values, stepped sliders with fields, proportional scrollbars, keyboard/gamepad navigation.
- * A small, calm palette: one panel color, one field color, one control color, one text color, one accent.
- * Try it: in htmlui.ini  theme=dark  (or in the browser index.html?theme=dark) */
-@import url("../original-mxbui/theme.css");   /* builds on original-mxbui (theme.json "extends") */
-@import url("palette.css");                    /* the dark palette and its rules - shared with mxbui-dark (the same dark on the modern layout) */
+/* Old name of the theme "mxbui-dark" (renamed 2026-12-14). Not listed in the game (file ALIAS): only for themes that were made on top of
+ * "dark-mxbui" (theme.json "extends" / this @import) - they now build on mxbui-dark. A player who had chosen dark-mxbui gets mxbui-dark (src/htmlui.cpp). */
+@import url("../mxbui-dark/theme.css");

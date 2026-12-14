@@ -1,5 +1,4 @@
-/* The dark palette of MXB-UI: colours, shapes, font of the dark themes. No @import here - used by dark-mxbui (on original-mxbui)
- * and mxbui-dark (on the modern mxbui layout). */
+/* The dark palette of MXB-UI (mxbui-dark): colours, shapes, font. No @import here - imported by mxbui-dark/theme.css. */
 :root {
   /* ---- Palette ---------------------------------------------------------------------------------- */
   --dk-panel: rgba(30, 32, 38, .94);   /* dialog surfaces (original: light gray panels) */
