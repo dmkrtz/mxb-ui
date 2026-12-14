@@ -974,7 +974,13 @@ static void RunCommands() {
             DoAct(atoi(p[1].c_str()), p[2], p[3], val);
         }
         else if (p[0] == "sound" && p.size() >= 2) PlayUiSound(p[1]);
-        else if (p[0] == "esc") { modhost::escape(); DoKey(6); }
+        else if (p[0] == "esc") {
+            // on the track: an Esc of the page that belongs to the press which just opened the pause menu (the page had the keyboard and saw
+            // the same press as the game) closed that menu again at once - the pause menu "did not open". Dropped while that Esc is held.
+            if (RidePage(g_lastPage) && (GetAsyncKeyState(VK_ESCAPE) & 0x8000) && AnyVisibleDialog("test_panel") && !(g_pauseSeen && GetTickCount64() - g_pauseOpenedAt >= 400)) {
+                static int n = 0; if (++n <= 10) Log("esc of the page dropped (the same press opened the pause menu)");
+            } else { modhost::escape(); DoKey(6); }
+        }
         else if (p[0] == "enter") DoKey(7);
         else if (p[0] == "native") SetMode(false);
     }

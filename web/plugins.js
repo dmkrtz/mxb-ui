@@ -466,7 +466,11 @@
     afterFloat: function () {   // after rendering: docked / floating state, and the window's rectangle for the plugin's mouse routing
       applyOffset();
       var fr = floatRoot(), pnl = fr && fr.querySelector('.g-item[data-item="ID_BITMAP"]');
-      if (pnl) { var b = pnl.getBoundingClientRect(), k = window.devicePixelRatio || 1, m = [b.left, b.top, b.width, b.height].map(function (v) { return Math.round(v * k); }).join("\t");
+      // the window's rectangle = everything it shows (the panel AND its title bar with Dock / Close: clicks there went to the game)
+      if (pnl) {
+        var b0 = pnl.getBoundingClientRect(), L = b0.left, T = b0.top, R = b0.right, B = b0.bottom;
+        Array.prototype.forEach.call(fr.querySelectorAll(".g-item"), function (e) { var r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || getComputedStyle(e).visibility === "hidden") return; L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); });
+        var k = window.devicePixelRatio || 1, m = [L, T, R - L, B - T].map(function (v) { return Math.round(v * k); }).join("\t");
         if (m !== lastRect) { lastRect = m; sendFn("frect\t" + m); } }
     },
     init: function (s, r) {

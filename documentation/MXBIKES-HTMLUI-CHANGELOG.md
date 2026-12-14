@@ -80,6 +80,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.113 - 2026-12-14
+- **Esc on the track opens the pause menu every time**: when the page had the keyboard (after using the chat window or the plugin window), it saw the same Esc as the game and closed the pause menu the game had just opened - it seemed to open only sometimes. That Esc of the page is now dropped while the press that opened the menu is held.
+- Plugin window: its click area includes everything it shows (title bar with Dock / Close), not only the panel behind it.
+
 ### 1.0.112 - 2026-12-14
 - **Plugin window with a live level (MXB TrackTalk "Talking"): only the level moves** - the bar and the number beside it are updated in place; the rest of the window is not touched at all any more (Close, Dock, tabs and buttons jittered under the mouse and could not be pressed - the window was still rebuilt for the number 4 times a second).
 - **Esc on the track opens the pause menu again with the plugin window's live level running** - since 1.0.107 the game did not get the Esc while the page had anything queued (only meant for "Discard changes?" in the menus; now limited to the menus).
