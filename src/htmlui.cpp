@@ -2998,9 +2998,11 @@ static int HookUiInputImpl(int dt) {
     // held, and the game takes exactly that key as the new binding (reported: "Lean Left" got "XInput A" at once).
     // At most 2 s, so a stuck key cannot block the menu.
     static ULONGLONG heldSince = 0;
-    const bool held = !g_cmds.empty() && (((GetAsyncKeyState(VK_RETURN) | GetAsyncKeyState(VK_SPACE)) & 0x8000) || (g_padBits & 0x1000));
+    // ... and the same for "back" (pad B, Esc, Backspace): B on Settings with changes opens "Discard changes?" - the game saw the still
+    // held B and answered its own question at once (cancelled). The question opens when the key is released and waits for the next press.
+    const bool held = !g_cmds.empty() && (((GetAsyncKeyState(VK_RETURN) | GetAsyncKeyState(VK_SPACE) | GetAsyncKeyState(VK_ESCAPE) | GetAsyncKeyState(VK_BACK)) & 0x8000) || (g_padBits & (0x1000 | 0x2000)));
     if (held && (!heldSince || GetTickCount64() - heldSince < 2000)) {
-        if (!heldSince) { heldSince = GetTickCount64(); Log("action waits for Enter / Space / A to be released"); }
+        if (!heldSince) { heldSince = GetTickCount64(); Log("action waits for Enter / Space / Esc / Backspace / A / B to be released"); }
         *reinterpret_cast<int*>(A(G.gUiTime)) += dt;
         return 0;
     }

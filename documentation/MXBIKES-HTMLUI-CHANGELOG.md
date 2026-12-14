@@ -80,6 +80,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.107 - 2026-12-14
+- **B / Esc that opens a question no longer answers it**: B on Settings with changes opens "Discard changes?" - the game saw the still held B and cancelled the question at once. Like A already does, an action by B, Esc or Backspace now happens when the key is released, and the question waits for the next press.
+
 ### 1.0.106 - 2026-12-14
 - **Esc opens the pause menu at once again** - since 1.0.101 the same press reached the game twice while riding and closed the pause menu it had just opened (it took several presses).
 - **Plugin window (F8) usable on pages with live values** (MXB TrackTalk "Talking" with its microphone level): the window was rebuilt for every update (~30 per second), clicks, check boxes, tabs and dropdowns did not get through and the window flickered. Now an update that changes only a live value moves just that bar, in place; the window itself is rebuilt only for real changes (the numbers next to a bar at most 4 times a second), and never while a mouse button is held.
