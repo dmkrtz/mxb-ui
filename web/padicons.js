@@ -243,7 +243,7 @@
       onButton(back, "b");
       if (main && main !== back) onButton(main, "menu");
       var info = find(INFO); if (info) onButton(info, "x");   // server browser: X / Square = Info, Y / Triangle = the name filter (nav.js)
-      var nf = Array.prototype.filter.call(document.querySelectorAll('#generic .g-dlg .g-item.w-edit[data-item="ID_FILTER" i]'), usable)[0]; if (nf) onButton(nf, "y");
+      var nf = Array.prototype.filter.call(document.querySelectorAll('#generic .g-dlg .g-item.w-edit[data-item="ID_FILTER" i]'), usable)[0]; if (nf) { var sy = put(nf, icon("y"), "pp-btn"); if (sy) { var nr = nf.getBoundingClientRect(), ny = sy.getBoundingClientRect().width; sy.style.left = Math.max(0, nr.width - ny - nr.height * 0.2) + "px"; } }   // (an input field: the prompt at its right end - the typed text starts on the left and was covered)
     }
     // the MXB-Mods widget's Trending / Popular / Newest: LB / RB (PgUp / PgDn) switch them - the prompts inside the first and the last tab
     // (beside the last one they sat hidden behind "Browse mxb-mods.com"); the page's own tabs as below
