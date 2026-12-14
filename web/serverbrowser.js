@@ -310,6 +310,10 @@
     } else {
       rows = base.filter(keep);
       rows = ordered(rows);
+      if (cfg.group && !cfg.order && root.MXBSortedRows) {   // grouping: the column order the game reports is applied INSIDE the groups (the table widget would otherwise sort the group headings in with the servers)
+        rows = root.MXBSortedRows({ sortbar: list.sortbar, sortFlag: list.sortFlag, sortCol: list.sortCol, sortDesc: list.sortDesc, rows: rows }).rows;
+        list.presorted = 1;
+      } else list.presorted = 0;
       if (cfg.order) { list.noKeepSort = 1; list.sortFlag = 0; list.sortCol = -1; }
       rows = grouped(rows, GROUPHEAD);
     }

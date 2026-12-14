@@ -922,7 +922,7 @@
   // game reports - numbers as numbers ("0/24", "8m + 2", ping), text alphabetically; the rows keep their game index (r.i), so
   // selecting / joining is unchanged.
   function sortedRows(it) {
-    if (!it.sortbar || !it.sortFlag || !(it.sortCol >= 0) || !it.rows || it.rows.length < 2) return it;
+    if (!it.sortbar || !it.sortFlag || !(it.sortCol >= 0) || !it.rows || it.rows.length < 2 || it.presorted) return it;   // (presorted: a page ordered the rows itself - the server browser's groups)
     var c = it.sortCol, dir = it.sortDesc ? -1 : 1;
     var keyOf = function (r) {
       var t = String((r.c && r.c[c] && r.c[c].t) || "").trim(), m = /^[-+]?\d+(?:[.,]\d+)?/.exec(t);
@@ -939,6 +939,7 @@
     });
     return Object.assign({}, it, { rows: rows.map(function (o) { return o.r; }) });
   }
+  window.MXBSortedRows = sortedRows;   // (serverbrowser.js sorts the rows BEFORE it groups them, then marks the list presorted)
   // The sort order of a table (the game sorts; a click on a header = action "sort"): what the player chose is remembered per table
   // and set again when the game forgets it - e.g. the server browser after a refresh. The game toggles the
   // direction on a second click of the same column: up to two clicks, each only after the game showed the last one.
