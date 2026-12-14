@@ -63,6 +63,7 @@ static bool PublicIp(uint32_t nip, uint16_t port) {
 // every 5 s: the destination with the most packets since the last look (at least 1 per second, while in an event) = the server
 static std::string s_srv;
 static std::string s_listAddr;   // the address from the game's server list (serverlist.h, by server name + track) - preferred
+static std::string s_joined;     // the server picked in the server browser (its name in the list - the page, retry.js): the address by that name
 static bool (*s_listKnows)(const std::string&) = nullptr;   // serverlist.h: is ip:port in the game's server list
 static void PickServer() {
     if (!s_listAddr.empty()) { if (s_srv != s_listAddr) { s_srv = s_listAddr; Log("online: on a server (address from the server list)"); } return; }

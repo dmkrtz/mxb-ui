@@ -1160,6 +1160,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
         else if (s.rfind("update\t", 0) == 0) UpdateFromPage(s);
             else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1', "page");
             else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) { const bool had = g_hudRect.right > g_hudRect.left; g_hudRect = { x, y, x + w, y + hh }; if (had != (w > 0)) Log("plugin card: %s (%d,%d %dx%d)", w > 0 ? "shown - the mouse over it belongs to the card" : "gone", x, y, w, hh); } }
+            else if (s.rfind("joined\t", 0) == 0) { online::s_joined = s.substr(7); Log("server list: joining the server '%s' (picked in the server browser)", online::s_joined.c_str()); }   // (server names are public)
             else if (s.rfind("frect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) g_floatRect = { x, y, x + w, y + hh }; }
             else if (s == "reload") { SyncThemes("reload"); Log("interface reload requested"); if (g_wv) { g_pageReady = false; g_holdUntil = GetTickCount64() + 5000; g_wv->Reload(); } }
             else if (s == "kbd\t1") {   // HTML input field focused -> keyboard to WebView2

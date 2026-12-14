@@ -159,6 +159,8 @@
   }
   document.addEventListener("mousedown", function (e) {
     if (!floating || cfg().dock || e.button !== 0) return;
+    // (Dock / Close sit on the title bar: a press on them is theirs, never a move - the title's box reached under them and took the click)
+    if (hitItem("mxf_close", e) || hitItem("mxf_dock", e)) return;
     var mode = hitItem("mxf_grip", e) ? "size" : hitItem("mxf_title", e) ? "move" : null; if (!mode) return;   // (by position: texts take no mouse events)
     sdrag = { mode: mode, x: e.clientX, y: e.clientY, c: Object.assign({}, cfg()) }; e.preventDefault(); e.stopPropagation();
   }, true);
