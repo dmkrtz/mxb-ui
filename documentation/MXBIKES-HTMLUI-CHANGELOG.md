@@ -80,6 +80,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.104 - 2026-12-14
+- **Retry without the flicker**: while it reconnects, a "Reconnecting ... <server>" window stays on the screen; the server browser and the password dialog it goes through stay hidden behind it. Cancel there stops the retry.
+- **Chat window (F5): the "Say:" line is a dark text field** - white text on the light game picture was hard to read; it has the size, font and left edge of the chat lines above it, the caret sits right after the text.
+
 ### 1.0.103 - 2026-12-14
 - **Retry only when joining hangs**: it shows 2 s after the connection window says "Waiting" under "Syncing..." - no longer while the game is still loading (bike graphics, tyres, track).
 

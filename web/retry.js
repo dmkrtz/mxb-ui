@@ -12,6 +12,11 @@
   var server = null;      // {name, track, item: "id_join" | "ID_SPECTATE"} - the last server joined from the list
   var syncSince = 0;      // since when "Syncing..." / "Waiting..." shows
   var run = null, shownLogged = false;         // a retry in progress: {step, at, refreshed}
+  // While a retry runs, the connection window stays on the screen as "Reconnecting ..." (a copy of the game's window, drawn by the theme
+  // like the real one) - the server browser and the password dialog it goes through stay hidden behind it. Cancel there stops the retry.
+  var cover = null, coverUntil = 0, HANDLE2 = 0x7f00a00e;
+  function setCovered(on) { if (root.document && root.document.body) root.document.body.classList.toggle("mx-retrying", !!on); }
+  function endCover() { cover = null; coverUntil = 0; setCovered(false); }
   var pw = null;          // the password typed for this server (password dialog or the browser's field) - only in memory, never written or logged
   function vis(st, name) { return (st.dialogs || []).filter(function (d) { return d.visible && (d.name || "").toLowerCase() === name; })[0]; }
   function item(d, name) { return d && (d.items || []).filter(function (i) { return (i.name || "").toLowerCase() === name; })[0]; }
@@ -39,8 +44,10 @@
     if (!st) return;
     var c = syncing(st);
     if (c) { if (!syncSince) syncSince = Date.now(); } else if (!run) { syncSince = 0; shownLogged = false; }
+    // the cover goes once the game's own connection window is back (or after a few seconds - e.g. straight into the pit)
+    if (cover && !run && (vis(st, "connection_dialog") || vis(st, "idd_worldconnection") || Date.now() > coverUntil)) { endCover(); rerender(); }
     if (!run) return;
-    if (Date.now() - run.at > STEP_MS) { send("log\tretry: gave up at step " + run.step + " (the server was not found in the list)"); run = null; rerender(); return; }
+    if (Date.now() - run.at > STEP_MS) { send("log\tretry: gave up at step " + run.step + " (the server was not found in the list)"); run = null; endCover(); rerender(); return; }
     if (run.step === 1) {   // back in the server browser: the same server in the list
       var w = vis(st, (server.tab || "idd_multi_world").toLowerCase()) || vis(st, "idd_multi_world"), list = item(w, "id_sessionlist");
       if (!list || !list.rows || !list.rows.length) {
@@ -64,12 +71,22 @@
         // (typed once - the state may hide the field's text - then OK a moment later)
         if (!run.pwAt) { run.pwAt = Date.now(); send("act\t" + pd.h + "\tID_PASSWORD\tinput\t" + pw); setTimeout(rerender, 450); return; }
         if (Date.now() - run.pwAt < 400) return;
-        send("click\t" + pd.h + "\tID_OK"); send("log\tretry: password entered again"); run = null; rerender(); return;
+        send("click\t" + pd.h + "\tID_OK"); send("log\tretry: password entered again"); run = null; coverUntil = Date.now() + 6000; rerender(); return;
       }
-      if (syncing(st) || Date.now() - run.at > 4000) { run = null; rerender(); }   // (no password asked: done)
+      if (vis(st, "connection_dialog") || Date.now() - run.at > 4000) { run = null; coverUntil = Date.now() + 6000; rerender(); }   // (no password asked: done)
     }
   }
+  function coverDialog() {
+    var d = JSON.parse(JSON.stringify(cover));
+    d.h = HANDLE2; d.own = true; d.visible = 1; d.blocked = 0;
+    d.onAct = function (name) {
+      if (!/^id_cancel$/i.test(name)) return true;
+      send("log\tretry: stopped by the player"); run = null; endCover(); rerender(); return true;
+    };
+    return d;
+  }
   function dialogs(st) {
+    if (cover && (run || Date.now() <= coverUntil) && !(st && !run && (vis(st, "connection_dialog") || vis(st, "idd_worldconnection")))) { setCovered(true); return [coverDialog()]; }
     var c = st && syncing(st);
     if (c && !syncSince) syncSince = Date.now();   // (dialogs() runs before render(): the wait starts here, not at 0)
     if (!c || !server || run || Date.now() - syncSince < WAIT_MS) { if (c && server && !run) setTimeout(rerender, WAIT_MS); return []; }
@@ -83,6 +100,14 @@
       if (name !== "mx_retry") return true;
       var cc = syncing(lastState() || st) || c;
       run = { step: 1, at: Date.now(), refreshed: false };
+      cover = JSON.parse(JSON.stringify(cc)); cover.items = cover.items.filter(function (i) { return !/^mx_/i.test(i.name || ""); });
+      var tr = root.MXB && root.MXB.tr ? root.MXB.tr : function (x) { return x; };
+      cover.items.forEach(function (i) {
+        var n = (i.name || "").toLowerCase();
+        if (n === "id_message") { i.text = tr("Reconnecting ..."); i.textid = ""; }
+        else if (n === "id_info") { i.text = server.name; i.textid = ""; }
+      });
+      setCovered(true);
       send("log\tretry: Cancel, then the same server again");
       send("click\t" + cc.h + "\tid_cancel");
       rerender(); return true;
