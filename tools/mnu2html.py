@@ -2,11 +2,11 @@
 
 Pure translation: every setting of the .mnu (rect, colors, font, sprites, sizes, switches) becomes an attribute,
 nothing is changed. The result is the theme "original" (pixel-exact like the game). Deviations from the original
-belong in a separate theme: either by hand or via a fix list (--fixes, e.g. fixes-original-mxbui.json).
+belong in a separate theme: either by hand or via a fix list (--fixes, e.g. tools/fixes-<theme>.json).
 
 Usage (development, not at runtime):
     python tools/mnu2html.py --game "C:/Program Files/MX Bikes" --game "<Steam>/MX Bikes" --out web/themes/original/dialogs
-    python tools/mnu2html.py --game ... --game ... --fixes tools/fixes-original-mxbui.json --only-fixed --out web/themes/original-mxbui/dialogs
+    python tools/mnu2html.py --game ... --game ... --fixes tools/fixes-<theme>.json --only-fixed --out web/themes/<theme>/dialogs
 
 Every template contains one placeholder per game element, e.g.
     <mx-slider item="id_drawdist" knob="slider_box" track="slider" style="--x:780; --y:300; --w:300; --h:20"></mx-slider>

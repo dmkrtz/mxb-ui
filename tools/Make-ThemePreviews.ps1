@@ -5,7 +5,7 @@
   (run tools\Build-Editor.ps1 first so it has the current web\ files) and a headless Edge.
 .EXAMPLE
   .\tools\Make-ThemePreviews.ps1                     # all themes
-  .\tools\Make-ThemePreviews.ps1 -Themes dark-mxbui  # one theme
+  .\tools\Make-ThemePreviews.ps1 -Themes mxbui-dark  # one theme
 #>
 param([string[]]$Themes = @(), [string]$Runtime = 'http://localhost:8080/mxb-ui/editor/runtime/', [int]$Port = 9334)
 Set-StrictMode -Version Latest

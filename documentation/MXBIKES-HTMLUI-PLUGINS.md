@@ -12,7 +12,7 @@ since 0.9.3.
 
 ![Settings > Plugins with a plugin's settings](img/plugins-all-controls.png)
 
-*Settings > Plugins (theme original-mxbui): plugin dropdown, the plugin's pages on the left, its settings on the right,
+*Settings > Plugins (theme mxbui-original): plugin dropdown, the plugin's pages on the left, its settings on the right,
 profiles at the top, the plugin's own buttons and status at the bottom. Every control type the interface knows is on
 this page.*
 
@@ -405,7 +405,7 @@ in-game menu. As a proof of concept we connected it to this interface **without 
 
 ![MXBMRP3 on the Plugins page](img/plugins-mxbmrp3.png)
 
-![MXBMRP3 on the Plugins page, dark-mxbui theme](img/plugins-mxbmrp3-dark.png)
+![MXBMRP3 on the Plugins page, dark theme](img/plugins-mxbmrp3-dark.png)
 
 How (about 500 added lines, no line of MXBMRP3's logic changed):
 

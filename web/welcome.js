@@ -78,7 +78,7 @@
     if (themes) return;
     themes = [current];
     var list = function (l) {
-      themes = l.filter(function (t) { return !/^(dark|original-improved)$/.test(t); });   // (aliases of older names)
+      themes = l.filter(function (t) { return !/^(dark|original-improved|original-mxbui|dark-mxbui|mxbui)$/.test(t); });   // (old names: aliases / leftovers of older versions)
       themes.forEach(function (t) {
         fetch("themes/" + t + "/theme.json").then(function (r) { return r.json(); }).then(function (j) { desc[t] = j.description || ""; redraw(); }).catch(function () {});
       });

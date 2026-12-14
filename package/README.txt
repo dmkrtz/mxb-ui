@@ -20,12 +20,13 @@ Install
 Themes
 ------
 Choose one in the game: Settings > Menus. Or edit <game>\plugins\mxb-ui_data\htmlui.ini:
-  theme=original-mxbui      MXB-UI's own theme (default of a new installation): the original look plus every
-                            improvement and widget (stepped sliders, typeable slider values, nicer scrollbars, wider
-                            server list, settings with a vertical tab list, Scene button, Now playing ...)
+  theme=mxbui-original      MXB-UI's own theme (default of a new installation): the original look, rebuilt as a
+                            layout that adapts to the window (16:9 like the game, 21:9 uses the room) with texts that
+                            fit their fields, plus every improvement and widget (stepped sliders, typeable slider
+                            values, nicer scrollbars, settings with a vertical tab list, Scene button, Now playing ...)
   theme=original            original look, pixel-perfect with the game's own graphics
   theme=original-html       original look 1:1, built from HTML/CSS (no state textures)
-  theme=dark-mxbui          original-mxbui in dark
+  theme=mxbui-dark          mxbui-original in dark
 Build your own: see plugins\mxb-ui_data\web\themes\README.md
 
 Themes in the game

@@ -6,12 +6,12 @@ import json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEMES = os.path.join(ROOT, "web", "themes")
-# (a folder with a file ALIAS is an old name of another theme, e.g. original-improved -> original-mxbui: not listed)
+# (a folder with a file ALIAS is an old name of another theme, e.g. original-mxbui -> mxbui-original: not listed)
 names = sorted(d for d in os.listdir(THEMES) if os.path.isfile(os.path.join(THEMES, d, "theme.css")) and not os.path.isfile(os.path.join(THEMES, d, "ALIAS")))
 json.dump(names, open(os.path.join(THEMES, "index.json"), "w", encoding="utf-8"), indent=1)
 print("themes/index.json:", ", ".join(names))
 
-# ---- speed: the shipped themes are a chain (dark-mxbui -> original-mxbui -> original-html -> original). Loaded as they are, every link costs
+# ---- speed: the shipped themes are a chain (mxbui-dark -> mxbui-original -> original-html -> original). Loaded as they are, every link costs
 # a request after the previous one (CSS @import, theme.json, and every dialog template is looked up link by link, mostly 404). So:
 #   themes/<t>/theme.flat.css   the chain's CSS in one file (base first, @import lines removed)
 #   themes/manifest.json        { theme: { chain: [...], dialogs: { name: folder providing it } } } - one request, then one per template
@@ -50,7 +50,7 @@ for t in names:
         for folder in reversed(ch):
             css = open(os.path.join(THEMES, folder, "theme.css"), encoding="utf-8").read()
             # imports of the chain's parent themes ("../original/theme.css") are dropped (the parent comes first anyway); imports of other
-            # files ("fam/settings.css", a shared "../dark-mxbui/palette.css") are inlined at their place - the order of the cascade stays the same
+            # files ("fam/settings.css", "improvements.css", "palette.css") are inlined at their place - the order of the cascade stays the same
             def _imp(m, folder=folder):
                 u = m.group(1).strip("\"' ")
                 if u.startswith("/") or "://" in u or u.endswith("theme.css"):

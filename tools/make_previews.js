@@ -11,7 +11,7 @@ const VIEWS = [   // (editor states: tools/editor_states.py)
   ["settings", "08-home-settings-idd-graphic-options.json"],
   ["bike selection", "16-home-bike-choose-idd-bikechoose.json"]
 ];
-const ALIASES = /^(dark|original-improved)$/;   // old names that point to another theme (themes/<name>/ALIAS)
+const ALIASES = /^(dark|original-improved|original-mxbui|dark-mxbui|mxbui)$/;   // old names that point to another theme (themes/<name>/ALIAS)
 (async () => {
   const themes = only.length ? only : JSON.parse(fs.readFileSync(path.join(web, "themes", "index.json"), "utf8")).filter((t) => !ALIASES.test(t));
   const list = await (await fetch("http://127.0.0.1:" + port + "/json")).json();

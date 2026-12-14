@@ -69,6 +69,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.89 - 2026-12-14
+- Themes cleaned up: MXB-UI now has two themes of its own, **mxbui-original** (the original look as the new adaptive layout with every improvement - the former test theme mxbui) and **mxbui-dark** (the same in dark), next to the game's look **original** and **original-html**. The old themes original-mxbui and dark-mxbui are gone - a player who had chosen one of them gets mxbui-original / mxbui-dark automatically, and themes made on top of them (UI editor) keep working on the new ones.
+- New installations start with mxbui-original.
+
 ### 1.0.88 - 2026-12-14
 - Theme mxbui: the texts use the game's real typeface, Enter Sansman Bold Italic (included with its licence), and Arial Bold for the data font - drawn by the browser, sharp at every size, placed and sized like the game's own letters (measured against its font pictures). Lists (server browser, results ...) too.
 - Theme mxbui: texts fit their fields. A text that is too long makes its element wider where there is room: a button at the end of a bar or a heading grows into the free space, and a label in front of its control widens the label column of the whole panel - the controls move right together and the rows stay in line. Only where there is no room the text gets a slightly smaller font (down to 75 %). With the English texts at 16:9 the layout stays as it is (a few texts get a slightly smaller font where the real typeface is a little wider than the game's letters). Values of spinners and dropdowns fit as well (e.g. "Game default (grey)" in the plugin window).

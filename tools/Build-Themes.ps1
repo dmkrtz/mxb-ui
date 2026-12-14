@@ -2,7 +2,8 @@
 .SYNOPSIS
   Regenerates all bundled themes from the game's menu files (tools\mnu2html.py).
   original          = pure 1:1 translation (pixel-exact, basis for everything) incl. ui.html
-  original-mxbui, example-* = only changed dialogs, from tools\fixes-<theme>.json (missing dialogs: theme chain down to original)
+  <theme>           = only changed dialogs, from tools\fixes-<theme>.json if there is one (missing dialogs: theme chain down to original)
+  (MXB-UI's own themes mxbui-original / mxbui-dark have hand-built dialogs - nothing generated for them)
 .EXAMPLE
   .\tools\Build-Themes.ps1
 #>

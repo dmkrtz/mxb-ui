@@ -12,7 +12,7 @@ const post = (obj, ip = "1.2.3.4", raw) => worker.fetch(new Request("https://rep
   headers: { "content-type": "application/json", "cf-connecting-ip": ip }, body: raw ?? JSON.stringify(obj) }), env);
 const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process.exitCode = 1; };
 const good = { category: "input,menu", text: "Pad does nothing in Settings\n@someone look #5", plugin: "0.11.7", game: "beta21g", edition: "steam",
-  theme: "dark-mxbui", windows: "10.0.26200", page: "home/settings", dialogs: "idd_options", state: '{"a":1}', log: "x".repeat(130000) + "```end" };
+  theme: "mxbui-dark", windows: "10.0.26200", page: "home/settings", dialogs: "idd_options", state: '{"a":1}', log: "x".repeat(130000) + "```end" };
 let r = await post(good); let j = await r.json();
 ok(r.status === 200 && j.ok && /#1$/.test(j.id), "valid report -> 200 with id " + j.id);
 const issue = calls[0].body;

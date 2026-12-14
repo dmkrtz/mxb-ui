@@ -50,7 +50,7 @@ there.
 | Control | Purpose |
 |---|---|
 | **Theme name** | Name of the theme folder. On export it is turned into lowercase letters, digits, `-` and `_` (everything else becomes `-`). |
-| **Based on** | Base theme: `original` (game textures, 1:1), `original-html` (1:1 in CSS, no textures), `original-mxbui` (CSS + all MXB-UI improvements and widgets), `dark-mxbui` (original-mxbui in dark). Projects on the old `original-improved` open as `original-mxbui`. See 5.1. |
+| **Based on** | Base theme: `original` (game textures, 1:1), `original-html` (1:1 in CSS, no textures), `mxbui-original` (MXB-UI: the original look as an adaptive layout + all improvements and widgets), `mxbui-dark` (mxbui-original in dark). Projects on the old names (`original-improved`, `original-mxbui`, `dark-mxbui`) open on the new ones. See 5.1. |
 | **Design / Test** | Edit the layout, or use the UI like in the game (Ctrl+E). See 8.1. |
 | **Fullscreen** | Browser fullscreen for the whole editor; there Ctrl+T also reaches the editor. |
 | **Undo / Redo** | Ctrl+Z / Ctrl+Y. The full list is in the History tab. |

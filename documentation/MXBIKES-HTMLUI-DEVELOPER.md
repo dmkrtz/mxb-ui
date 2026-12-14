@@ -103,8 +103,8 @@ In HTML mode:
   CORS blocked) - `plugins\mxb_htmlui_data\web\` for the installed core, `%LOCALAPPDATA%\MXBikesHtmlUI\versions\<x.y.z>\web\`
   for an installed update (section 15). Start page from `htmlui.ini` `url=` (default `https://mxbui.example/index.html`),
   theme appended as `?theme=`: the player's choice (`theme=` in `<save path>\mxb-ui\settings.ini`, set on the Interface page)
-  wins over `theme=` in `htmlui.ini` (shipped: `original-mxbui` - a new installation starts with it; an existing
-  `htmlui.ini` keeps its value on updates); neither (an installation from before 0.9.51) = once `original-mxbui`,
+  wins over `theme=` in `htmlui.ini` (shipped: `mxbui-original` - a new installation starts with it; an existing
+  `htmlui.ini` keeps its value on updates); neither (an installation from before 0.9.51) = once `mxbui-original`,
   written to the player's `settings.ini` (not in the self-test); a theme picked later in the game stays.
   Do not use a `.local` host name: WebView2 then waits about 2 s for a name lookup before the first file (measured: page
   ready after 2036 ms with `mxbui.local`, 64 ms with `mxbui.example`). An older INI with `mxbui.local` is corrected in
@@ -383,7 +383,7 @@ is held also `{"type":"pad","b":<bits>,"h":1}` about every 80 ms. `nav.js` repea
 heartbeats arrive: when the game stalls (e.g. loading another bike model after a step) they stop, so the stall is not
 taken for a long press (before: one press = a burst of steps that still ran after A). Left/right on a value control
 show its arrow button pressed for a moment (`.sub-btn.pressed`, themes style it like `:active`).
-`{"type":"themes","list":["dark-mxbui","original",...],"current":"dark-mxbui"}` – installed themes (folders with a theme.css), sent after "ready".
+`{"type":"themes","list":["mxbui-dark","original",...],"current":"mxbui-dark"}` – installed themes (folders with a theme.css), sent after "ready".
 
 ### 4.5 Further messages
 
@@ -480,7 +480,7 @@ checkbox, radio, dropdown (open, pick, arrow step: `ui_pullswitch`), slider (`ui
 every action on an element (mouse, keyboard and gamepad alike), buttons also on mouse over and when the gamepad focus
 moves onto them. The page sends `sound	<name>`; the plugin lets the game play its own sample with its UI volume
 (ANALYSIS section 22) - nothing is extracted. Theme switch `--ui-sounds: off` mutes the menus; `--ui-sounds: modern`
-(original-mxbui, dark) plays MXB-UI's own sounds instead (hover, click, tab, open, a tick for sliders - after the old UI):
+(mxbui-original, mxbui-dark) plays MXB-UI's own sounds instead (hover, click, tab, open, a tick for sliders - after the old UI):
 WAV files `web/sounds/mxbui_<kind>.wav` (`tools/make_sounds.js`, run by `build.ps1`). **Every sound comes from mxbikes.exe**
 (players route apps to audio channels, e.g. SteelSeries Sonar "Game") and **nothing is written into the game's folder**:
 `OwnUiSample` (htmlui.cpp) builds a sample entry like `ui_snd_load` does, through the game's own sound system - the helpers
@@ -723,10 +723,10 @@ Behavior switches for themes: `--slider-steps: fields`, `--scroll-knob: proporti
 | Theme | Content | generated from |
 |---|---|---|
 | `original-html` | the original 1:1 without state textures: arrows, boxes, icons, replay buttons as CSS masks + `--state-*` colors, states via `:hover`/`:active`/`.checked`; base `original` | `tools\make_original_html.py` |
-| `original-mxbui` | MXB-UI's theme: `original-html` + all improvements and widgets (step sliders with fields, typeable values, proportional scrollbars, 16:9 server list, vertical settings tabs); formerly `original-improved` (alias kept) | `theme.css` + `tools\fixes-original-mxbui.json` + `tools\vertical_settings.js` |
-| `dark-mxbui` | dark design (until 0.9.78 called `dark`; the old name still works), builds on `original-mxbui` (`theme.json`), Refresh moved | `tools\fixes-dark.json` |
+| `mxbui-original` | MXB-UI's theme: every page rebuilt with Flexbox / Grid (16:9 like the game, adaptive to other window shapes, texts that fit their fields, the real typeface) + all improvements and widgets (`improvements.css`: step sliders with fields, typeable values, proportional scrollbars; vertical settings tabs); base `original-html`. Replaces `original-mxbui` (until 1.0.88; that name is an ALIAS folder now) | by hand: `dialogs\`, `fam\*.css`, `LAYOUT.md` |
+| `mxbui-dark` | `mxbui-original` with a dark palette (`palette.css`). Replaces `dark-mxbui` (ALIAS folder now) | by hand |
 
-Regenerate: `tools\Build-Themes.ps1` (`original` + every `fixes-<theme>.json`); `original-html\theme.css` separately
+Regenerate: `tools\Build-Themes.ps1` (`original` + every `fixes-<theme>.json`, there are none at the moment); `original-html\theme.css` separately
 with `python tools\make_original_html.py`; then `build.ps1` and `Deploy.ps1`.
 
 Format of a change list (`tools\fixes-<theme>.json`):

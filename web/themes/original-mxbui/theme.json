@@ -1,1 +1,1 @@
-{"extends":"original-html","description":"MXB-UI: original look in CSS + all improvements and widgets","author":"MXB-UI","version":"1.0","game":"beta21"}
+{ "extends": "mxbui-original", "description": "Old name of mxbui-original (not listed) - themes made on top of original-mxbui keep working" }

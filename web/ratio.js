@@ -1,4 +1,4 @@
-/* MXB-UI - display ratio of the interface (themes with the fluid layout, e.g. "mxbui": the pages use the whole window - the ratio narrows them to a
+/* MXB-UI - display ratio of the interface (themes with the fluid layout, e.g. "mxbui-original": the pages use the whole window - the ratio narrows them to a
  * centred area of that shape). Setting "Display ratio" on Settings > Interface:
  *   Auto  - follows the window (the pages use its whole width)
  *   Game  - follows the "Screen ratio" option of the game's Graphics settings (the value last seen on that page; "Resolution" = Auto)

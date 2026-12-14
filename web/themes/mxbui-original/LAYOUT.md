@@ -1,7 +1,7 @@
-# Theme "mxbui" - layout guide (for everyone who builds dialogs of this theme)
+# Theme "mxbui-original" - layout guide (for everyone who builds dialogs of this theme)
 
 Goal: the pages of MX Bikes built the modern way - **Flexbox / Grid instead of absolute coordinates** - with the look, the positions and the
-feel **identical to the original** (`original-mxbui` at 16:9: same places, same sizes, same order, same grouping, same sprites / fonts / colours).
+feel **identical to the original** (the former theme `original-mxbui` at 16:9 - kept as the reference `ref-original-mxbui`, see below: same places, same sizes, same order, same grouping, same sprites / fonts / colours).
 Nothing is redesigned. The modern construction only has to give two things: (1) at 16:9 the page is indistinguishable from the original, and
 (2) at other window shapes (21:9, 5:4) it stays correct: elements keep their anchor (what hangs left / right / top / bottom in the original stays
 there), panels / lists / free areas stretch into the extra space, single controls keep their size. **Do not move tabs, buttons, panels to "better"
@@ -9,7 +9,7 @@ places and do not regroup.** If you think the original has a problem, leave it a
 
 Reference (done, read these first): `dialogs/idd_server_browser.html` (title bar + bottom bar) and `dialogs/idd_multi_world.html` (body: panel, filters, list).
 Tokens and building blocks: `theme.css`. Original templates (the content of every dialog): `../original/dialogs/<name>.html` (and
-`../original-mxbui/dialogs/` where that theme overrides one - use the one from original-mxbui when it exists; it is what the theme looks like now).
+`_dev/ref-themes/ref-original-mxbui/dialogs/` where the former theme overrode one - use that one when it exists; it is what the reference looks like).
 
 ## How a dialog file works
 * One file per game dialog: `dialogs/<name>.html`. It is the template of that dialog; the game fills the placeholders `<mx-TYPE item="NAME">`.
@@ -39,7 +39,7 @@ Lists: `class="mxl-i mxl-grow mxl-tall"`, keep `columns`; set `grow="N"` so that
   (the screen grid has the original's bars: head `--mx-head-h` = 80, bottom bar `--mx-bar-h` = 30, side margin `--mx-pad-x` = 10; gaps 10).
   Typical: a panel (the original's panel bitmap as `mxl-bg`) with a flex column inside: top row, the list / main area (`mxl-grow`), bottom row.
   Group exactly what sits on one line in the original into a `mxl-row`; use `justify-content` / spacers to keep left / centre / right placement.
-* Tabs stay where the original has them (server browser: directly UNDER the panel, left; settings of original-mxbui: vertical list at the left) -
+* Tabs stay where the original has them (server browser: directly UNDER the panel, left; settings: vertical list at the left) -
   as a flex row / column in the body grid (`mxl-body mxl-has-tabs`: panel row + tab row), not in the bottom bar.
 * Stretching at other shapes: the screen is as high as the original; extra width goes to the panel, the list, the free columns (e.g. `grow`) - every
   edge-anchored element keeps its edge. Forms (label | control): the original's columns stay; at 21:9 you may put the column groups of the original side
@@ -61,23 +61,27 @@ that area free of opaque panels. If a page has a `native` item (`ID_PLACEHOLDER`
 draws, keep that region as in the original and **report it** in your summary (do not guess).
 
 ## Check your work (always, for every dialog)
-**The target at 1920x1080 is a pixel-identical page: `--compare original-mxbui` must report about 0.00 % (below 0.3 %).** The tool renders the page
+The reference `ref-original-mxbui` is the former theme original-mxbui (fixed coordinates, until 1.0.88) as a frozen copy in
+`_dev/ref-themes/ref-original-mxbui` (not shipped, not in git; `mxbui-shot.js` serves it). Missing? Get it from git:
+`git archive v1.0.88 web/themes/original-mxbui | tar -x -C _dev/ref-themes --strip-components=2` and rename the folder to `ref-original-mxbui`.
+
+**The target at 1920x1080 is a pixel-identical page: `--compare ref-original-mxbui` must report about 0.00 % (below 0.3 % with the game's traced font; with the real typeface of this theme about 0.5 - 1.3 %, the letters differ slightly - compare the positions).** The tool renders the page
 in your theme and in the original, writes a difference image (red = differs) and the share of differing pixels, plus the rows where most differences are.
 Read the diff PNG, find what is off (position, size, gap, alignment), fix it, run again. At other window shapes (3440x1440, 1280x1024) the result
 differs by design (the list / panel takes the extra space) - there you only check the audit and look at the picture.
 ```
 node tools/mxbui-shot.js --list <part of the name>                       # recorded states of the page
-node tools/mxbui-shot.js --theme mxbui --compare original-mxbui --state <state> --size 1920x1080 --out _dev/shots/<family>
-node tools/mxbui-shot.js --theme mxbui --state <state> --size 3440x1440,1280x1024 --out _dev/shots/<family>
+node tools/mxbui-shot.js --theme mxbui-original --compare ref-original-mxbui --state <state> --size 1920x1080 --out _dev/shots/<family>
+node tools/mxbui-shot.js --theme mxbui-original --state <state> --size 3440x1440,1280x1024 --out _dev/shots/<family>
 ```
 Open the PNGs and LOOK at them (Read tool). The audit under each size must show: `outside the window: 0`, `overlaps: 0` (or only intended ones),
-`clipped labels: 0`, `WITHOUT PLACEHOLDER: 0`. Compare with the original (`--theme original-mxbui`, 1920x1080): **the two images must look the same** - positions, sizes, spacing, grouping (toggle between them; differences of 1-2 px are fine). Then check the other sizes. Typical states per dialog:
+`clipped labels: 0`, `WITHOUT PLACEHOLDER: 0`. Compare with the original (`--theme ref-original-mxbui`, 1920x1080): **the two images must look the same** - positions, sizes, spacing, grouping (toggle between them; differences of 1-2 px are fine). Then check the other sizes. Typical states per dialog:
 the recording whose file name contains the dialog name (`...-idd-garage-general.json`); the page can show several dialogs - check the whole page.
 The tool serves `web/` live: edit the file, run again. (First time: if `_dev/editor/states` is missing, tell the lead.)
 
 ## Files you may write
-* `web/themes/mxbui/dialogs/<name>.html` for **your** dialogs (listed in your task), nothing else in `dialogs/`.
-* `web/themes/mxbui/fam/<your-family>.css` (already imported by `theme.css`) for styles your dialogs need. Use selectors with a class of your own
+* `web/themes/mxbui-original/dialogs/<name>.html` for **your** dialogs (listed in your task), nothing else in `dialogs/`.
+* `web/themes/mxbui-original/fam/<your-family>.css` (already imported by `theme.css`) for styles your dialogs need. Use selectors with a class of your own
   (`.mxl-<family>-...`) so that families never clash. Do NOT edit `theme.css`, `base.css`, any `.js`, other themes or other families' files.
   If you need a new shared building block, describe it in your summary instead.
 

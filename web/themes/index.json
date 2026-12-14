@@ -1,8 +1,6 @@
 [
- "dark-mxbui",
- "mxbui",
  "mxbui-dark",
+ "mxbui-original",
  "original",
- "original-html",
- "original-mxbui"
+ "original-html"
 ]

@@ -1,7 +1,7 @@
 // Layout preview for theme work (no game needed): renders a recorded game page with a theme in headless Edge, at several window
 // sizes, and checks the layout (elements outside the window, overlaps, clipped texts).
 //
-//   node tools/mxbui-shot.js --theme mxbui --state multi-world [--size 1920x1080,3440x1440,1280x1024] [--out DIR] [--wait 4500] [--no-audit]
+//   node tools/mxbui-shot.js --theme mxbui-original --state multi-world [--size 1920x1080,3440x1440,1280x1024] [--out DIR] [--wait 4500] [--no-audit]
 //   ... [--translate map.json]  the game's texts replaced by { "English": "other" } (layout with longer texts)
 //   node tools/mxbui-shot.js --list [text]          list the recorded pages (optionally only those containing text)
 //
@@ -17,15 +17,18 @@ const statesDir = opt.states || path.join(root, "_dev", "editor", "states");
 if (!fs.existsSync(statesDir)) { console.error("no recorded states in " + statesDir + " - build them once: powershell tools\\Build-Editor.ps1 -Out " + path.join(root, "_dev", "editor")); process.exit(2); }
 const all = fs.readdirSync(statesDir).filter((f) => f.endsWith(".json") && f !== "nav.json" && f !== "index.json");
 if (opt.list) { all.filter((f) => opt.list === true || f.includes(String(opt.list))).forEach((f) => console.log(f)); process.exit(0); }
-const theme = opt.theme || "mxbui", sizes = String(opt.size || "1920x1080,3440x1440").split(","), outDir = opt.out || path.join(root, "_dev", "shots");
+const theme = opt.theme || "mxbui-original", sizes = String(opt.size || "1920x1080,3440x1440").split(","), outDir = opt.out || path.join(root, "_dev", "shots");
 const states = String(opt.state || "").split(",").map((s) => all.find((f) => f === s || f.includes(s))).filter(Boolean);
 if (!states.length) { console.error("state not found: " + opt.state + " (node tools/mxbui-shot.js --list)"); process.exit(2); }
 fs.mkdirSync(outDir, { recursive: true });
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".wav": "audio/wav", ".woff2": "font/woff2", ".ttf": "font/ttf", ".otf": "font/otf", ".tga": "application/octet-stream", ".fnt": "application/octet-stream" };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split("?")[0]);
-  let f = p.startsWith("/states/") ? path.join(statesDir, p.slice(8)) : path.join(web, p === "/" ? "index.html" : p);
-  if (!path.resolve(f).startsWith(path.resolve(web)) && !path.resolve(f).startsWith(path.resolve(statesDir))) { res.writeHead(403); return res.end(); }
+  // /themes/ref-<name>/...: a frozen copy of an old theme as the reference of --compare (_dev/ref-themes, not shipped; e.g.
+  // ref-original-mxbui = the theme mxbui-original was measured against before it replaced it)
+  const refs = path.join(root, "_dev", "ref-themes");
+  let f = p.startsWith("/states/") ? path.join(statesDir, p.slice(8)) : /^\/themes\/ref-/.test(p) ? path.join(refs, p.slice(8)) : path.join(web, p === "/" ? "index.html" : p);
+  if (!path.resolve(f).startsWith(path.resolve(web)) && !path.resolve(f).startsWith(path.resolve(statesDir)) && !path.resolve(f).startsWith(path.resolve(refs))) { res.writeHead(403); return res.end(); }
   if (/theme\.flat\.css$|themes\/manifest\.json$/.test(p)) { res.writeHead(404); return res.end(); }   // (live: the chain's own files, no generated flat copies)
   fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end(); }
     if (TR && p.startsWith("/states/")) {   // --translate: the game's texts in another language (as the game would send them)
@@ -101,7 +104,7 @@ const AUDIT = `(function () {
         r.auto.slice(0, 20).forEach((s) => console.log("    no placeholder: " + s));
         r.outside.slice(0, 12).forEach((s) => console.log("    outside: " + s)); r.overlap.slice(0, 12).forEach((s) => console.log("    overlap: " + s)); r.clipped.slice(0, 12).forEach((s) => console.log("    clipped: " + s));
       }
-      if (opt.compare) {   // --compare <theme>: the same page in that theme (default idea: original-mxbui), then a difference image + the share of differing pixels
+      if (opt.compare) {   // --compare <theme>: the same page in that theme (MXB-UI's themes: ref-original-mxbui, the frozen old theme in _dev/ref-themes), then a difference image + the share of differing pixels
         await send("Page.navigate", { url: base + "/index.html?clean&theme=" + opt.compare + "&state=" + encodeURIComponent("/states/" + st) + "&t=" + Date.now() });
         await sleep(+opt.wait || 4500);
         await send("Runtime.evaluate", { expression: "(function(){var s=document.createElement('style');s.textContent=" + JSON.stringify(PREVIEW_BG) + ";document.head.appendChild(s)})()" });

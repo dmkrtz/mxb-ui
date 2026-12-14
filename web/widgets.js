@@ -671,7 +671,7 @@
       el._kpx = 0; return;
     }
     // Original: knob always knob-size, position proportional (value / count) on the track - even with few steps.
-    // Theme switch --slider-steps: fields (e.g. original-mxbui): split stepped sliders (up to 11 steps) into equally sized fields,
+    // Theme switch --slider-steps: fields (e.g. mxbui-original): split stepped sliders (up to 11 steps) into equally sized fields,
     // the knob fills exactly one field, separators (.ticks) on the field borders, click selects the field under the mouse.
     var steps = it.count > 0 && it.count <= 10 && len > 0 ? it.count + 1 : 0;
     el.classList.toggle("stepped", !!steps);
@@ -1212,7 +1212,7 @@
     if (sbOn) {
       var sbt = d._sb._track, k = d._sb._knob, trackH = sbt.clientHeight;
       // Original: fixed small knob (sb.knob, e.g. 20 x 20). Theme switch --scroll-knob: proportional -> knob as long
-      // as the visible portion (at least min-height from the theme), e.g. original-mxbui.
+      // as the visible portion (at least min-height from the theme), e.g. mxbui-original.
       var prop = getComputedStyle(d._sb).getPropertyValue("--scroll-knob").trim() === "proportional";
       knobH = Math.min(trackH, prop ? Math.max(cssPx(k, "minHeight"), trackH * vis / Math.max(1, it.rows.length))
                                     : Math.max(cssPx(k, "minHeight"), ((it.sb && it.sb.knob) || 0.022) * sh));
@@ -1447,7 +1447,7 @@
   // element name (identical names in order). Without placeholder or without template: element at the game position.
   var THEME = window.MXB_THEME || "original";
   var templates = {}, lastRender = null;
-  // Theme chain: themes/<theme>/theme.json {"extends": "<base>"} -> e.g. [dark, original-mxbui, original].
+  // Theme chain: themes/<theme>/theme.json {"extends": "<base>"} -> e.g. [mxbui-dark, mxbui-original, original-html, original].
   // Missing files (dialogs, ui.html) are looked up in this chain in order; "original" is always the end.
   // themes/manifest.json (tools/theme_index.py): chain and "which folder has which dialog template" of the shipped themes - one request
   // instead of one theme.json per link and a lookup through the chain for every dialog. Custom themes (no entry) use the
@@ -2231,7 +2231,7 @@
 
 
   // ------------------------------------------------------------------ Slider value input (theme switch)
-  // With  .w-slider { --slider-input: value; }  (original-mxbui and themes based on it) the text that shows a
+  // With  .w-slider { --slider-input: value; }  (mxbui-original and themes based on it) the text that shows a
   // slider's value ("50%", "1.0x", "90") can be clicked and typed into. Two-way: moving the slider updates the text
   // (the game reports it), typing a number moves the slider.
   // The game only knows slider steps (0..count); which number a step shows is learned from the game's own texts:

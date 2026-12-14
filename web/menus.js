@@ -153,7 +153,7 @@
     fetch("themes/index.json").then(function (r) { return r.json(); }).then(function (l) { if (!window.MXB_THEMES) setThemes(l); }).catch(function () {});
   }
   // order of the theme table: MXB-UI's own themes first, a separator row, then the game's look (original, original-html), then the rest
-  var SEP = "----", FIRST = ["original-mxbui", "dark-mxbui"], GAME = ["original", "original-html"];
+  var SEP = "----", FIRST = ["mxbui-original", "mxbui-dark"], GAME = ["original", "original-html"];
   function order(list) {
     var has = function (t) { return list.indexOf(t) >= 0; }, a = FIRST.filter(has), b = GAME.filter(has);
     var rest = list.filter(function (t) { return t !== SEP && FIRST.indexOf(t) < 0 && GAME.indexOf(t) < 0; }).sort(function (x, y) { return x.localeCompare(y); });
