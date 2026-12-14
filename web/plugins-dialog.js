@@ -215,7 +215,7 @@
         }
         case "meter": {   // a live level (0..100) as a bar like the game's input displays; mark = a threshold line (e.g. voice activation)
           // (the text right of the bar: wider for a longer one - "TrackTalk ist aus" - the bar gives way)
-          var mtx = it.text !== undefined ? String(root.MXB && root.MXB.tr ? root.MXB.tr(String(it.text)) : it.text) : "", tw = Math.max(100, Math.min(Math.round(cw / 2), mtx.length * 13));
+          var mtx = it.text !== undefined ? String(root.MXB && root.MXB.tr ? root.MXB.tr(String(it.text)) : it.text) : "", tw = it.text !== undefined ? Math.round(cw / 2) : 100;   // (a fixed width: the live value changes in place, plugins.js livePatch)
           var mv = Math.max(0, Math.min(100, +it.value || 0)), bw = cw - tw - 10, fill = Math.round(bw * mv / 100);
           var parts = [base({ type: T.DARKBOX, name: n + "_bar", color: 0xFF6E6E6E, rect: R(cx, 6, bw, 10) })];
           parts.push(base({ type: T.DARKBOX, name: n + "_fill", color: it.on ? 0xFF3CB450 : 0xFF283CF0, raw: 1, rect: R(cx, 6, Math.max(fill, 0.001), 10) }));   // (always there, also at 0: plugins.js livePatch sets its width)   // (raw: the level colour is the content - dark themes must not convert it)   // (green while it would send)
