@@ -215,6 +215,18 @@ shape and texts can make their fields wider. The editor works with that instead 
 - **Global styles > Typeface & adaptive layout:** the game's typeface (real / traced, as text or as the game's font picture),
   *texts that fit* (on / off) and the layout's spacing (gap, margins, panel surface and corner radius).
 
+#### Layout per dialog: automatic or free
+
+Every dialog of a layout theme has its own **layout mode** - the line under the dialog's name in the element list:
+
+- **automatic** (default): the theme's containers place the elements, as described above.
+- **make free**: the dialog is *baked* - every element gets the place it has right now (X / Y / W / H in template pixels) and
+  from then on is positioned absolutely, like in the classic themes. Drag, nudge, align, distribute and type X / Y / W / H
+  as you do there. Use it to build a theme from scratch or to place a single dialog exactly. Other dialogs are not touched.
+- **back to automatic**: drops the dialog's free placement (asks first, because your changes to this dialog are dropped).
+
+Free dialogs are saved with the theme and shown in the game exactly as in the preview.
+
 ### 4.4 The inspector (Element tab)
 
 For one selected element:

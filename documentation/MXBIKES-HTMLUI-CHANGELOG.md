@@ -9,6 +9,7 @@ All notable changes to MXB-UI, newest first, in three parts:
 ## UI Editor
 
 ### 2026-12-14
+- Layout per dialog: **automatic** (the theme's flex layout) or **free** (every element keeps its place and is moved by X / Y / W / H and dragging, like in the classic themes) - switch with "make free" / "back to automatic" under the dialog's name in the element list. See "Layout per dialog" in the editor guide.
 - New bases **mxbui-original** and **mxbui-dark** (MXB-UI's themes since 1.0.89); projects on original-mxbui / dark-mxbui open on them.
 - Layout themes (mxbui-original, mxbui-dark): the element list is a tree of the page's containers (title bar, body, bottom bar, panels, rows, columns) and their elements - everything selectable.
 - Layout elements are moved by dragging them between their neighbours (a line shows where they land); the handles set width / height in template pixels.
@@ -78,6 +79,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 - The changelog is split into Plugin, UI Editor and Website & documentation.
 
 ## Plugin
+
+### 1.0.92 - 2026-12-14
+- **Server browser - History**: a new tab remembers the servers you joined (the last 80, newest first); servers that are online show their current players and ping and join with a double click, the ones that are not are dimmed with "Last visit". Quick re-join of the server you were on yesterday.
+- **Server browser - filter bar and order** under the tabs: class, track, session, ping, order (game order, most riders, lowest ping, running first, name A-Z, best choice), grouping by provider (folding headings with the server count), hide full / password servers, a spam filter (shouting, endless symbols, ad texts), a language filter for rude words (own word list, editable) and a reset. The choices are remembered.
+- **Chat log (F5)**: pressing T writes in the log itself - an own "Say:" line at the bottom of the log; the messages at the top are hidden while the log is open.
+- **Replay**: the standings table is selectable (mouse, keyboard, controller) with a visible highlight, and the whole replay UI is controllable with a pad: LB / RB previous / next rider, X play / pause, Y camera, LT / RT rewind / fast forward, up / down in the table, A selects. A hint bar shows the keys while a pad is used.
+- The menu animation length fix moved to **MXB Runtime Fixes 1.0.5** (module "Menu animation length", on by default): the 3D menu animation plays exactly once, start to end. MXB-UI no longer contains it - update Runtime Fixes with the update window.
+- New texts translated in all languages.
 
 ### 1.0.91 - 2026-12-14
 - Better chat: polls in the chat's style - setting "Poll design" on the page Chat: like the game, **Card** (top centre: a "Poll" tag, who asked, the question, the vote keys and your vote), **Compact** (one line under the chat) or **Banner** (wide at the top centre, big buttons). On the track and in the pit (Yes / No still work with mouse, keyboard and controller), in the background, corner radius and shape of the chat messages. The modern chat starts with Card, the classic one like the game.

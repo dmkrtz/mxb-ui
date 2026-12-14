@@ -945,3 +945,22 @@ body.bc-shape-pill .tpl .mxp-compact { border-radius: calc(var(--u) * 30); }
 .tpl .mxp-banner [item].mxp-q { height: calc(var(--u) * 30); }
 .tpl .mxp-banner [item].mxp-btn { flex: 1 1 0; }   /* (30 high like the game's buttons: their label offset is made for that) */
 .tpl .mxp-banner.mxp-pit { top: calc(var(--u) * 8); }
+
+/* chat window (F5) open: the "Say:" line at its bottom (betterchat.js sayLine), the messages at the top stay away */
+.w-edit.bc-chatlog.bc-has-say .log-lines { bottom: calc(var(--u) * 30); }
+.bc-logsay { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 30); box-sizing: border-box; display: flex; align-items: center; gap: .4em; overflow: hidden; white-space: nowrap;
+  padding: 0 calc(var(--u) * 10); background: rgba(255, 255, 255, .07); border-top: 1px solid rgba(255, 255, 255, .14); font-family: var(--bc-family, inherit); font-size: calc(var(--u) * 17 * var(--bc-scale, 1)); color: #fff; }
+.bc-logsay .bc-say { opacity: .6; flex: none; }
+.bc-logsay .bc-hint { opacity: .4; font-style: italic; }
+.bc-logsay.typing { background: rgba(255, 255, 255, .13); box-shadow: inset 0 0 0 calc(var(--u) * 1.5) rgba(255, 255, 255, .4); }
+.bc-logsay.bc-whisper .bc-say { opacity: 1; color: var(--bc-whisper, #c9a2ff); }
+.bc-logsay .bc-text { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.bc-logsay .bc-caret { display: inline-block; flex: none; width: .08em; height: 1em; background: currentColor; animation: bc-caret 1s steps(1) infinite; }
+body.bc-log-open #bc-hud { display: none !important; }
+
+/* the replay's controller hint bar (replaypad.js): under the panels at the top, only while a controller is in use */
+#mx-replaypad { position: absolute; left: 50%; top: calc(var(--u) * 168); translate: -50% 0; display: flex; align-items: center; gap: calc(var(--u) * 18); z-index: 6; pointer-events: none;
+  padding: calc(var(--u) * 6) calc(var(--u) * 16); border-radius: calc(var(--u) * 16); background: rgba(0, 0, 0, .55); color: #fff; font: 600 calc(var(--u) * 17) / 1.2 Arial, Helvetica, sans-serif; white-space: nowrap; }
+#mx-replaypad .rp-i { display: inline-flex; align-items: center; gap: calc(var(--u) * 6); }
+#mx-replaypad .rp-i b { font-weight: 600; opacity: .9; }
+#mx-replaypad .pad-ic { height: calc(var(--u) * 26); width: auto; }

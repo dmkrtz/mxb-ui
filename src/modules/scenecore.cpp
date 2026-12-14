@@ -19,7 +19,6 @@
 #include "focus_queue.h"
 #include "graphics.h"
 #include "showcase_rider.h"
-#include "idle_animation.h"
 #include "gamescan.h"
 #include "glcap.h"
 #include "life.h"
@@ -49,8 +48,6 @@ void start(bool reloaded) {
     loadScene();
     g_riderWalkMode = GetPrivateProfileIntA("scene", "riderwalk", 0, ini().c_str()) != 0;
     for (const Module& m : kModules) *m.on = GetPrivateProfileIntA("modules", m.key, 1, ini().c_str()) != 0;   // (all on until switched off)
-    idle_animation::configure(GetPrivateProfileIntA("idle_animation", "auto_length", 1, ini().c_str()) != 0,
-                              GetPrivateProfileIntA("idle_animation", "fps", 30, ini().c_str()));
     g_showcaseAuto = GetPrivateProfileIntA("scene", "showcase_auto", 15, ini().c_str());
     char bg[16] = "", hide[4] = "0";
     GetPrivateProfileStringA("scene", "background", "", bg, sizeof bg, ini().c_str());

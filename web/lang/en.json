@@ -14,5 +14,6 @@
  "htmlui.sub.id_settings": "Graphics, controls, sound",
  "htmlui.pad_cancel_binding": "Controller: Xbox button = cancel",
  "htmlui.tab_interface": "Interface",
- "htmlui.tab_plugins": "Plugins"
+ "htmlui.tab_plugins": "Plugins",
+ "htmlui.poll": "Poll"
 }

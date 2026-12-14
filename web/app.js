@@ -148,7 +148,7 @@
     if (c && itemOf(c, "id_yes")) { optAutoAt = Date.now(); send("log\tsettings: nothing changed - \"Discard Changes?\" answered by itself"); click(c, "id_yes"); }
   }
   var CTX = {
-    click: function (dlg, item) { snd(dlg, item, "click"); if (window.MXBRetry) window.MXBRetry.click(dlg, item); if (dlg.onAct && dlg.onAct(item, "click") !== false) return; optNote(dlg, item); click(dlg, item); },
+    click: function (dlg, item) { snd(dlg, item, "click"); if (window.MXBRetry) window.MXBRetry.click(dlg, item); if (window.MXBServers) window.MXBServers.click(dlg, item); if (dlg.onAct && dlg.onAct(item, "click") !== false) return; optNote(dlg, item); click(dlg, item); },
     act: function (dlg, item, action, value) {
       snd(dlg, item, action);
       // (handled on the page itself: counts as answered at once for the hold-to-repeat in widgets.js)
@@ -195,6 +195,7 @@
     optConfirm(st);
     if (window.MXBMenus) window.MXBMenus.inject(st);   // our tabs "Menus" / "Plugins" as items of the settings dialog
     if (window.MXBFavorites) window.MXBFavorites.inject(st);   // server browser: the star column and the tab "Favorites"
+    if (window.MXBServers) window.MXBServers.inject(st);   // server browser: the tab "History", the filter bar, order and groups
     if (window.MXBChat && window.MXBChat.scan) window.MXBChat.scan(st);   // chat switched off on this server? (betterchat.js -> plugin)
     document.getElementById("main-menu").hidden = true;
     var generic = [];
@@ -269,6 +270,7 @@
     window.MXBGeneric.closeStalePulls();   // a list whose field is gone (page changed) must not stay open
     if (window.MXBNav) window.MXBNav.afterRender(st);   // keyboard/gamepad focus
     if (window.MXBChat) window.MXBChat.decorate(st);   // better chat: HUD chat lines with avatar + name
+    if (window.MXBReplayPad) window.MXBReplayPad.decorate();   // the replay: controller hint bar
     if (window.MXBFavorites) window.MXBFavorites.decorate();   // server browser: the note over the favourites list
     confirmPainted();
   }

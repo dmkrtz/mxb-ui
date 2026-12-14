@@ -321,6 +321,12 @@
     // the game's chat input (ID_EDIT of the HUD; focused while the player types - the game types, we only show it): the last bubble
     var edit = d && (d.items || []).filter(function (it) { return /^ID_EDIT$/i.test(it.name); })[0];
     var typing = !!(edit && edit.focused && !edit.hidden), typed = typing ? String(edit.text || "") : "";
+    // the chat window (F5) is open: the typed line goes into the window (WoW style: a "Say:" line at its bottom - T types there) and the
+    // messages at the top stay away - the same lines would be on the screen twice and three times
+    var logEl = document.querySelector('#generic .g-dlg[data-name="idd_chat_history" i] .w-edit.bc-chatlog');
+    var logOpen = !!(on && host && logEl && logEl.offsetParent !== null);
+    document.body.classList.toggle("bc-log-open", logOpen);
+    sayLine(logOpen ? logEl : null, typing, typed);
     if (!on || !host) { if (feed) feed.hidden = true; if (host) host.classList.remove("bc-hud-on"); return; }
     host.classList.add("bc-hud-on");
     var items = (d.items || []).filter(function (it) { return /^ID_CHAT\d$/i.test(it.name); }).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
@@ -328,7 +334,7 @@
       .map(function (l) { return l[1]; })   // (the name alone on one line, the message on the next: one line - like the chat window)
       .filter(function (t) { var n = notes.filter(function (x) { return x.t === t; })[0]; return !n || Date.now() - n.at < 12000; });   // (own notes: 12 s on the track)
     if (!feed) { feed = document.createElement("div"); feed.id = "bc-hud"; feed.className = "bc-feed"; (document.getElementById("stage") || document.body).appendChild(feed); }
-    feed.hidden = !lines.length && !typing;
+    feed.hidden = logOpen || (!lines.length && !typing);
     var key = version + "|" + lines.join("\n") + "|" + (typing ? "1" + typed : "0");
     if (feed._key === key) return;
     feed._key = key;
@@ -342,6 +348,28 @@
     }
   }
 
+  // the Say line of the chat window (F5): always there while the window is open - the typed text with a caret while the game types (T),
+  // else a quiet hint. The game types (its ID_EDIT in the HUD has the focus); the window only shows it.
+  function sayLine(logEl, typing, typed) {
+    document.querySelectorAll(".bc-logsay").forEach(function (e) { if (e.parentNode !== logEl) e.remove(); });
+    if (!logEl) return;
+    var el = logEl.querySelector(":scope > .bc-logsay");
+    if (!el) { el = document.createElement("div"); el.className = "bc-logsay"; logEl.appendChild(el); }
+    logEl.classList.add("bc-has-say");
+    var key = (typing ? "1" + typed : "0") + "|" + riders.length;
+    if (el._key === key) return;
+    el._key = key;
+    el.classList.toggle("typing", typing);
+    if (!typing) { el.innerHTML = '<span class="bc-say">' + esc(root.MXB && root.MXB.tr ? root.MXB.tr("Say:") : "Say:") + '</span><span class="bc-hint">' + esc(root.MXB && root.MXB.tr ? root.MXB.tr("press T to write") : "press T to write") + "</span>"; el.classList.remove("bc-whisper"); return; }
+    var w = /^@#(\d+)\s?([\s\S]*)$/.exec(typed), label = "Say:", text = typed;
+    if (w) {
+      var r = riders.filter(function (x) { return String(x.num) === w[1]; })[0];
+      label = "Whisper to #" + w[1] + (r && r.name ? " " + r.name : "") + ":"; text = w[2];
+    }
+    el.classList.toggle("bc-whisper", !!w);
+    el.innerHTML = '<span class="bc-say">' + esc(label) + '</span><span class="bc-text">' + esc(text) + '</span><span class="bc-caret"></span>';
+    var tx = el.querySelector(".bc-text"); if (tx) tx.scrollLeft = tx.scrollWidth;   // (a long line: its end - where the caret is - stays visible)
+  }
   // the chat input as a bubble: "Say:" - or "Whisper to #283:" for a private message ("@#283 text", the game's syntax)
   function inputLine(typed) {
     var w = /^@#(\d+)\s?([\s\S]*)$/.exec(typed), label = "Say:", text = typed;

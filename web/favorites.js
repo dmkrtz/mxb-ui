@@ -89,5 +89,6 @@
     if (!n) { n = document.createElement("div"); n.className = "mx-fav-note"; el.appendChild(n); }
     if (n.textContent !== note) n.textContent = note;
   }
-  root.MXBFavorites = { inject: inject, decorate: decorate, list: function () { return favs.slice(); } };
+  root.MXBFavorites = { inject: inject, decorate: decorate, list: function () { return favs.slice(); }, setMode: function (on) { setMode(on); }, mode: function () { return favMode; },
+                        setNote: function (t) { note = t || ""; } };
 })(window);

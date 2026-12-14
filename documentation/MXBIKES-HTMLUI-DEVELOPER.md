@@ -442,7 +442,8 @@ before the page exists).
   offers what the old Startup / HTTP routes did (`scenecore::start`, `setModule`, `onScreen`, `focusField`, ...).
 * Library files as in the old UI: `glcap` (OpenGL capture: camera measurement, objects, sun, backdrop), `skeleton`
   (rider bones / bike nodes), `native_rig` (rider walk via the game's rig; MXB-UI adds the chest protector `armour` /
-  `neckbrace` to the parts that follow `riderRIG_Spine4`), `dimouse` (DirectInput mouse), `graphics`, `idle_animation`,
+  `neckbrace` to the parts that follow `riderRIG_Spine4`), `dimouse` (DirectInput mouse), `graphics`
+  (the menu animation length fix moved to MXB Runtime Fixes 1.0.5),
   `camhack` (the 5 orbit floats per camera set + the sun - MXB-UI gives it the addresses from the signature scan,
   no value search / address cache). MSVC-only bits replaced: `__try` -> `safemem.h` (Read/WriteProcessMemory),
   `_ReturnAddress` -> `__builtin_return_address`.

@@ -102,3 +102,7 @@
    theme's normal and hover text colour are the same, so the icons (drawn in the text colour) did not react at all */
 .g-dlg[data-name^="idd_input" i] .g-item.w-button:hover:not([disabled]), .g-dlg[data-name^="idd_input" i] .g-item.w-button.focus,
 .g-item.w-button.pk-has:hover:not([disabled]), .g-item.w-button.pk-has.focus { --text: var(--accent); }
+
+/* server browser: group headings (web/serverbrowser.js) and the replay's standings (selected row) on the dark list */
+.g-dlg[data-name="idd_multi_world" i] .w-list { --list-group-back: rgba(255, 255, 255, .08); --list-group-text: var(--dk-text); }
+.g-dlg[data-name="idd_replay_classification" i] .w-list { --list-sel-back: rgba(255, 122, 26, .30); --list-hover-back: rgba(255, 255, 255, .10); --list-text-selected: #fff; --list-text-hover: #fff; }
