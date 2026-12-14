@@ -80,6 +80,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.103 - 2026-12-14
+- **Retry only when joining hangs**: it shows 2 s after the connection window says "Waiting" under "Syncing..." - no longer while the game is still loading (bike graphics, tyres, track).
+
 ### 1.0.102 - 2026-12-14
 - **Plugin window on the track (F8): MXB-UI offers exactly Music, Chat, Players and Online** - the page list no longer shows Scene, MXB-Mods and Features (choosing one of them jumped to Music).
 - **Spinner values ("Show me as" ...) run only when they really do not fit** - they are measured again once the font is loaded and whenever the field changes size (a value measured too early ran although it fitted), and a running value stays inside its box instead of sliding behind the arrows.

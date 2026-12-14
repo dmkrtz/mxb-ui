@@ -356,6 +356,10 @@
     var el = logEl.querySelector(":scope > .bc-logsay");
     if (!el) { el = document.createElement("div"); el.className = "bc-logsay"; logEl.appendChild(el); }
     logEl.classList.add("bc-has-say");
+    {   // the size and the left edge of the chat lines above it (the chat window's lines have their own size)
+      var ll = logEl.querySelector(":scope > .log-lines");
+      if (ll) { var lcs = getComputedStyle(ll); el.style.setProperty("--say-fs", lcs.fontSize); el.style.paddingLeft = lcs.paddingLeft; }
+    }
     var key = (typing ? "1" + typed : "0") + "|" + riders.length;
     if (el._key === key) return;
     el._key = key;
