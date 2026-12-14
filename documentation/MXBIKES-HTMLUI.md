@@ -36,6 +36,10 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   * **Updates:** installed version, status in colour (green up to date, orange update available, red error) with the
     time of the last check, a short note on what is new, "Check now", "Auto check: On/Off", and "Install <version> now"
     while an update is offered (see below).
+  * **Settings file:** the choices the interface remembers itself (favourites, server history / filters, language, keyboard, button icons,
+    display ratio, UI scale ...) are mirrored into `<save path>\mxb-ui\store\ui-settings.js` - a backup you can copy to another PC;
+    while the game is closed it can be edited (one JSON object after `window.__MXB_USER=`). The file wins over the WebView's own storage.
+  * **UI scale:** (themes with the fluid layout) 80 - 200 % of the menu pages; above 100 % only as far as the window has room.
   * **Controller:** "On-screen keyboard: On/Off", "Layout: Auto (game language) / English (QWERTY) / Deutsch (QWERTZ)".
   `settings.ini` keys: `theme`, `update_check` (`start`/`off`), `update_interval` (`30`/`1` minutes), `update_skip` (skipped version). The on-screen keyboard
   settings are kept in the WebView's local storage, not in an INI file.

@@ -80,6 +80,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.97 - 2026-12-14
+- **Settings file**: what the interface remembers (favourites, server history and filters, language, on-screen keyboard, button icons, display ratio, menu sound route, table sorting, UI scale) is now also kept in a file, `Documents\PiBoSo\MX Bikes\mxb-ui\store\ui-settings.js` (next to `settings.ini`). It survives a deleted WebView profile or a reinstall, can be copied to another PC as a backup, and can be edited by hand while the game is closed. The file is read before the interface starts and is the master; the first start with this version writes your current settings into it, so nothing is lost.
+- **UI scale** (Settings > Interface, themes mxbui-original / mxbui-dark): 80 - 200 % for the menu pages (not while riding or in a replay). Above 100 % only as far as the window has room: a 16:9 window stays at 100 %, a wider one (21:9, 32:9) can go up to about 130 % and more. Smaller sizes give the pages more room.
+- (1.0.96 was a tag without changes - this is the release.)
+
 ### 1.0.95 - 2026-12-14
 - Server browser: while a filter is set, the **Filter ...** button is lit in the theme's active colour and shows the number ("Filter (2) ...") - also after a restart, because the filters are remembered (class, track, hide options, session, ping, order, grouping, own words).
 - The own words are saved while you type; the window's list refreshes when you leave the field.
