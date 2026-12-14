@@ -7,7 +7,7 @@ loading, crash fixes). Standalone and Steam version.
 ### Install, update, remove
 - **Install - two ways, the same files:**
   - **`MXB-UI-Setup.exe`** (the easy way): a wizard that finds your game (Steam or standalone) or asks for the folder, lets you choose MXB-UI / MXB TrackTalk / MXB Runtime Fixes
-    (all preselected) and installs them. Windows always asks for administrator rights for the installer and the uninstaller; the plugins themselves never do. The installer is not code-signed,
+    (all preselected) and installs them. The installer and the uninstaller run without administrator rights; Windows asks for them only when the game's `plugins` folder is protected. The plugins themselves never do. The installer is not code-signed,
     so Windows' SmartScreen may say "unknown publisher" (More info > Run anyway). Silent: `MXB-UI-Setup.exe /S [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`.
   - **`mxb-htmlui-latest.zip`**: close MX Bikes, unpack it and copy the `plugins` folder into the game folder (next to `mxbikes.exe`).
 - **Update:** from 1.0.0 the game offers the update itself (Settings > Interface > Updates; signed, installed only after you click). If your 1.0.0 menus
@@ -49,7 +49,7 @@ In short:
 - **Online Services send only while you are on a multiplayer server** (not in the menus; the optional server-list sharing also posts from the menus). "Public" also sends your Steam ID; "Anonymous" does not (your rider name and number are in the event's rider list every player sees).
 - **Updates are signed and asked for:** an update is installed only after you click Install; a wrong signature or hash means nothing is installed.
 - **No game file is changed.** The game's program is patched in memory only: the main spots by byte patterns that must match exactly once (on any difference MXB-UI stays passive), others by function name, import slot or fixed offset (listed in Privacy & Safety). Network functions are only watched, never altered.
-- The plugins need no administrator rights and install no service, driver, scheduled task or autostart (the installer writes one "Installed apps" entry, the uninstaller removes it). The helper for Spotify (127.0.0.1) exists only if you set up Spotify.
+- The plugins need no administrator rights and install no service, driver, scheduled task or autostart (the installer writes one "Installed apps" entry for the current user, the uninstaller removes it). The helper for Spotify (127.0.0.1) exists only if you set up Spotify.
 - TrackTalk is off until you switch it on; its peers see your public IP address (that is how direct voice works).
 
 ### Known limitations (we say them ourselves)

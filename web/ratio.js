@@ -30,6 +30,7 @@
   function apply() {
     var r = fluid() ? effective() : 0, s = root.document && root.document.documentElement && root.document.documentElement.style;
     if (!s) return;
+    if (root.document.body) root.document.body.classList.toggle("mx-fluid", !!fluid());   // (base.css: the main menu's widgets sit at the window's edges)
     if (r > 0) s.setProperty("--mx-w", "min(100vw, calc(100vh * " + r.toFixed(5) + "))"); else s.removeProperty("--mx-w");
     var sc = fluid() && menuPage ? effectiveScale() : 1;
     if (Math.abs(sc - 1) > 0.001) s.setProperty("--ui-scale", sc.toFixed(3)); else s.removeProperty("--ui-scale");

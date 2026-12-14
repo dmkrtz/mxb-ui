@@ -80,6 +80,17 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.101 - 2026-12-14
+- **Installer and uninstaller need no administrator rights any more**: they start as the normal user and write their "Installed apps" entry for the current user. Only when the game's `plugins` folder is protected, they start themselves again through Windows' administrator prompt.
+- **Esc with the plugin window (F8) open while riding closes that window** - it used to open the pause menu hidden behind the window (the game paused with nothing to see), and with the chat window (F5) shown as well Esc did nothing at all. The next Esc opens the pause menu as always.
+- **Plugin window on the track: only what is worth setting while riding** - MXB-UI's pages "Scene" and "MXB-Mods" and MXB Runtime Fixes are offered in the menus only. Other plugins can mark a page with `"menu": 1` (plugin API).
+- **Main menu in a window taller than 16:9** (3:2, 16:10, 4:3 - e.g. a Surface): the MXB-Mods bar and "Now playing" sit at the window's bottom edge and the music / settings buttons at its top edge, like the menu's panel (fluid themes).
+- **Server browser**: leaving "History" for World / Favorites shows the normal list again at once (the "Last visit" column and the history's order stayed until the list was refreshed).
+- **"Retry" on "Syncing... / Waiting"** also appears after joining with a double click on the server (only the Join / Spectate buttons counted).
+- **Chat window (F5)**: the "Say:" line uses the chat font like the lines above it (it was bold).
+- **UI scale**: sizes that do not fit the window's shape say so in the list ("150 % (102 % fits)") instead of silently doing nothing.
+- Fixed: the copy of the page for a read-only game folder did not mark the shipped themes and did not remove the copies of older versions (three wrong paths, since 1.0.98).
+
 ### 1.0.100 - 2026-12-14
 - **Server browser: grouping works at once**, also when the table was sorted by a column header (the table re-sorted the group headings in with the servers; the game's column order now applies inside the groups).
 - **MXB Runtime Fixes 1.0.7**: the menu animation length is found by patterns that must match exactly once and now **works in the standalone game, too**; config and logs go to `%LOCALAPPDATA%\MXBRuntimeFixes` when the game folder is protected (they were silently lost). The uninstaller removes that folder with MXB Runtime Fixes.

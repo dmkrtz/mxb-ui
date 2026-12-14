@@ -606,12 +606,17 @@ static std::string g_ownModal;   // the page: name of our popup on top ("modal\t
 static bool g_pauseSeen = false; static ULONGLONG g_pauseOpenedAt = 0;   // track pause menu at the last frame / since when (PlayerViewPause)
 static bool RideGameKeys() { return RidePage(g_lastPage) && !AnyVisibleDialog("test_panel") && !g_floatOpen && !g_pvOpen && !g_qcOpen && !report::g_open; }
 // Chat line of the riding HUD being typed in (the game's editing flag of an editable edit box in a visible dialog)
-static bool RideChatEditing() {
+// The chat window (F5, idd_chat_history) has an edit box of its own: when the window opens with that box already marked "editing" although
+// nobody typed, it is not a chat line being written (g_histStale) - Esc was taken for "close the chat line" and the pause menu did not open.
+static bool g_histStale = false, g_histWas = false;
+static bool RideChatEditing(int histOnly = 0) {
     const int n = StackCount();
     for (int i = 0; i < n; i++) {
         StackEntry e = StackAt(i);
         uintptr_t d = e.visible ? DlgPtr(e.handle) : 0;
         if (!d) continue;
+        const bool hist = !_stricmp((const char*)(d + 8), "idd_chat_history");
+        if (histOnly ? !hist : (hist && g_histStale)) continue;
         for (int k = 0; k < 100; k++) {
             uintptr_t it = rd<uintptr_t>(d + 0x40 + 8 * k);
             if (!it || rd<int>(it + 0x3C) || items::CheckType(it) < 0 || rd<int>(it + 0x38) != off::IT_EDITBOX) continue;
@@ -2188,6 +2193,7 @@ static void HookKeyStates() {
     Log("keyboard state functions: %d of 2 watched (Esc for the player view)", ok);
 }
 static void UnhookGamePeek() { if (g_peekOrig) PatchImport(GetModuleHandleW(nullptr), "USER32.dll", "PeekMessageA", (void*)&GamePeekMessageA, (void**)&g_peekOrig, true); }
+static void SetFloat(bool open, const char* why);
 static void PlayerViewEsc() {
     HookGamePeek(); HookKeyStates();
     if (RidePage(g_lastPage)) dimouse::padDiag(true);   // (diagnosis lines on the track, a few per session)
@@ -2195,12 +2201,22 @@ static void PlayerViewEsc() {
     const bool fg = g_hwnd && GameFront();
     static PvHold hold;
     const bool keep = hold.step(fg && !g_chatEscMask && (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0, "Esc");   // (Esc of the open chat: not the player view)
-    g_escOurs = keep;                       // (the window messages / key state of a held Esc after the switch: not for the game)
+    // The plugin window (F8) open while riding, no pause menu: Esc closes that window - and is not the game's until it is released
+    // (the game opened its pause menu behind the window, where the page hides it: paused with nothing to see; with the chat window
+    // (F5) shown as well, Esc did nothing at all).
+    static bool floatEscMask = false, floatEscWas = false;
+    {
+        const bool fl = RidePage(g_lastPage) && g_floatOpen && !AnyVisibleDialog("test_panel"), escDown = (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
+        if (fl) { floatEscMask = true; if (fg && escDown && !floatEscWas) SetFloat(false, "Esc"); }
+        else if (!escDown) floatEscMask = false;
+        floatEscWas = escDown;
+    }
+    g_escOurs = keep || floatEscMask;       // (the window messages / key state of a held Esc after the switch: not for the game)
     {   // chat line open: Esc is ours (see g_chatEscMask) - and stays ours until it is released after the chat closed
         const bool chat = RidePage(g_lastPage) && RideChatEditing(), escDown = (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
         if (chat) g_chatEscMask = true; else if (!escDown && !g_chatEscClose) g_chatEscMask = false;
     }
-    dimouse::escMask(keep || g_chatEscMask); dimouse::escForce(false);
+    dimouse::escMask(keep || floatEscMask || g_chatEscMask); dimouse::escForce(false);
     ChatEscTick();
     PvHoldTick();
     g_pvAllowedPrev = PlayerViewAllowed(); g_pvOpenPrev = g_pvOpen;   // (for the next frame's new presses)
@@ -2939,6 +2955,12 @@ static int HookUiInputImpl(int dt) {
     PerFrame(); MARK("per-frame");
     Evaluate(); MARK("evaluate");
     {   // T guard: chat closed (Enter / Esc / any other way) -> forget; note when it was first seen open
+        {   // (the chat window's own edit box, see g_histStale)
+            const bool histVis = RidePage(g_lastPage) && AnyVisibleDialog("idd_chat_history"), histEdit = histVis && RideChatEditing(1);
+            if (!histVis || !histEdit) g_histStale = false;
+            else if (!g_histWas) { g_histStale = true; Log("chat window: opened with its edit box marked editing - not counted as an open chat line"); }
+            g_histWas = histVis;
+        }
         const bool open = RidePage(g_lastPage) && RideChatEditing();
         if (!open) g_chatOpenAtKey = false;
         if (open && !g_chatOpenFrame) g_chatOpenedAt = GetTickCount64();
@@ -2957,7 +2979,11 @@ static int HookUiInputImpl(int dt) {
     // Riding (chat, chat history, messages): the HTML only shows the dialogs, the game reads its keys itself - its chat (T, typing,
     // Enter / Esc) works only through its own input. Skipping it while the layer was on made T open a chat that took no letters,
     // and the game stayed in its chat mode.
-    if (RideGameKeys()) {
+    // ... and Esc while riding without the pause menu is ALWAYS the game's (it opens the pause menu from its own input): with the plugin
+    // window (F8) open AND the chat window (F5) shown, the layer is on and the game's input was skipped - Esc did nothing at all.
+    const bool escForPause = RidePage(g_lastPage) && !AnyVisibleDialog("test_panel") && !g_pvOpen && !g_qcOpen && !report::g_open &&
+                             !g_escOurs && !g_chatEscMask && (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
+    if (RideGameKeys() || escForPause) {
         GAME(RunCommands());
         int r; GAME(r = ((FnUiInput)A(G.fnUiInput))(dt)); return r;
     }
@@ -3824,12 +3850,12 @@ __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
                 CreateDirectoryW((g_dataDir + L"web").c_str(), nullptr);
                 CopyTree(g_webDir, user, false);
                 if (first) {
-                    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((user + L"themes\*").c_str(), &fd);   // (every copied theme is the installation's: kept in step by SyncThemes)
+                    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((user + L"themes\\*").c_str(), &fd);   // (every copied theme is the installation's: kept in step by SyncThemes)
                     if (h != INVALID_HANDLE_VALUE) { do { std::wstring n = fd.cFileName; if (n == L"." || n == L".." || !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) continue;
-                        FILE* m = _wfopen((user + L"themes\\" + n + L"\.from-installation").c_str(), L"wb"); if (m) fclose(m); } while (FindNextFileW(h, &fd)); FindClose(h); }
+                        FILE* m = _wfopen((user + L"themes\\" + n + L"\\.from-installation").c_str(), L"wb"); if (m) fclose(m); } while (FindNextFileW(h, &fd)); FindClose(h); }
                     FILE* mf = _wfopen(mark.c_str(), L"wb"); if (mf) fclose(mf);
                     // the copies of older versions are no longer needed
-                    h = FindFirstFileW((g_dataDir + L"web\*").c_str(), &fd);
+                    h = FindFirstFileW((g_dataDir + L"web\\*").c_str(), &fd);
                     if (h != INVALID_HANDLE_VALUE) { do { std::wstring n = fd.cFileName; if (n == L"." || n == L".." || !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
                         if (n != U2W(MXBUI_VERSION)) { std::wstring old = g_dataDir + L"web\\" + n; old.push_back(L'\0'); SHFILEOPSTRUCTW op = {}; op.wFunc = FO_DELETE; op.pFrom = old.c_str(); op.fFlags = FOF_NO_UI | FOF_SILENT | FOF_NOCONFIRMATION; SHFileOperationW(&op); } } while (FindNextFileW(h, &fd)); FindClose(h); }
                 }

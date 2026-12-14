@@ -145,7 +145,7 @@
     if (sel < 0 || sel >= names.length) sel = Math.max(0, names.indexOf(current));
     var flow = false; try { flow = getComputedStyle(document.documentElement).getPropertyValue("--own-flow").trim() === "1"; } catch (e) {}   // (themes with the fluid layout)
     var d = window.MXBMenusDialog.build({ ratio: flow && window.MXBRatio ? { list: window.MXBRatio.LIST.map(function (e) { return e[1] || e[0]; }), sel: window.MXBRatio.index(),
-             scales: window.MXBRatio.SCALES.map(function (v) { return v + " %"; }), scaleSel: Math.max(0, window.MXBRatio.scaleIndex()),
+             scales: window.MXBRatio.SCALES.map(function (v) { var mx = Math.floor(window.MXBRatio.maxScale() * 100); return v > 100 && v > mx ? v + " % (" + mx + " % fits)" : v + " %"; }), scaleSel: Math.max(0, window.MXBRatio.scaleIndex()),
              scaleNote: window.MXBRatio.scale() > 100 && window.MXBRatio.maxScale() < window.MXBRatio.scale() / 100 ? "This window has room for " + Math.floor(window.MXBRatio.maxScale() * 100) + " % at most - a wider window shape allows more" : "Size of the menu pages (above 100 % only as far as the window has room)" } : null, themes: names, current: current, desc: desc, info: info[names[sel]] || null, sel: sel, update: upd, area: menusArea, soundRoute: window.MXBSound && window.MXBSound.route ? window.MXBSound.route() : "game",
       lang: window.MXB && window.MXB.uiLangs ? { choice: window.MXB.uiLangChoice(), list: window.MXB.uiLangs(), ui: window.MXB.uiLang() } : null,
       osk: window.MXBOsk ? { on: window.MXBOsk.enabled(), layout: window.MXBOsk.layout(), eff: window.MXBOsk.effectiveLayout(), icons: window.MXBPad ? window.MXBPad.get() : "xbox", iconMode: window.MXBPad ? window.MXBPad.mode() : "auto" } : null });

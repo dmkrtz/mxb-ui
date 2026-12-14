@@ -292,7 +292,7 @@
           }
           return true;
         }
-        if (histMode && (n === "id_world" || n === "id_local" || n === "mx_fav_tab")) { histMode = false; }
+        if (histMode && (n === "id_world" || n === "id_local" || n === "mx_fav_tab")) { histMode = false; redraw(); }   // (the game's World tab is already the active one under the history: no new state comes - draw the list again ourselves)
         return prev ? prev(name, action, value) : false;
       };
       if (histMode && lan && !world && tw && worldAsked < 1) { worldAsked++; post("act\t" + sb.h + "\tID_WORLD\tselect\t"); }
@@ -305,9 +305,11 @@
     var rows;
     if (histMode) {
       rows = historyRows(base);
-      list.cols = list.cols.map(function (c, i) { return i === 6 ? Object.assign({}, c, { label: tr("Last visit") }) : c; });
+      list.cols = list.cols.map(function (c, i) { return i === 6 ? Object.assign({}, c, { label: tr("Last visit"), _hist: 1 }) : c; });
       list.noSort = 1; list.noKeepSort = 1; list.sortFlag = 0;
     } else {
+      // (the same list object can come again after the history was shown: its changes are taken back - the header said "Last visit" for good)
+      if (list.cols.some(function (c) { return c._hist; })) { list.cols = list.cols.map(function (c) { if (!c._hist) return c; var o = Object.assign({}, c); delete o.label; delete o._hist; return o; }); delete list.noSort; delete list.noKeepSort; }
       rows = base.filter(keep);
       rows = ordered(rows);
       if (cfg.group && !cfg.order && root.MXBSortedRows) {   // grouping: the column order the game reports is applied INSIDE the groups (the table widget would otherwise sort the group headings in with the servers)
