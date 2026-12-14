@@ -565,6 +565,7 @@
  "Restart now": "Перезапустить сейчас",
  "Reconnecting ...": "Повторное подключение ...",
  "Retry": "Повторить",
+ "Your vote": "Ваш голос",
  "Rider": "Гонщик",
  "Rider colours": "Цвета гонщиков",
  "Rider position (crash while riding)": "Позиция гонщика (сбой при езде)",
@@ -1023,5 +1024,7 @@
  "Hide": "Скрыть",
  "Own words to hide (comma or new line)": "Свои слова для скрытия (запятая или новая строка)",
  "UI scale": "Масштаб интерфейса",
- "Size of the menu pages (above 100 % only as far as the window has room)": "Размер страниц меню (выше 100 % только если в окне хватает места)"
+ "Size of the menu pages (above 100 % only as far as the window has room)": "Размер страниц меню (выше 100 % только если в окне хватает места)",
+ "Anonymous (only counted, no Steam ID sent)": "Анонимно (только подсчёт, Steam ID не отправляется)",
+ "Public: others see your name on the server list and your Steam avatar. Anonymous: your Steam ID is not sent at all - you only count as a player (no avatar of yours for others)": "Публично: другие видят ваше имя в списке серверов и ваш аватар Steam. Анонимно: ваш Steam ID вообще не отправляется - вы учитываетесь только как игрок (ваш аватар другим не виден)"
 }

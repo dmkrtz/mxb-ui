@@ -94,7 +94,7 @@ The first Stable release since 1.0.0, collecting everything from the previews 1.
 - **Retry when joining hangs**: 2 s after "Syncing... / Waiting" a Retry button reconnects to the same server (also after a double click, also with a password - kept in memory only); a "Reconnecting ..." window with Cancel covers the steps in between.
 - **Password fields**: every password field (also the game's own) shows * with an eye to show / hide it, and Enter joins - OK in the password dialog, Join in the server browser ("Done" on the on-screen keyboard does the same).
 - **Chat window (F5) with its own "Say:" line**: T writes in the log itself, in a dark text field with the chat font.
-- **Poll design** (page Chat): polls like the game, as a **Card**, **Compact** line or **Banner**; Yes / No work with mouse, keyboard and controller.
+- **Poll design** (page Chat): polls like the game, as a **Card**, **Compact** line or **Banner**; Yes / No work with mouse, keyboard and controller. Your vote is plain to see: the keys become two choices (e.g. [F2 Yes] [F4 No], in the game's language and with your keys), and the one you voted lights up green or red with "Your vote" while the other fades; in the pit the chosen button is marked.
 - **Chat notes**: MXB TrackTalk's connection state as your own blue line in time order with the server's lines; on a server with the chat switched off (recognised in every game language) the chat key and quick chat say "Chat is disabled on this server." once, and the pit's chat field is greyed out.
 - **Replay with a controller**: the standings table is selectable, LB / RB previous / next rider, X play / pause, Y camera, LT / RT rewind / fast forward, with a hint bar.
 - **Mic column in the TAB player view**: mute a MXB TrackTalk rider for you with its microphone button, M or the controller's X.
@@ -126,6 +126,8 @@ The first Stable release since 1.0.0, collecting everything from the previews 1.
 - **Report a problem** opens with Alt+Shift+F (was Ctrl+Shift+F, which also toggled the game's frame counter).
 
 #### Fixed
+- **Better chat on the track**: a new chat line or a poll no longer shows for a moment in the game's own look before ours replaces it (most visible at low frame rates) - the game's lines and poll box are held back until MXB-UI draws them.
+- **Page Online**: the two texts about "Show me as" are translated into every language (they stayed English).
 - **Settings > Plugins**: the page list on the left no longer turns light grey (without the selected page) when the page is opened a second time - it keeps the theme's colours.
 - **Menus invisible in borderless or exclusive full screen** (e.g. RTX 4070, 3440x1440): the interface is now drawn into the game's own picture like the Steam overlay, in every display mode, and appears in screenshots and captures (the MXB-Mods browser site too). Graphics cards where this fails switch to a slower way by themselves (`in_frame_gpu=0` in `htmlui.ini` forces it). Also drawn 1:1 with Windows scaling (e.g. 300 %), where it showed as a quarter in the top left.
 - **Best Laps**: switching the category no longer hangs the game, and one click on an arrow is one step (it could repeat up to 30 times).
