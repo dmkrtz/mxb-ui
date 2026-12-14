@@ -1,0 +1,59 @@
+## MXB-UI {VERSION} - the first Stable release since 1.0.0
+
+MXB-UI replaces the complete MX Bikes menu interface with a web page in the original look - themes, a browser editor, controller navigation and
+many features the game lacks. It comes with **MXB TrackTalk** (proximity voice chat, off until you switch it on) and **MXB Runtime Fixes** (faster
+loading, crash fixes). Standalone and Steam version.
+
+### Install, update, remove
+- **Install:** close MX Bikes, unpack `mxb-htmlui-latest.zip`, double-click **Install.cmd** (or copy the `plugins` folder into the game folder by hand).
+  A game in `C:\Program Files` needs administrator rights for the copy - Windows asks; the plugins themselves never do.
+- **Update:** from 1.0.0 the game offers the update itself (Settings > Interface > Updates; signed, installed only after you click). If your 1.0.0 menus
+  stay invisible (that version could not draw in full screen), install again from this download.
+- **Remove:** **Uninstall.cmd** removes all three plugins, their data folders and MXB-UI's caches. Your settings stay (`-RemoveSettings` deletes them too).
+- The game's own graphics are **not** in the download - MXB-UI makes the ones it needs from your own `ui.pkz` at the first start.
+
+### What is new since 1.0.0
+**It works in every display mode.** MXB-UI now draws into the game's own picture (like the Steam overlay): windowed, borderless and exclusive full screen,
+also on monitors where the graphics driver shows the game directly. (1.0.0 laid a window over the game and was invisible there.) Tested on this PC in all three.
+
+**Looks and layout**
+- Two themes of our own, **mxbui-original** (the original look as an adaptive layout - 16:9 like the game, wider windows use the room, texts always fit their fields) and **mxbui-dark**; the game's own look stays as *original* and *original-html*.
+- The game's real typeface (Enter Sansman, freeware, licence included), soft text edges like the game's, display ratio setting, **UI scale** (80 - 200 %, as far as the window has room).
+- Interface texts in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian, Finnish and Polish.
+- Your settings (favourites, server history and filters, language, keyboard, ratio, scale ...) also live in a file in `Documents\PiBoSo\MX Bikes\mxb-ui\store` - a backup that survives a reinstall.
+
+**Server browser:** a History tab (re-join your last servers), a **Filter** window (class, track, session, ping, order, grouping by provider, hide full / password / spam / rude names, own words), favourites, live riders and TrackTalk counts.
+
+**Chat and riding:** Better Chat (own look, polls in three designs, quick chat, Steam avatars and names, a clear note when a server has the chat switched off, the chat log with its own "Say:" line), the mouse pointer hides on the track, a rider list with a TrackTalk mute button.
+
+**Replay:** pick a rider in the standings, full controller control (rider, play / pause, camera, rewind / forward).
+
+**Menus and extras:** a settings bar with Scene and Music, menu music (local files, YouTube, Spotify), the MXB-Mods widget and in-game browser, the report window (Alt+Shift+F), "Restart MX Bikes" after an update, plugin settings for other plugins (Settings > Plugins).
+
+**MXB TrackTalk 1.0.23:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window, peer to peer (WebRTC), updates through MXB-UI.
+**MXB Runtime Fixes 1.0.6:** faster loading (INI cache, checksum, libdeflate, archive cache, mip levels on all cores, no 3 s splash), three crash fixes, menu animation length fix.
+
+### Fixed since 1.0.0 (a selection - the full list is in the changelog)
+- Menus invisible in borderless / exclusive full screen.
+- A new installation in a protected game folder (`C:\Program Files`) showed no graphics - fixed in this release.
+- Server browser freezing the PC while its list filled; text jagged or too bold; dropdown text running under the arrow; chat line sent twice; many controller and layout issues.
+
+### Privacy and safety - what changed and why
+Everything MXB-UI does on your PC - every connection, file, change to the game, update and switch - is explained in **[Privacy & Safety](https://dmkrtz.github.io/mxb-ui/safety.html)**.
+In short:
+- **Nothing is sent before you decide.** The first-start window asks about Online Services (live server list, lap times, avatars): you must tick the agreement or choose Off. Since this release that also holds for an installation upgraded from an older version.
+- **Online Services send only while you are on a multiplayer server** (not in the menus). "Public" also sends your Steam ID; "Anonymous" does not (your rider name and number are in the event's rider list every player sees).
+- **Updates are signed and asked for:** an update is installed only after you click Install; a wrong signature or hash means nothing is installed.
+- **No game file is changed.** The game's program is patched in memory only, at spots found by a byte pattern that must match exactly once - on any difference MXB-UI stays passive. Network functions are only watched, never altered.
+- No administrator rights, service, driver, scheduled task, autostart or registry entry. The helper for Spotify (127.0.0.1) exists only if you set up Spotify.
+- TrackTalk is off until you switch it on; its peers see your public IP address (that is how direct voice works).
+
+### Known limitations (we say them ourselves)
+- Official releases are built on the author's PC; a CI build of the same tree exists but a byte-for-byte comparison with the release is not published yet. The plugin files are not Authenticode-signed (updates are signed with the author's key).
+- MXB-UI can hide keys from the game while one of its windows is open (report, welcome, quick chat, player view).
+- TrackTalk keeps the microphone device open (muted) while you are in a server room but not riding.
+- The theme preview pictures and the website's editor show the game (PiBoSo's property, shown only to identify it). MXB-UI is an unofficial fan project.
+- The WebView2 runtime is a Microsoft component with its own update and telemetry behaviour.
+
+### Checksums, source, licence
+SHA-256 sums are in `SHA256SUMS.txt`. Source: <https://github.com/dmkrtz/mxb-ui> (source-available licence: read, analyse, build to verify; no redistribution). Documentation, editor and changelog: <https://dmkrtz.github.io/mxb-ui/>.
