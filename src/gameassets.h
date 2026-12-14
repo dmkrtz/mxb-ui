@@ -1,5 +1,8 @@
 // gameassets.h - the game's own UI graphics, fonts and texts for the HTML pages, made on the player's PC from the
 // player's own ui.pkz (they are PiBoSo's: MXB-UI does not ship them). Included by htmlui.cpp (Log, W2U).
+// A decision, not a necessity: anyone can open these files in their own game, but we do not redistribute them - so the plugin
+// writes them on the player's PC. (A side effect: writing files is what a single antivirus heuristic on VirusTotal reported as
+// "BehavesLike...Dropper" for mxbui_core.dll - documented on the Privacy & Safety page and in the MXB Facts notes.)
 //
 // <web>\img\ui\<name>.png        every ui\*.tga of ui.pkz (but the splash screens)
 // <web>\img\fonts\<name>.png     glyph atlas of a game font (white, alpha from the .fnt)

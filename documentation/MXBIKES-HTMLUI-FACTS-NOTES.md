@@ -40,6 +40,12 @@ Runtime Fixes: every spot is a byte pattern that must match **exactly once**, th
 The program files of a release are built by a **GitHub Actions** workflow from the public tag (started by the author per release) (pinned compiler with checksum, pinned actions) with GitHub's build provenance attached, and a fresh rebuild on another machine/folder gives the released program files **byte for byte** (hashes in Privacy & Safety). The plugin files and the installer are **not Authenticode-signed** (the author does not buy a certificate); the update path is signed with the author's own key.
 
 ## P1 - antivirus
-Hash lookups on VirusTotal only (SHA-256, nothing uploaded); the results are published with the release.
+The release files are scanned on VirusTotal (the author uploads them - they are public anyway) and the results are published with the release. For **1.0.115** (2026-12-14), 73 engines each:
+loader `mxb_htmlui.dlo`, `mxb_tracktalk.dlo`, `tracktalk_core.dll`, `mxb_fixes.dlo` and the download ZIP: **0 detections**; `mxbui_core.dll`: **1** (Skyhigh, heuristic "BehavesLike.Win64.Dropper"); the installer `MXB-UI-Setup.exe`: **1** (APEX, machine-learning verdict).
+Both are single heuristic verdicts, no known-malware signature; Microsoft Defender, Kaspersky, Bitdefender, ESET, Avast and the other major engines report nothing. We did not file false-positive reports; here is why the core looks like a "dropper" to a heuristic:
+- **By decision it ships none of PiBoSo's files.** The menu graphics, fonts and texts of the game are made at the first start **from the player's own `ui.pkz`** and written to `%LOCALAPPDATA%\MXBikesHtmlUI` (`src/gameassets.h`). Anyone can open those files in their own game - but we do not redistribute them, so the plugin has to write them on the player's PC.
+- It also writes a copy of its own web interface when the game folder is protected (`C:\Program Files`), and signed updates.
+- It hooks the game process it is loaded into (section G2).
+Writing files and hooking a process is exactly what such heuristics react to. Everything above is in the public source and on our Privacy & Safety page; if the rule should treat a single heuristic verdict with this explanation differently from a signature detection, that is your call. Links (by SHA-256): installer [a62db101...](https://www.virustotal.com/gui/file/a62db1013b337be03b3878fb298755c47feaf24fcb3e8e4c832e3c7a040c3e50), all files in the release's checksum list.
 
 *Corrections and questions: <https://github.com/dmkrtz/mxb-ui/issues>.*
