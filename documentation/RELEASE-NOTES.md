@@ -53,6 +53,7 @@ In short:
 - TrackTalk is off until you switch it on; its peers see your public IP address (that is how direct voice works).
 
 ### Known limitations (we say them ourselves)
+- **Tested on three PCs** (NVIDIA desktop 21:9, Surface on ARM 3:2, a 1080p PC). **AMD / Intel graphics, Windows 10 and other game builds are untested** - what can happen and what to do (e.g. `in_frame_gpu=0` if the menus stay invisible): [Known issues](https://dmkrtz.github.io/mxb-ui/known.html).
 - The files of an official release come from a **GitHub Actions build of the public tag** (with GitHub's build provenance), and a rebuild on another machine gives the program files **byte for byte** (hashes and steps in Privacy & Safety), so you can check it yourself. The plugin files and the installer are not Authenticode-signed (updates are signed with the author's key).
 - MXB-UI can hide keys from the game while one of its windows is open (report, welcome, quick chat, player view), and in the menus an action by Enter / Esc / B happens when the key is released (all listed in Privacy & Safety).
 - On VirusTotal a single heuristic engine may flag the core or the installer (a "dropper"-like behaviour: MXB-UI writes the game graphics from your own `ui.pkz` instead of shipping PiBoSo's files) - a false positive; the results and the reason are in Privacy & Safety.

@@ -42,6 +42,7 @@ and the [Technical Reference](https://dmkrtz.github.io/mxb-ui/developer.html) (a
 | YouTube / Spotify (Music module) | Only when the player plays a YouTube link or signs in to Spotify with their own client id. |
 | MXB TrackTalk | Off until switched on: room request to `servers.mxb-mods.com`, signalling at `voice.mxb-mods.com`, STUN, and peer to peer with the riders of the room. |
 | Full list with data, timing and switches | [Privacy & Safety](documentation/MXBIKES-HTMLUI-SAFETY.md) |
+| Untested setups (AMD / Intel graphics, Windows 10, other game builds) and known limitations | [Known issues](documentation/MXBIKES-HTMLUI-KNOWN-ISSUES.md) |
 
 ## Building
 

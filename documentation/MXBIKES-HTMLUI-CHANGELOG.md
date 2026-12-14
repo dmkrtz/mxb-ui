@@ -81,7 +81,88 @@ All notable changes to MXB-UI, newest first, in three parts:
 ## Plugin
 
 ### 1.1.0 - 2026-12-14 - Stable
-- The first Stable release since 1.0.0: everything of the previews 1.0.1 - 1.0.115 (the release text on GitHub lists the main points). Built by GitHub Actions from the tag, with build provenance; MXB TrackTalk 1.0.25, MXB Runtime Fixes 1.0.8.
+The first Stable release since 1.0.0, collecting everything from the previews 1.0.1 - 1.0.115, built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.25 and MXB Runtime Fixes 1.0.8. Tested on three PCs (NVIDIA desktop 21:9, Surface on ARM, a 1080p PC) - untested setups and what to do are on the page [Known issues](known.html).
+
+#### Added
+- **New themes mxbui-original and mxbui-dark**: every page rebuilt with an adaptive layout that looks like the original at 16:9 and uses the extra room on 21:9, 32:9, 16:10, 4:3 or 5:4 windows (panels, lists and columns grow, controls keep their size). New installations start with mxbui-original.
+- **The game's real typeface** (themes mxbui-original / mxbui-dark): Enter Sansman (included with its licence) and Arial Bold are drawn sharp at every size; a text that is too long widens its element where there is room, and only gets a slightly smaller font where there is none.
+- **Display ratio and UI scale** (Settings > Interface): the pages can use a fixed shape (Auto, Game, 4:3 to 32:9), and the menu pages can be scaled 80 - 200 % (above 100 % as far as the window has room; sizes that do not fit say so).
+- **MXB-UI in your language**: all of MXB-UI's own texts (pages, popups, welcome dialog, settings of MXB-UI, MXB TrackTalk and MXB Runtime Fixes) in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian, Finnish and Polish. "Auto" follows the game's language (Profile > Language); the game's "On" / "Off" values follow it too.
+- **Server browser favourites and history**: a star in front of every server name with a "Favorites" tab, and a "History" tab with the last 80 servers you joined (online ones show players and ping and join with a double click, offline ones show "Last visit").
+- **Server browser filters**: class and track next to "Host World", and a **Filter ...** window for hide full / password / spam / rude names (own word list), session, ping, order (most riders, lowest ping, best choice ...) and grouping by provider. The button shows the number of active filters, and the choices are remembered.
+- **Server browser with the controller**: the tab row is part of the page, the focus starts on the server list, **Y / Triangle** jumps into the name filter with the on-screen keyboard, **X / Square** opens the server's Info.
+- **Retry when joining hangs**: 2 s after "Syncing... / Waiting" a Retry button reconnects to the same server (also after a double click, also with a password - kept in memory only); a "Reconnecting ..." window with Cancel covers the steps in between.
+- **Password fields**: every password field (also the game's own) shows * with an eye to show / hide it, and Enter joins - OK in the password dialog, Join in the server browser ("Done" on the on-screen keyboard does the same).
+- **Chat window (F5) with its own "Say:" line**: T writes in the log itself, in a dark text field with the chat font.
+- **Poll design** (page Chat): polls like the game, as a **Card**, **Compact** line or **Banner**; Yes / No work with mouse, keyboard and controller.
+- **Chat notes**: MXB TrackTalk's connection state as your own blue line in time order with the server's lines; on a server with the chat switched off (recognised in every game language) the chat key and quick chat say "Chat is disabled on this server." once, and the pit's chat field is greyed out.
+- **Replay with a controller**: the standings table is selectable, LB / RB previous / next rider, X play / pause, Y camera, LT / RT rewind / fast forward, with a hint bar.
+- **Mic column in the TAB player view**: mute a MXB TrackTalk rider for you with its microphone button, M or the controller's X.
+- **Settings bar in the main menu** (top right): a gear opens MXB-UI's side menu (the "Scene" button moved there), next to it the music with cover, title, Previous / Play-Pause / Next, volume and mute.
+- **Settings > Input icons for any controller**: pads the game has no profile for show stick, trigger, bumper and button icons; D-pad bindings with two directions show both arrows, and a pressed direction lights only its arm.
+- **Open theme folder** (Settings > Interface): the theme list follows the folder while the page is open; Reload interface picks up changed theme files.
+- **Installer and uninstaller**: `MXB-UI-Setup.exe` (next to the ZIP) finds the game, lets you choose MXB-UI / MXB TrackTalk / MXB Runtime Fixes and adds one "Installed apps" entry - no administrator rights unless the `plugins` folder is protected. `Uninstall MXB-UI.exe` asks which parts and whether your settings go, and moves your own themes to `Documents\PiBoSo\MX Bikes\MXB-UI themes (kept)`.
+- **MXB Runtime Fixes comes with MXB-UI**: a plugin of its own for faster loading and known crash fixes (see below); settings under Settings > Plugins > MXB Runtime Fixes. A player who deletes it does not get it back.
+- **Crash reports and screenshots**: after a crash in which MXB-UI or MXB TrackTalk took part, MXB-UI offers to send an anonymous report (no names, no IP addresses; ask / automatic / off on the Features page); Report a problem can attach an optional screenshot of the game (off by default).
+- **Privacy & Safety page** (documentation / website): every connection with its switch, what listens, identifiers, files, every change to the game and why, updates and their signature, third-party parts and what is not perfect.
+- **Plugin interface**: `MXBUI_UpdateInfo` (plugins join the update window), `ShowWindow` (open MXB-UI's plugin window on a page once), buttons side by side (`"inline": true`) and pages for the menus only (`"menu": 1`).
+
+#### Changed
+- **One update window for all plugins**: MXB-UI, MXB TrackTalk, MXB Runtime Fixes and any plugin with the update interface are listed with a tick - "Install selected", "Later", "Skip these versions"; each plugin has its own signed package. Updates of other plugins are not ticked by default, and parts you did not choose are not installed by an update. An "Installing the update" window with progress stays until MXB-UI has restarted. After an update that needs it, one restart window names every plugin concerned, with **Restart now** (Steam or standalone).
+- **Online Services consent**: three choices - Public, Anonymous (no Steam ID or avatar) and Off (really nothing, also no server list). Nothing is sent until the welcome dialog is answered, also on an upgrade, and nothing is sent outside a multiplayer server.
+- **Welcome dialog rearranged**: what you get first, then Online Services with a box to agree ("Let's ride" stays locked until you agree or choose Off) and the update channel; your interface (theme, background, language) on the right.
+- **Settings stored in a file**: favourites, history, filters, language, on-screen keyboard, button icons, display ratio, table sorting and UI scale are kept in `Documents\PiBoSo\MX Bikes\mxb-ui\store\ui-settings.js` - it survives a reinstall, can be backed up and edited by hand.
+- **Game graphics made on your PC**: the game's pictures and fonts are no longer in the download; MXB-UI makes them from your own `ui.pkz` at the first start (in `%LOCALAPPDATA%\MXBikesHtmlUI` when the game folder is read-only).
+- **Interface page**: the tab "Menus" is called "Interface" (in the game's language); theme across the top, Interface and Controller side by side with dropdowns, Updates in one row, Credits & licenses in their own window, Report a problem at the bottom. Settings > Plugins lists MXB-UI's own plugins first.
+- **Plugin window (F8) on the track**: offers only Music, Chat, Players and Online; Esc closes it, T closes it and opens the chat; Undock and Close are icon buttons, and live values (microphone level) move in place without disturbing clicks.
+- **Mouse pointer on the track**: shows only while you move the mouse (and 2.5 s after); Windows' white arrow is hidden over the game.
+- **Controller and keyboard**: sliders, arrow fields and dropdowns change only after A (green ring); in the menus, actions by A, B, Esc and Backspace happen on release, so a question opened by a press is not answered by the same press. Exit questions use A = Yes and B = No.
+- **Music**: plays on while you join a server and through a theme change (same song, same place), stops in the pit ("Only in the menus"); "Now playing" is a small note bottom left by default, the box with buttons is a choice; Spotify on another device asks Take it over / Leave it.
+- **YouTube plays privately**: no YouTube sign-in, YouTube / Google ad and tracking addresses are never loaded, and videos that do not allow embedding play in a hidden Edge InPrivate window.
+- **Spotify setup**: uses an app of your own, explained step by step on the Music page; the local helper (127.0.0.1:8765) runs only once a Spotify client id is entered.
+- **MXB TrackTalk runs its voice chat on its own**: MXB-UI no longer hands out voice tokens and no longer searches the game's memory for Steam IDs (names and avatars come from Steam and from riders who show themselves through Online Services).
+- **Text drawing**: italic letters are no longer cut at their box, and open dropdown lists are as wide as their longest entry (opening upwards when there is no room).
+- **Game start**: the menu is there right after the splash, the 3D scene fades in when ready, with a small spinner while the game loads the rider and bike.
+- **Report a problem** opens with Alt+Shift+F (was Ctrl+Shift+F, which also toggled the game's frame counter).
+
+#### Fixed
+- **Menus invisible in borderless or exclusive full screen** (e.g. RTX 4070, 3440x1440): the interface is now drawn into the game's own picture like the Steam overlay, in every display mode, and appears in screenshots and captures (the MXB-Mods browser site too). Graphics cards where this fails switch to a slower way by themselves (`in_frame_gpu=0` in `htmlui.ini` forces it). Also drawn 1:1 with Windows scaling (e.g. 300 %), where it showed as a quarter in the top left.
+- **Best Laps**: switching the category no longer hangs the game, and one click on an arrow is one step (it could repeat up to 30 times).
+- **Stability**: an update while the game runs switches the old version's hooks off instead of freeing them (a rare crash), and the settings file is no longer read every frame.
+- **Dialogs on top**: the game's questions and MXB-UI's own (update, crash report ...) lie above the MXB-Mods widget and Scene button, as do the plugin window and the version list (Ctrl+V); the pause menu's panel behind "Plugin settings" is one surface.
+- **Chat**: the typed line empties right after Enter (a second Enter sent it again), and Esc in the open chat line only closes the chat.
+- **Esc and the keyboard**: Esc on the Plugins / Interface page leaves the Settings, Esc no longer toggles the key prompts, Ctrl+V pastes in text fields, the browser's own keys (Ctrl+F) are off, and the TAB view opens right after Alt+Tab.
+- **Readability**: long texts in the game's dialogs and check boxes run on like in the game instead of being cut, and the dark theme's table rows (Best Laps, pit tables, setups, replays) are light.
+- **Idle camera**: the click that ends it no longer swallows the next clicks; it waits while a question is open and counts controller / keyboard navigation as activity.
+- **Main menu**: the rider walks out again after a server, the menu background colour stays after the server browser and settings, and the focus returns to the menu item you left.
+- **MXB TrackTalk connects in the pits** (issue #10): MXB-UI found the server address only late while TrackTalk was running.
+- **Music**: the volume setting reaches the player, and the start playlist plays at the game start.
+- **MXB-Mods browser**: other sites' sign-in pages (Discord, Google, Steam) no longer open inside the game.
+- **Classic interface (F9)**: the menu effects step aside so they cannot cover the game's menu; a loose `ui` folder next to `ui.pkz` (issue #9) is noted in the log.
+- **Server browser**: the column explanation shows only over the column headers, not over the list.
+- **Security of the Spotify sign-in page** (127.0.0.1:8765): it accepts only the sign-in MXB-UI started and no longer shows text from the address unescaped; MXB-UI's player script is never put into Google's sign-in page.
+
+#### Removed
+- **Old themes**: original-mxbui and dark-mxbui became mxbui-original / mxbui-dark, and the example themes "modern" and "example-variants" are gone; players who used them are moved over automatically, and themes built on them keep working.
+- **Language packs** without a community game translation (added in the previews); with one of them chosen, MXB-UI shows English.
+- **Game fixes page** in MXB-UI and the menu animation fix: both moved into MXB Runtime Fixes.
+- **YouTube sign-in**, the presence message sent from the menus, and the `MXBUI_VoiceInfo` export.
+- **Install scripts**: nothing is installed through a script; the ZIP is again just the `plugins` folder to copy.
+
+#### MXB TrackTalk 1.0.25
+- **Range is the speaker's** (5 - 50 m, default 30 m): it says how far your voice goes, and your voice is sent only to riders in that range.
+- **Mute key** Ctrl+M (changeable, also controller buttons), shown as MIC OFF on the card and "Muted" in the voice list.
+- **Hear yourself** test, noise filter Off / Normal / Strong, echo cancellation and automatic gain.
+- **Off on new installations**, with a setup window in MXB-UI at the first start; without MXB-UI, hold I on the track to switch it on or off.
+- **Voice only while riding and with the game in front**: the microphone is closed in the pit, replays and when spectating (the room stays joined), and push to talk, keys and sending work only while the game window is in front (option "Talk while the game is in the background").
+- **Works fully on its own**: it finds its voice room itself, also on servers in your own network, connects sooner after joining, frees your race number at once when you leave, and updates only through MXB-UI's update window (without MXB-UI nothing is downloaded by itself).
+- **Privacy**: the documentation states what is sent and kept; the voice service's operator sees race number, name and Steam ID only in memory while you are connected, for abuse reports; keys pressed in other programs are not logged, the log is limited, and settings are in `settings.ini`.
+
+#### MXB Runtime Fixes 1.0.8
+- **Faster loading**: Best Laps INI cache, checksum, libdeflate, "Fast archive reading", archive RAM cache, mip levels on all cores, no splash minimum time - each only where the game still has the slow code and no other plugin (mxbfix) already changed it.
+- **Crash fixes** (from mxbfix by xAmped): the two inside the physics are under "Possible gameplay changes (might cause online bans - use wisely)" and off by default.
+- **Menu animation length**: the 3D menu animation plays exactly once, also in the standalone game.
+- **Protected game folders**: config and logs go to `%LOCALAPPDATA%\MXBRuntimeFixes`; a module whose hooks cannot all be switched on stays off.
 
 ### 1.0.115 - 2026-12-14
 - **Graphics fallback for cards nobody has tested yet** (AMD / Intel): when drawing into the game's frame on the graphics card keeps failing while the game runs, MXB-UI switches to the slower way through memory by itself (before, the interface could stay invisible). `in_frame_gpu=0` in `htmlui.ini` forces that way from the start - for a driver that shows nothing without reporting a failure.
