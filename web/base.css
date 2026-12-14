@@ -793,6 +793,7 @@ body.mx-browser #mx-voicelist, body.mx-browser #mx-mods { display: none !importa
    descenders): boxes that cut their text keep cutting, but a few pixels outside their edge - nothing of a letter that fits is lost
    ("Design:", "Sprache:" lost the corner of their first letter). overflow: clip instead of hidden (nothing in them scrolls) */
 .w-text, .w-button, .w-tab, .w-check, .w-pull .value, .drop .opt, .w-spin .spin-text { overflow: clip; overflow-clip-margin: .3em; }   /* (.3em = about 6 px, it scales with the screen: Chromium takes no calc() here - it became 0) */
+.w-pull .value { overflow: hidden; }   /* the text of a dropdown stays inside its field (it ran out under the arrow with the game font) */
 /* Music: the small "Now playing" note bottom left (the old UI's toast - default; music.js) and "Spotify plays on another device"
    (take it over / leave it) above it. Between the main menu's last entry and the "Scene" button; themes may restyle .mx-np-note */
 .mx-np-note { position: fixed; left: calc((100vw - var(--mx-w, 100vw)) / 2 + 35 * var(--u, 1px));   /* (in the page area of a narrowed Display ratio) */

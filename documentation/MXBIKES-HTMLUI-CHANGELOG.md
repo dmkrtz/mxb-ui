@@ -80,6 +80,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.93 - 2026-12-14
+- Server browser filter bar: less crowded - two rows with more room (class, track, session, ping, order, grouping and Reset on the first; "Hide" options and the word list on the second).
+- Dropdowns (all pages): the text stays inside the field's own box, it no longer runs out under the arrow.
+
 ### 1.0.92 - 2026-12-14
 - **Server browser - History**: a new tab remembers the servers you joined (the last 80, newest first); servers that are online show their current players and ping and join with a double click, the ones that are not are dimmed with "Last visit". Quick re-join of the server you were on yesterday.
 - **Server browser - filter bar and order** under the tabs: class, track, session, ping, order (game order, most riders, lowest ping, running first, name A-Z, best choice), grouping by provider (folding headings with the server count), hide full / password servers, a spam filter (shouting, endless symbols, ad texts), a language filter for rude words (own word list, editable) and a reset. The choices are remembered.
