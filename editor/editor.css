@@ -203,3 +203,9 @@ button.kind-edit { width:100%; margin-top:4px; background:var(--accent); border-
 .pic-choice .pic-thumb { flex:0 0 30px; width:30px; height:30px; padding:0; border:1px solid var(--line, #ccc); border-radius:4px; background:#555 center / contain no-repeat; cursor:pointer; }
 aside.left > section:first-child { display:contents; }   /* (so the sticky area dropdown belongs to the whole column) */
 aside.left { scroll-padding-top:80px; }   /* (selected elements scrolled into view stay below the sticky dropdown) */
+
+/* Layout fields (flow themes: mxbui-original) */
+.layout-box { border:1px solid var(--line, #ddd); border-radius:6px; padding:6px 8px 8px; margin:6px 0 10px; display:flex; flex-direction:column; gap:5px; }
+.layout-box h4 { margin:2px 0; font-size:12.5px; }
+.layout-box p.muted { margin:0 0 2px; font-size:11.5px; }
+#insp-xywh[hidden], .layer-row[hidden] { display:none !important; }

@@ -1,6 +1,9 @@
 /* Theme mxbui - family "settings": frame (tab list), content panels (2 columns of rows) and the two modals. */
-.mxl-body.mxl-settings-body { grid-template-columns: calc(200 * var(--u)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; }
+/* --mx-settings-tabs-x: extra width of the tab column when a tab's text is longer than the tab (set by textfit.js, the same for the frame and every
+   content page - the panel gets narrower by as much); 0 with the original texts */
+.mxl-body.mxl-settings-body { grid-template-columns: calc(200 * var(--u) + var(--mx-settings-tabs-x, 0px)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; }
 .mxl-settings-tabs { display: flex; flex-direction: column; align-items: flex-start; align-self: start; gap: 0; }
+.tpl .mxl-settings-tabs > [item].mxl-i { width: calc(200 * var(--u) + var(--mx-settings-tabs-x, 0px)); }
 .mxl-panel.mxl-settings-panel { display: block; }
 .mxl-settings-cols { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(20 * var(--u)); height: 100%; }
 .mxl-settings-col { display: flex; flex-direction: column; min-width: 0; }

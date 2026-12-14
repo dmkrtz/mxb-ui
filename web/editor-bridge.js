@@ -1,7 +1,9 @@
 /* MXB-UI - editor bridge. Only active with ?editor in the URL (the browser UI editor loads the runtime with it).
  * Lets the editor replace templates and CSS, load the player's own game assets, and select / move / resize elements.
- * Every top-level template element (data-ed-id) can be picked - by position, not by pointer-events, so texts and images
- * (which are click-through in the game) work too.
+ * Every template element (data-ed-id) can be picked - by position, not by pointer-events, so texts and images
+ * (which are click-through in the game) work too. Themes with the flow layout (mxbui-original: .mxl-screen with Flexbox / Grid):
+ * the elements inside it have no coordinates - dragging one moves it between its neighbours (order), the handles set its
+ * width / height (--ww / --hh, template px); the editor's window shape (B.setShape) shows how the layout adapts.
  *   click = select, Ctrl+click = add/remove, drag on empty area or Ctrl+drag = selection rectangle, Alt+click = cycle
  *   through stacked elements, Shift while dragging = lock axis (resize: keep ratio), Alt while dragging = no snapping.
  * In the game this file does nothing.
@@ -13,7 +15,7 @@
   // Original graphics/fonts are published with the editor runtime (img/). Add ?noassets to preview without them.
   if (/[?&]noassets/.test(location.search) && !window.MXB_ASSETS) window.MXB_ASSETS = { img: {}, fonts: {}, strings: {}, placeholder: true };
 
-  var sel = [], layer = null, drag = null, outlines = true, lastHit = null;
+  var sel = [], layer = null, drag = null, outlines = true, lastHit = null, insLine = null;
   var css = document.createElement("style");
   css.textContent =
     "body.mx-editor, body.mx-editor * { cursor: default !important; }" +
@@ -27,6 +29,12 @@
     "#ed-layer .h[data-h=e], #ed-layer .h[data-h=w] { cursor: ew-resize !important; }" +
     "#ed-layer .h:hover { transform: scale(1.3); }" +
     "body.mx-editor.ed-outlines .g-dlg > [data-ed-id] { outline: calc(1px * var(--eds, 1)) dashed rgba(255,255,255,.25); outline-offset: calc(-1px * var(--eds, 1)); }" +
+    "body.mx-editor.ed-outlines .g-dlg .mxl-screen [data-ed-id] { outline: calc(1px * var(--eds, 1)) dashed rgba(120,200,255,.28); outline-offset: calc(-1px * var(--eds, 1)); }" +
+    "body.mx-editor.ed-outlines .g-dlg > .mxl-screen[data-ed-id] { outline: none; }" +
+    "#ed-layer .ins { position: absolute; background: #2fd3ff; box-shadow: 0 0 calc(4px * var(--eds, 1)) #2fd3ff; }" +
+    // the editor's window shape: the stage (and the flow layout's screens) as wide as the chosen shape, 900 high
+    "body.mx-edframe #stage { width: var(--ed-w, 1600px); }" +
+    "body.mx-edframe .mxl-screen { left: 15px !important; top: 15px !important; bottom: auto !important; width: var(--ed-w, 1600px) !important; height: 900px !important; }" +
     "body.mx-editor.ed-outlines .g-dlg[data-name=idd_home i] > [data-ed-id], body.mx-editor.ed-outlines .g-dlg.mx-modal > [data-ed-id] { outline: none; }" +
     "#ed-layer { position: absolute; inset: 0; z-index: 2000; pointer-events: none; }" +
     "#ed-layer.grid { background-image: linear-gradient(rgba(255,255,255,.12) calc(1px * var(--eds, 1)), transparent 0), linear-gradient(90deg, rgba(255,255,255,.12) calc(1px * var(--eds, 1)), transparent 0); }" +
@@ -41,7 +49,7 @@
   var user = document.createElement("style"); user.id = "ed-theme"; document.head.appendChild(user);   // after the theme link
 
   function stage() { return document.getElementById("stage"); }
-  function U() { return (stage().clientWidth || 1600) / 1600; }
+  function U() { return (stage().clientHeight || 900) / 900; }   // (by the height: the stage can be wider than 16:9 - window shape)
   function roots() {   // dialog roots, bottom to top
     return Array.prototype.slice.call(document.querySelectorAll("#generic > .g-dlg")).sort(function (a, b) { return (+a.style.zIndex || 0) - (+b.style.zIndex || 0); });
   }
@@ -49,7 +57,7 @@
   function same(a, b) { return a.dlg === b.dlg && a.id === b.id; }
   function find(k) {
     var r = roots().filter(function (d) { return (d.dataset.name || "").toLowerCase() === k.dlg; })[0];
-    return r ? r.querySelector(':scope > [data-ed-id="' + k.id + '"]') : null;
+    return r ? r.querySelector('[data-ed-id="' + k.id + '"]') : null;
   }
   function visible(el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; }
   function rectU(el) {   // rendered box in template units
@@ -60,7 +68,7 @@
     var out = [], z = 0;
     roots().forEach(function (root) {
       z++;
-      Array.prototype.forEach.call(root.querySelectorAll(":scope > [data-ed-id]"), function (el, i) { if (visible(el)) out.push({ el: el, z: z, i: i, r: rectU(el) }); });
+      Array.prototype.forEach.call(root.querySelectorAll("[data-ed-id]"), function (el, i) { if (visible(el) && !el.classList.contains("mxl-screen")) out.push({ el: el, z: z, i: i, r: rectU(el) }); });
     });
     return out;
   }
@@ -77,6 +85,29 @@
     var v = { x: g("--x"), y: g("--y"), w: g("--w"), h: g("--h") };
     if (v.x === null || v.y === null || v.w === null || v.h === null) { var r = rectU(el); v = { x: r.x, y: r.y, w: r.w, h: r.h }; }
     return v;
+  }
+  // ---- flow layout: an element inside a .mxl-screen is placed by its container (Flexbox / Grid), not by coordinates
+  function isFlow(el) { return !!(el && el.parentElement && el.parentElement.closest(".mxl-screen") && !el.classList.contains("mxl-screen")); }
+  function pinned(el) { var p = getComputedStyle(el).position; return p === "absolute" || p === "fixed"; }   // (a background / logo laid over its group)
+  function sizable(el) { return isFlow(el) && el.classList.contains("mxl-i"); }   // game placeholders: --ww / --hh in template px
+  function siblingsOf(el) {   // the movable neighbours in the same container (own content of the theme and pinned ones stay out)
+    return Array.prototype.filter.call(el.parentElement.children, function (c) { return c.hasAttribute("data-ed-id") && visible(c) && !pinned(c); });
+  }
+  function flowAxis(parent) {   // "x": a row, "y": a column (grids: by how the children lie)
+    var cs = getComputedStyle(parent);
+    if (cs.display.indexOf("flex") >= 0) return cs.flexDirection.indexOf("column") === 0 ? "y" : "x";
+    var k = Array.prototype.filter.call(parent.children, visible);
+    if (k.length > 1) { var a = rectU(k[0]), b = rectU(k[1]); return Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? "x" : "y"; }
+    return "y";
+  }
+  function dropSpot(el, p) {   // where the dragged element would go: before which neighbour, and the line that shows it
+    var sib = siblingsOf(el).filter(function (c) { return c !== el; }), ax = flowAxis(el.parentElement), before = null;
+    for (var i = 0; i < sib.length; i++) { var r = rectU(sib[i]); if (ax === "x" ? p.x < r.x + r.w / 2 : p.y < r.y + r.h / 2) { before = sib[i]; break; } }
+    var pr = rectU(el.parentElement), line;
+    if (before) { var rb = rectU(before); line = ax === "x" ? { x: rb.x - 1, y: rb.y, w: 3, h: rb.h } : { x: rb.x, y: rb.y - 1, w: rb.w, h: 3 }; }
+    else if (sib.length) { var rl = rectU(sib[sib.length - 1]); line = ax === "x" ? { x: rl.x + rl.w - 1, y: rl.y, w: 3, h: rl.h } : { x: rl.x, y: rl.y + rl.h - 1, w: rl.w, h: 3 }; }
+    else line = { x: pr.x, y: pr.y, w: ax === "x" ? 3 : pr.w, h: ax === "x" ? pr.h : 3 };
+    return { before: before, line: line };
   }
   function setBox(el, v) { var s = el.style; s.setProperty("--x", Math.round(v.x)); s.setProperty("--y", Math.round(v.y)); s.setProperty("--w", Math.round(v.w)); s.setProperty("--h", Math.round(v.h)); }
 
@@ -95,11 +126,12 @@
     boxes.forEach(function (b, i) {
       h += '<div class="s' + (boxes.length > 1 ? " multi" : "") + '" style="left:' + px(b.x) + ";top:" + px(b.y) + ";width:" + px(b.w) + ";height:" + px(b.h) + '"></div>';
       if (i === boxes.length - 1) h += '<div class="lab" style="left:' + px(b.x) + ";top:" + px(b.y) + '">' + esc(label(els[i])) + (boxes.length > 1 ? " +" + (boxes.length - 1) : "") +
-        "  " + Math.round(b.x) + "," + Math.round(b.y) + "  " + Math.round(b.w) + "x" + Math.round(b.h) + "</div>";
+        (isFlow(els[i]) ? "  " + Math.round(b.w) + "x" + Math.round(b.h) + "  (layout)" : "  " + Math.round(b.x) + "," + Math.round(b.y) + "  " + Math.round(b.w) + "x" + Math.round(b.h)) + "</div>";
     });
-    if (boxes.length === 1 && B.transform) {
+    if (boxes.length === 1 && B.transform && !(isFlow(els[0]) && !sizable(els[0]))) {
       var b = boxes[0];
-      [["nw", 0, 0], ["n", .5, 0], ["ne", 1, 0], ["e", 1, .5], ["se", 1, 1], ["s", .5, 1], ["sw", 0, 1], ["w", 0, .5]].forEach(function (d) {
+      // layout elements: only width / height (right, bottom, corner) - their place comes from the container
+      (isFlow(els[0]) ? [["e", 1, .5], ["se", 1, 1], ["s", .5, 1]] : [["nw", 0, 0], ["n", .5, 0], ["ne", 1, 0], ["e", 1, .5], ["se", 1, 1], ["s", .5, 1], ["sw", 0, 1], ["w", 0, .5]]).forEach(function (d) {
         h += '<div class="h" data-h="' + d[0] + '" style="left:' + px(b.x + b.w * d[1]) + ";top:" + px(b.y + b.h * d[2]) + '"></div>';
       });
     } else if (boxes.length > 1) {
@@ -109,6 +141,7 @@
       h += l.v !== undefined ? '<div class="gl" style="left:' + px(l.v) + ';top:0;width:calc(1px * var(--eds, 1));height:100%"></div>' : '<div class="gl" style="top:' + px(l.h) + ';left:0;height:calc(1px * var(--eds, 1));width:100%"></div>';
     });
     if (marquee) h += '<div class="mq" style="left:' + px(marquee.x) + ";top:" + px(marquee.y) + ";width:" + px(marquee.w) + ";height:" + px(marquee.h) + '"></div>';
+    if (insLine) h += '<div class="ins" style="left:' + px(insLine.x) + ";top:" + px(insLine.y) + ";width:" + px(insLine.w) + ";height:" + px(insLine.h) + '"></div>';
     layer.innerHTML = h;
   }
   var redraw = function () { setTimeout(function () { draw(); }, 60); };
@@ -152,6 +185,9 @@
     return (list || sel).map(function (k) { var el = find(k); if (!el) return null; var v = vars(el); return { dlg: k.dlg, id: k.id, x: v.x, y: v.y, w: v.w, h: v.h }; }).filter(Boolean);
   };
   B.getSelection = function () { return sel.slice(); };
+  // window shape of the preview (template px wide, 900 high): the flow layout uses the width like in a 21:9 / 4:3 window
+  B.setShape = function (w) { var h = document.documentElement; if (w && w !== 1600) h.style.setProperty("--ed-w", w + "px"); else h.style.removeProperty("--ed-w"); if (window.MXBTextFit) window.MXBTextFit.run(); redraw(); };
+  B.isFlow = function (k) { return isFlow(find(k)); };
   B.scale = 1;
   // Sharp after zooming: the editor scales the preview with CSS; once the zoom settles it raises the render resolution
   // (devicePixelRatio as seen by the runtime) and redraws - bitmap-font masks and list canvases are then drawn for the
@@ -235,6 +271,7 @@
     if (handle && sel.length === 1 && B.transform && !fixedEl(find(sel[0]))) {
       setCur(getComputedStyle(handle).cursor.replace(" !important", ""));
       var el0 = find(sel[0]);
+      if (isFlow(el0)) { var r0 = rectU(el0); drag = { mode: "fresize", dir: handle.dataset.h, p: p, el: el0, w: r0.w, h: r0.h, moved: false }; return; }
       drag = { mode: "resize", dir: handle.dataset.h, p: p, el: el0, v: vars(el0), lines: snapLines([el0]), moved: false };
       return;
     }
@@ -249,6 +286,11 @@
     if (!inSel) { drag = { mode: "maybe-select", p: p, key: k, moved: false }; return; }   // click selects, drag = rectangle
     var els = sel.map(find).filter(Boolean);
     if (els.some(fixedEl)) { drag = { mode: "maybe-select", p: p, key: k, moved: false }; return; }   // (no moving: click selects, drag = rectangle)
+    if (els.some(isFlow)) {   // layout elements: one at a time, moved between its neighbours (pinned ones / several at once: not movable)
+      if (els.length === 1 && !pinned(els[0]) && siblingsOf(els[0]).length > 1) { drag = { mode: "reorder", p: p, el: els[0], moved: false }; setCur("grabbing"); }
+      else drag = { mode: "maybe-select", p: p, key: k, moved: false };
+      return;
+    }
     drag = { mode: "move", p: p, els: els, start: els.map(vars), lines: snapLines(els), moved: false }; setCur("move");
     draw();
   }, true);
@@ -265,6 +307,15 @@
       var inside = all().filter(function (o) { return o.r.w < 1500 && !isLocked(o.el) && o.r.x < m.x + m.w && o.r.x + o.r.w > m.x && o.r.y < m.y + m.h && o.r.y + o.r.h > m.y; }).map(function (o) { return keyOf(o.el); });
       sel = drag.base.slice(); inside.forEach(function (k) { if (!sel.some(function (s) { return same(s, k); })) sel.push(k); });
       draw(null, m); return;
+    }
+    if (drag.mode === "reorder") { var spot = dropSpot(drag.el, p); drag.before = spot.before; insLine = spot.line; draw(); return; }
+    if (drag.mode === "fresize") {
+      var nw = drag.w + (drag.dir.indexOf("e") >= 0 ? dx : 0), nh = drag.h + (drag.dir.indexOf("s") >= 0 ? dy : 0);
+      if (!e.altKey) { nw = gridSnap(nw); nh = gridSnap(nh); }
+      drag.nw = Math.max(4, nw); drag.nh = Math.max(4, nh);
+      if (drag.dir.indexOf("e") >= 0) drag.el.style.setProperty("--ww", Math.round(drag.nw));
+      if (drag.dir.indexOf("s") >= 0) drag.el.style.setProperty("--hh", Math.round(drag.nh));
+      draw(); return;
     }
     if (drag.mode === "move") {
       if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
@@ -307,6 +358,17 @@
     }
     if (d.mode === "maybe-select" && !d.moved) { sel = [d.key]; notify(); draw(); setCur("move"); return; }
     if (d.mode === "marquee") { if (!d.moved && !d.add) sel = []; notify(); draw(); setCur(null); return; }
+    if (d.mode === "reorder") {
+      insLine = null; setCur(null);
+      if (!d.moved) { draw(); return; }
+      var kk = keyOf(d.el);
+      if (B.onReorder) B.onReorder({ dlg: kk.dlg, id: kk.id, before: d.before ? d.before.getAttribute("data-ed-id") : null });
+      draw(); return;
+    }
+    if (d.mode === "fresize") {
+      if (d.moved && B.onFlowSize) { var kf = keyOf(d.el); B.onFlowSize({ dlg: kf.dlg, id: kf.id, ww: d.dir.indexOf("e") >= 0 ? Math.round(d.nw) : undefined, hh: d.dir.indexOf("s") >= 0 ? Math.round(d.nh) : undefined }); }
+      draw(); return;
+    }
     if ((d.mode === "move" || d.mode === "resize") && d.moved && B.onMove) {
       var els = d.mode === "move" ? d.els : [d.el];
       B.onMove(els.map(function (el) { var k = keyOf(el), v = vars(el); return { dlg: k.dlg, id: k.id, x: v.x, y: v.y, w: v.w, h: v.h }; }));

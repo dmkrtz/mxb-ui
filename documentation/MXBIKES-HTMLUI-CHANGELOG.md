@@ -8,6 +8,16 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## UI Editor
 
+### 2026-12-14
+- New bases **mxbui-original** and **mxbui-dark** (MXB-UI's themes since 1.0.89); projects on original-mxbui / dark-mxbui open on them.
+- Layout themes (mxbui-original, mxbui-dark): the element list is a tree of the page's containers (title bar, body, bottom bar, panels, rows, columns) and their elements - everything selectable.
+- Layout elements are moved by dragging them between their neighbours (a line shows where they land); the handles set width / height in template pixels.
+- Element > Layout: width, height, fill the free room, margin, alignment - and for a container direction, gap, spread, alignment, padding, wrap.
+- Window shape (toolbar "Window"): 16:9, 21:9, 32:9, 16:10, 4:3, 5:4 - see how a layout theme adapts (only for layout themes).
+- New form "Typeface & adaptive layout" (Global styles): the game's real typeface, texts that fit their fields, the layout's spacing and panels.
+- The theme variables of a base include its imported files (the dark palette of mxbui-dark, the improvements, the layout families).
+- All recorded pages of the current version (popups, welcome, MXB-UI pages ...).
+
 ### 2026-12-09
 - New modal page: "Welcome (new installation)".
 - Calibration is in the Modals area and edited like every modal: elements selectable, the modal styles apply, the positions come from the system (here the game's layout) and are not moved.
@@ -68,6 +78,13 @@ All notable changes to MXB-UI, newest first, in three parts:
 - The changelog is split into Plugin, UI Editor and Website & documentation.
 
 ## Plugin
+
+### 1.0.90 - 2026-12-14
+- Replay (also the live replay on a server): the red info button showed "Connecting to the server ..." over the Rider row - that text belongs only to the connection window.
+- Replay: no MXB TrackTalk badges / card over it any more - the replay counted as "on the track" (MXB TrackTalk 1.0.21: draws its badges and card only while riding - not in a replay and not when spectating, which is what the live replay on a server is; also without MXB-UI. MXB-UI hides its voice list there too).
+- Theme mxbui-original / mxbui-dark: a settings tab whose text is too long widens the whole tab column (the panel gets narrower) instead of being cut.
+- Windows scaling (e.g. 300 % with "High DPI scaling: Application" for mxbikes.exe): the interface is drawn 1:1 in the game's picture also on the fallback path over the game window - it showed as a quarter in the top left.
+- Texts that fit their fields: also checked when a font has finished loading and after the window changed size.
 
 ### 1.0.89 - 2026-12-14
 - Themes cleaned up: MXB-UI now has two themes of its own, **mxbui-original** (the original look as the new adaptive layout with every improvement - the former test theme mxbui) and **mxbui-dark** (the same in dark), next to the game's look **original** and **original-html**. The old themes original-mxbui and dark-mxbui are gone - a player who had chosen one of them gets mxbui-original / mxbui-dark automatically, and themes made on top of them (UI editor) keep working on the new ones.

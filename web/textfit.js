@@ -33,7 +33,7 @@
     Array.prototype.forEach.call(host.querySelectorAll(".box"), function (b) { if (!b._fitW) { b._fitW = b.style.width; b.style.width = rect(b).width + "px"; } });
     host.style.minWidth = w + "px"; host.style.flexShrink = "0"; host._fitGrow = true; grown.push(host);
   }
-  var grown = [];
+  var grown = [], fitVars = [];
   function undo(host) {
     host.style.minWidth = ""; host.style.flexShrink = ""; host._fitGrow = false; host._fitBy = 0;
     Array.prototype.forEach.call(host.querySelectorAll(".box"), function (b) { if (b._fitW !== undefined) { b.style.width = b._fitW; b._fitW = undefined; } });
@@ -41,6 +41,7 @@
   function fitAll() {
     // 1. undo the last fit (the renderer may have drawn the label anew - its own size counts; a theme without text-fit: nothing stays)
     grown.forEach(undo); grown = [];
+    fitVars.forEach(function (v) { document.documentElement.style.removeProperty(v); }); fitVars = [];
     Array.prototype.forEach.call(document.querySelectorAll(LABELS), function (l) {
       if (l._fitFs && l.style.fontSize === l._fitTo) l.style.fontSize = l._fitFs;
       l._fitFs = l._fitTo = null;
@@ -50,13 +51,29 @@
       return !l.classList.contains("bmp") && !l.classList.contains("marquee") && l.textContent && l.parentElement.offsetParent !== null && !l.closest(".drop");
     });
     // 2. measure all, then change (one layout for the reads)
-    var todo = labels.map(function (l) {
-      var it = l.parentElement, W = it.clientWidth, w = l.offsetWidth;
-      var inset = parseFloat(l.style.left || l.style.right) || 0;
-      var avail = W - inset - Math.max(4, Math.min(inset, 12));
-      return { l: l, it: it, w: w, avail: avail, need: w - avail, host: it.closest("[item]") };
-    }).filter(function (t) { return t.need > 0.5 && t.avail > 8; });
+    var measure = function () {
+      return labels.map(function (l) {
+        var it = l.parentElement, W = it.clientWidth, w = l.offsetWidth;
+        var inset = parseFloat(l.style.left || l.style.right) || 0;
+        var avail = W - inset - Math.max(4, Math.min(inset, 12));
+        return { l: l, it: it, w: w, avail: avail, need: w - avail, host: it.closest("[item]") };
+      }).filter(function (t) { return t.need > 0.5 && t.avail > 8; });
+    };
+    var todo = measure();
     var done = [];
+    // a column of items whose container names a CSS variable (data-fit-var, e.g. the settings' tab list): the layout widens the whole column -
+    // in every dialog that uses the variable - by what its longest text needs (at most the column's own width again)
+    var colNeed = {};
+    todo.forEach(function (t) {
+      var c = t.host && t.host.parentElement && t.host.parentElement.closest("[data-fit-var]");
+      if (!c || c !== t.host.parentElement) return;
+      var v = c.getAttribute("data-fit-var");
+      colNeed[v] = Math.min(Math.max(colNeed[v] || 0, t.need + 2), c.getBoundingClientRect().width);
+      t.byVar = true;
+    });
+    Object.keys(colNeed).forEach(function (v) { document.documentElement.style.setProperty(v, colNeed[v].toFixed(1) + "px"); fitVars.push(v); });
+    // the wider column made other areas narrower (the settings panel): measure everything again for the steps below
+    if (fitVars.length) todo = measure();
     todo.forEach(function (t) {
       var host = t.host;
       if (host && host.classList.contains("mxl-i") && done.indexOf(host) < 0 && flexRow(host.parentElement)) {

@@ -83,6 +83,7 @@
         <label>Grid <select id="opt-grid"><option>1</option><option selected>5</option><option>10</option><option>20</option></select></label>
         <label><input type="checkbox" id="opt-showgrid"> Show grid</label>
         <label><input type="checkbox" id="opt-outlines" checked> Outlines</label>
+        <label title="Window shape of the preview: 16:9 is the game's template; with a theme like mxbui-original the pages use the extra width of 21:9 / 32:9 (or get narrower at 4:3), like in the game">Window <select id="opt-shape"><option>16:9</option><option>21:9</option><option>32:9</option><option>16:10</option><option>4:3</option><option>5:4</option></select></label>
         <label title="Show the input prompts (and the hints of the player view / quick chat) as with this device">Input <select id="opt-input"><option value="mouse">Mouse</option><option value="kbd">Keyboard</option><option value="xbox">Xbox</option><option value="ps">PlayStation 5</option><option value="ps4">PlayStation 4</option></select></label>
       </span>
       <span id="status" class="status"></span>
@@ -92,7 +93,8 @@
     </div>
     <p class="hint">Click = select &middot; Ctrl+click = add/remove &middot; drag on empty space or Ctrl+drag = selection rectangle &middot; Alt+click = element below &middot;
       Shift = lock axis / keep ratio &middot; Alt = no snapping &middot; arrows nudge (Shift 10) &middot; Ctrl+A, Ctrl+C/V/D, Del, Esc, Ctrl+Z/Y &middot; Shift+T = transform handles &middot; Ctrl+E = Design / Test &middot; Ctrl+wheel = zoom, Space+drag or middle mouse = pan &middot;
-      right click = menu (layer order: Ctrl+[ / Ctrl+], with Shift = back / front)</p>
+      right click = menu (layer order: Ctrl+[ / Ctrl+], with Shift = back / front) &middot;
+      layout themes (mxbui-original): drag an element between its neighbours, the handles set its width / height, sizes and gaps in Element &gt; Layout</p>
     <p class="legal">All graphics, fonts and texts of the standard (original) theme come from MX Bikes (ui.pkz) and are the property of PiBoSo. They are shown here only so the editor looks exactly like the game; MXB-UI is an unofficial fan project.</p>
   </section>
 
@@ -118,7 +120,7 @@
         <div id="multi-note" class="muted" hidden>Changes apply to all selected elements. Empty fields have different values.</div>
         <p id="insp-sub" class="muted"></p>
         <p id="insp-kind" class="insp-kind" hidden></p>
-        <div class="grid4">
+        <div class="grid4" id="insp-xywh">
           <label>X <input type="number" id="insp-x" step="1"></label>
           <label>Y <input type="number" id="insp-y" step="1"></label>
           <label>W <input type="number" id="insp-w" step="1"></label>

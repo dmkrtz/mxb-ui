@@ -224,7 +224,7 @@ elseif (-not (LogHas 'HTML layer ON' 60)) { throw 'Main menu/HTML not reached' }
         elseif ($s -like 'sdrag:*') { $c = $s.Substring(6).Split(','); "  Drag $($c -join ' ')"; Tool ("sdrag mxbikes.exe " + ($c -join ' ')) }   # drag with the real mouse (SendInput): sdrag:x1,y1,x2,y2 in client pixels
         elseif ($s -like 'hover:*') { $r = Rect $s.Substring(6); if ($r) { Tool ("move mxbikes.exe " + $r) } }
         elseif ($s -like 'at:*') { $xy = $s.Substring(3).Split(','); "  Click at $($xy[0]) $($xy[1])"; Tool "click mxbikes.exe $($xy[0]) $($xy[1])" }   # click at client pixels (window message)
-        elseif ($s -like 'stype:*') { Tool ("stype mxbikes.exe " + $s.Substring(6)) }   # type with real key presses (SendInput) + Enter
+        elseif ($s -like 'stype:*') { $r = & (Join-Path $t 'Run-InSession.ps1') -Exe (Join-Path $t 'wintool.exe') -Arguments ("stype mxbikes.exe " + $s.Substring(6)) -TimeoutSec 20; "  " + (($r | Out-String).Trim()); if ("$r" -match 'fg=0') { Write-Warning 'typing went nowhere: the game was not in the foreground (console session not active? testConsole-Session.ps1 -Attach)' } }   # type with real key presses (SendInput) + Enter - the result (fg=1: the game had the keyboard) is shown
         elseif ($s -like 'type:*') { & (Join-Path $t 'Run-InSession.ps1') -Exe (Join-Path $t 'wintool.exe') -Arguments ("type mxbikes.exe " + $s.Substring(5)) -TimeoutSec 20 }
         else { $r = Rect $s; if ($r) { "  Click $s at $r"; Tool "click mxbikes.exe $r" } else { "  (no position for $s)" } }
         if ($noShot) { Start-Sleep -Milliseconds 300; continue }

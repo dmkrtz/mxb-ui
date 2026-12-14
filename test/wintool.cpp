@@ -184,7 +184,9 @@ int main(int argc, char** argv) {
         Sleep(200); PostMessageA(f, WM_KEYDOWN, VK_RETURN, 1); PostMessageA(f, WM_CHAR, 13, 1); PostMessageA(f, WM_KEYUP, VK_RETURN, 0xC0000001);
         printf("type in %p (%s)\n", (void*)f, cls);
     } else if (!strcmp(argv[1], "stype") && argc > 3) {   // type text with real key presses (SendInput, KEYEVENTF_UNICODE: key down + char), + Enter
-        ToFront(h); Sleep(200);
+        // only when the game is not in front: ToFront sets the focus to the game window - that took the keyboard away from an
+        // HTML input field of MXB-UI (its WebView has the focus then) and the letters went to the game, only Enter arrived
+        if (GetForegroundWindow() != h) { ToFront(h); Sleep(200); }
         for (const char* p = argv[3]; *p; p++) {
             INPUT in[2] = {}; in[0].type = in[1].type = INPUT_KEYBOARD;
             in[0].ki.wScan = in[1].ki.wScan = (WORD)(unsigned char)*p; in[0].ki.dwFlags = KEYEVENTF_UNICODE; in[1].ki.dwFlags = KEYEVENTF_UNICODE | KEYEVENTF_KEYUP;

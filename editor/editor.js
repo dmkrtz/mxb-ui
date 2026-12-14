@@ -36,11 +36,17 @@
   const status = (t) => { $("#status").textContent = t || ""; $("#status").title = t || ""; };
   const strip = (h) => h.replace(/ data-ed-id="[^"]*"/g, "");
   function parse(html) { const t = document.createElement("template"); t.innerHTML = html; return t; }
+  // the elements of a flow layout (themes like mxbui-original: a .mxl-screen with Flexbox / Grid inside): containers and placeholders,
+  // not the own content of a placeholder (an <svg> in a button)
+  const flowEls = (t) => Array.from(t.content.querySelectorAll(".mxl-screen *")).filter((e) => !e.parentElement.closest("[item]"));
   function withIds(html) {
     const t = parse(html); let n = 0;
     Array.from(t.content.children).forEach((e) => e.setAttribute("data-ed-id", "e" + (++n)));
+    flowEls(t).forEach((e) => e.setAttribute("data-ed-id", "e" + (++n)));
     return t.innerHTML;
   }
+  // an element placed by its container (inside a .mxl-screen), not by --x / --y
+  const isFlowEl = (el) => !!(el && el.parentElement && el.parentElement.closest(".mxl-screen") && !el.classList.contains("mxl-screen"));
   function nextId(t) { let m = 0; t.content.querySelectorAll("[data-ed-id]").forEach((e) => { m = Math.max(m, +e.dataset.edId.slice(1) || 0); }); return "e" + (m + 1); }
   const bridge = () => { const w = $("#preview").contentWindow; return w && w.MXBEditorBridge; };
   function snapshot() { return JSON.stringify({ name: S.name, base: S.base, vars: S.vars, css: S.css, dialogs: S.dialogs, res: S.res, local: S.local, locks: S.locks, info: S.info, scoped: S.scoped, kinds: S.kinds, kindsMenu: S.kindsMenu, kindsSets: S.kindsSets, kindsAreas: S.kindsAreas, kindsModal: S.kindsModal }); }
@@ -249,6 +255,16 @@
       if (!b) { status("Preview runtime not ready"); return; }
       b.onSelect = (list) => { select(list); showInspector(); renderTree(); };
       b.onMove = (changes) => { remember("Move / resize " + changes.length + " element(s)"); applyBoxes(changes); };
+      b.onReorder = (r) => {   // layout element dragged between its neighbours
+        remember("Move " + r.id + " in its container");
+        editMany([{ dlg: r.dlg, id: r.id }], (el, c, t) => {
+          const ref = r.before ? t.content.querySelector('[data-ed-id="' + r.before + '"]') : null;
+          if (ref && ref.parentElement === el.parentElement) el.parentElement.insertBefore(el, ref);
+          else if (!r.before) { const sib = Array.from(el.parentElement.children).filter((x) => x.dataset.edId && !/position:\s*absolute/.test(x.getAttribute("style") || "")); const last = sib[sib.length - 1]; if (last && last !== el) last.after(el); }
+        });
+      };
+      b.onFlowSize = (r) => { remember("Resize " + r.id); editMany([{ dlg: r.dlg, id: r.id }], (el) => { const mm = styleMap(el); if (r.ww !== undefined) mm["--ww"] = String(r.ww); if (r.hh !== undefined) mm["--hh"] = String(r.hh); el.setAttribute("style", styleStr(mm)); }); };
+      setTimeout(syncShape, 400);   // (after the theme's CSS: a flow theme or not)
       b.onKey = (e) => onKey(e);
       // a click into the preview (its own document) closes the context menu too - the editor page never sees that click
       f.contentWindow.addEventListener("pointerdown", (e) => { if (e.button !== 2) hideMenu(); }, true);
@@ -349,8 +365,8 @@
   function setVars(dlg, id, v) { applyBoxes([Object.assign({ dlg, id }, v)]); }
   // several elements in one go (one refresh): changes = [{dlg, id, x?, y?, w?, h?}]
   function applyBoxes(changes) {
-    changes = changes.filter((c) => !FIXED_LAYOUT.test(c.dlg || ""));
-    if (!changes.length) { status("The positions of this modal come from the system - not movable"); return; }
+    changes = changes.filter((c) => !FIXED_LAYOUT.test(c.dlg || "") && !isFlowEl(getEl(c.dlg, c.id)));
+    if (!changes.length) { status("The positions come from the layout (container / system) - drag to change the order, use the Layout fields for sizes and gaps"); return; }
     editMany(changes, (el, c) => {
       const m = styleMap(el);
       ["x", "y", "w", "h"].forEach((k) => { if (c[k] !== undefined && c[k] !== null && !isNaN(c[k])) m["--" + k] = String(Math.round(c[k])); });
@@ -374,6 +390,8 @@
   // ------------------------------------------------------------------ element list
   function label(el) {
     if (el.hasAttribute("item")) return el.getAttribute("item");
+    if (el.classList && el.classList.contains("mxl-screen")) return "screen";
+    if (isFlowEl(el)) { const c = Array.from(el.classList).filter((x) => /^mxl-/.test(x) && !/^mxl-(i|grow|tall|fill|bg)$/.test(x)); return (c.length ? c.map((x) => x.slice(4)).join(" ") : el.tagName.toLowerCase()) + " (" + el.tagName.toLowerCase() + ")"; }
     const t = el.getAttribute("mx-item") || el.getAttribute("mx-text");
     return (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : el.tagName.toLowerCase()) + (t ? " -> " + t : "");
   }
@@ -403,13 +421,23 @@
       if (n !== pageDialog() && ctxOpen[n]) { head.classList.add("opened"); ctxLink("lock", "lock", "Lock it again"); }
       const live = new Set(); (pageState.dialogs.find((x) => x.name.toLowerCase() === n) || { items: [] }).items.forEach((it) => !it.hidden && live.add(it.name.toLowerCase()));
       const orig = parse(d.orig);
-      Array.from(parse(d.html).content.children).reverse().forEach((el) => {   // front layer on top, like a layers panel
+      // flat list: top level front layer first (like a layers panel); a flow layout's elements follow their screen in their order, indented
+      const list = [];
+      const walk = (el, depth) => {
+        if (el.dataset.edId) list.push({ el, depth });
+        if (el.classList.contains("mxl-screen") || isFlowEl(el)) Array.from(el.children).forEach((c) => { if (!c.closest("[item]") || c === c.closest("[item]")) walk(c, depth + (el.dataset.edId && !el.classList.contains("mxl-screen") ? 1 : 0) + (el.classList.contains("mxl-screen") ? 1 : 0)); });
+      };
+      Array.from(parse(d.html).content.children).reverse().forEach((el) => walk(el, 0));
+      const hasLive = (el) => { const it = el.getAttribute("item"); if (it) return live.has(it.toLowerCase()); const k = el.querySelectorAll("[item]"); return !k.length || Array.from(k).some((x) => live.has(x.getAttribute("item").toLowerCase())); };
+      list.forEach(({ el, depth }) => {
         const item = el.getAttribute("item");
-        if (item && !live.has(item.toLowerCase())) return;   // not on this page/state
+        if (!hasLive(el)) return;   // not on this page/state (a container: none of its game elements)
         const lb = label(el);
         if (f && !lb.toLowerCase().includes(f)) return;
         const li = document.createElement("li");
-        li.innerHTML = lb.replace(/[<>&]/g, "") + '<span class="t">' + scriptedKind(item, el.tagName.toLowerCase().replace("mx-", "")) + "</span>";
+        if (depth) li.style.paddingLeft = (6 + depth * 12) + "px";
+        const kind = el.classList.contains("mxl-screen") ? "screen" : isFlowEl(el) && !item ? "layout" : scriptedKind(item, el.tagName.toLowerCase().replace("mx-", ""));
+        li.innerHTML = lb.replace(/[<>&]/g, "") + '<span class="t">' + kind + "</span>";
         const o = orig.content.querySelector('[data-ed-id="' + el.dataset.edId + '"]');
         if (!o || o.outerHTML !== el.outerHTML) li.classList.add("mod");
         const key = { dlg: n, id: el.dataset.edId };
@@ -484,6 +512,50 @@
     input.onchange = () => opts.onchange(input.value);
     return row;
   }
+  // ---- Layout (flow themes): what Flexbox / Grid need - the element's size and spacing, a container's direction, gap and alignment.
+  // Sizes in template pixels (1 = one pixel of the 1600 x 900 template, scaled with the window); empty = as the theme has it.
+  const TPX = (v) => (v === "" || v == null ? "" : /^-?[\d.]+$/.test(String(v).trim()) ? "calc(" + String(v).trim() + " * var(--u))" : String(v).trim());
+  const fromTpx = (v) => { const mm = /^calc\(\s*(-?[\d.]+)\s*\*\s*var\(--u\)\s*\)$/.exec(v || ""); return mm ? mm[1] : (v || ""); };
+  function setStyleProps(props, labelText) {
+    remember(labelText);
+    withEl(sel.dlg, sel.id, (e) => { const mm = styleMap(e); Object.keys(props).forEach((k) => { if (props[k] === "" || props[k] == null) delete mm[k]; else mm[k] = props[k]; }); e.setAttribute("style", styleStr(mm)); });
+  }
+  function layoutFields(el, m) {
+    const wrap = document.createElement("div"); wrap.className = "layout-box";
+    const h = document.createElement("h4"); h.textContent = "Layout"; wrap.appendChild(h);
+    const note = document.createElement("p"); note.className = "muted";
+    note.textContent = el.classList.contains("mxl-screen") ? "The screen of this dialog: title bar, body and bottom bar of the page." :
+      "Placed by its container: drag it in the preview to move it between its neighbours. Sizes and gaps in template pixels.";
+    wrap.appendChild(note);
+    const cs = (() => { const b = bridge(), w = $("#preview").contentWindow; try { const live = w.document.querySelector('.g-dlg[data-name="' + sel.dlg + '" i] [data-ed-id="' + sel.id + '"]'); return live ? w.getComputedStyle(live) : null; } catch (e) { return null; } })();
+    const isBox = cs && (cs.display.indexOf("flex") >= 0 || cs.display.indexOf("grid") >= 0);
+    const add = (name, value, opts) => wrap.appendChild(field(name, value, opts));
+    if (el.classList.contains("mxl-i")) {
+      add("Width (template px)", m["--ww"] || "", { onchange: (v) => setStyleProps({ "--ww": v }, "Set width of " + label(el)) });
+      add("Height (template px)", m["--hh"] || "", { onchange: (v) => setStyleProps({ "--hh": v }, "Set height of " + label(el)) });
+    } else if (!el.classList.contains("mxl-screen")) {
+      add("Width", fromTpx(m.width), { onchange: (v) => setStyleProps({ width: TPX(v) }, "Set width of " + label(el)) });
+      add("Height", fromTpx(m.height), { onchange: (v) => setStyleProps({ height: TPX(v) }, "Set height of " + label(el)) });
+    }
+    if (!el.classList.contains("mxl-screen")) {
+      const grow = el.classList.contains("mxl-grow");
+      add("Fill the free room", grow ? "yes" : "no", { choices: ["yes", "no"], onchange: (v) => { remember("Fill of " + label(el)); withEl(sel.dlg, sel.id, (e) => e.classList.toggle("mxl-grow", v === "yes")); } });
+      add("Margin (top right bottom left)", ["margin-top", "margin-right", "margin-bottom", "margin-left"].map((k) => fromTpx(m[k]) || "0").join(" "), { onchange: (v) => {
+        const a = String(v || "").trim().split(/\s+/); const g = (i) => (a[i] === undefined || a[i] === "0" ? "" : TPX(a[i]));
+        setStyleProps({ "margin-top": g(0), "margin-right": g(1), "margin-bottom": g(2), "margin-left": g(3) }, "Set margin of " + label(el)); } });
+      add("Align in its row / column", m["align-self"] || "", { choices: ["start", "center", "end", "stretch"], onchange: (v) => setStyleProps({ "align-self": v }, "Align " + label(el)) });
+    }
+    if (isBox) {
+      const h2 = document.createElement("h4"); h2.textContent = "Its content (" + (cs.display.indexOf("grid") >= 0 ? "grid" : "flex") + ")"; wrap.appendChild(h2);
+      if (cs.display.indexOf("flex") >= 0) add("Direction", m["flex-direction"] || "", { choices: ["row", "column", "row-reverse", "column-reverse"], onchange: (v) => setStyleProps({ "flex-direction": v }, "Direction of " + label(el)) });
+      add("Gap (template px)", fromTpx(m.gap), { onchange: (v) => setStyleProps({ gap: TPX(v) }, "Gap of " + label(el)) });
+      add("Spread (main axis)", m["justify-content"] || "", { choices: ["start", "center", "end", "space-between", "space-around", "space-evenly"], onchange: (v) => setStyleProps({ "justify-content": v }, "Spread of " + label(el)) });
+      add("Align (cross axis)", m["align-items"] || "", { choices: ["start", "center", "end", "stretch", "baseline"], onchange: (v) => setStyleProps({ "align-items": v }, "Align content of " + label(el)) });
+      add("Padding (template px)", fromTpx(m.padding), { onchange: (v) => setStyleProps({ padding: String(v || "").trim().split(/\s+/).filter(Boolean).map(TPX).join(" ") }, "Padding of " + label(el)) });
+      if (cs.display.indexOf("flex") >= 0) add("Wrap", m["flex-wrap"] || "", { choices: ["nowrap", "wrap"], onchange: (v) => setStyleProps({ "flex-wrap": v }, "Wrap of " + label(el)) });
+    }
+    return wrap;
+  }
   function showInspector() {
     renderKinds();   // (Global styles tab: marks the values of the selected element)
     $("#align-bar").classList.toggle("off", !selection.length);
@@ -507,9 +579,11 @@
       const b = document.createElement("button"); b.className = "kind-edit"; b.textContent = "Edit global styles for this type (" + KINDS[kd].label + ")";
       b.title = "Opens the Global styles tab for this kind of element; the values that affect the selected element are marked";
       b.onclick = () => openKind(kd, sc.scope, sc.idx); kl.appendChild(b); }
-    const m = styleMap(el);
+    const m = styleMap(el), flow = isFlowEl(el) || el.classList.contains("mxl-screen");
+    $("#insp-xywh").hidden = flow; document.querySelector(".layer-row").hidden = flow;
     ["x", "y", "w", "h"].forEach((k) => { const i = $("#insp-" + k); i.value = m["--" + k] || ""; i.onchange = () => { remember("Set " + k.toUpperCase() + " of " + label(el)); setVars(sel.dlg, sel.id, { [k]: parseFloat(i.value) }); }; });
     const box = $("#insp-fields"); box.innerHTML = "";
+    if (flow) box.appendChild(layoutFields(el, m));
     const set = (name) => (v) => { remember("Change " + name + " of " + label(el)); withEl(sel.dlg, sel.id, (e) => { if (v === null || (v === "" && !ENUMS[name])) e.removeAttribute(name); else if (v === "" ) e.removeAttribute(name); else e.setAttribute(name, v); }); };
     // own elements: action / value helpers first
     if (!item) {
@@ -883,12 +957,21 @@
     textpos: { label: "Text position (own fonts)", defs: [
         ["--text-valign", "Texts in their element (buttons, tabs, check boxes, bars, dropdown / spinner values)", "like the game", "align", "Position"],
         ["--button-pad-x", "Button texts: at least this far from the edge (template px)", "like the game", "num"]],
-      intro: "For themes with their own font (not the game's pixel font): the game places its texts with offsets made for its pixel font - with another font they sit too high or too close to the edge. \"Top\" / \"Centre\" / \"Bottom\" put the letters themselves there (plain CSS: the text box is trimmed to the capital letters - works for every font you choose, nothing to adjust by hand; Top / Bottom keep 18 % of the height to the edge, theme variable --text-edge); the button margin keeps texts away from the edge. Themes in the game's font (original, original-mxbui) leave both as they are." },
+      intro: "For themes with their own font (not the game's pixel font): the game places its texts with offsets made for its pixel font - with another font they sit too high or too close to the edge. \"Top\" / \"Centre\" / \"Bottom\" put the letters themselves there (plain CSS: the text box is trimmed to the capital letters - works for every font you choose, nothing to adjust by hand; Top / Bottom keep 18 % of the height to the edge, theme variable --text-edge); the button margin keeps texts away from the edge. Themes in the game's font (original, original-html, mxbui-original) leave both as they are." },
+    smart: { label: "Typeface & adaptive layout", defs: [
+        ["--game-font-source", "Game font (when drawn as text)", "like the theme", "choice", "Typeface", [["", "(like the theme)"], ["real", "Real typeface (Enter Sansman / Arial Bold)"], ["traced", "Traced from the game's font picture"]]],
+        ["--game-font-render", "Drawn as", "like the theme", "choice", "", [["", "(like the theme)"], ["vector", "Text (sharp at every size)"], ["atlas", "Picture of the game's font (like the game)"]]],
+        ["--text-fit", "Texts that do not fit their field", "like the theme", "choice", "Texts that fit", [["", "(like the theme)"], ["on", "Grow the field / column, else a smaller font"], ["off", "Cut at the edge like the game"]]],
+        ["--mx-gap", "Gap between controls", "10", "len", "Adaptive layout (mxbui-original and themes on it)"], ["--mx-pad-x", "Margin to the screen edge", "10", "len"],
+        ["--mx-pad-top", "Space under the title bar", "40", "len"], ["--mx-pad-bottom", "Space above the bottom bar", "20", "len"],
+        ["--mx-panel", "Panel surface", "the original's brownish grey", "color"], ["--mx-round", "Panel corner radius", "6", "len"]],
+      intro: "The game's typeface and the smart layout. \"Real typeface\": the fonts the game's letters were made from, drawn by the browser (sharp, measurable); \"traced\": the game's own font pictures traced into a font. Texts that fit: a too long text (other languages) makes its field wider where there is room - a label column grows for all its rows - and only gets a smaller font where there is none. The layout values apply to themes with the adaptive layout (mxbui-original, mxbui-dark): sizes in template pixels. Try them with Window = 21:9 and long texts." },
     mxw: { label: "Plugin window / side menu (layout)", defs: MXW, intro: "The settings window of MXB-UI (F8 / Scene button) and of other plugins: measures in template pixels, for every menu. Colors and fonts come from the kinds above (buttons, tabs, spinners ...). Page: MXB-UI > Plugin window." }
   };
   const formOn = (k) => VARFORMS[k].defs.some(([v]) => S.vars[v]);
   const kindOptions = () => Object.keys(KINDS).map((k) => '<option value="' + k + '"' + (k === kindSel ? " selected" : "") + ">" + (Object.keys(S.kinds[k] || {}).length || (S.kindsSets[k] || []).length || Object.keys(S.kindsAreas).some((a) => S.kindsAreas[a][k] && Object.keys(S.kindsAreas[a][k]).length) || Object.keys(S.kindsModal[k] || {}).length ? "● " : "") + KINDS[k].label + "</option>").join("") +
     Object.keys(VARFORMS).map((k) => '<option value="' + k + '"' + (kindSel === k ? " selected" : "") + ">" + (formOn(k) ? "● " : "") + VARFORMS[k].label + "</option>").join("");
+  const arguments_opts = (v) => { for (const k of Object.keys(VARFORMS)) { const d = VARFORMS[k].defs.find((x) => x[0] === v); if (d && d[5]) return d[5]; } return null; };
   function renderVarForm(box, vf) {
     const n = document.createElement("p"); n.className = "muted"; n.textContent = vf.intro; box.appendChild(n);
     const set = (v, label, val) => { remember(vf.label + ": " + label); if (val === "" || val == null) delete S.vars[v]; else S.vars[v] = val; refreshAll(); renderVars(); };
@@ -923,6 +1006,7 @@
           b.onclick = pick; ctl.appendChild(b);
         }
       }
+      else if (type === "choice") { ctl = document.createElement("select"); (arguments_opts(v) || []).forEach(([val, t]) => { const o = document.createElement("option"); o.value = val; o.textContent = t; ctl.appendChild(o); }); ctl.value = cur; ctl.onchange = () => set(v, label, ctl.value); }
       else if (type === "sounds") { ctl = document.createElement("select"); [["", "(like the theme)"], ["game", "The game's sounds"], ["modern", "MXB-UI sounds (modern)"], ["off", "Off"]].forEach(([val, t]) => { const o = document.createElement("option"); o.value = val; o.textContent = t; ctl.appendChild(o); }); ctl.value = cur; ctl.onchange = () => set(v, label, ctl.value); }
       else if (type === "align") { ctl = document.createElement("select"); (v === "--text-valign" ? [["", "(like the game)"], ["top", "Top"], ["center", "Centre"], ["bottom", "Bottom"]] : [["", "(like the game)"], ["center", "Centre"]]).forEach(([val, t]) => { const o = document.createElement("option"); o.value = val; o.textContent = t; ctl.appendChild(o); }); ctl.value = cur; ctl.onchange = () => set(v, label, ctl.value); }
       else {
@@ -1092,6 +1176,7 @@
   }
   const shift = (g, dx, dy) => g.items.forEach((b) => { b.x += dx; b.y += dy; });
   function align(kind) {
+    if (selection.some((k) => isFlowEl(getEl(k.dlg, k.id)))) { status("Layout elements are aligned by their container - select the container and set its Align / Spread"); return; }
     const bx = boxes(); if (!bx.length) return;
     const one = bx.length === 1;
     const ref = one ? { x: 0, y: 0, w: 1600, h: 900 } : (() => { const x1 = Math.min(...bx.map((b) => b.x)), y1 = Math.min(...bx.map((b) => b.y));
@@ -1342,9 +1427,10 @@
     S.dialogs[sel.dlg].html = withIdsKeep($("#html-view").value, S.dialogs[sel.dlg].html); refreshAll();
   };
   function withIdsKeep(html, old) {   // re-attach ids by position so the selection survives a manual HTML edit
-    const t = parse(html), ids = Array.from(parse(old).content.children).map((e) => e.dataset.edId);
-    let n = Math.max(0, ...ids.map((i) => +String(i).slice(1) || 0));
+    const o = parse(old), t = parse(html), ids = Array.from(o.content.children).map((e) => e.dataset.edId), fids = flowEls(o).map((e) => e.dataset.edId);
+    let n = Math.max(0, ...ids.concat(fids).map((i) => +String(i).slice(1) || 0));
     Array.from(t.content.children).forEach((e, i) => e.setAttribute("data-ed-id", ids[i] || "e" + (++n)));
+    flowEls(t).forEach((e, i) => e.setAttribute("data-ed-id", fids[i] || "e" + (++n)));
     return t.innerHTML;
   }
   document.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => addElement(b.dataset.add));
@@ -1353,7 +1439,10 @@
   async function loadVars() {
     baseVars = [];
     const seen = {};
-    const chainCss = await Promise.all((await chainOf(S.base)).slice().reverse().map((th) => fetch(RT + "themes/" + th + "/theme.css").then((r) => r.text()).catch(() => null)));   // in parallel, applied base first
+    // the base's combined CSS (theme.flat.css: the chain with its imported files - improvements.css, palette.css, fam/*.css) when there is one,
+    // else every theme.css of the chain (in parallel, applied base first)
+    const flat = await fetch(RT + "themes/" + S.base + "/theme.flat.css").then((r) => (r.ok ? r.text() : null)).catch(() => null);
+    const chainCss = flat ? [flat] : await Promise.all((await chainOf(S.base)).slice().reverse().map((th) => fetch(RT + "themes/" + th + "/theme.css").then((r) => r.text()).catch(() => null)));
     for (const raw of chainCss) {
       try {
         const css = raw.replace(/\/\*[\s\S]*?\*\//g, "");   // no comments
@@ -1782,11 +1871,23 @@
     $("#btn-transform").classList.toggle("on", on); status("Transform handles " + (on ? "on" : "off") + " (Shift+T)");
   }
   $("#btn-transform").onclick = () => setTransform(ui.transform === false);
+  // window shape of the preview: 16:9 is the template; wider / narrower shapes show how a flow layout (mxbui-original) adapts
+  const SHAPES = { "16:9": 1600, "21:9": 2100, "32:9": 3200, "16:10": 1440, "4:3": 1200, "5:4": 1125 };
+  let flowTheme = false;   // the base theme lays its pages out by Flexbox / Grid (--own-flow: 1, e.g. mxbui-original): only then other shapes
+  const shapeW = () => (flowTheme && SHAPES[$("#opt-shape") ? $("#opt-shape").value : "16:9"]) || 1600;
+  function syncShape() {
+    const w = $("#preview").contentWindow;
+    try { flowTheme = w.getComputedStyle(w.document.documentElement).getPropertyValue("--own-flow").trim() === "1"; } catch (e) { flowTheme = false; }
+    const o = $("#opt-shape"); if (o) { o.disabled = !flowTheme; o.title = flowTheme ? o.dataset.tip || o.title : "Only for themes with the adaptive layout (mxbui-original, mxbui-dark): the classic themes are always 16:9"; }
+    const b = bridge(); if (b && b.setShape) b.setShape(shapeW());
+    applyZoom();
+  }
+  if ($("#opt-shape")) { $("#opt-shape").value = ui.shape && SHAPES[ui.shape] ? ui.shape : "16:9"; $("#opt-shape").dataset.tip = $("#opt-shape").parentNode.title; $("#opt-shape").onchange = () => { saveUi({ shape: $("#opt-shape").value }); syncShape(); }; }
   let zoom = 1;   // 1 = fit the panel; the iframe is resized, so the runtime renders sharp at every zoom level
   let scale = 1;   // screen pixels per template pixel (the iframe always renders 1600 x 900)
   // width on the screen of the 1600 px picture; the preview also shows MARGIN px around it (outlines at the edge stay visible)
   const MARGIN = 15;
-  function fitWidth() { const w = $("#stage-wrap"), k = Math.min((w.clientWidth - 2) / (1600 + 2 * MARGIN), (w.clientHeight - 2) / (900 + 2 * MARGIN)); return Math.max(320, 1600 * k); }
+  function fitWidth() { const w = $("#stage-wrap"), k = Math.min((w.clientWidth - 2) / (shapeW() + 2 * MARGIN), (w.clientHeight - 2) / (900 + 2 * MARGIN)); return Math.max(320, 1600 * k); }
   // The preview always renders at 1600 x 900 (1 template pixel = 1 pixel, like the game's template) and is only scaled
   // with CSS - zooming never re-lays out or re-draws the UI, so nothing jumps or flickers.
   function applyZoom(cx, cy) {
@@ -1795,8 +1896,9 @@
     const px = cx === undefined ? wr.width / 2 : cx - wr.left, py = cy === undefined ? wr.height / 2 : cy - wr.top;
     const fx = (w.scrollLeft + px - box.offsetLeft) / oldW, fy = (w.scrollTop + py - box.offsetTop) / oldH;
     scale = fitWidth() * zoom / 1600;
-    const W = Math.round((1600 + 2 * MARGIN) * scale), Hh = Math.round((900 + 2 * MARGIN) * scale);
+    const W = Math.round((shapeW() + 2 * MARGIN) * scale), Hh = Math.round((900 + 2 * MARGIN) * scale);
     box.style.width = W + "px"; box.style.height = Hh + "px";
+    f.style.width = (shapeW() + 2 * MARGIN) + "px";
     f.style.transform = "scale(" + scale + ")";
     w.classList.toggle("zoomed", zoom > 1.001);
     w.scrollLeft = box.offsetLeft + fx * W - px; w.scrollTop = box.offsetTop + fy * Hh - py;
