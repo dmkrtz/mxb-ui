@@ -963,14 +963,16 @@ body.bc-shape-pill .tpl .mxp-compact { border-radius: calc(var(--u) * 30); }
 
 /* chat window (F5) open: the "Say:" line at its bottom (betterchat.js sayLine), the messages at the top stay away */
 .w-edit.bc-chatlog.bc-has-say .log-lines { bottom: calc(var(--u) * 30); }
-.bc-logsay { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 30); box-sizing: border-box; display: flex; align-items: center; gap: .4em; overflow: hidden; white-space: nowrap;
-  padding: 0 calc(var(--u) * 10); background: rgba(255, 255, 255, .07); border-top: 1px solid rgba(255, 255, 255, .14); font-family: var(--bc-family, inherit) !important; font-weight: 700; font-synthesis: none; letter-spacing: normal; font-size: calc(var(--u) * 17 * var(--bc-scale, 1)); color: #fff; }   /* (like the lines above: the chat font at the theme's weight, never a computed bold on top of the heavy game font) */
-.bc-logsay .bc-say { opacity: .6; flex: none; }
-.bc-logsay .bc-hint { opacity: .4; font-style: italic; }
-.bc-logsay.typing { background: rgba(255, 255, 255, .13); box-shadow: inset 0 0 0 calc(var(--u) * 1.5) rgba(255, 255, 255, .4); }
-.bc-logsay.bc-whisper .bc-say { opacity: 1; color: var(--bc-whisper, #c9a2ff); }
-.bc-logsay .bc-text { flex: 0 1 auto; min-width: 0; overflow: hidden; }
-.bc-logsay .bc-caret { display: inline-block; flex: none; width: .08em; height: 1em; background: currentColor; animation: bc-caret 1s steps(1) infinite; }
+/* the Say line: a dark text field under the lines (white text on the light game picture was unreadable), the same font, size and
+   left edge as the chat lines above it; the caret right after the text */
+.bc-logsay { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 30); box-sizing: border-box; display: flex; align-items: center; gap: .35em; overflow: hidden; white-space: nowrap;
+  padding: 0 calc(var(--u) * 5); background: rgba(0, 0, 0, .62); border-top: 1px solid rgba(255, 255, 255, .12); font-family: var(--bc-family, inherit) !important; font-weight: 700; font-synthesis: none; letter-spacing: normal; font-size: calc(var(--say-fs, 1em) * var(--bc-scale, 1)); line-height: 1.2; color: #fff; }   /* (--say-fs, padding-left: betterchat.js sayLine copies them from the lines) */
+.bc-logsay .bc-say { color: rgba(255, 255, 255, .55); flex: none; }
+.bc-logsay .bc-hint { color: rgba(255, 255, 255, .45); font-style: italic; }
+.bc-logsay.typing { background: rgba(0, 0, 0, .8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+.bc-logsay.bc-whisper .bc-say { color: var(--bc-whisper, #c9a2ff); }
+.bc-logsay .bc-text { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: pre; }
+.bc-logsay .bc-caret { display: inline-block; flex: none; width: max(1px, .08em); height: 1.05em; margin-left: calc(-.35em + 1px); background: currentColor; animation: bc-caret 1s steps(1) infinite; }
 body.bc-log-open #bc-hud { display: none !important; }
 
 /* the replay's controller hint bar (replaypad.js): under the panels at the top, only while a controller is in use */

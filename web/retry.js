@@ -26,9 +26,14 @@
     server = { name: txt(r.c[0]), track: txt(r.c[1]), item: item0.toLowerCase() === "id_spectate" ? "ID_SPECTATE" : "id_join", tab: w.name };
     send("log\tretry: remembered the server to join (" + server.item + ")");
   }
+  // Only the hang: "Syncing..." with "Waiting" below it (the game's languages). While it loads (Bike Graphics, tyres, track ...) the
+  // line below changes and Retry stays away - the 2 s count from the moment "Waiting" shows.
+  var WAITING = /wait|warte|attente|attesa|espera|aguard|ожида|odot/i;
   function syncing(st) {
-    var c = vis(st, "connection_dialog") || vis(st, "idd_worldconnection"), m = item(c, "id_message");
-    return c && m && /sync|wait/i.test(String(m.text || "")) ? c : null;
+    var c = vis(st, "connection_dialog") || vis(st, "idd_worldconnection"), m = item(c, "id_message"), info = item(c, "id_info");
+    if (!c || !m) return null;
+    var msg = String(m.text || ""), sub = info && !info.hidden ? String(info.text || "") : "";
+    return WAITING.test(sub) || WAITING.test(msg) ? c : null;
   }
   function render(st) {
     if (!st) return;
