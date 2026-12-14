@@ -80,6 +80,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.0.100 - 2026-12-14
+- **Server browser: grouping works at once**, also when the table was sorted by a column header (the table re-sorted the group headings in with the servers; the game's column order now applies inside the groups).
+- **MXB Runtime Fixes 1.0.7**: the menu animation length is found by patterns that must match exactly once and now **works in the standalone game, too**; config and logs go to `%LOCALAPPDATA%\MXBRuntimeFixes` when the game folder is protected (they were silently lost). The uninstaller removes that folder with MXB Runtime Fixes.
+
 ### 1.0.99 - 2026-12-14
 - **First-start window: "Off - nothing is sent" now really is**: it also switches off the sharing of the server list (it stayed on).
 - **Installer and uninstaller keep your own themes**: the installer overwrites an older install file by file instead of deleting its folder (your themes in `web\themes` stay); the uninstaller moves your own themes to `Documents\PiBoSo\MX Bikes\MXB-UI themes (kept)` before removing the folder. A part you do not choose in the installer (TrackTalk, Runtime Fixes) is no longer installed by the first update.

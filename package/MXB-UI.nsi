@@ -300,6 +300,7 @@ SectionEnd
 Section /o "un.MXB Runtime Fixes (faster loading, crash fixes)" UNSEC_FX
   Delete "$UnGame\plugins\mxb_fixes.dlo"
   Delete "$UnGame\plugins\mxb_fixes.dlo.old"
+  RMDir /r "$LOCALAPPDATA\MXBRuntimeFixes"
   ${If} ${FileExists} "$UnGame\plugins\mxb_fixes\mxb_fixes.ini"
     RMDir /r "$UnGame\plugins\mxb_fixes"
   ${EndIf}
