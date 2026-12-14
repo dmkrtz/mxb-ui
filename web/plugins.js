@@ -351,9 +351,50 @@
     if (shown && plugin() && (!old || plugin().h !== old.h)) send({ type: "open", page: page });
     rerender();
   }
+  // A plugin may publish its description many times a second (MXB TrackTalk's live microphone level: ~30 /s). Each one rebuilt the
+  // window, and in the game a click (down ... up) never got through - the window was "locked". So: at most one rebuild per frame, and
+  // none while a mouse button is held over the page (the click completes first, the rebuild follows on release).
+  var descPending = false, mouseHeld = false;
+  if (window.document) {
+    document.addEventListener("pointerdown", function () { mouseHeld = true; }, true);
+    var release = function () { if (!mouseHeld) return; mouseHeld = false; if (descPending) setTimeout(flushDesc, 0); };
+    document.addEventListener("pointerup", release, true); document.addEventListener("pointercancel", release, true);
+    window.addEventListener("blur", release);
+  }
+  var descRaf = 0;
+  function flushDesc() { descRaf = 0; if (!descPending) return; if (mouseHeld) return; descPending = false; lastFull = Date.now(); if (shown) { rerender(); livePatch(); } }
+  // Live values: an update that changes only the values of "meter" items (a level bar) does not rebuild the window - the bar's fill is
+  // set in place, every frame; the texts next to it follow with the next rebuild, at most 4 times a second.
+  function liveSig(d) {
+    if (!d) return "";
+    try { return JSON.stringify(d, function (k, v) { return v && typeof v === "object" && v.type === "meter" ? Object.assign({}, v, { value: 0, on: 0, text: "" }) : v; }); } catch (e) { return String(Math.random()); }
+  }
+  var shownSig = {}, lastFull = 0;
+  function livePatch() {
+    var items = currentItems(), done = true;
+    items.forEach(function (it, k) {
+      if (!it || it.type !== "meter") return;
+      document.querySelectorAll('#generic .g-item[data-item="pi_' + k + '_bar" i]').forEach(function (bar) {
+        var dlg = bar.closest(".g-dlg"), fill = dlg && dlg.querySelector('.g-item[data-item="pi_' + k + '_fill" i]');
+        if (!fill) { done = false; return; }
+        var v = Math.max(0, Math.min(100, +it.value || 0));
+        fill.style.width = (bar.offsetWidth * v / 100).toFixed(1) + "px";
+        fill.style.backgroundColor = it.on ? "rgb(80, 180, 60)" : "rgb(240, 60, 40)";
+      });
+    });
+    return done;
+  }
   function setDesc(h, json) {
+    var old = descs[h];
     try { descs[h] = JSON.parse(json); } catch (e) { descs[h] = { status: "Invalid description: " + e.message }; }
-    if (shown) rerender();
+    if (!shown) return;
+    var p = plugin(), sig = liveSig(descs[h]), same = !!old && shownSig[h] === sig;
+    shownSig[h] = sig;
+    if (same && p && p.h === h && livePatch()) {   // only live values: the bars now, the texts at most 4 / s
+      if (Date.now() - lastFull < 250) { if (!descRaf && !descPending) { descPending = true; setTimeout(function () { if (!descRaf && !mouseHeld) descRaf = (window.requestAnimationFrame || setTimeout)(flushDesc); }, 260); } return; }
+    }
+    descPending = true;
+    if (!descRaf && !mouseHeld) descRaf = (window.requestAnimationFrame || setTimeout)(flushDesc);
   }
 
   // ---- browser preview: a demo plugin (?plugins-demo)
