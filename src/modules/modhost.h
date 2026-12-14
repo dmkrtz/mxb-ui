@@ -58,6 +58,7 @@ void setOnlineVisibility(bool pub);
 std::string onlineInstallId();                 // 32 hex characters, random per installation (config.ini [online])
 bool onlineTakeDelete();                       // "Delete my data" was pressed (once)
 std::string onlineLanAddr();
+void setOnlineListOn(bool on);                  // (the first-start window: "Off" switches this off, too)
 bool onlineListOn();                           // share the server list (config.ini [online] serverlist, default on: only public server data)
 void onlineListStatus(const std::string& text);                   // config.ini [online] lan_addr: public ip:port of a server in the player's own network (else "")
 void onlineStatus(const std::string& text);    // status line on the page (what was sent last, errors)

@@ -154,6 +154,7 @@ std::string modhost::onlineInstallId() {
 }
 bool modhost::onlineTakeDelete() { return g_onlineDelete.exchange(false); }
 static std::string g_onlineListStatus = "not yet";
+void modhost::setOnlineListOn(bool on) { if (g_cfgIni.empty()) return; WritePrivateProfileStringA("online", "serverlist", on ? "1" : "0", g_cfgIni.c_str()); g_onList = on ? 1 : 0; logf("server list sharing %s", on ? "on" : "off"); g_dirty = true; }
 bool modhost::onlineListOn() { return !g_cfgIni.empty() && iniBit(g_onList, "serverlist", 1) != 0; }
 void modhost::onlineListStatus(const std::string& t) { if (t != g_onlineListStatus) { g_onlineListStatus = t; g_dirty = true; } }
 std::string modhost::onlineLanAddr() { if (g_cfgIni.empty()) return ""; char b[64] = {}; GetPrivateProfileStringA("online", "lan_addr", "", b, sizeof b, g_cfgIni.c_str()); return b; }
