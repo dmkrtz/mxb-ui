@@ -126,6 +126,7 @@ The first Stable release since 1.0.0, collecting everything from the previews 1.
 - **Report a problem** opens with Alt+Shift+F (was Ctrl+Shift+F, which also toggled the game's frame counter).
 
 #### Fixed
+- **Settings > Plugins**: the page list on the left no longer turns light grey (without the selected page) when the page is opened a second time - it keeps the theme's colours.
 - **Menus invisible in borderless or exclusive full screen** (e.g. RTX 4070, 3440x1440): the interface is now drawn into the game's own picture like the Steam overlay, in every display mode, and appears in screenshots and captures (the MXB-Mods browser site too). Graphics cards where this fails switch to a slower way by themselves (`in_frame_gpu=0` in `htmlui.ini` forces it). Also drawn 1:1 with Windows scaling (e.g. 300 %), where it showed as a quarter in the top left.
 - **Best Laps**: switching the category no longer hangs the game, and one click on an arrow is one step (it could repeat up to 30 times).
 - **Stability**: an update while the game runs switches the old version's hooks off instead of freeing them (a rare crash), and the settings file is no longer read every frame.
