@@ -142,7 +142,20 @@ Off, deletes it. Crashes in which neither took part are only logged.
 - Build: MinGW-w64 g++ (winlibs GCC 16.2.0, pinned with a SHA-256 in `.github/workflows/build.yml`); the build flags keep the output free of
   timestamps. **The official releases are built on the author's PC** (`build.ps1`, `package\Build-Package.ps1`); the CI workflow (manual start) builds the
   same tree and lists SHA-256 sums. MXB Runtime Fixes states its releases are reproducible byte for byte with the named compiler.
-  A rebuild that matches a published release has **not** been published yet.
+  **A rebuild matches the release.** For the tag `v1.0.98` the repository was cloned afresh into another folder, the submodules checked out at their pinned commits, and `build.ps1`
+  run with winlibs GCC 16.2.0 (UCRT, posix-seh, r3). The released program files are identical byte for byte (SHA-256 of the first 12 digits):
+
+  | File | Released = rebuilt |
+  |---|---|
+  | `mxb_htmlui.dlo` (loader) | `65088ad53308` |
+  | `mxbui_core.dll` (core; also the `core_sha256` in the signed `update.json`) | `e85ffc05ad99` |
+  | `mxb_tracktalk.dlo` | `d05d255ce02c` |
+  | `tracktalk_core.dll` | `a70cf1f31c03` |
+  | `mxb_fixes.dlo` | `917f820651ca` |
+  | `WebView2Loader.dll` (Microsoft's, copied from the SDK) | `37996d81f0f3` |
+
+  To repeat it: `git clone https://github.com/dmkrtz/mxb-ui`, `git checkout v1.0.98`, `git submodule update --init`, put that compiler's `bin` in `MXBUI_GXX`, run `.\build.ps1` and compare `dist\plugins\...` with
+  the files in the release (the update ZIP names the core's hash).
 - Code signing: the plugin files are **not Authenticode-signed** (WebView2Loader.dll is, by Microsoft). What protects the update path is the update signature above.
   The download page lists the SHA-256 of the ZIP.
 
@@ -175,7 +188,7 @@ sent before you tick the agreement, "Anonymous" (no Steam ID, no avatar) and "Of
   Windows' microphone indicator) stays on while you are in a server room with TrackTalk on. TrackTalk's **public IP** is visible to the riders in your room and to the STUN server.
 - TrackTalk's log and other logs can contain rider names. The report function anonymises before sending; the logs on your PC are not anonymised.
 - The theme previews and the editor's website show PiBoSo's game graphics (section 11).
-- Official releases are built locally and are not yet reproduced by CI (section 10); the plugin files are not code-signed.
+- Official releases are built on the author's PC, not by CI (section 10 - a fresh rebuild matches them, but nobody has to trust the author's PC for that: the build can be repeated); the plugin files and the installer are not code-signed.
 - The WebView2 runtime is a Microsoft component with its own update and telemetry behaviour, which MXB-UI does not control (it asks Edge for its strict tracking prevention).
 
 ## 14. Check it yourself
