@@ -1,8 +1,13 @@
-## MXB-UI {VERSION} - the first Stable release since 1.0.0
+## MXB-UI {VERSION} - Stable
 
 MXB-UI replaces the complete MX Bikes menu interface with a web page in the original look - themes, a browser editor, controller navigation and
 many features the game lacks. Its setup offers **MXB TrackTalk** (proximity voice chat, off until you switch it on) and **MXB Runtime Fixes** (faster
 loading, crash fixes) as options - plugins of their own with their own downloads; the ZIP holds MXB-UI only. Standalone and Steam version.
+
+### What is new in 1.1.1
+- **Settings from the pause menu** (Esc > Settings while riding, in practice or offline) now use MXB-UI's themed Settings pages like the main menu - 1.1.0 left that page in the game's old look. An existing `htmlui.ini` gets the page added once.
+- **SDK download**: the example plugin in `mxb-ui-sdk.zip` is now built by the release workflow from its source.
+- MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 are unchanged (the licence texts in the setups name their own releases as official). Players on 1.1.0 get 1.1.1 through the game's update window.
 
 ### Install, update, remove
 - **Install - two ways:**
@@ -17,7 +22,7 @@ loading, crash fixes) as options - plugins of their own with their own downloads
   Your music and downloads folders are never touched. With the ZIP, delete the plugin files by hand (list in [Privacy & Safety](https://dmkrtz.github.io/mxb-ui/safety.html)).
 - The game's own graphics are **not** in the download - MXB-UI makes the ones it needs from your own `ui.pkz` at the first start.
 
-### What is new since 1.0.0
+### What is new since 1.0.0 (1.1.0)
 **It works in every display mode.** MXB-UI now draws into the game's own picture (like the Steam overlay): windowed, borderless and exclusive full screen,
 also on monitors where the graphics driver shows the game directly. (1.0.0 laid a window over the game and was invisible there.) Tested on this PC in all three.
 
@@ -40,13 +45,13 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 
 ### Fixed since 1.0.0 (a selection - the full list is in the changelog)
 - Menus invisible in borderless / exclusive full screen.
-- A new installation in a protected game folder (`C:\Program Files`) showed no graphics - fixed in this release.
+- A new installation in a protected game folder (`C:\Program Files`) showed no graphics - fixed in 1.1.0.
 - Server browser freezing the PC while its list filled; text jagged or too bold; dropdown text running under the arrow; chat line sent twice; many controller and layout issues.
 
 ### Privacy and safety - what changed and why
 Everything MXB-UI does on your PC - every connection, file, change to the game, update and switch - is explained in **[Privacy & Safety](https://dmkrtz.github.io/mxb-ui/safety.html)**.
 In short:
-- **Nothing is sent before you decide.** The first-start window asks about Online Services (live server list, lap times, and the Steam avatars and names Better Chat and the player view show - why "Public" is the default is explained in Privacy & Safety): you must tick the agreement or choose Off. Since this release that also holds for an installation upgraded from an older version.
+- **Nothing is sent before you decide.** The first-start window asks about Online Services (live server list, lap times, and the Steam avatars and names Better Chat and the player view show - why "Public" is the default is explained in Privacy & Safety): you must tick the agreement or choose Off. Since 1.1.0 that also holds for an installation upgraded from an older version.
 - **Online Services send only while you are on a multiplayer server** (not in the menus; the optional server-list sharing also posts from the menus). "Public" also sends your Steam ID; "Anonymous" does not (your rider name and number are in the event's rider list every player sees).
 - **Updates are signed and asked for:** an update is installed only after you click Install; a wrong signature or hash means nothing is installed.
 - **No game file is changed.** The game's program is patched in memory only: the main spots by byte patterns that must match exactly once (on any difference MXB-UI stays passive), others by function name, import slot or fixed offset (listed in Privacy & Safety). Network functions are only watched, never altered.

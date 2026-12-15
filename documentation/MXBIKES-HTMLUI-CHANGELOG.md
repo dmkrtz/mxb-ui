@@ -80,6 +80,15 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.1 - 2026-12-15 - Stable
+Fixes for 1.1.0, built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 (their program files unchanged; the licence texts in this release's setups now also name each plugin's own repository releases and own signed update as official releases).
+
+#### Fixed
+- **Settings opened from the pause menu** (Esc > Settings while riding, in practice or offline) now use the themed Settings pages like the main menu - the page `background/settings` was missing from the pages MXB-UI handles. An existing `htmlui.ini` gets it added once; a page you removed from `pages` yourself stays removed.
+
+#### Changed
+- **SDK download**: the example plugin in `mxb-ui-sdk.zip` is built by the release workflow from the example's source in the ZIP (reproducible; its hash is in the CI build's `SHA256SUMS.txt`, and it has build provenance).
+
 ### 1.1.0 - 2026-12-14 - Stable
 The first Stable release since 1.0.0, collecting everything from the previews 1.0.1 - 1.0.115, built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.26 and MXB Runtime Fixes 1.0.9. Tested on three PCs (NVIDIA desktop 21:9, Surface on ARM, a 1080p PC) - untested setups and what to do are on the page [Known issues](known.html).
 
