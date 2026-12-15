@@ -93,6 +93,8 @@
   var UPD_COLOR = { none: 0xFF2D8C2D, available: 0xFF0064C8, ready: 0xFF2D8C2D, error: 0xFF1010B0, installer: 0xFF0064C8 };   // ABGR like the game: green, orange, red
   // the update's notes: one point per line ("\n" or " | " between them) - the prompt shows them as a list, the Menus page in one line
   function noteList(n) { return String(n || "").split(/\n| \| /).map(function (l) { return l.replace(/\s+/g, " ").trim(); }).filter(Boolean); }
+  // the lines a text takes in a box about n characters wide (a long line wraps into several)
+  function wrappedLines(t, n) { return String(t || "").split("\n").reduce(function (a, l) { return a + Math.max(1, Math.ceil(l.length / n)); }, 0); }
   function shortNotes(n, max) { max = max || 66; n = noteList(n).join("; "); return n.length > max ? n.slice(0, max - 3).replace(/\s+\S*$/, "") + " ..." : n; }   // one line, no clipped words
   function updates(u, X, y, W) {
     u = u || {};
@@ -114,7 +116,8 @@
       // Stable = only tested and confirmed releases (default), Preview = every release (update.h Channel)
       pull("mx_upd_channel", ["Channel: Stable", "Channel: Preview"], u.channel === "preview" ? 1 : 0, cx, y + 40, cw, { disabled: busy ? 1 : 0 }),
       Object.assign(button("mx_upd_check", "Check now", rx, y + 35, bw), { align: 2, disabled: busy ? 1 : 0, hidden: avail ? 1 : 0 }),
-      Object.assign(button("mx_upd_install", offs.length > 1 ? tr("Install all") : tr("Install") + " " + (offs[0] ? offs[0].version : ""), rx, y + 35, bw), { align: 2, hidden: avail ? 0 : 1 })
+      // several: the update window (a tick per update, what is new) - one: installed directly
+      Object.assign(button("mx_upd_install", offs.length > 1 ? tr("Choose updates") : tr("Install") + " " + (offs[0] ? offs[0].version : ""), rx, y + 35, bw), { align: 2, hidden: avail ? 0 : 1 })
     ];
   }
   // Interface: the language of MXB-UI's own texts (i18n.js), where its sounds play, reload / classic interface
@@ -123,7 +126,7 @@
     var uiName = (l.list.filter(function (e) { return e[0] === l.ui; })[0] || ["en", "English"])[1];
     var langs = ["Auto - " + uiName].concat(l.list.map(function (e) { return e[1]; }));
     var lsel = 0; l.list.forEach(function (e, i) { if (e[0] === l.choice) lsel = i + 1; });
-    var bw = Math.floor((w - 20) / 2), dy = o.ratio ? 70 : 0;
+    var bw = Math.floor((w - 20) / 2), dy = o.ratio ? (o.ratio.scales ? 70 : 35) : 0;   // (rows shown: Display ratio, UI scale)
     return [heading("mx_ui_head", "Interface", X, y, W)]
       .concat(row("mx_lang", "MXB-UI language", langs, lsel, x, y + 40, w, { noTranslate: 1, tooltip: "Auto: the language of the game (Profile > Language)" }))
       // MXB-UI's own menu sounds: played by the game (default) or by the page (fallback) - web/sound.js
@@ -196,14 +199,21 @@
     var rs = o.filter(function (x) { return x.restart; });
     lines.push(rs.length ? tr("The game must be restarted for:") + " " + rs.map(function (x) { return x.name; }).join(", ")
                          : ui ? tr("MXB-UI is installed and reloaded without restarting the game") : tr("A plugin the game has loaded is used from the next game start"));
+    // several: each one can be left out - what is not ticked stays on offer (Settings > Interface > Updates, the next check)
+    if (!one) lines.push(tr("Updates you untick stay on offer for later."));
+    var ticked = o.filter(function (x) { return sel ? !!sel(x.id) : true; }).length;
+    var all = tr("What's new:") + "\n" + notes.join("\n\n");
     return root.MXBPopup.build({ name: PROMPT, handle: PROMPT_HANDLE, title: one ? "Update available" : "Updates available",
       lines: lines,
       checks: one ? null : { cols: 1, items: o.map(function (x) { return { name: "mx_upd_ck_" + x.id, text: x.name + " " + x.version + "  (" + tr("installed:") + " " + (x.current || "?") + ")" + (x.restart ? "  - " + tr("restart needed") : ""), checked: sel ? !!sel(x.id) : true }; }) },
       // the changelog: a box of its own with one point per line, so it reads as what is new
-      // the window grows with what is new (at least 4 lines, at most 16 - then the box scrolls), never smaller than 300 px
-      memo: notes.length ? { name: "mx_upd_pnotes", text: tr("What's new:") + "\n" + notes.join("\n\n"), rows: Math.max(4, Math.min(16, notes.join("\n").split("\n").length + 2)) } : null,
+      // the window grows with what is new (at least 4 lines, at most 16 - then the box scrolls), never smaller than 300 px;
+      // long points wrap in the box: counted as the lines they take (about 85 characters per line)
+      memo: notes.length ? { name: "mx_upd_pnotes", text: all, rows: Math.max(4, Math.min(16, wrappedLines(all, 85) + 1)) } : null,
       minHeight: 300,
-      buttons: [{ name: "mx_upd_pinstall", text: one ? "Install now" : "Install selected" }, { name: "mx_upd_plater", text: "Later" }, { name: "mx_upd_pskip", text: one ? "Skip version" : "Skip these versions" }] });
+      // "Install selected (2)": how many are ticked - nothing ticked: nothing to install (the button is off)
+      buttons: [{ name: "mx_upd_pinstall", text: one ? "Install now" : tr("Install selected") + " (" + ticked + ")", disabled: !one && !ticked },
+                { name: "mx_upd_plater", text: "Later" }, { name: "mx_upd_pskip", text: one ? "Skip version" : "Skip these versions" }] });
   }
   function build(o) {
     o = Object.assign({ themes: ["original"], current: "original", desc: {}, info: null, sel: 0 }, o || {});
@@ -223,6 +233,7 @@
         themeList(o, L, y + 30, lw)
       ].concat(themeInfo(o, ix, y + 30, iw), iface(o, L, midY, half), controller(o.osk, L + half + 20, midY, W - half - 20), updates(o.update, L, updY, W), [
         Object.assign(button("mx_credits", "Credits & licenses", L, botY, 280), { align: 2 }),
+        Object.assign(button("mx_welcome", "Welcome dialog", L + Math.round((W - 280) / 2), botY, 280), { align: 2, tooltip: "Shows the welcome dialog again in the main menu" }),
         Object.assign(button("mx_report", "Report a problem", L + W - 280, botY, 280), { align: 2 })   // (also Alt+Shift+F everywhere - report.js)
       ])
     };

@@ -1,6 +1,6 @@
 /*
- * MXB-UI - welcome dialog of a new installation. Shown once in the main menu (after the game's splash and
- * after a possible update question) when the plugin has just written its htmlui.ini - a new installation.
+ * MXB-UI - welcome dialog. Shown in the main menu (after the game's splash and after a possible update question) until the
+ * player closed it once - a new installation, or again after Settings > Interface > "Welcome dialog" (htmlui.cpp WelcomePost).
  * Layout (two columns, in the game's style):
  *   title + thank you
  *   left  "What you get": the features, icons with their names; "Online Services": what they are for, how you show up
@@ -41,7 +41,7 @@
     ["players", "Live player view", "Tab: riders, lap times, positions and a live track map"],
     ["chat", "Better chat", "Themed chat feed, quick chat on the D-pad, clear notices"],
     ["scene", "Your menus, your scene", "Camera, sun, rider - and your music: files, YouTube, Spotify"],
-    ["plugins", "All plugins in one window", "F8 - MXBMRP3 and other plugins, also while riding"],
+    ["plugins", "All plugins in one window", "F8 - MXB TrackTalk, MXB Runtime Fixes and other plugins, also while riding"],
     // Online Services: on (public) by default - what it is for, and the choice on the right (public / anonymous / off)
     ["online", "Live server browser", "Who rides where, live lap times and positions, Steam avatars"]
   ];

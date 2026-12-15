@@ -174,9 +174,11 @@ The example plugin's page as players see it (theme original):
 | `Poll(h, buf, size)` | alternative to the callback (e.g. from your own thread): next event, 0 = none, -n = buffer too small (n bytes needed including the terminating 0; the event stays) |
 | `IsShown(h)` | 1 while the page or the floating window shows your plugin - build expensive descriptions only then |
 | `Unregister(h)` | in `Shutdown` |
+| `ShowWindow(h, page)` | API 2 - check `api->version >= 2` first (an older MXB-UI has a shorter table): asks MXB-UI to open its plugin window on your plugin at that page id (`""` = your first page), e.g. a first-start setup page. It opens in the main menu once nothing else is in front (the welcome dialog, an update question); a second request before that replaces the first. Returns 1 if taken. Use it rarely - first start or a setting that must be chosen, never to advertise (MXB TrackTalk asks once, on a new installation) |
 | `MXBUI_PLUGIN_INFO(name, version, author)` | macro: name/version for the version badge without `Register()` - see "Version badge" |
 | `MXBUI_DataDir(name, ...)` | `<folder of your .dlo>\<name>_data\` - see "Files and folders" |
 | `MXBUI_UserDir(savePath, name, ...)` | `<save path>\<name>\` (created) - see "Files and folders" |
+| `MXBUI_UPDATE_INFO(json)` | macro: exports `MXBUI_UpdateInfo` so MXB-UI's update window checks and installs your plugin's signed updates (your own ECDSA P-256 key; only the files you list); optional export `MXBUI_UpdateApplied(version)`. Format in `mxbui_plugin_api.h`, details in the Technical Reference, section 15 |
 
 All functions may be called from any thread (they lock internally); your callback always runs on the game thread.
 MXB-UI can replace its own core while the game runs (updates); your handle, callback and last description stay
@@ -248,6 +250,43 @@ couch.
 * `actions` - optional buttons at the bottom (at most 5, each 200-420 units wide as its label needs; what does not fit
   is left out); you get an `action` event.
 * `status` - optional line at the bottom right, e.g. where and when you saved.
+
+## Translations
+
+MXB-UI shows its pages in the player's language (Settings > Interface > Language; "Auto" follows the game). **Every plugin translates
+its own texts** - MXB-UI only knows its own and a few common words ("General", "On", "Off", "Reset page" ...). You write English in
+your description; **the English text is the key** of its translation.
+
+Two ways to bring your translations - use one:
+
+1. **Language files** (no code): put `lang\<code>.json` into your data folder, each `{ "English text": "translation" }`. MXB-UI reads
+   the file of its interface language by itself. It looks next to the module that registered: `<folder>\lang\`,
+   `plugins\<module name>_data\lang\` and `plugins\<module name>\lang\`. UTF-8, at most 512 KB.
+2. **In your description**: when the interface language is known, MXB-UI sends the event `{"type":"lang","code":"de"}` (again after
+   the page was reloaded). Answer by adding `lang` to your next description, once:
+
+```json
+{
+  "pages": [ { "id": "general", "label": "General", "items": [ { "type": "toggle", "id": "ghost", "label": "Show ghost rider" } ] } ],
+  "lang": { "de": { "Show ghost rider": "Geisterfahrer zeigen", "Saved to {0}": "Gespeichert in {0}" } }
+}
+```
+
+   Use this when your plugin is a single file (build the translations into it - MXB Runtime Fixes does) or does not run from its
+   data folder (MXB TrackTalk reads its `lang\<code>.json` itself and sends it this way).
+
+Rules for both:
+
+* Languages: `de`, `fr`, `es`, `it`, `pt`, `ru`, `fi` (the ones MXB-UI has; another code is ignored, English needs none). A language
+  or a text you leave out stays English.
+* Everything a player reads is looked up: labels, headings, notes, tooltips, the options of a choice, button texts, page and group
+  names, `status`. Not looked up: what the player typed (text fields) and list cells.
+* `{0}`, `{1}` are placeholders: the key `"Saved to {0}"` also matches `"Saved to settings.ini"`, and the parts in braces are
+  translated themselves when they are known texts. Use them for texts with a value in them instead of one key per value.
+* A label with a colon at its end (`"Volume:"`) finds the key without it.
+* `"[page] Talking"` translates a page name apart from the same word elsewhere ("Talking" as a status).
+* A text MXB-UI knows itself keeps MXB-UI's translation (one word reads the same on every page); yours fill in the rest.
+* Since MXB-UI 1.1.0; older versions ignore the files, the event and the field.
 
 ## Controls
 
@@ -429,6 +468,7 @@ knows label, value, options, range and tooltip - and could use `number` with min
 - [ ] `Startup()` returns 0 or more (never -1 after registering).
 - [ ] Your plugin works with and without MXB-UI.
 - [ ] Ids stay stable between versions; labels may change (translations).
+- [ ] Texts are English in the description; your own translations travel in `lang` (see "Translations").
 - [ ] Publish after every change, also after changes from your own menu or hotkeys.
 - [ ] Settings in `<save path>\<name>\`, shipped files in `plugins\<name>_data\`.
 - [ ] Nothing slow in the callback; big plugins send only the shown page.

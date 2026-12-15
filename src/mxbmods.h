@@ -31,9 +31,9 @@ static ULONGLONG s_pauseUntil = 0;                    // 429: Retry-After
 static std::vector<std::string> s_pending;            // feeds asked while another request ran (started one after the other)
 
 static const char* PathOf(const std::string& feed) {
-    if (feed == "trending") return "/wp-json/dmkrtz-api/v1/popular?range=7d&limit=5";
-    if (feed == "popular") return "/wp-json/dmkrtz-api/v1/popular?range=all&limit=5";
-    if (feed == "newest") return "/wp-json/dmkrtz-api/v1/mods?orderby=date&order=desc&per_page=5";
+    if (feed == "trending") return "/wp-json/dmkrtz-api/v1/popular?range=7d&limit=8";
+    if (feed == "popular") return "/wp-json/dmkrtz-api/v1/popular?range=all&limit=8";
+    if (feed == "newest") return "/wp-json/dmkrtz-api/v1/mods?orderby=date&order=desc&per_page=8";
     if (feed == "categories") return "/wp-json/dmkrtz-api/v1/categories";
     return nullptr;
 }

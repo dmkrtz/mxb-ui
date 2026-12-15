@@ -189,7 +189,7 @@ static bool InImage(uintptr_t p) {
 }
 
 // ---------------------------------------------------------------------------
-// Configuration (plugins\mxb_htmlui_data\htmlui.ini - the installation's defaults)
+// Configuration (htmlui.ini in the game's save folder, Documents\PiBoSo\MX Bikes\mxb-ui\ - see EnsureIni)
 // ---------------------------------------------------------------------------
 static std::wstring g_baseUrl, g_theme;   // url from htmlui.ini without the theme, current theme
 // Folders like MXBMRP3's: what the installation brings in plugins\mxb_htmlui_data\ (web\, WebView2Loader.dll, htmlui.ini
@@ -211,10 +211,11 @@ static void UpdateFromPage(const std::string& s); static void UpdatePageReady();
 static void ModFlushPending();   // (the modules' messages from before the page was ready, below)
 static void BadgeFrame();   // version badge (Ctrl+V), below
 static void WelcomePost(); static void WelcomeFromPage(const std::string& s);   // welcome dialog of a new installation (below)
-// ---- the installation's configuration htmlui.ini: written by the plugin itself (the download holds only the
-// .dlo and the data folder, no installer). Defaults: htmlui.ini of the source, built in (dist\obj\htmlui_ini.h).
-//   missing          -> written next to the plugin (plugins\mxb_htmlui_data\htmlui.ini); if that folder is not writable (Program Files
-//                       without admin rights) into %LOCALAPPDATA%\MXBikesHtmlUI\htmlui.ini
+// ---- the configuration htmlui.ini: written by the plugin itself (the download holds only the .dlo and the data folder).
+// Defaults: htmlui.ini of the source, built in (dist\obj\htmlui_ini.h).
+//   missing          -> written into the game's save folder, Documents\PiBoSo\MX Bikes\mxb-ui\htmlui.ini (next to the player's
+//                       settings.ini, always writable); one of an older version next to the plugin (plugins\mxb_htmlui_data\) or in
+//                       %LOCALAPPDATA%\MXBikesHtmlUI\ is taken over once; those two places only when no save folder is known
 //   from an older version -> keys new in this version are added; "pages" gets the pages this version handles in addition
 //                       (in memory always, written back when possible) - what the installer used to do
 #include "htmlui_ini.h"
@@ -315,16 +316,24 @@ static void LoadConfig() {
     g_perf = GetPrivateProfileIntW(L"htmlui", L"perf", 0, ini.c_str()) != 0;
     GetPrivateProfileStringW(L"htmlui", L"pages", L"", buf, 1024, ini.c_str());
     std::string p = W2U(buf), cur;
-    {   // the pages this version handles in addition to the ones listed (an htmlui.ini of an older version; "*" = everything anyway)
+    {   // the pages this version handles in addition to the ones listed (an htmlui.ini of an older version; "*" = everything anyway).
+        // Only pages that are NEW in this version are added: pages_known = the default pages the file has seen - a page the player
+        // removed from "pages" stays removed (before, every update added all default pages back). A file without pages_known (older
+        // versions) gets the missing ones once, like before.
         std::string defPages; for (auto& kv : DefaultIniKeys()) if (kv.first == "pages") defPages = kv.second;
         auto has = [&](const std::string& list, const std::string& x) { std::string l = "," + list + ","; std::string t; for (char c : l) if (c != ' ') t += c; return t.find("," + x + ",") != std::string::npos; };
-        if (g_iniNewVersion && !has(p, "*")) {
-            std::string add, x;
-            for (char c : defPages + ",") { if (c == ',') { if (!x.empty() && !has(p, x)) add += (add.empty() ? "" : ",") + x; x.clear(); } else if (c != ' ') x += c; }
-            if (!add.empty()) {
-                p = p.empty() ? add : p + "," + add;
-                if (WritePrivateProfileStringW(L"htmlui", L"pages", U2W(p).c_str(), ini.c_str())) Log("htmlui.ini: pages +%s", add.c_str());
+        if (g_iniNewVersion) {
+            wchar_t kb[1024]; GetPrivateProfileStringW(L"htmlui", L"pages_known", L"", kb, 1024, ini.c_str());
+            const std::string known = W2U(kb);
+            if (!has(p, "*")) {
+                std::string add, x;
+                for (char c : defPages + ",") { if (c == ',') { if (!x.empty() && !has(p, x) && (known.empty() || !has(known, x))) add += (add.empty() ? "" : ",") + x; x.clear(); } else if (c != ' ') x += c; }
+                if (!add.empty()) {
+                    p = p.empty() ? add : p + "," + add;
+                    if (WritePrivateProfileStringW(L"htmlui", L"pages", U2W(p).c_str(), ini.c_str())) Log("htmlui.ini: pages +%s", add.c_str());
+                }
             }
+            WritePrivateProfileStringW(L"htmlui", L"pages_known", U2W(defPages).c_str(), ini.c_str());
         }
     }
     for (char c : p + ",") {
@@ -1288,9 +1297,10 @@ static void ExtFlush() {
 }
 #include "update.h"
 #include "modules/modhost.h"   // optional modules from the old UI (camera, sun, rider ...): src/modules/
-// ---- welcome dialog of a new installation (web/welcome.js): shown once in the main menu after the plugin wrote
-// its htmlui.ini (a new installation) - what MXB-UI is, and the first choices: theme, menu background, update channel.
-// The player's settings.ini: welcome=0 once the dialog was closed (missing / 1 = show it).
+// ---- welcome dialog (web/welcome.js): in the main menu until the player closed it once - a new installation, or a player whose
+// settings.ini has no welcome=0 yet - what MXB-UI is, and the first choices: theme, menu background, Online Services, update
+// channel. The player's settings.ini: welcome=0 once the dialog was closed (missing / 1 = show it); Settings > Interface >
+// "Welcome dialog" sets it to 1 again (WelcomeFromPage "restart").
 static bool g_welcomeOpen = false;   // waiting to be closed - in the main menu the game gets no keys meanwhile (Enter would also click its menu)
 static void WelcomePost() {
     // shown until the player has closed it once (welcome=0) - not only right after the plugin wrote its htmlui.ini: the first start can
@@ -1303,6 +1313,7 @@ static void WelcomePost() {
     PostJs(U2W(m).c_str());
 }
 static void WelcomeFromPage(const std::string& s) {   // "done" | "bg\t<index>" | "online\t<0 off | 1 anonymous | 2 public>"
+    if (s == "restart") { if (!g_userIni.empty()) WritePrivateProfileStringW(L"htmlui", L"welcome", L"1", g_userIni.c_str()); Log("welcome dialog: shown again"); WelcomePost(); return; }   // (Settings > Interface: the main menu shows it)
     if (s == "done") { g_welcomeOpen = false; if (!g_userIni.empty()) WritePrivateProfileStringW(L"htmlui", L"welcome", L"0", g_userIni.c_str()); Log("welcome dialog closed"); }
     else if (s.rfind("bg\t", 0) == 0) { modhost::setBackgroundIndex(atoi(s.c_str() + 3)); Log("welcome: menu background %s", s.c_str() + 3); }
     else if (s.rfind("online\t", 0) == 0) {   // Online Services: the player's own choice (opt-in)
@@ -1408,7 +1419,7 @@ static void ModStart(bool reloaded) {
     modhost::start(h, a, W2U(dir).c_str(), save.c_str(), reloaded);
     modhost::nativeUi(!g_htmlMode);   // (started in the classic interface: no menu effects over it)
     g_modApi = MXBUI_Load();
-    if (g_modApi && (g_modH = g_modApi->Register("mxb-ui", "MXB-UI", MXBUI_VERSION, "MXB-UI")) > 0) g_modApi->SetCallback(g_modH, ModEvent, nullptr);
+    if (g_modApi && (g_modH = g_modApi->Register("mxb-ui", "MXB-UI", MXBUI_VERSION, "insane / dmkrtz")) > 0) g_modApi->SetCallback(g_modH, ModEvent, nullptr);
     Log("modules: camera %s, lights %s, settings page %s", a.cam0 && a.cam1 ? "found" : "missing", a.lights ? "found" : "missing", g_modH > 0 ? "registered" : "not available");
 }
 static void ModStop() {
@@ -1995,7 +2006,7 @@ static void PlayerView(bool open) {
     if (open) racedata::Send(true, true);
     Log("player view %s", open ? "opened" : "closed");
 }
-// gamepad (page "Players", key pvpad): 0 hold Menu / Options (default, 0.7 s), 1 Xbox / PS button, 2 View / Create, 3 off.
+// gamepad (page "Players", key pvpad): 0 hold Menu / Options (default, 1.5 s: kPvHoldMs), 1 Xbox / PS button, 2 View / Create, 3 off.
 // The Xbox / PS button cannot be bound in the game, but Steam opens its overlay with it ("Guide button focuses Steam") and Windows maybe
 // the Xbox Game Bar - a plugin cannot stop either, so holding Menu / Options is the default: in the game's default setup the button does
 // nothing on the track (measured 2026-12-08); a player who bound it to pause gets the pause menu - then the view stays closed.

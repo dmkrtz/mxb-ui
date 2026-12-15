@@ -89,7 +89,29 @@
     return "en";
   }
   function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  // Texts of other plugins: every plugin translates its own texts - language files in its data folder (lang\<code>.json), or
+  // "lang": { "de": { "English": "Deutsch" } } in its settings description (documentation: Plugins, "Translations"; plugins.js hands
+  // both over, per language). They fill what MXB-UI's own pack does not have - a text both know keeps MXB-UI's translation, so one
+  // word reads the same everywhere. Only for the languages MXB-UI has a pack for (the interface language is one of those).
+  var basePack = {}, pluginTexts = {}, pluginSig = {};
+  function addTexts(id, maps) {
+    if (!id || !maps || typeof maps !== "object") return;
+    var mine = pluginTexts[id] || (pluginTexts[id] = {}), ch = false;
+    Object.keys(maps).forEach(function (code) {
+      var m = maps[code]; if (!m || typeof m !== "object") return;
+      var sig; try { sig = JSON.stringify(m); } catch (e) { return; }
+      if (pluginSig[id + "/" + code] === sig) return;
+      pluginSig[id + "/" + code] = sig; mine[code] = Object.assign({}, mine[code] || {}, m);
+      if (code === ui) ch = true;
+    });
+    if (ch && ui !== "en") { setPack(ui, basePack); changed(); }
+  }
   function setPack(code, m) {
+    basePack = m || {};
+    var all = {};
+    Object.keys(pluginTexts).forEach(function (id) { var pm = pluginTexts[id] && pluginTexts[id][code]; if (pm && typeof pm === "object") Object.keys(pm).forEach(function (k) { if (!/^htmlui\./i.test(k)) all[k] = pm[k]; }); });
+    Object.keys(basePack).forEach(function (k) { all[k] = basePack[k]; });
+    m = all;
     ui = code; pack = {}; packIds = {}; templates = []; cache = new Map();
     Object.keys(m || {}).forEach(function (k) {
       var v = m[k];
@@ -152,6 +174,13 @@
     if (cache.size > 5000) cache.clear();
     cache.set(text, out);
     return out;
+  }
+  // a text with a context: the pack may hold "[page] Talking" next to "Talking" (the same English word, two meanings - the name of a
+  // settings page and the status "is talking"); without such a key it is the plain text
+  function trCtx(ctx, text) {
+    if (ui === "en" || typeof text !== "string" || !text) return text;
+    var k = "[" + ctx + "] " + text;
+    return pack[k] !== undefined ? pack[k] : tr(text);
   }
   // own dialogs: every text an item shows - not what the player typed, not list cells (names, values)
   var T_EDIT = 7, T_LIST = 8;
@@ -229,6 +258,8 @@
   window.MXB = window.MXB || {};
   window.MXB.t = t;
   window.MXB.tr = tr;
+  window.MXB.trCtx = trCtx;
+  window.MXB.addTexts = addTexts;
   window.MXB.localizeDialog = localizeDialog;
   window.MXB.hasStr = hasStr;
   window.MXB.applyStrings = apply;

@@ -147,9 +147,46 @@
     var c = (st.dialogs || []).filter(function (d) { return d.visible && /^idd_options_confirm$/i.test(d.name || ""); })[0];
     if (c && itemOf(c, "id_yes")) { optAutoAt = Date.now(); send("log\tsettings: nothing changed - \"Discard Changes?\" answered by itself"); click(c, "id_yes"); }
   }
+  // Input hold: right after MXB-UI updated itself the page loads again and the restart notice follows - a press in that time
+  // reached a half-loaded menu (or the menu under the notice). Nothing is passed on (page, game) until the hold is over:
+  // 2.5 s after such a load (menus.js startInstalling leaves the time in localStorage) and while notice.js asks for it.
+  var inputHoldUntil = 0;
+  function inputHeld() { return Date.now() < inputHoldUntil; }
+  window.MXBHoldInput = function (ms) { inputHoldUntil = Math.max(inputHoldUntil, Date.now() + (+ms || 0)); };
+  // ... and the player sees why: a veil over the whole window (blur + dim, base.css #mx-veil) with "Applying the new MXB-UI update ...
+  // Reloading" on the freshly loaded page for as long as the hold lasts (before the reload the install notice of menus.js is in
+  // front). Nobody presses buttons blind while the interface is replaced under the mouse.
+  var veil = null, veilTimer = 0;
+  function veilText() {
+    if (!veil) return;
+    var tr = window.MXB && window.MXB.tr ? window.MXB.tr : function (s) { return s; };
+    veil.firstChild.textContent = tr("Applying the new MXB-UI update ...");
+    veil.lastChild.textContent = tr("Reloading");
+  }
+  window.MXBUpdateVeil = function (ms) {   // ms: how long (0 / none = until the page is replaced, at most 60 s)
+    var show = function () {
+      if (!veil) {
+        veil = document.createElement("div"); veil.id = "mx-veil";
+        veil.appendChild(document.createElement("div")).className = "mv-title";
+        veil.appendChild(document.createElement("div")).className = "mv-sub";
+        document.body.appendChild(veil);
+        if (window.MXB && window.MXB.onStrings) window.MXB.onStrings(veilText);
+      }
+      veilText(); veil.classList.remove("out");
+      clearTimeout(veilTimer);
+      veilTimer = setTimeout(function () { if (!veil) return; veil.classList.add("out"); var v = veil; veil = null; setTimeout(function () { v.remove(); }, 400); }, +ms > 0 ? +ms : 60000);
+    };
+    if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+  };
+  try {
+    var upAt = +localStorage.getItem("mxbui.afterUpdate") || 0;
+    if (upAt && Date.now() - upAt < 300000) { inputHoldUntil = Date.now() + 2500; window.MXBUpdateVeil(2500); }   // (only a load within 5 min of starting the install)
+    localStorage.removeItem("mxbui.afterUpdate");
+  } catch (e) { /* storage off: no hold */ }
   var CTX = {
-    click: function (dlg, item) { snd(dlg, item, "click"); if (window.MXBRetry) window.MXBRetry.click(dlg, item); if (window.MXBServers) window.MXBServers.click(dlg, item); if (dlg.onAct && dlg.onAct(item, "click") !== false) return; optNote(dlg, item); click(dlg, item); },
+    click: function (dlg, item) { if (inputHeld()) return; snd(dlg, item, "click"); if (window.MXBRetry) window.MXBRetry.click(dlg, item); if (window.MXBServers) window.MXBServers.click(dlg, item); if (dlg.onAct && dlg.onAct(item, "click") !== false) return; optNote(dlg, item); click(dlg, item); },
     act: function (dlg, item, action, value) {
+      if (inputHeld()) return;
       snd(dlg, item, action);
       // the password typed for the server being joined: retry.js types it again into the password dialog after "Retry" (memory only)
       if (window.MXBRetry && /^id_password$/i.test(item || "") && (action === "input" || action === "blur" || action === "commit") && value !== undefined) window.MXBRetry.password(String(value));
@@ -330,6 +367,12 @@
       if (r.width < 1 || r.height < 1) return;
       send("log\tRECT " + name.toUpperCase() + " " + Math.round(r.left + r.width / 2) + " " + Math.round(r.top + r.height / 2));
     }
+    // MXB-UI's own pages: every element's box (left top right bottom) - to measure layouts in the game (rows against their panel)
+    document.querySelectorAll(".g-dlg.own .g-item[data-item]").forEach(function (el) {
+      if (el.hidden || !el.offsetParent) return;
+      var r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
+      send("log\tBOX " + el.getAttribute("data-item").toUpperCase() + " " + Math.round(r.left) + " " + Math.round(r.top) + " " + Math.round(r.right) + " " + Math.round(r.bottom));
+    });
     document.querySelectorAll("#main-menu button[data-item], .g-item[data-item]").forEach(function (el) {
       var n = el.getAttribute("data-item");
       if (el.classList.contains("w-bitmap") || el.classList.contains("w-text") || el.classList.contains("w-dark")) return;
@@ -379,6 +422,7 @@
   // Keys from the game (plugin) or the browser -> keyboard/gamepad navigation (nav.js)
   var VK_NAV = { 38: "up", 40: "down", 37: "left", 39: "right", 13: "ok", 32: "ok", 27: "back", 8: "back", 9: "down", 33: "tabprev", 34: "tabnext" };
   function onKey(vk) {
+    if (inputHeld()) return;   // (the input hold after an update, see CTX)
     pointerIdle(true);
     // Enter/Esc via the game window while an HTML input field has focus: pass it on to the field
     var ae = document.activeElement;
@@ -397,6 +441,7 @@
     if (vk === 27 || vk === 8) send("esc");   // no controls on the page (e.g. riding): Esc still goes to the game
   }
   document.addEventListener("keydown", function (e) {
+    if (inputHeld()) { e.preventDefault(); e.stopPropagation(); return; }   // (the input hold after an update, see CTX)
     var map = { Escape: 27, Backspace: 8, ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39, Tab: 9, Enter: 13, " ": 32, PageUp: 33, PageDown: 34 };
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && e.key !== "Escape" && e.key !== "Enter") return;
     // Ctrl+Shift / Ctrl+Alt + key: the camera / sun keys of the old UI (modules) - to the plugin, never navigation
@@ -604,6 +649,7 @@
         else if (m.type === "themes" && window.MXBMenus) window.MXBMenus.themes(m.list, m.current);   // installed themes
     else if (m.type === "plugins" && window.MXBMenus) window.MXBMenus.plugins(m.list);            // other plugins with settings (page "Plugins")
     else if (m.type === "plugin" && window.MXBMenus) window.MXBMenus.plugin(m.h, m.json);        // a plugin's settings description
+    else if (m.type === "pluglang" && window.MXBPlugins && window.MXBPlugins.lang) window.MXBPlugins.lang(m);   // a plugin's own language file (loader: ExtLangFile)
     else if (m.type === "plugwin" && window.MXBPlugins && window.MXBPlugins.want) window.MXBPlugins.want(m.id, m.page);   // a plugin asks for its window (ShowWindow)
     else if (m.type === "float" && window.MXBMenus) window.MXBMenus.float(m.open, m.plugin, m.side);
     else if (m.type === "update" && window.MXBMenus) window.MXBMenus.update_(m);   // self-update: state / question

@@ -28,12 +28,12 @@
   // ---- look "window": the theme's dialog (chassis), game tabs, dark text (0.11.4)
   var BLACK = 0xFF000000, GRAY = 0xFF505050, BOX = 0xFFDCDCDC;
   function buildWindow(o) {
-    var x0 = 372, right = o.right || 1572, w = right - x0, n = o.cards || 5, pad = 22, gap = 14;
+    var x0 = o.left != null ? o.left : 372, right = o.right || 1572, w = right - x0, n = o.cards || 5, pad = 22, gap = 14;
     var cw = Math.floor((w - 2 * pad - (n - 1) * gap) / n), th = Math.round(cw * 7 / 16);
     var h = 56 + th + 70 + pad, y0 = 862 - h, cy = y0 + 56;   // (as tall as the cards need, bottom just above the game's bottom bar)
     var items = [
       base({ type: T.BITMAP, name: "ID_BITMAP", sprite: "dialog440x470.tga", rect: R(x0, y0, w, h) }),
-      text("mxm_title", "MXB-Mods", x0 + pad, y0 + 16, 160, BLACK, { fs: 0.02667, rect: R(x0 + pad, y0 + 16, 160, 26) }),
+      text("mxm_title", "MXB-Mods", x0 + pad, y0 + 16, 145, BLACK, { fs: 0.02667, rect: R(x0 + pad, y0 + 16, 145, 26) }),   // (ends before the kicker at +150)
       text("mxm_kicker", "Community content", x0 + pad + 150, y0 + 23, 220, GRAY, { fs: 0.01556 })
     ];
     var tw = 112, bw = 250, tx = right - pad - bw - 10 - FEEDS.length * (tw + 4);
@@ -58,16 +58,17 @@
     }
     return { h: HANDLE, name: NAME, visible: 1, modal: 0, blocked: 0, own: true, chassis: true, items: items };
   }
-  // o.right: the right edge (narrower while "Now playing" sits bottom right); o.cards: 5 (3 when narrow)
+  // o.left / o.right: the edges in template px (a wider page area of a fluid theme: past the 16:9 stage - mxbmods.js room(); the right one
+  // narrower while "Now playing" sits bottom right); o.cards: 5, up to 8 in a wide window (3 when narrow)
   function build(o) {
     o = o || {};
     if (o.style === "window") return buildWindow(o);
-    var x0 = MENU_W, right = o.right || 1600, w = right - x0, n = o.cards || 5, pad = 30, gap = 16;   // (as much room as the modals)
+    var x0 = o.left != null ? o.left : MENU_W, right = o.right || 1600, w = right - x0, n = o.cards || 5, pad = 30, gap = 16;   // (as much room as the modals)
     var cw = Math.floor((w - 2 * pad - (n - 1) * gap) / n), th = Math.round(cw * 7 / 16);
     var padB = 16, h = 60 + th + 70 + padB, y0 = 900 - h, cy = y0 + 60;   // (down to the bottom - only a narrow edge there)   // (as tall as the cards need, flush with the bottom)
     var items = [
       base({ type: T.DARKBOX, name: "ID_DARKBOX", color: PANEL, rect: R(x0, y0, w, h) }),   // (like main_menu's panel - square, flush)
-      text("mxm_title", "MXB-Mods", x0 + pad, y0 + 14, 200, LIGHT, { fs: 0.03333, rect: R(x0 + pad, y0 + 14, 200, 32) }),
+      text("mxm_title", "MXB-Mods", x0 + pad, y0 + 14, 180, LIGHT, { fs: 0.03333, rect: R(x0 + pad, y0 + 14, 180, 32) }),   // (ends before the kicker at +190)
     ];
     // the header in one row without overlaps, in every language and also narrow (while "Now playing" sits bottom right): the browse
     // button as wide as its text (German "mxb-mods.com durchsuchen" was cut at 250); not enough room - only "mxb-mods.com", narrower

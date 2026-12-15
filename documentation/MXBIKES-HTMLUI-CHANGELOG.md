@@ -81,13 +81,17 @@ All notable changes to MXB-UI, newest first, in three parts:
 ## Plugin
 
 ### 1.1.0 - 2026-12-14 - Stable
-The first Stable release since 1.0.0, collecting everything from the previews 1.0.1 - 1.0.115, built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.25 and MXB Runtime Fixes 1.0.8. Tested on three PCs (NVIDIA desktop 21:9, Surface on ARM, a 1080p PC) - untested setups and what to do are on the page [Known issues](known.html).
+The first Stable release since 1.0.0, collecting everything from the previews 1.0.1 - 1.0.115, built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.26 and MXB Runtime Fixes 1.0.9. Tested on three PCs (NVIDIA desktop 21:9, Surface on ARM, a 1080p PC) - untested setups and what to do are on the page [Known issues](known.html).
 
 #### Added
+- **Run a setup again**: Settings > Interface > "Welcome dialog" shows MXB-UI's welcome dialog once more (in the main menu); MXB TrackTalk has "Run the setup again" on its General page. Settings > Plugins opens right on a page a plugin asks for (e.g. TrackTalk's setup).
 - **New themes mxbui-original and mxbui-dark**: every page rebuilt with an adaptive layout that looks like the original at 16:9 and uses the extra room on 21:9, 32:9, 16:10, 4:3 or 5:4 windows (panels, lists and columns grow, controls keep their size). New installations start with mxbui-original.
 - **The game's real typeface** (themes mxbui-original / mxbui-dark): Enter Sansman (included with its licence) and Arial Bold are drawn sharp at every size; a text that is too long widens its element where there is room, and only gets a slightly smaller font where there is none.
-- **Display ratio and UI scale** (Settings > Interface): the pages can use a fixed shape (Auto, Game, 4:3 to 32:9), and the menu pages can be scaled 80 - 200 % (above 100 % as far as the window has room; sizes that do not fit say so).
-- **MXB-UI in your language**: all of MXB-UI's own texts (pages, popups, welcome dialog, settings of MXB-UI, MXB TrackTalk and MXB Runtime Fixes) in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian, Finnish and Polish. "Auto" follows the game's language (Profile > Language); the game's "On" / "Off" values follow it too.
+- **After MXB-UI updated itself** the reloaded interface is dimmed for a moment with "Applying the new MXB-UI update ... Reloading" - no blind presses on buttons while the menus are replaced (clicks and keys are held for that time).
+- **Plugins translate themselves**: every plugin brings the translations of its own texts - language files in its data folder (`lang\<code>.json`) or `"lang"` in its settings description, see the plugin documentation, "Translations" - and MXB-UI shows them in the interface language. MXB TrackTalk (1.0.27) and MXB Runtime Fixes (1.0.10) do; their texts are no longer part of MXB-UI's language packs. Page names in the list on the left and in the plugin window are translated too (they stayed English).
+- **Wide screens (21:9, 32:9)** in the themes mxbui-original / mxbui-dark: the main menu's widgets use the whole width - the settings bar (gear, music) and "Now playing" sit at the right edge of the screen instead of the 16:9 picture's, and the MXB-Mods widget reaches from the menu to the right edge and shows more mods (7 at 21:9, up to 8 at 32:9; 5 at 16:9 as before).
+- **Display ratio** (Settings > Interface): the pages can use a fixed shape (Auto, Game, 4:3 to 32:9). (The "UI scale" setting of the previews is not offered in this release: the pages are not made to scroll or wrap yet, so other sizes squeezed them. A stored value is ignored; it comes back when the pages can handle it.)
+- **MXB-UI in your language**: all of MXB-UI's own texts (pages, popups, welcome dialog, settings of MXB-UI, MXB TrackTalk and MXB Runtime Fixes) in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian and Finnish. "Auto" follows the game's language (Profile > Language); the game's "On" / "Off" values follow it too.
 - **Server browser favourites and history**: a star in front of every server name with a "Favorites" tab, and a "History" tab with the last 80 servers you joined (online ones show players and ping and join with a double click, offline ones show "Last visit").
 - **Server browser filters**: class and track next to "Host World", and a **Filter ...** window for hide full / password / spam / rude names (own word list), session, ping, order (most riders, lowest ping, best choice ...) and grouping by provider. The button shows the number of active filters, and the choices are remembered.
 - **Server browser with the controller**: the tab row is part of the page, the focus starts on the server list, **Y / Triangle** jumps into the name filter with the on-screen keyboard, **X / Square** opens the server's Info.
@@ -108,6 +112,9 @@ The first Stable release since 1.0.0, collecting everything from the previews 1.
 - **Plugin interface**: `MXBUI_UpdateInfo` (plugins join the update window), `ShowWindow` (open MXB-UI's plugin window on a page once), buttons side by side (`"inline": true`) and pages for the menus only (`"menu": 1`).
 
 #### Changed
+- **Update window, clearer**: "Install selected (2)" says how many are ticked (off when none), a line says that what you untick stays on offer, each plugin's own points of what is new are listed in a box sized for them, and the restart note is no longer cut off. With several updates, Settings > Interface shows "Choose updates" (the same window, right there) instead of installing everything.
+- **Downloads per plugin**: the MXB-UI ZIP holds MXB-UI only. MXB-UI's setup offers MXB TrackTalk and MXB Runtime Fixes as options - not ticked for a new installation, still ticked when they are already installed so an update keeps them current (silent: `/TRACKTALK`, `/FIXES`). TrackTalk and Runtime Fixes get their own setups (`MXB-TrackTalk-Setup.exe`, `MXB-Runtime-Fixes-Setup.exe`) with MXB-UI as the option; each setup's uninstaller removes its own plugin and offers the others.
+- **Online Services main switch** (Settings > Plugins > MXB-UI > Features): off now means nothing is sent - neither you as a player nor the server list; the page Online keeps the single parts.
 - **One update window for all plugins**: MXB-UI, MXB TrackTalk, MXB Runtime Fixes and any plugin with the update interface are listed with a tick - "Install selected", "Later", "Skip these versions"; each plugin has its own signed package. Updates of other plugins are not ticked by default, and parts you did not choose are not installed by an update. An "Installing the update" window with progress stays until MXB-UI has restarted. After an update that needs it, one restart window names every plugin concerned, with **Restart now** (Steam or standalone).
 - **Online Services consent**: three choices - Public, Anonymous (no Steam ID or avatar) and Off (really nothing, also no server list). Nothing is sent until the welcome dialog is answered, also on an upgrade, and nothing is sent outside a multiplayer server.
 - **Welcome dialog rearranged**: what you get first, then Online Services with a box to agree ("Let's ride" stays locked until you agree or choose Off) and the update channel; your interface (theme, background, language) on the right.
@@ -128,6 +135,10 @@ The first Stable release since 1.0.0, collecting everything from the previews 1.
 #### Fixed
 - **Better chat on the track**: a new chat line or a poll no longer shows for a moment in the game's own look before ours replaces it (most visible at low frame rates) - the game's lines and poll box are held back until MXB-UI draws them.
 - **Windows and Display ratios taller than 16:9** (16:10, 3:2, 4:3, 5:4 - the window's shape, or Settings > Interface > Display ratio, "Game" following the Graphics page's Screen ratio): the pages without a fluid layout of their own - viewer, replay, loading screen, popups, the Scene button, Now playing - put their top and bottom bars at the edges of the page area like the other pages (the bars floated in the middle, the Scene button hung above the bottom bar). Every dim - behind popups, modals, the welcome dialog - and the loading picture cover the whole screen, also the sides of a narrower ratio (16:9 on a 21:9 monitor) and the start curtain; nothing of the game shows through at an edge. Popups and modals are always in the middle of the screen and never larger than it - automatically in every theme, also own themes (Calibration, password, server info and error cards sat above the middle). The docked plugin window (F8) sits at the page area's right edge over its whole height and slides in there (it hung at the monitor's edge with 16:9 on 21:9 - or came in from it and jumped to the page area's edge - and was short with 4:3).
+- **Plugin windows**: a window a plugin asks for (e.g. TrackTalk's first-start setup) stays requested until it is open - a page reload meanwhile (theme change, reload) no longer drops it; with Settings > Plugins open it shows right there.
+- **A plugin update that fails says why**: the message did not come when it failed within 2 s; a game folder that cannot be written (C:\Program Files without administrator rights) is now reported before anything is downloaded, with what to do.
+- **After MXB-UI updated itself**: no clicks or keys for 2.5 s while the page loads again and the restart notice comes - a press reached a half-loaded menu or the menu under the notice.
+- **htmlui.ini**: a page you removed from `pages` stays removed - every update added all default pages back.
 - **Update window**: a plugin that was just installed (e.g. MXB TrackTalk from the ZIP) is no longer offered again as "installed: 0.0.0" when the update check runs before the plugin has finished loading - it is checked again later.
 - **Page Online**: the two texts about "Show me as" are translated into every language (they stayed English).
 - **Settings > Plugins**: the page list on the left no longer turns light grey (without the selected page) when the page is opened a second time - it keeps the theme's colours.
@@ -154,6 +165,13 @@ The first Stable release since 1.0.0, collecting everything from the previews 1.
 - **YouTube sign-in**, the presence message sent from the menus, and the `MXBUI_VoiceInfo` export.
 - **Install scripts**: nothing is installed through a script; the ZIP is again just the `plugins` folder to copy.
 
+#### MXB TrackTalk 1.0.27
+- **Own translations**: TrackTalk brings its texts in German, French, Spanish, Italian, Portuguese, Russian and Finnish itself - MXB-UI shows its settings pages, status line and "About" text in the interface language.
+
+#### MXB TrackTalk 1.0.26
+- **Own update channel**: updates come from its own repository (dmkrtz/mxb-tracktalk), signed with its own key - independent of MXB-UI.
+- **First-start setup**: the setup window opens also for a settings file that has no `setup_done` key (one from before it, or the copy of the old `proxvoice` settings); "Done" sets it, and nothing is copied from the old `proxvoice` folder any more.
+
 #### MXB TrackTalk 1.0.25
 - **Range is the speaker's** (5 - 50 m, default 30 m): it says how far your voice goes, and your voice is sent only to riders in that range.
 - **Mute key** Ctrl+M (changeable, also controller buttons), shown as MIC OFF on the card and "Muted" in the voice list.
@@ -162,6 +180,12 @@ The first Stable release since 1.0.0, collecting everything from the previews 1.
 - **Voice only while riding and with the game in front**: the microphone is closed in the pit, replays and when spectating (the room stays joined), and push to talk, keys and sending work only while the game window is in front (option "Talk while the game is in the background").
 - **Works fully on its own**: it finds its voice room itself, also on servers in your own network, connects sooner after joining, frees your race number at once when you leave, and updates only through MXB-UI's update window (without MXB-UI nothing is downloaded by itself).
 - **Privacy**: the documentation states what is sent and kept; the voice service's operator sees race number, name and Steam ID only in memory while you are connected, for abuse reports; keys pressed in other programs are not logged, the log is limited, and settings are in `settings.ini`.
+
+#### MXB Runtime Fixes 1.0.10
+- **Own translations**: the plugin brings its texts in the same seven languages itself - every fix's name and state show in the interface language.
+
+#### MXB Runtime Fixes 1.0.9
+- **Own update channel**: updates come from its own repository (dmkrtz/mxb-runtime-fixes), signed with its own key - independent of MXB-UI.
 
 #### MXB Runtime Fixes 1.0.8
 - **Faster loading**: Best Laps INI cache, checksum, libdeflate, "Fast archive reading", archive RAM cache, mip levels on all cores, no splash minimum time - each only where the game still has the slow code and no other plugin (mxbfix) already changed it.

@@ -116,16 +116,25 @@ In HTML mode:
 | `toggle_key` | `F9` | classic UI <-> HTML: `F1`..`F24` or one letter, optionally `Ctrl+` in front |
 | `plugins_key` | `F8` | floating plugin window while riding (section 13); `F1`..`F24`, a letter/digit, anything else (`off`) = none |
 | `start_html` | `1` | 1 = MXB-UI at game start, 0 = classic UI |
-| `pages` | `home/main_menu` | pages handled by the HTML (`,` or `;` separated; the shipped INI lists menus, pit, riding, replay ...) |
+| `pages` | none (classic UI everywhere) | pages handled by the HTML (`,` or `;` separated; the written / shipped INI lists menus, loading, pit, riding, replay, gate selection, multiplayer pit and riding online). When `written_by` differs from the running version, the default pages that are new since `pages_known` are added (`LoadConfig`) - a page you removed stays removed |
 | `devtools` | `0` | DevTools/context menu, test mode (see below and section 10) |
 | `in_frame` | `1` | 1 = the layer drawn into the game's frame, 0 = DirectComposition layer on the game window (see above) |
+| `in_frame_gpu` | `1` | 0 = the in-frame picture always through memory (a driver whose graphics-card path shows nothing) |
+| `plugin_huds` | `1` | other plugins' live status cards (MXB TrackTalk ...) drawn by MXB-UI in the theme (`src/pluginhud.h`); 0 = the plugins draw their own |
+| `report_url` | `https://reports.mxb-mods.com/` | see "Report a problem" below |
+| `slowcpu` | `0` | test only, see below |
+| `written_by` | - | written by the plugin: the version that last added its keys / pages |
+| `pages_known` | - | written by the plugin: the default pages of that version (a file without it gets every missing default page once) |
 | `perf` | `0` | performance log line every 10 s (section 14) |
 | `url` | `https://mxbui.example/index.html` | start page; `?selftest` in it switches on test mode and `perf` |
-| `theme` | empty (= `original`) | installation default; the player's `settings.ini` wins |
+| `theme` | empty (= `mxbui-original`, saved once to the player's `settings.ini`) | installation default; the player's `settings.ini` wins |
 | `update_url` | `https://github.com/dmkrtz/mxb-ui/releases/download/updates/update.json` | signed update description; `off` = no checks (section 15) |
 
 * The player's own choices are in `<save path>\mxb-ui\settings.ini` (section `[htmlui]`): `theme`, `update_check`
-  (`start`/`off`), `update_channel` (`stable`/`preview`), `update_skip` (skipped version).
+  (`start`/`off`), `update_interval` (`30`/`1` minutes), `update_channel` (`stable`/`preview`), `update_skip` (skipped
+  version), `welcome` (`1` or missing = the welcome dialog is still to come and Online Services send nothing -
+  `OnlineConsentPending`; `0` after "Let's ride". A missing key counts as "not chosen", so an installation upgraded from a
+  version without the dialog asks too).
 * Seamless switch (game start, every page that changes from the game's UI to the HTML): the layer replaces the
   game's menu only once the page has drawn the new state. Every `state` carries a number (`seq`); the page answers
   `painted\t<seq>` when the state is drawn completely (no dialog template still loading, all game fonts loaded) and
@@ -917,7 +926,7 @@ void Shutdown(void) { if (ui) ui->Unregister(h); }
 `MXBUI_Load()` returns NULL and nothing else is called.
 1. *Additionally* (recommended): keep your own settings menu and also offer the settings on the Plugins page. Players
    without MXB-UI notice nothing; with it they can use either - both change the same values (publish after changes
-   made in your own menu, so the page stays current). The MXBMRP3 demo works this way.
+   made in your own menu, so the page stays current). MXB TrackTalk and MXB Runtime Fixes (F7 menu without MXB-UI) work this way.
 2. *Preferred*: if `MXBUI_Load()` succeeds, hide or shorten your own menu (e.g. a hint "Settings > Plugins") - fall
    back to it when MXB-UI is missing.
 3. *Exclusively*: ship no own menu and require MXB-UI for changes (say so in your readme; without it the plugin runs
@@ -1025,7 +1034,12 @@ download, SHA-256, unpacked to `versions\.plugin-<id>\`, and only the top-level 
 game's plugins folder (no `mxb_htmlui*`, no junctions; a loaded file is moved to `<name>.old` - restart notice). Then the
 plugin's optional export `MXBUI_UpdateApplied(version)` is called (MXB TrackTalk: takes its new core at once). Later / Skip
 remember the whole offer ("mxb-ui:1.0.48,tracktalk:1.0.15"). MXB TrackTalk and MXB Runtime Fixes no longer ride along in
-MXB-UI's package: `tracktalk-update(-preview).json` and `fixes-update(-preview).json` in the `updates` release.
+MXB-UI's package: since TrackTalk 1.0.26 / Runtime Fixes 1.0.9 each has its own channel and key - `tracktalk-update(-preview).json`
+in dmkrtz/mxb-tracktalk's release `updates`, `fixes-update(-preview).json` in dmkrtz/mxb-runtime-fixes' (notes = the version's points
+of the repository's CHANGELOG.md; `package\Build-Package.ps1` writes them to `plugin-repos\`). MXB-UI's own release `updates` keeps
+the same files signed with MXB-UI's key as a bridge for 1.0.25 / 1.0.8 and older, which still look there. A failed plugin install
+keeps its reason for the session (`plugFail`, shown even after the next check), and a write-protected plugins folder is reported
+before downloading. Every plugin's check result is logged ("up to date (url, its own key)").
 
 The plugin has two parts:
 

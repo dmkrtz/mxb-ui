@@ -70,7 +70,7 @@ menu with your theme) is shown there next to these details. The UI editor writes
    Change the layout: copy the dialog's file from `original/dialogs/` to `my-theme/dialogs/` and edit it.
 3. In the game: Settings > Interface, pick `my-theme`, Apply (or double-click) - the interface reloads at once; while
    working on it, "Reload interface" there loads your changes. The choice is saved in `<game save path>\mxb-ui\settings.ini`
-   and overrides `theme=` in `plugins\mxb_htmlui_data\htmlui.ini` (that is only the installation's default).
+   and overrides `theme=` in `htmlui.ini` (in the same folder since 0.10.28; it is only the installation's default).
    Without the game: open `index.html?theme=my-theme` in the browser. `test\Render-Preview.ps1` shows a recorded page.
 
 Plugin updates only overwrite the bundled themes. Your own folders are kept. With an update installed in the game
@@ -232,7 +232,7 @@ The plugin settings window (`idd_mxbui_window`: F8, the Scene button, the pause 
 
 `idd_mxbui_scene` is the "Scene" button of the 3D menus (opens the side menu MXB-UI > Scene). It is built like the buttons of the menu it is in: `mxs_menu` a text button in the main menu's bottom row, right next to the viewer button (`ID_HOME`, the ring; b_button2 / b_button3), `mxs_bikes` a text button at the left of the bike selection's bottom bar (b_button2 / b_button3, like "Info"), `mxs_viewer` the same at the right of the viewer's bottom bar. Only the one of the current menu is shown. Template: `dialogs/idd_mxbui_scene.html`.
 
-`idd_mxbui_nowplaying` is the "Now playing" note of the music module (bottom right, at every new song, about 7 s, longer while the mouse is on it): `mxn_title` (heading with the source), `mxn_cover` (album picture: Spotify's, YouTube's video picture, an mp3's own picture or the folder's cover.jpg / folder.jpg), `mxn_track`, `mxn_artist`, `mxn_time`, the timeline `mxn_seek` (the replay page's slider, drag = jump; `mxn_bar` behind it) and the replay page's icon buttons `mxn_prev` (rwend), `mxn_toggle` (play), `mxn_next` (ffend), and `mxn_settings` (opens the F8 menu on MXB-UI's page Music) with the plugin's own icon `settings-gear` (not in the game's ui.pkz: `--sprite-settings-gear1/2/3` = normal / mouse over / pressed, 56 x 32 like the replay buttons; `base.css` has a default, a theme may replace it with a colour, gradient or image - `original-html` draws it as a mask like its other icons). Template: `dialogs/idd_mxbui_nowplaying.html` - move or restyle it like any other dialog.
+`idd_mxbui_nowplaying` is the "Now playing" box of the music module - shown only when the player chose the style "Box with buttons" (top right, or bottom right) instead of the default small note bottom left (an element of the page, not a dialog); at every new song, about 7 s, longer while the mouse is on it. Items: `mxn_title` (heading with the source), `mxn_cover` (album picture: Spotify's, YouTube's video picture, an mp3's own picture or the folder's cover.jpg / folder.jpg), `mxn_track`, `mxn_artist`, `mxn_time`, the timeline `mxn_seek` (the replay page's slider, drag = jump; `mxn_bar` behind it) and the replay page's icon buttons `mxn_prev` (rwend), `mxn_toggle` (play), `mxn_next` (ffend), and `mxn_settings` (opens the F8 menu on MXB-UI's page Music) with the plugin's own icon `settings-gear` (not in the game's ui.pkz: `--sprite-settings-gear1/2/3` = normal / mouse over / pressed, 56 x 32 like the replay buttons; `base.css` has a default, a theme may replace it with a colour, gradient or image - `original-html` draws it as a mask like its other icons). Template: `dialogs/idd_mxbui_nowplaying.html` - move or restyle it like any other dialog.
 
 Besides the game's dialogs there are the plugin's own: `idd_mxbui_options` is the "Interface" page in the game's Settings:
 theme table and details (`mx_theme_*`), `mx_apply`, `mx_reload`, `mx_classic`, the Updates section (`mx_upd_head`,
@@ -377,6 +377,12 @@ Whatever a theme does with them, the renderer (`widgets.js`) keeps three rules -
   window's middle, as one piece when one element holds the whole box (a template's card), else element by element.
 - **Never larger than the screen**: a box larger than the window is scaled down around its middle (98 % of the window).
 Floating windows (the plugin window F8, Now playing, widgets) are no modals and keep their places.
+
+**Fixed 16:9 or fluid - the theme decides it with one property.** `--own-flow: 1` on `:root` (theme.css) makes a theme fluid:
+Settings > Interface then offers **Display ratio**, and `ratio.js` applies it (`--mx-w`). (A **UI scale** setting, `--ui-scale`, exists in the code but is switched off for now - `ratio.js` OFFERED.)
+Without it (the themes `original` and `original-html`) the stage stays 16:9 (letter-boxed in other window shapes, every element
+at the game's own position), both settings are not shown and stored values are ignored - switching back to a fluid theme
+uses them again. Nothing else needs to be set: the engine reads the property when the theme's CSS is loaded.
 
 In fluid themes (`--own-flow: 1`) dialogs without a fluid template of their own (the game's layout) also follow the page area
 of the Display ratio: elements in the top band go to its top edge, in the bottom band to its bottom edge (`.mx-ab-top` /

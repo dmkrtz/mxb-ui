@@ -14,7 +14,7 @@ All of them with pictures: **[Features](https://dmkrtz.github.io/mxb-ui/features
 
 - **Every page, rebuilt** – the whole menu interface, the pit box, the riding HUD's chat and the replay, drawn into the
   game's own picture in every display mode (windowed, borderless, exclusive full screen); any window shape (16:9 to
-  32:9, 4:3), UI scale 80 - 200 %, nine languages. **F9** brings back the game's own menus.
+  32:9, 4:3), eight languages. **F9** brings back the game's own menus.
 - **Themes** – mxbui-original (default), mxbui-dark, original, original-html; build your own by hand or with the
   **UI editor** in the browser.
 - **Controller and keyboard** – every page with the gamepad (Xbox, DualShock, DualSense, DirectInput): focus ring,
@@ -44,7 +44,7 @@ All of them with pictures: **[Features](https://dmkrtz.github.io/mxb-ui/features
 | Part | Source | What it does |
 |---|---|---|
 | Loader | `src/loader.cpp` → `mxb_htmlui.dlo` | What the game loads. Small and stable: picks and verifies the core, replaces it while the game runs (updates, development), keeps the registry of other plugins' settings. |
-| Core | `src/htmlui.cpp` + headers → `mxbui_core.dll` | Reads the game's menu state, hosts the HTML layer (WebView2, composited over the game), turns clicks / keys / pad input into the game's own actions, runs the modules and the updater. |
+| Core | `src/htmlui.cpp` + headers → `mxbui_core.dll` | Reads the game's menu state, hosts the HTML layer (WebView2, drawn into the game's own frame like the Steam overlay; a layer composed over the game window as the fallback), turns clicks / keys / pad input into the game's own actions, runs the modules and the updater. |
 | Web UI | `web/` | Renders every game page from the state the core sends (`widgets.js`, `app.js`), themes in `web/themes/`. |
 | UI editor | `editor/` | The browser editor; it runs the real web UI as its live preview. |
 

@@ -67,7 +67,7 @@ static bool Exists(const std::wstring& p) { return GetFileAttributesW(p.c_str())
 // Settings of other plugins (mxbui_plugin_api.h). The page "Plugins" shows them; the core passes the page's events in
 // and fetches the messages for the page every frame (ExtFlush).
 // ---------------------------------------------------------------------------
-struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; std::string win; bool winReq = false; };
+struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; std::string win; bool winReq = false; bool winPending = false; std::string langReq; };
 static CRITICAL_SECTION g_extCs; static bool g_extCsInit = false;
 static std::vector<ExtPlugin> g_ext; static int g_extNext = 1, g_extShown = 0; static bool g_extListDirty = false;
 struct ExtLock { ExtLock() { EnterCriticalSection(&g_extCs); } ~ExtLock() { LeaveCriticalSection(&g_extCs); } };
@@ -138,7 +138,7 @@ static int ExtShowWindow(int h, const char* page) {
     if (pg.size() > 64) return 0;
     for (char c : pg) if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) return 0;
     ExtLock l; ExtPlugin* e = ExtFind(h); if (!e) return 0;
-    e->win = pg; e->winReq = true;
+    e->win = pg; e->winReq = true; e->winPending = true;   // (kept until the window is open - a page reload meanwhile re-sends it)
     LogL("plugin settings: \"%s\" asks for the plugin window (page \"%s\")", e->id.c_str(), pg.c_str());
     return 1;
 }
@@ -152,11 +152,43 @@ static void HostExtFromPage(const char* msg) {
     int h = atoi(s.c_str() + 7); std::string ev = s.substr(a + 1);
     if (ev.size() > 65536 || ev.empty() || ev[0] != '{') return;
     ExtLock l; ExtPlugin* e = ExtFind(h); if (!e) return;
-    if (ev.rfind("{\"type\":\"open\"", 0) == 0) { g_extShown = h; e->dirty = true; }   // send the description again
+    if (ev.rfind("{\"type\":\"open\"", 0) == 0) { g_extShown = h; e->dirty = true; e->winPending = false; }   // send the description again
+    // {"type":"lang","code":"de"}: the page's interface language - answered from the plugin's own language file (ExtLangFile, below);
+    // the plugin gets the event too (it may want to know the language)
+    else if (ev.rfind("{\"type\":\"lang\",\"code\":\"", 0) == 0) {
+        std::string c; for (size_t i = 23; i < ev.size() && ev[i] != '"' && c.size() < 8; i++) c += ev[i];
+        bool ok = c.size() >= 2; for (char ch : c) if (!((ch >= 'a' && ch <= 'z') || ch == '-')) ok = false;
+        if (ok) e->langReq = c;
+    }
     else if (ev.rfind("{\"type\":\"close\"", 0) == 0 && g_extShown == h) g_extShown = 0;
     if (e->events.size() < 256) e->events.push_back(ev);
 }
-static void HostExtPageReady() { if (!g_extCsInit) return; ExtLock l; g_extListDirty = true; g_extShown = 0; for (auto& e : g_ext) e.dirty = true; }
+// A plugin's own translations: language files it ships in its data folder - lang\<code>.json, { "English text": "translation" }
+// (documentation: Plugins, "Translations"). Looked for next to the module that registered: <folder>\lang\ (a module inside its data
+// folder), <folder>\<module name>_data\lang\ and <folder>\<module name>\lang\ (a .dlo in plugins\). At most 512 KB, UTF-8, a JSON
+// object; anything else is ignored. Returns the file's text ("" = none).
+static std::string ExtLangFile(HMODULE mod, const std::string& code) {
+    wchar_t path[MAX_PATH] = L""; if (!mod || !GetModuleFileNameW(mod, path, MAX_PATH)) return "";
+    std::wstring full = path; const size_t sl = full.find_last_of(L"\\/"); if (sl == std::wstring::npos) return "";
+    const std::wstring dir = full.substr(0, sl + 1); std::wstring stem = full.substr(sl + 1);
+    const size_t dot = stem.find_last_of(L'.'); if (dot != std::wstring::npos) stem.resize(dot);
+    const std::wstring file = L"lang\\" + std::wstring(code.begin(), code.end()) + L".json";
+    const std::wstring tries[] = { dir + file, dir + stem + L"_data\\" + file, dir + stem + L"\\" + file };
+    for (const auto& t : tries) {
+        HANDLE f = CreateFileW(t.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+        if (f == INVALID_HANDLE_VALUE) continue;
+        std::string out; LARGE_INTEGER sz; sz.QuadPart = 0;
+        if (GetFileSizeEx(f, &sz) && sz.QuadPart > 1 && sz.QuadPart <= 512 * 1024) { out.resize((size_t)sz.QuadPart); DWORD rd = 0; if (!ReadFile(f, &out[0], (DWORD)out.size(), &rd, nullptr) || rd != out.size()) out.clear(); }
+        CloseHandle(f);
+        if (out.size() >= 3 && (unsigned char)out[0] == 0xEF && (unsigned char)out[1] == 0xBB && (unsigned char)out[2] == 0xBF) out.erase(0, 3);
+        size_t a = 0; while (a < out.size() && (unsigned char)out[a] <= 0x20) a++;
+        size_t b = out.size(); while (b > a && (unsigned char)out[b - 1] <= 0x20) b--;
+        if (b - a >= 2 && out[a] == '{' && out[b - 1] == '}') return out.substr(a, b - a);
+        return "";
+    }
+    return "";
+}
+static void HostExtPageReady() { if (!g_extCsInit) return; ExtLock l; g_extListDirty = true; g_extShown = 0; for (auto& e : g_ext) { e.dirty = true; if (e.winPending) e.winReq = true; } }   // (a window request not yet open: asked again on the new page)
 static void HostExtFlush(int pageReady, void (*post)(const char*, void*), void (*dump)(const char*, const char*, size_t, void*), void* ctx) {
     if (!g_extCsInit) return;
     // events to plugins with a callback (game thread; outside the lock - the callback may publish)
@@ -185,6 +217,12 @@ static void HostExtFlush(int pageReady, void (*post)(const char*, void*), void (
             std::string js = "{\"type\":\"plugin\",\"h\":" + std::to_string(e.h) + ",\"json\":"; JsonStr(js, e.json); js += "}";
             if (dump) dump(e.id.c_str(), e.json.data(), e.json.size(), ctx);
             out.push_back(js); e.dirty = false;
+        }
+        for (auto& e : g_ext) if (!e.langReq.empty()) {   // the plugin's language file for the page's language ("texts": null = none)
+            const std::string txt = ExtLangFile(e.mod, e.langReq);
+            std::string js = "{\"type\":\"pluglang\",\"h\":" + std::to_string(e.h) + ",\"id\":"; JsonStr(js, e.id); js += ",\"code\":"; JsonStr(js, e.langReq);
+            js += ",\"texts\":" + (txt.empty() ? std::string("null") : txt) + "}";
+            out.push_back(js); e.langReq.clear();
         }
         for (auto& e : g_ext) if (e.winReq) {   // (after the description: the page knows the plugin's pages when it opens the window)
             std::string js = "{\"type\":\"plugwin\",\"h\":" + std::to_string(e.h) + ",\"id\":"; JsonStr(js, e.id); js += ",\"page\":"; JsonStr(js, e.win); js += "}";

@@ -16,6 +16,7 @@
   var EDITOR = /[?&]editor(&|$)/.test(location.search);
   // self-update (plugin -> {"type":"update",...}): state for the "Updates" section, and the question at start
   var upd = { state: "idle", current: "", mode: "start" }, promptOpen = false, promptShown = false, promptDone = {};
+  var promptHere = false;   // the update window was asked for on Settings > Interface ("Choose updates"): shown there, not only in the main menu
   var creditsOpen = false;   // "Credits & licenses" (a popup over the Interface page)
   // UI editor: no plugin sends the state - a sample like in the game (version from version.txt, written by Build-Editor)
   if (EDITOR) {
@@ -61,8 +62,10 @@
     else if (item === "mx_pad_icons" && action === "pick" && window.MXBPad) { window.MXBPad.set(["auto", "xbox", "ps", "ps4"][+value] || "auto"); request(); }   // Auto / Xbox / PS5 / PS4
     else if (item === "mx_osk_layout" && action === "pick" && window.MXBOsk) { window.MXBOsk.setLayout(["auto", "en", "de"][+value] || "auto"); request(); }
     else if (item === "mx_credits") { creditsOpen = true; request(); }   // "Credits & licenses": a window of its own
+    else if (item === "mx_welcome" && action === "click") sendFn("welcome\trestart");   // the welcome dialog once more (shown in the main menu)
     else if (item === "mx_report") sendFn("report\topen");   // "Report a problem" (report.js; the plugin opens the window)
     else if (item === "mx_upd_check") sendFn("update\tcheck");
+    else if (item === "mx_upd_install" && window.MXBMenusDialog.offers(upd).length > 1) { promptOpen = true; promptHere = true; request(); }   // several: the update window, here on the page (a tick each)
     else if (item === "mx_upd_install") { sendFn("update\tinstall"); startInstalling(window.MXBMenusDialog.offers(upd).some(function (x) { return x.id === "mxb-ui"; })); }   // (everything on offer)
     else if (item === "mx_upd_channel" && action === "pick") sendFn("update\tchannel\t" + (+value === 1 ? "preview" : "stable"));   // Stable / Preview
     else if (item === "mx_upd_mode" && action === "pick") sendFn("update\tmode\t" + (["off", "1", "30"][+value] || "30"));   // Off / 1 min / 30 min
@@ -86,14 +89,19 @@
     else if (item === "mx_upd_pskip") sendFn("update\tskip");
     else if (item === "mx_upd_plater") sendFn("update\tlater");
     else if (!/^mx_upd_p(later)$/.test(item)) return true;
-    promptOpen = false; promptDone[offerKey()] = true; request();
+    promptOpen = false; promptHere = false; promptDone[offerKey()] = true; request();
     return true;
   }
   // "Install now": a window over everything until MXB-UI has reloaded (the question closed at once and the menus could be used -
   // then the interface reloaded under the player's hands); a failed update says why
   var installing = null;   // null | {at, failed: "" | error}
   // ui: MXB-UI itself is among them (it reloads at the end); only plugins: the window goes when they are done
-  function startInstalling(ui) { installing = { at: Date.now(), failed: "", ui: ui !== false }; settleLater(); request(); }
+  function startInstalling(ui) {
+    installing = { at: Date.now(), failed: "", ui: ui !== false };
+    // MXB-UI itself: the page loads again when it is installed - app.js holds the input for a moment then (no press on a half-loaded menu)
+    if (ui !== false) { try { localStorage.setItem("mxbui.afterUpdate", String(Date.now())); } catch (e) {} }
+    settleLater(); request();
+  }
   function installDialogs() {
     if (!installing || EDITOR) return [];
     if (upd.state === "ready" && Date.now() - installing.at > 20000) { installing = null; return []; }   // (installed, but no reload came: the Menus page / a notice says the rest)
@@ -121,7 +129,10 @@
     if (installing && !installing.failed) {
       var plugFail = (m.plugins || []).filter(function (p) { return /^failed/.test(p.status || ""); })[0];
       if (m.state === "error") installing.failed = m.error || "unknown error";
-      else if (!installing.ui && !plugBusy && Date.now() - installing.at > 2000) installing = plugFail ? { at: installing.at, failed: plugFail.name + ": " + plugFail.status.replace(/^failed: /, ""), ui: false } : null;   // (plugins only: done)
+      // (plugins only) a failure is said at once - it can come within the first 2 s (e.g. a write-protected game folder, checked
+      // before downloading); the 2 s are only the wait for "done" when nothing failed
+      else if (!installing.ui && !plugBusy && plugFail) installing = { at: installing.at, failed: plugFail.name + ": " + plugFail.status.replace(/^failed: /, ""), ui: false };
+      else if (!installing.ui && !plugBusy && Date.now() - installing.at > 2000) installing = null;   // (plugins only: done)
       else if (installing.ui && !/^(available|downloading|installing|ready|checking)$/.test(m.state) && Date.now() - installing.at > 3000) installing = null;   // (nothing to install after all)
     }
     var anyOffer = window.MXBMenusDialog.offers(m).length > 0;
@@ -145,7 +156,7 @@
     if (sel < 0 || sel >= names.length) sel = Math.max(0, names.indexOf(current));
     var flow = false; try { flow = getComputedStyle(document.documentElement).getPropertyValue("--own-flow").trim() === "1"; } catch (e) {}   // (themes with the fluid layout)
     var d = window.MXBMenusDialog.build({ ratio: flow && window.MXBRatio ? { list: window.MXBRatio.LIST.map(function (e) { return e[1] || e[0]; }), sel: window.MXBRatio.index(),
-             scales: window.MXBRatio.SCALES.map(function (v) { var mx = Math.floor(window.MXBRatio.maxScale() * 100); return v > 100 && v > mx ? v + " % (" + mx + " % fits)" : v + " %"; }), scaleSel: Math.max(0, window.MXBRatio.scaleIndex()),
+             scales: !window.MXBRatio.scaleOffered ? null : window.MXBRatio.SCALES.map(function (v) { var mx = Math.floor(window.MXBRatio.maxScale() * 100); return v > 100 && v > mx ? v + " % (" + mx + " % fits)" : v + " %"; }), scaleSel: Math.max(0, window.MXBRatio.scaleIndex()),
              scaleNote: window.MXBRatio.scale() > 100 && window.MXBRatio.maxScale() < window.MXBRatio.scale() / 100 ? "This window has room for " + Math.floor(window.MXBRatio.maxScale() * 100) + " % at most - a wider window shape allows more" : "Size of the menu pages (above 100 % only as far as the window has room)" } : null, themes: names, current: current, desc: desc, info: info[names[sel]] || null, sel: sel, update: upd, area: menusArea, soundRoute: window.MXBSound && window.MXBSound.route ? window.MXBSound.route() : "game",
       lang: window.MXB && window.MXB.uiLangs ? { choice: window.MXB.uiLangChoice(), list: window.MXB.uiLangs(), ui: window.MXB.uiLang() } : null,
       osk: window.MXBOsk ? { on: window.MXBOsk.enabled(), layout: window.MXBOsk.layout(), eff: window.MXBOsk.effectiveLayout(), icons: window.MXBPad ? window.MXBPad.get() : "xbox", iconMode: window.MXBPad ? window.MXBPad.mode() : "auto" } : null });
@@ -272,7 +283,7 @@
     if (ed === "plugins") window.MXBPlugins.relayoutState((st.dialogs || []).filter(function (d) { return d.name === window.MXBPlugins.NAME; })[0]);
     var p = byKey(OPEN), out = p && !ed ? [p.dialog()] : [];
     var wasShown = promptShown; promptShown = false;
-    if (promptOpen && st.page === "home/main_menu" && !EDITOR) {   // the update question: a pop-up in the main menu only
+    if (promptOpen && (st.page === "home/main_menu" || (promptHere && OPEN === "menus")) && !EDITOR) {   // the update question: a pop-up in the main menu (or on Settings > Interface when asked there)
       promptShown = true;
       if (!wasShown) promptSince = Date.now();
       var q = window.MXBMenusDialog.prompt(upd, updTicked); q.onAct = promptAct; out.push(q);

@@ -61,10 +61,20 @@
   // the page area "mx_plugins_area" of the theme's template (null: an older template that places every element itself)
   // Laid out (a fluid theme stretches it to the window): its real place in stage units, the units the rows are placed in - the rows were
   // made for the template's width and ended far left of the panel's edge in a wide window (2.4:1, 2026-12-14). layoutArea(): see decorate().
+  // The units: the rows are drawn in var(--u) (base.css: the stage's width / 1600 TIMES the UI scale), so the area is measured in
+  // that same unit - measured against the stage's width it was too wide by the UI scale (110 / 125 %: the rows overlapped the page
+  // list by up to 66 px in the game, 2026-12-14). A probe of 1600 --u in the dialog gives the unit where the rows are.
+  function unitPx(h) {
+    var p = document.createElement("div");
+    p.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;height:0;width:calc(1600 * var(--u))";
+    (h.closest(".g-dlg") || document.body).appendChild(p);
+    var w = p.getBoundingClientRect().width; p.remove();
+    return w;
+  }
   function laidOutArea(h) {
     var s = document.getElementById("stage"), q = h && h.getBoundingClientRect(), r = s && s.getBoundingClientRect();
     if (!q || !r || q.width < 50 || q.height < 50 || r.width < 50) return null;
-    var k = 1600 / r.width;
+    var u = unitPx(h), k = 1600 / (u > 50 ? u : r.width);
     return { x: Math.round((q.left - r.left) * k), y: Math.round((q.top - r.top) * k), w: Math.round(q.width * k), h: Math.round(q.height * k) };
   }
   function pageArea() {
@@ -153,7 +163,22 @@
   function closeFloat() { if (hasWebview) sendFn("float\t0"); else setFloat(false); }
   // a plugin's own request for its window (mxbui_plugin_api.h ShowWindow): waits for the main menu with nothing of ours in front
   var wanted = null;
-  function wantWindow(id, pg) { wanted = { id: String(id || ""), page: String(pg || "") }; rerender(); }
+  function wantWindow(id, pg) {
+    id = String(id || ""); pg = String(pg || "");
+    // Settings > Plugins is open (e.g. the plugin's own "Run the setup again"): its page is shown right there - the "open" also
+    // ends the request in the plugin host, so the window does not come up again in the main menu
+    if (shown && !floating) {
+      var k = plugins.findIndex(function (p) { return p.id === id; });
+      if (k >= 0) {
+        if (k !== cur) { send({ type: "close" }); cur = k; }
+        page = pg; scroll = 0; capture = confirm = null; fixPage(); send({ type: "open", page: page });
+        if (wanted && wanted.id === id) wanted = null;   // (an earlier request for it is done, too)
+        rerender();
+        return;
+      }
+    }
+    wanted = { id: id, page: pg }; rerender();
+  }
   function tryWanted(st, busy) {
     if (!wanted || floating || busy) return;
     var mainMenu = !!st && (st.dialogs || []).some(function (d) { return d.visible && !d.blocked && /^main_menu$/i.test(d.name); });
@@ -352,6 +377,24 @@
   }, { passive: false });
 
   // ---- data from our plugin
+  // every plugin's own language file for the interface language (the loader reads lang\<code>.json from the plugin's data folder and
+  // answers {type:"pluglang"}): asked once per plugin and language - when the list arrives and when the language changes
+  var langAsked = {};
+  function askLang() {
+    var code = window.MXB && window.MXB.uiLang ? window.MXB.uiLang() : "en";
+    if (!code || code === "en") return;
+    plugins.forEach(function (p) {
+      if (p.demo || !p.h || langAsked[p.h + "/" + code]) return;
+      langAsked[p.h + "/" + code] = true;
+      sendFn("plugin\t" + p.h + "\t" + JSON.stringify({ type: "lang", code: code }));
+    });
+  }
+  function setLang(m) {
+    if (!m || !m.texts || typeof m.texts !== "object" || !window.MXB || !window.MXB.addTexts) return;
+    var maps = {}; maps[m.code] = m.texts;
+    window.MXB.addTexts(m.id || String(m.h), maps);
+  }
+  if (window.MXB && window.MXB.onStrings) window.MXB.onStrings(function () { askLang(); });
   function setList(list) {
     var old = plugin();
     // order: MXB-UI, MXB TrackTalk - separator - MXBMRP3, then all others by name
@@ -360,6 +403,7 @@
       .concat(plugins.filter(function (p) { return p.demo; }));
     var k = old ? plugins.findIndex(function (p) { return p.h === old.h; }) : -1;
     cur = k >= 0 ? k : 0;
+    askLang();
     if (shown && plugin() && (!old || plugin().h !== old.h)) send({ type: "open", page: page });
     rerender();
   }
@@ -406,6 +450,8 @@
   function setDesc(h, json) {
     var old = descs[h];
     try { descs[h] = JSON.parse(json); } catch (e) { descs[h] = { status: "Invalid description: " + e.message }; }
+    // the plugin's own translations ("lang": { "de": { "English": "Deutsch" } }): kept per plugin (i18n.js addTexts)
+    if (descs[h] && descs[h].lang && window.MXB && window.MXB.addTexts) { var pl = plugins.filter(function (x) { return x.h === h; })[0]; window.MXB.addTexts(pl ? pl.id || String(h) : String(h), descs[h].lang); }
     if (!shown) return;
     var p = plugin(), sig = liveSig(descs[h]), same = !!old && shownSig[h] === sig;
     shownSig[h] = sig;
@@ -459,6 +505,7 @@
   }  if (!hasWebview && /[?&]plugins-demo(&|$)/.test(location.search)) { plugins.push({ h: -1, id: "demo", name: "Demo plugin", version: "1.0", author: "MXB-UI", demo: true }); demo.publish(); }
 
   window.MXBPlugins = {
+    lang: setLang,
     NAME: D.NAME,
     WINDOW_NAME: F.NAME,
     floatName: fname,
@@ -504,7 +551,12 @@
     afterRender: function () { if ((!shown && !stateMode) || !(usedArea || usedPage)) return;   // (2 px of slack: a measured area must not lay the page out again and again)
       var same = function (a, b) { return a && b ? Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) <= 2 && Math.abs(a.w - b.w) <= 2 && Math.abs(a.h - b.h) <= 2 : a === b; };
       if (usedPage ? !same(pageArea(), usedPage) : (!same(area(), usedArea) || !same(area("mx_footer", D.FOOTER), usedFooter))) setTimeout(rerender, 0); },
-    onOpen: function () { shown = true; scroll = 0; fixPage(); send({ type: "open", page: page }); },
+    onOpen: function () {
+      shown = true; scroll = 0;
+      // a plugin asked for its window meanwhile (e.g. its setup): Settings > Plugins opens on that plugin and page
+      if (wanted && !floating) { var k = plugins.findIndex(function (p) { return p.id === wanted.id; }); if (k >= 0) { cur = k; page = wanted.page; wanted = null; } }
+      fixPage(); send({ type: "open", page: page });
+    },
     onClose: function () { if (capture) sendFn("kbd\t0"); capture = confirm = null; shown = false; send({ type: "close" }); },
     list: setList,
     data: setDesc

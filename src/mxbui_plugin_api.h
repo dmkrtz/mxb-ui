@@ -35,6 +35,10 @@
  *
  * ---- Description (Publish), UTF-8 JSON -----------------------------------------------------------------------------
  * {
+ *   "lang": { "de": { "English text": "Deutsch" } },   // optional: translations of your own texts for the interface language MXB-UI
+ *                                                // told you (event {"type":"lang","code":"de"}) - the English text is the key,
+ *                                                // "{0}" a placeholder; send it once. Or ship lang\<code>.json in your data
+ *                                                // folder and send nothing (documentation: "Translations")
  *   "pages": [                                   // the plugin's pages (left list), in order
  *     { "id": "general", "label": "General", "group": "Basics",   // group: optional heading in the list
  *       "items": [ ... ] },                      // items: optional - see "page" below
@@ -170,6 +174,9 @@ typedef struct MXBUI_PluginInfo {
      {"version":"1.2.1","file":"myplugin-1.2.1.zip","sha256":"<hex of the ZIP>","size":123456,"notes":"What changed",
       "restart":true}
    "file" lies next to update.json. The ZIP holds the entries of "files" at its top level (myplugin.dlo, myplugin_data\...).
+   "notes": what changed in this version - one point per line ("\n", or " | " between points). The update window lists them
+   under your plugin's name and version ("What's new"), next to MXB-UI's own and other plugins' points: write them for players,
+   short, and keep them in your own changelog (e.g. the points of the version's section in your CHANGELOG.md).
    "restart" (optional): true = this version needs the game restarted - shown in the window before installing.
    Restart or not - one central decision: after installing, MXB-UI shows ONE restart window ("Restart now" / "Later", naming
    every plugin concerned) if any installed plugin needs it: its description said "restart":true, a file the game has loaded

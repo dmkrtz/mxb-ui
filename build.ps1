@@ -73,21 +73,13 @@ Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.md') (Join-Path $assets 'license
 # WebView2Loader.dll (Microsoft WebView2 SDK): its licence and notice travel with it
 Copy-Item (Join-Path $root 'third_party\webview2\LICENSE.txt') (Join-Path $assets 'licenses\WebView2-LICENSE.txt') -Force
 Copy-Item (Join-Path $root 'third_party\webview2\NOTICE.txt') (Join-Path $assets 'licenses\WebView2-NOTICE.txt') -Force
-# MXB Runtime Fixes (shipped with MXB-UI): its notices and the licences of what is linked into mxb_fixes.dlo
-$fxl = Join-Path $assets 'licenses\mxb-runtime-fixes'
-if (Test-Path -LiteralPath (Join-Path $root 'fixes\THIRD-PARTY-NOTICES.md')) {
-    New-Item -ItemType Directory -Force $fxl | Out-Null
-    Copy-Item (Join-Path $root 'fixes\THIRD-PARTY-NOTICES.md') $fxl -Force
-    Copy-Item (Join-Path $root 'fixes\LICENSE') (Join-Path $fxl 'LICENSE.txt') -Force
-    Copy-Item (Join-Path $root 'fixes\third_party\mxbfix\LICENSE.txt') (Join-Path $fxl 'mxbfix-LICENSE.txt') -Force
-    Copy-Item (Join-Path $root 'fixes\third_party\minhook\LICENSE.txt') (Join-Path $fxl 'MinHook-LICENSE.txt') -Force
-    Copy-Item (Join-Path $root 'fixes\third_party\zlib\LICENSE') (Join-Path $fxl 'zlib-LICENSE.txt') -Force
-    Copy-Item (Join-Path $root 'fixes\third_party\libdeflate\COPYING') (Join-Path $fxl 'libdeflate-LICENSE.txt') -Force
-}
+# (MXB Runtime Fixes' notices are no longer in MXB-UI's folder: it is not shipped with MXB-UI any more - its ZIP and every setup put
+# them next to it, plugins\mxb_fixes\licenses. The folder of older builds goes.)
+Remove-Item (Join-Path $assets 'licenses\mxb-runtime-fixes') -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $root 'fixes\third_party\libdeflate\COPYING') (Join-Path $assets 'licenses\libdeflate-LICENSE.txt') -Force   # (in the core: reads ui.pkz)
 Copy-Item (Join-Path $root 'voice\data\licenses\MXBMRP3-LICENSE.txt') (Join-Path $assets 'licenses\MXBMRP3-LICENSE.txt') -Force -ErrorAction SilentlyContinue   # (the track map approach of web\players.js)
 # the MinGW-w64 runtime linked into every plugin file (winpthreads: MIT + BSD notices; libgcc / libstdc++: GCC Runtime Library Exception)
-foreach ($d in @((Join-Path $assets 'licenses'), $fxl)) { if (Test-Path -LiteralPath $d) { Copy-Item (Join-Path $root 'fixes\third_party\mingw-runtime\*.txt') $d -Force } }
+Copy-Item (Join-Path $root 'fixes\third_party\mingw-runtime\*.txt') (Join-Path $assets 'licenses') -Force
 Remove-Item (Join-Path $assets 'web') -Recurse -Force -ErrorAction SilentlyContinue   # no leftovers
 python (Join-Path $root 'tools\theme_index.py') | Out-Null
 & $node (Join-Path $root 'tools\make_sounds.js') | Out-Null   # web\sounds\mxbui_*.wav (theme sounds "modern", played by the game)
@@ -98,19 +90,9 @@ Remove-Item (Join-Path $assets 'htmlui.ini') -Force -ErrorAction SilentlyContinu
 # Proximity Voice (MXB TrackTalk): a plugin of its own (plugins\mxb_tracktalk.dlo + plugins\mxb_tracktalk_data\), runs without MXB-UI; settings also through MXB-UI
 # Hot-swappable: mxb_tracktalk.dlo is a small loader (voice\src\ttloader.cpp), the voice chat is the core
 # mxb_tracktalk_data\tracktalk_core.dll (voice\src\tracktalk.cpp) - a new core file is taken while the game runs
-$pvData = Join-Path $dist 'mxb_tracktalk_data'
-Remove-Item $pvData -Recurse -Force -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force (Join-Path $pvData 'web') | Out-Null
-$pvArgs = $common + @('-I', (Join-Path $root 'third_party\webview2\include'), '-I', (Join-Path $root 'src'), (Join-Path $root 'voice\src\tracktalk.cpp'),
-    '-o', (Join-Path $pvData 'tracktalk_core.dll'), '-lole32', '-lshell32', '-luuid', '-lpsapi', '-luser32', '-lwinhttp')   # (winhttp: the room from the API)
-& $gxx @pvArgs
-if ($LASTEXITCODE -ne 0) { throw "Compiler error proximity voice ($LASTEXITCODE)" }
-$ttlArgs = $common + @((Join-Path $root 'voice\src\ttloader.cpp'), '-o', (Join-Path $dist 'mxb_tracktalk.dlo'), '-lshell32', '-lole32', '-luuid')
-& $gxx @ttlArgs
-if ($LASTEXITCODE -ne 0) { throw "Compiler error TrackTalk loader ($LASTEXITCODE)" }
-Copy-Item (Join-Path $root 'voice\web\*') (Join-Path $pvData 'web') -Force
-Copy-Item (Join-Path $root 'third_party\webview2\x64\WebView2Loader.dll') $pvData -Force
-Copy-Item (Join-Path $root 'voice\data\*') $pvData -Recurse -Force   # the card without MXB-UI: textures, fonts, licenses
+# Built by its own repository's script (voice\build.ps1 - the same one its own CI runs), so both builds give the same files
+& (Join-Path $root 'voice\build.ps1') -Gxx $gxx -Out $dist | Select-Object -Last 1
+if (-not $?) { throw 'build of MXB TrackTalk failed' }
 # MXB Runtime Fixes (repository fixes\, a plugin of its own): plugins\mxb_fixes.dlo - faster loading, the crash fixes; its settings
 # through MXB-UI (Settings > Plugins). Not hot-swappable: a new file is used from the next game start.
 if (Test-Path -LiteralPath (Join-Path $root 'fixes\build.ps1')) {

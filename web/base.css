@@ -802,7 +802,16 @@ body.mx-fluid .mx-ab-fill { translate: 0 calc(-1 * var(--mx-lb)); height: calc(v
 body.mx-editor .mx-ab-screen, body.mx-edframe .mx-ab-screen { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }   /* (the editor's fixed 1600 x 900 frame) */
 /* (a full-height picture - the loading screen's - keeps its shape: scaled to the taller area and cut at the sides instead of stretched) */
 body.mx-fluid .mx-ab-fill.w-bitmap:not(.panel), body.mx-fluid .mx-ab-fill > .w-bitmap:not(.panel) { background-size: cover !important; background-position: center !important; }
-body.mx-fluid #mx-bar { translate: 0 calc(-1 * var(--mx-lb)); }
+/* a wider window (21:9, 32:9, "Auto" / "Game" ratio): the page area is wider than the 16:9 stage - the widgets of the right edge (MXB-UI's
+   bar: settings, music; "Now playing"; the viewer's "Scene" button) go to the page area's right edge, like the page's own corner
+   (2026-12-15). --mx-lr = the space between the stage and the page area's edge on each side (0 at 16:9 or narrower). The MXB-Mods
+   widget is built that wide (mxbmods.js room()). The main menu has no "Scene" button: the bar's gear opens the same side menu. */
+body.mx-fluid { --mx-lr: calc((var(--mx-w, 100vw) - min(var(--mx-w, 100vw), calc(100vh * 16 / 9))) / 2); }
+body.mx-fluid #mx-bar { translate: var(--mx-lr) calc(-1 * var(--mx-lb)); }
+body.mx-fluid .g-dlg[data-name="idd_mxbui_scene" i] .g-item[data-item="mxs_viewer" i] { translate: var(--mx-lr) 0; }
+body.mx-fluid .g-dlg[data-name="idd_mxbui_nowplaying" i] { translate: var(--mx-lr) 0; }
+body.mx-fluid .g-dlg[data-name="idd_mxbui_nowplaying" i].mx-ab-top { translate: var(--mx-lr) calc(-1 * var(--mx-lb)); }
+body.mx-fluid .g-dlg[data-name="idd_mxbui_nowplaying" i].mx-ab-bottom { translate: var(--mx-lr) var(--mx-lb); }
 /* the pit's chat (idd_chat) and its "Chat" switch (idd_chatswitch) have no fluid page of their own - placed on the 16:9 stage they
    floated in the middle of a taller window (3:2: the "Chat" button above the bottom bar, the chat box not flush with the panel). Like the
    fluid pages: top-anchored parts to the window's top, bottom-anchored ones to its bottom, the box in between grows */
@@ -1040,3 +1049,15 @@ body.bc-log-open #bc-hud { display: none !important; }
 #mx-replaypad .rp-i { display: inline-flex; align-items: center; gap: calc(var(--u) * 6); }
 #mx-replaypad .rp-i b { font-weight: 600; opacity: .9; }
 #mx-replaypad .pad-ic { height: calc(var(--u) * 26); width: auto; }
+
+/* The veil after MXB-UI updated itself (app.js MXBUpdateVeil): the whole window dimmed like behind every dialog of the game (the
+   popups' dim, 50 % black) with "Applying the new MXB-UI update ... Reloading" in the middle - while the input is held. No blur: the
+   3D scene is the game's picture, the page cannot blur it (owner 2026-12-15: just the dim). Themes: --veil-back, --veil-text. */
+#mx-veil { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(var(--u) * 14); background: var(--veil-back, rgba(0, 0, 0, .5));
+  color: var(--veil-text, #f0f0f0); font-family: var(--ui-font, Arial, sans-serif); font-weight: 700; text-align: center; pointer-events: auto; cursor: wait;
+  text-shadow: 0 0 calc(var(--u) * 6) #000, 0 0 calc(var(--u) * 2) #000; opacity: 1; transition: opacity .35s ease; }
+#mx-veil.out { opacity: 0; pointer-events: none; }
+#mx-veil .mv-title { font-size: calc(var(--u) * 34); padding-inline: .3em; }
+#mx-veil .mv-sub { font-size: calc(var(--u) * 22); opacity: .75; padding-inline: .3em; animation: mx-veil-pulse 1.2s ease-in-out infinite; }
+@keyframes mx-veil-pulse { 0%, 100% { opacity: .35; } 50% { opacity: .9; } }

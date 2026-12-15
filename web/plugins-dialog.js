@@ -293,12 +293,16 @@
     var L = o.pageArea ? pageLayout(o.pageArea) : null;
     var area = L ? L.area : (o.area || AREA), d = o.desc || {}, plugins = o.plugins || [], p = plugins[o.plugin];
     var hx = L ? L.head.x : 20, hy = L ? L.head.y : 130, hw = L ? L.head.w : 1560, lw = L ? L.pages.w : 200;
+    // the version / author text ends before "Profile:" (a plugin with profiles) - in a narrower page area its box ran under that label
+    var hasProf = !!(d.profiles && Array.isArray(d.profiles.list) && d.profiles.list.length), infoX = hx + 120 + Math.round(hw * 0.27);
+    var infoW = Math.round(hw * 0.32);
+    if (hasProf) infoW = Math.max(60, Math.min(infoW, hx + hw - Math.round(hw * 0.244) - 120 - 10 - infoX));
     var items = [
       base({ type: T.BITMAP, name: "ID_BITMAP", sprite: "dialog1580x700t.tga", rect: [0.00625, 0.99375, 0.13333, 0.91111] }),   // like the settings pages
       base({ type: T.BITMAP, name: "mx_plugins_area", rect: R(o.pageArea ? o.pageArea.x : PAGE.x, o.pageArea ? o.pageArea.y : PAGE.y, o.pageArea ? o.pageArea.w : PAGE.w, o.pageArea ? o.pageArea.h : PAGE.h) }),   // (template: position)
       text("mx_plugin_label", "Plugin:", hx, hy, 100),
       pull("mx_plugin_pick", plugins.length ? pickNames(plugins) : ["(none)"], plugins.length ? pickIndex(plugins, o.plugin) : 0, hx + 100, hy, Math.round(hw * 0.27), plugins.length ? {} : { disabled: 1 }),
-      text("mx_plugin_info", p ? [p.version ? "Version " + p.version : "", p.author ? "by " + p.author : ""].filter(Boolean).join("  -  ") : "", hx + 120 + Math.round(hw * 0.27), hy, Math.round(hw * 0.32), GRAY),
+      text("mx_plugin_info", p ? [p.version ? "Version " + p.version : "", p.author ? "by " + p.author : ""].filter(Boolean).join("  -  ") : "", hx + 120 + Math.round(hw * 0.27), hy, infoW, GRAY),
       base({ type: T.BITMAP, name: "mx_items_area", rect: R(L ? area.x : AREA.x, L ? area.y : AREA.y, L ? area.w : AREA.w, L ? area.h : AREA.h) })   // where the rows go
     ];
     if (d.profiles && Array.isArray(d.profiles.list) && d.profiles.list.length) {
@@ -307,11 +311,14 @@
       items.push(pull("mx_profile_pick", d.profiles.list.map(String), Math.max(0, +d.profiles.active || 0), hx + hw - pw, hy, pw));
     }
     // pages (left list) with optional group headings
+    // (the names in the interface language: list cells are not translated when drawn - names, values - so here; "[page] <name>" in a
+    // language pack translates a page name apart from the same word elsewhere, i18n.js trCtx)
+    var trp = function (t) { return root.MXB && root.MXB.trCtx ? root.MXB.trCtx("page", t) : t; };
     var pages = Array.isArray(d.pages) ? d.pages : [], prow = [], selRow = -1, lastGroup = null;
     pages.forEach(function (pg, i) {
-      if (pg.group && pg.group !== lastGroup) { prow.push({ i: prow.length, d: 0, c: [{ k: GRAY, v: 0, t: String(pg.group).toUpperCase() }], _group: true, skip: true }); lastGroup = pg.group; }   // heading row: skip = not chosen by the keyboard/pad
+      if (pg.group && pg.group !== lastGroup) { prow.push({ i: prow.length, d: 0, c: [{ k: GRAY, v: 0, t: trp(String(pg.group)).toUpperCase() }], _group: true, skip: true }); lastGroup = pg.group; }   // heading row: skip = not chosen by the keyboard/pad
       if (pg.id === o.page) selRow = prow.length;
-      prow.push({ i: prow.length, d: 0, c: [{ k: BLACK, v: 0, t: (pg.group ? "  " : "") + String(pg.label || pg.id) }], _page: pg.id });
+      prow.push({ i: prow.length, d: 0, c: [{ k: BLACK, v: 0, t: (pg.group ? "  " : "") + trp(String(pg.label || pg.id)) }], _page: pg.id });
     });
     if (p) items.push(list("mx_pages", prow, selRow, L ? L.pages.x : 20, L ? L.pages.y : 170, lw, L ? L.pages.h : 600));
     // rows of the current page, scrolled
@@ -376,14 +383,17 @@
       base({ type: T.BITMAP, name: "mxf_area", rect: R(area.x, area.y, area.w, area.h) })
     ];
     if (undocked) items.push(base({ type: T.BITMAP, name: "mxf_grip", rect: R(w.x + w.w - 20, w.y + w.h - 20, 18, 18), tooltip: "Drag to resize" }));
+    var trp = function (t) { return root.MXB && root.MXB.trCtx ? root.MXB.trCtx("page", String(t)) : t; };
     if (tabs) {   // pages as the game's own tabs (tabh1 / tabh2, like the tabs of the settings): side by side, no gaps, text left;
       // light text on the inactive tab, black on the active one - the theme styles them like every other tab
       var tw = (w.w - 2 * L.pad) / pages.length;
       pages.forEach(function (pg, i) {
-        items.push(base({ type: T.TAB, name: "mxf_tab_" + i, group: 0, active: i === pi ? 1 : 0, text: String(pg.label || pg.id), s1: "tabh1.tga", s2: "tabh2.tga",
+        items.push(base({ type: T.TAB, name: "mxf_tab_" + i, group: 0, active: i === pi ? 1 : 0, text: trp(pg.label || pg.id), noTranslate: 1, s1: "tabh1.tga", s2: "tabh2.tga",
           c1: LIGHT, c2: BLACK, align: 0, px: 0.00625, py: (L.tab - 20) / 2 / 900, rect: R(w.x + L.pad + i * tw, w.y + 74, tw, L.tab) }));
       });
-    } else items.push(pull("mxf_page", pages.length ? pages.map(function (x) { return (x.group ? x.group + ": " : "") + (x.label || x.id); }) : ["-"], pages.length ? pi : 0, w.x + 10, w.y + 72, w.w - 20, pages.length ? { visRows: 16 } : { disabled: 1 }));
+    } else {   // (page names translated here, with their context - "[page] Talking"; noTranslate: not once more as plain texts)
+      items.push(pull("mxf_page", pages.length ? pages.map(function (x) { return (x.group ? trp(x.group) + ": " : "") + trp(x.label || x.id); }) : ["-"], pages.length ? pi : 0, w.x + 10, w.y + 72, w.w - 20, pages.length ? { visRows: 16, noTranslate: 1 } : { disabled: 1 }));
+    }
     if (p && p.id === "mxb-ui") items.push(text("mxf_saved", "Changes are saved automatically.", w.x + 12, w.y + w.h - 28, w.w - 40, GRAY, { fs: 0.01778 }));
     var r = rows(o, area);
     if (r.height > area.h) { area = Object.assign({}, area, { w: area.w - 26 }); r = rows(o, area); }   // room for the scrollbar
