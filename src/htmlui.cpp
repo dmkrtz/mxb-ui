@@ -275,7 +275,11 @@ static void EnsureIni() {
     }
     // keys and pages new in this version: added once per version (the file remembers it: written_by) - like the installer did; a page
     // the player removes from "pages" stays removed
-    { wchar_t vb[32]; GetPrivateProfileStringW(L"htmlui", L"written_by", L"", vb, 32, g_iniPath.c_str()); g_iniNewVersion = W2U(vb) != MXBUI_VERSION; }
+    { wchar_t vb[32]; GetPrivateProfileStringW(L"htmlui", L"written_by", L"", vb, 32, g_iniPath.c_str()); g_iniNewVersion = W2U(vb) != MXBUI_VERSION;
+      // (also when the default pages changed within one version: pages_known differs from this build's list - a re-release)
+      wchar_t kb[1024]; GetPrivateProfileStringW(L"htmlui", L"pages_known", L"", kb, 1024, g_iniPath.c_str());
+      std::string defP; for (auto& kv : DefaultIniKeys()) if (kv.first == "pages") defP = kv.second;
+      if (W2U(kb) != defP) g_iniNewVersion = true; }
     if (!g_iniNewVersion) return;
     WritePrivateProfileStringW(L"htmlui", L"written_by", U2W(MXBUI_VERSION).c_str(), g_iniPath.c_str());
     std::string added;

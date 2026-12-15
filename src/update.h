@@ -165,8 +165,8 @@ static bool Extract(const std::wstring& zip, const std::wstring& dir, std::strin
     if (code != 0) { err = "unpacking failed"; return false; }
     return true;
 }
-// The update may carry other plugins of the same author (MXB TrackTalk, MXB Runtime Fixes): <update>\plugins\ -> the game's plugins\
-// folder; the 1.1.0 package carries only mxb_htmlui.dlo (those two update from their own channels). Only these names, never through a reparse point.
+// The update may carry other plugins of the same author (MXB TrackTalk, MXB Runtime Fixes): <update>\plugins\ -> the game's plugins
+// folder; since 1.1.0 the package carries only mxb_htmlui.dlo (those two update from their own channels). Only these names, never through a reparse point.
 // A file the game has loaded (the .dlo, its WebView2Loader.dll) cannot be overwritten but renamed: it goes to <name>.old and is
 // deleted at the next update; the new one is used at the next game start. Installed once by an update - a player who deletes
 // TrackTalk / the runtime fixes later does not get them back (markers <data>\tracktalk.installed, <data>\fixes.installed).

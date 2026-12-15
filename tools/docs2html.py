@@ -271,7 +271,7 @@ def features():
     extra = ('<div class="feat-more"><div><b>Also inside:</b> MXB TrackTalk proximity voice chat &middot; MXB Runtime Fixes (faster loading, crash fixes) &middot; '
              'signed updates &middot; installer &middot; report window &middot; MXB-Mods browser &middot; settings backup file</div>'
              '<a class="btn" href="features.html">All features &rarr;</a></div>')
-    return '<section class="wrap"><h2>What you get</h2><p class="lead">MXB-UI 1.1.0 at a glance - pictures from the theme mxbui-original.</p><div class="feats">%s</div>%s</section>' % (tiles, extra)
+    return '<section class="wrap"><h2>What you get</h2><p class="lead">MXB-UI 1.1.1 at a glance - pictures from the theme mxbui-original.</p><div class="feats">%s</div>%s</section>' % (tiles, extra)
 
 
 def landing():
