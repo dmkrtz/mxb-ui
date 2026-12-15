@@ -76,9 +76,13 @@ jobs:
           if (-not (Test-Path $mk)) { throw 'makensis not found' }
           New-Item -ItemType Directory -Force dist\release | Out-Null
           .\package\Build-Installer.ps1 -Out (Join-Path $PWD 'dist\release') -Makensis $mk
-          # the ZIP: the plugins folder as the build made it, without the game graphics and the editor's preview backgrounds (like package\Build-Package.ps1)
+          # the setups of MXB TrackTalk and MXB Runtime Fixes (the same script; MXB-UI is the option there) - for their own releases
+          .\package\Build-Installer.ps1 -Out (Join-Path $PWD 'dist\release') -Makensis $mk -Product tracktalk
+          .\package\Build-Installer.ps1 -Out (Join-Path $PWD 'dist\release') -Makensis $mk -Product fixes
+          # the ZIP: MXB-UI's part of the plugins folder as the build made it (MXB TrackTalk and MXB Runtime Fixes have downloads of their
+          # own), without the game graphics and the editor's preview backgrounds (like package\Build-Package.ps1)
           $stage = Join-Path $env:RUNNER_TEMP 'zip'; New-Item -ItemType Directory -Force "$stage\plugins" | Out-Null
-          Copy-Item dist\plugins\* "$stage\plugins" -Recurse
+          Copy-Item dist\plugins\mxb_htmlui.dlo, dist\plugins\mxb_htmlui_data "$stage\plugins" -Recurse
           Remove-Item "$stage\plugins\mxb_htmlui_data\web\img", "$stage\plugins\mxb_htmlui_data\web\preview" -Recurse -Force -ErrorAction SilentlyContinue
           Get-ChildItem "$stage\plugins\mxb_htmlui_data\web" -Filter '_preview*' -ErrorAction SilentlyContinue | Remove-Item -Force
           Compress-Archive -Path "$stage\plugins" -DestinationPath dist\release\mxb-htmlui-latest.zip
@@ -105,6 +109,8 @@ jobs:
             dist/plugins/mxb_tracktalk_data/tracktalk_core.dll
             dist/plugins/mxb_fixes.dlo
             dist/release/MXB-UI-Setup.exe
+            dist/release/MXB-TrackTalk-Setup.exe
+            dist/release/MXB-Runtime-Fixes-Setup.exe
             dist/release/mxb-htmlui-latest.zip
 
       - name: Release of the version tag (a pre-release, never the latest download)
@@ -115,4 +121,4 @@ jobs:
         run: |
           $tag = $env:GITHUB_REF_NAME
           $notes = "Built by GitHub Actions from $tag ($env:GITHUB_SHA) - the files of the official release can be compared with these. SHA256SUMS.txt lists every program file, SHA256SUMS-release.txt the ZIP and the installer; build provenance (who built what from which commit) is attached to them and can be checked with 'gh attestation verify <file> --repo $env:GITHUB_REPOSITORY'."
-          gh release create "ci-$tag" dist\release\MXB-UI-Setup.exe dist\release\mxb-htmlui-latest.zip dist\release\SHA256SUMS-release.txt dist\SHA256SUMS.txt --title "MXB-UI $tag (CI build)" --notes $notes --prerelease --target $env:GITHUB_SHA
+          gh release create "ci-$tag" dist\release\MXB-UI-Setup.exe dist\release\MXB-TrackTalk-Setup.exe dist\release\MXB-Runtime-Fixes-Setup.exe dist\release\mxb-htmlui-latest.zip dist\release\SHA256SUMS-release.txt dist\SHA256SUMS.txt --title "MXB-UI $tag (CI build)" --notes $notes --prerelease --target $env:GITHUB_SHA

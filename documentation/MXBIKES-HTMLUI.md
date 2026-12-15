@@ -16,13 +16,17 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
 
 ## Usage
 
-* Install - two ways, the same files:
-  * **`MXB-UI-Setup.exe`** (the easy way): finds your game (Steam or standalone) or asks for the folder, lets you choose
-    MXB-UI / MXB TrackTalk / MXB Runtime Fixes and installs them - no administrator rights unless the game's `plugins`
-    folder is protected. The installer is not code-signed, so Windows' SmartScreen may say "unknown publisher" (More info >
-    Run anyway). Silent: `MXB-UI-Setup.exe /S [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`.
-  * **`mxb-htmlui-latest.zip`**: close the game and copy its `plugins` folder into the MX Bikes folder (next to
+* Install - two ways:
+  * **`MXB-UI-Setup.exe`** (the easy way): finds your game (Steam or standalone) or asks for the folder, installs MXB-UI and
+    offers MXB TrackTalk and MXB Runtime Fixes as options (not ticked for a new installation, ticked when already installed) -
+    no administrator rights unless the game's `plugins` folder is protected. The installer is not code-signed, so Windows'
+    SmartScreen may say "unknown publisher" (More info > Run anyway). Silent: `MXB-UI-Setup.exe /S [/TRACKTALK] [/FIXES]
+    [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`.
+  * **`mxb-htmlui-latest.zip`** (MXB-UI only): close the game and copy its `plugins` folder into the MX Bikes folder (next to
     `mxbikes.exe`, e.g. `C:\Program Files\MX Bikes` or `...\steamapps\common\MX Bikes`), allow replacing files.
+  * MXB TrackTalk and MXB Runtime Fixes are plugins of their own with their own downloads (ZIP and setup - their setups offer
+    MXB-UI as an option): [mxb-tracktalk](https://github.com/dmkrtz/mxb-tracktalk/releases/latest),
+    [mxb-runtime-fixes](https://github.com/dmkrtz/mxb-runtime-fixes/releases/latest).
 
   That is all - updates come through the game afterwards. The download on the website is the newest Stable release; the
   game then follows the channel chosen in Settings > Interface (Stable or Preview).
@@ -35,8 +39,11 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
 * First start after installing: a welcome dialog in the main menu shows what you get and asks about **Online Services**
   (Public / Anonymous / Off - "Let's ride" stays locked until you tick the agreement or choose Off, and nothing is sent
   before), the update channel, and your interface (theme, menu background, language). "Let's ride" closes it for good
-  (player's settings.ini `welcome=0`).
-* Development: `Tools\mxb-ui\Deploy.ps1` (`-Check`, `-Uninstall`) installs the build into all installations found (standalone `C:\Program Files\MX Bikes`, Steam folder from the registry; to override: `Tools\mxb-ui\deploy.json` with `{"gameDirs": ["..."]}`). Close the game first.
+  (player's settings.ini `welcome=0`). It comes back at every start until "Let's ride" was pressed - also after an
+  update from an older version that never showed it (a missing `welcome` key counts as "not chosen yet"). Why: Online
+  Services send data about you, so the choice has to be yours and made consciously; until then they send nothing.
+  While the dialog is open in the main menu, the game gets no key presses (Enter would also click the menu behind it).
+* Development: `Deploy.ps1` in the repository (`-Check`, `-Uninstall`) installs the build into all installations found (standalone `C:\Program Files\MX Bikes`, Steam folder from the registry; to override: `deploy.json` next to it with `{"gameDirs": ["..."]}`). Close the game first.
 * In the game: the main menu appears as HTML. **F9** switches to the original UI and back (key set in `htmlui.ini`).
   Settings > Interface > "Classic interface" does the same.
 * **Settings > Interface** (extra tab after the game's tabs): the plugin's own settings page, works with mouse, keyboard and gamepad:
@@ -44,17 +51,23 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
     the theme's details (description, author, version, game version it was made for). Apply / double-click: saved for
     your Windows user in `<game save path>\mxb-ui\settings.ini` (normally `Documents\PiBoSo\MX Bikes\mxb-ui\settings.ini`),
     the interface reloads at once. This choice overrides `theme=` in `htmlui.ini` (that is only the installation's default).
-  * **Interface:** "Reload interface", "Classic interface" (like F9).
+  * **Interface:** "MXB-UI language" (Auto or a language pack, see "Languages"), "Menu sounds" (through the game or
+    through the browser), "Display ratio" (themes with the fluid layout), "Reload interface", "Classic
+    interface" (like F9).
   * **Updates:** installed version, status in colour (green up to date, orange update available, red error) with the
-    time of the last check, a short note on what is new, "Check now", "Auto check: On/Off", and "Install <version> now"
-    while an update is offered (see below).
+    time of the last check, "Auto check: Off / 1 min / 30 min", "Channel: Stable / Preview", "Check now", and
+    "Install <version>" while an update is offered (see below). Why two channels: players who want only tested releases
+    should not get every small update; Preview gets each new version first.
   * **Settings file:** the choices the interface remembers itself (favourites, server history / filters, language, keyboard, button icons,
-    display ratio, UI scale ...) are mirrored into `<save path>\mxb-ui\store\ui-settings.js` - a backup you can copy to another PC;
+    display ratio ...) are mirrored into `<save path>\mxb-ui\store\ui-settings.js` - a backup you can copy to another PC;
     while the game is closed it can be edited (one JSON object after `window.__MXB_USER=`). The file wins over the WebView's own storage.
-  * **UI scale:** (themes with the fluid layout) 80 - 200 % of the menu pages; above 100 % only as far as the window has room.
-  * **Controller:** "On-screen keyboard: On/Off", "Layout: Auto (game language) / English (QWERTY) / Deutsch (QWERTZ)".
-  `settings.ini` keys: `theme`, `update_check` (`start`/`off`), `update_interval` (`30`/`1` minutes), `update_skip` (skipped version). The on-screen keyboard
-  settings are kept in the WebView's local storage, not in an INI file.
+  * **Controller:** "On-screen keyboard: On/Off", "Keyboard layout: Auto (game language) / English (QWERTY) / Deutsch
+    (QWERTZ)", "Button icons: Auto / Xbox / PlayStation 5 / PlayStation 4".
+  `settings.ini` keys: `theme`, `update_check` (`start`/`off`), `update_interval` (`30`/`1` minutes), `update_channel`
+  (`stable`/`preview`), `update_skip` (skipped version), `welcome` (`1` or missing = the welcome dialog is still to come and
+  Online Services wait; `0` = closed). The on-screen keyboard settings are kept in the WebView's local storage (and in
+  `store\ui-settings.js`), not in an INI file. Why the player's files live in `Documents\PiBoSo\MX Bikes\mxb-ui`: that folder
+  is writable without administrator rights and is not touched by a reinstall or by Steam's file check.
 * **Settings > Plugins**: the settings of other plugins that support MXB-UI - a dropdown chooses the plugin, its pages
   are listed on the left, its settings on the right, drawn with the game's controls in the active theme. The plugins
   keep and save their settings themselves (each in `plugins\<name>_data\`). For plugin authors: the page For Developers: Plugin API (`MXBIKES-HTMLUI-PLUGINS.md`); section 13.
@@ -79,8 +92,9 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
 * **Steam overlay** (Shift+Tab): the HTML layer steps aside while it is open.
 * **Updates without restarting the game**: at start MXB-UI checks in the background whether a newer version exists and
   asks in the main menu ("Install and reload" / "Later" / "Skip this version"; own dialog `idd_mxbui_update`). With
-  "Auto check" on it also checks every 30 minutes (default) or every minute (to try it; the button cycles
-  30 min / 1 min / Off) while you are in the menus (never on a track, in the pit box or on a server), when you come back
+  "Auto check" on it also checks every 30 minutes (default) or every minute (to try it; the dropdown offers
+  Off / 1 min / 30 min) while you are in the menus (never on a track, in the pit box or on a server - so nothing pops up
+  while you ride), when you come back
   to the main menu from a track or server (if the last check is older than 10 minutes, 1 with "1 min") and
   when you open Settings > Interface (older than 5 minutes) - a version released while the game runs is found without a
   restart. Every version found is offered as a pop-up in the main menu, unless you chose "Later" (until the game is
@@ -88,11 +102,14 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   "Later", so a key press meant for the menu never installs anything.
 * **Plugins update in the same window**: MXB TrackTalk, MXB Runtime Fixes - and any other plugin that uses MXB-UI's update
   interface (`MXBUI_UpdateInfo`, see the developer documentation) - are checked together with MXB-UI. One window lists
-  everything that has an update, with a tick each: "Install selected", "Later", "Skip these versions". MXB-UI checks each
-  plugin's signed description and download and replaces only that plugin's own files; a plugin file the game has loaded is
-  used from the next game start (a notice says so). The channel (Stable / Preview) is the same for all.
-  Settings > Interface > Updates shows the installed version, the status, "Check now", "Auto check: On/Off" and, while an
-  update is offered, "Install <version> now". An update is downloaded, checked (signed by the author - anything
+  everything that has an update, with a tick each and each one's points of what is new: "Install selected (n)" (n = how many are
+  ticked), "Later", "Skip these versions" - what you untick stays on offer. MXB-UI checks each plugin's signed description
+  (signed with that plugin's own key - TrackTalk and Runtime Fixes have their own since 1.0.26 / 1.0.9) and download and replaces
+  only that plugin's own files; a plugin file the game has loaded is used from the next game start (a notice says so). A game
+  folder that cannot be written (C:\Program Files without administrator rights) is reported before anything is downloaded.
+  The channel (Stable / Preview) is the same for all.
+  Settings > Interface > Updates shows the installed version, the status, "Auto check", "Channel", "Check now" and, while an
+  update is offered, "Install <version>" - with several, "Choose updates" opens the same window there. An update is downloaded, checked (signed by the author - anything
   else is refused), installed into `%LOCALAPPDATA%\MXBikesHtmlUI\versions\` and loaded at once, the game keeps running.
   Never while riding. An update that needs a newer loader is not installed in the game; the page then points to the full
   download. `update_url=off` in `htmlui.ini` turns checks off completely.
@@ -124,9 +141,13 @@ after A / Enter (green ring) do they change its value. The first key press only 
   for a key or button to assign (Settings > Input: "press a key ...") or calibrates, navigation is off and every key
   and button goes to the game - key bindings work exactly as before. While riding the gamepad is not used for the menu.
 * Mouse over an empty area (bike/rider): goes to the game as in the original (drag/rotate the camera); mouse over HTML elements: HTML only.
-* Logo and all game graphics/fonts: in `plugins\mxb_htmlui_data\web\img\` (vector fonts `img\fonts\*.otf`). The download
-  package brings them already converted. `Deploy.ps1` (development) always converts them from the installation's own
-  `ui.pkz` and traces the vector fonts.
+* Logo and all game graphics, the game's bitmap fonts (also traced into vector fonts, `img\fonts\*.otf`) and its texts:
+  the download contains **none** of them. MXB-UI makes them at the first start from your own installation's `ui.pkz`
+  (`src\gameassets.h`; made again when `ui.pkz` changes) into `plugins\mxb_htmlui_data\web\img\`, or into
+  `%LOCALAPPDATA%\MXBikesHtmlUI\web\<version>\img` when the game folder is not writable. Why: the graphics are PiBoSo's
+  content - every player already has them in their own game, so MXB-UI reads them from there instead of redistributing
+  them. (The game's typeface, Enter Sansman, is freeware and ships with its licence.) `Deploy.ps1` (development) converts
+  them the same way.
 * Pages that are not listed in `pages`, or whose elements fail the structure check, **automatically show the original UI**.
   Enabled by default: menus, loading, pit box/garage, riding, replay, starting gate selection, multiplayer pit box with
   chat and riding online (see below).
@@ -147,15 +168,23 @@ C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\           (= https://mxbu
                                                               nav.js, osk.js, badge.js, menus.js, menus-dialog.js, plugins.js, plugins-dialog.js, editor-bridge.js,
                                                               lang\ (own texts), img\ (game graphics/fonts), preview\ (browser preview only)
 C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\themes\    Themes: <name>\theme.css, theme.json, preview.png, ui.html, dialogs\*.html (original, original-html, mxbui-original, mxbui-dark), index.json, README.md
-<game save path>\mxb-ui\settings.ini                          the player's choices (theme, update_check, update_skip)
+<game save path>\mxb-ui\settings.ini                          the player's choices (theme, update_check, update_interval, update_channel, update_skip, welcome)
 ```
 
 `htmlui.ini` (missing keys use the default in brackets): `toggle_key` (F9; F1..F24 or a letter, optionally `Ctrl+`, e.g. `Ctrl+F9`),
 `plugins_key` (F8; floating plugin window while riding, `off` = none), `start_html` (1; 0 = classic UI at start),
-`pages` (pages for MXB-UI, `*` = all – for development only; without the line only `home/main_menu`),
+`pages` (pages for MXB-UI, `*` = all – for development only; the written file lists menus, loading, pit box, riding, replay,
+gate selection and the multiplayer pages; a missing or empty line = no page, the classic UI everywhere - but the first
+start of a new MXB-UI version adds every default page that is missing from the line, once),
 `devtools` (0; 1 = right-click "Inspect", F12), `perf` (0; timing measurements in the log), `url` (an old host `mxbui.local` is changed to `mxbui.example`),
-`theme` (installation default, folder `web\themes\<name>\`, empty = original; the choice in Settings > Interface overrides it),
-`update_url` (signed update description, default `https://github.com/dmkrtz/mxb-ui/releases/download/updates/update.json`, `off` = no update checks).
+`theme` (installation default, folder `web\themes\<name>\`; empty and nothing chosen in the game = `mxbui-original`, saved
+once as the player's choice; the choice in Settings > Interface overrides it),
+`update_url` (signed update description, default `https://github.com/dmkrtz/mxb-ui/releases/download/updates/update.json`, `off` = no update checks; the
+Preview channel reads `update-preview.json` next to it),
+`plugin_huds` (1; other plugins' live cards, e.g. MXB TrackTalk's, drawn by MXB-UI in the theme - 0 = the plugin draws its own),
+`in_frame` (1; 0 = the older transparent window over the game), `in_frame_gpu` (1; 0 = the picture always through memory),
+`report_url` (where "Report a problem" sends, default `https://reports.mxb-mods.com/`),
+`written_by` (the version that last completed the file - written by the plugin), `slowcpu` (test only).
 
 Installed updates: `%LOCALAPPDATA%\MXBikesHtmlUI\versions\<x.y.z>\` (core + `web\`; the game graphics and your own themes
 are copied in from the installation), `versions\active.txt` names the one in use. Delete the folder to go back to the
@@ -209,7 +238,7 @@ Enabling more pages: add them to `pages` in `htmlui.ini` (for page names see the
   No language is hard-coded in the HTML; new language files from the game work without any changes.
 * MXB-UI's own texts (its pages, popups, the welcome dialog, the settings pages of MXB-UI, MXB TrackTalk and MXB Runtime
   Fixes) come in the languages the MX Bikes community translates the game into: English, German, French, Spanish, Italian,
-  Portuguese (Brazil), Russian, Finnish and Polish (`web\lang\<code>.json`). Which one: **Settings > Interface > MXB-UI
+  Portuguese (Brazil), Russian and Finnish (`web\lang\<code>.json`). Which one: **Settings > Interface > MXB-UI
   language** - **Auto** (default) takes the game's language (Profile > Language: the language file by its name - `deutsch`,
   `German`, `de`, `de-DE`, `francais` ... - or a modded file with any other name by its words). The game in English = MXB-UI
   in English; a language without a pack: English; only a file that cannot be recognised at all: the Windows language. Quick chat messages stay as they are (they go to the chat).
@@ -233,7 +262,7 @@ Enabling more pages: add them to `pages` in `htmlui.ini` (for page names see the
 
 ## Building
 
-`Tools\mxb-ui\build.ps1` (MinGW g++ 16.2 from `Tools\mingw-winlibs`, statically linked) -> `dist\plugins\`.
+`build.ps1` in the repository (MinGW-w64 g++ 16.2, winlibs; path in `MXBUI_GXX` or on `PATH`; statically linked) -> `dist\plugins\`.
 Simulator: see the header of `test\simhost.cpp`; runs only in a desktop session (DWM), e.g. via a one-time scheduled task as the logged-on user.
 
 ## Game pages (in-game)
@@ -266,8 +295,12 @@ Enabled by default (`pages` in `htmlui.ini`): `home/*` (menus), `connection` (lo
 
 ## Online player view (TAB)
 
-On a multiplayer track, **Tab** (keyboard, always) or **holding Menu / Options** (gamepad, 0.7 s; or the Xbox / PS button or
-View / Create, page "Players" - Steam opens its overlay with the Xbox / PS button unless "Guide button focuses Steam" is off) opens a list of every rider of the session: avatar,
+On a multiplayer track, **Tab** (keyboard, always), **holding Esc** for 1.5 s, or **holding Menu / Options** (gamepad, 1.5 s; or
+the Xbox / PS button or holding View / Create, page "Players" - Steam opens its overlay with the Xbox / PS button unless "Guide
+button focuses Steam" is off) opens a list of every rider of the session. A short press of Esc / Menu stays the game's (the
+pause menu opens at once, as always); "Opening player view ..." fills while the key is held. Why holding Menu is the default
+and not the Xbox / PS button: Steam (overlay) and Windows (Xbox Game Bar) may take that button, and a plugin cannot stop them.
+The list shows: avatar,
 name and race number, bike, best lap, last lap, position and penalty - next to a map of the track with every rider's
 position - in the look of the theme's tables (the game's list colours and table font, mapped by the theme). Up / down
 (D-pad) chooses a rider, who is highlighted on the map. **Enter** (or the **@** button) closes the
@@ -284,7 +317,8 @@ install once with the full installer; the self-update replaces only the core and
 
 ## Online Services (live server list, riders, avatars)
 
-You choose at the first start, in the welcome dialog: **Public** (preselected - why is explained in
+You choose at the first start, in the welcome dialog: **Public** (preselected, because the Steam avatars and names in
+the chat and the player view only work when riders let others see who they are - more in
 [Privacy & Safety](safety.html)), **Anonymous** or **Off**; "Let's ride" stays locked until you tick the agreement or
 choose Off, and nothing is sent before - also after an upgrade from an older version. Change it any time in Settings >
 Plugins > **MXB-UI** > **Online** (also in the F8 window). Nothing is sent outside a multiplayer server (only the
@@ -295,14 +329,16 @@ optional server-list sharing also posts from the menus). Two parts, each with it
   [servers.mxb-mods.com](https://servers.mxb-mods.com), at most every 2 minutes. While you are on a server, its current
   number of players goes there too. Nothing is asked from any server: MXB-UI reads only what the game receives anyway.
 * **Me as a player (Online Services):** while you are on a multiplayer server about once a minute - every 15 s while
-  lap times change - and never in the menus: your Steam ID (the game GUID), your rider name and number, the
+  lap times change - and never in the menus: a random id of this installation, the MXB-UI version, your Steam ID (the
+  game GUID; only with "Public"), your rider name and number, the
   server (address, name, track, session) and the event's rider list and timing that every player sees in the game: each
   rider's name, number, bike, category, race position, laps, last and best lap time, gaps and status. In return MXB-UI gets the Steam IDs of the other MXB-UI
   riders on your server who show themselves - their Steam avatars appear in the chat and the player view (the game itself
   gives no other riders' IDs). (MXB TrackTalk gets its voice room itself - Online Services play no part in it.)
   * **Public:** your name and Steam avatar appear on servers.mxb-mods.com and for other MXB-UI riders.
-  * **Anonymous:** your Steam ID is not sent - only a random id of this installation, so you are counted once; no name,
-    no ID is shown anywhere.
+  * **Anonymous:** your Steam ID is not sent - only the random id of this installation, so you are counted once; you are
+    not listed as a player with a name or avatar. Your rider name still travels inside the event's rider list (the one
+    every player on the server sees), as in Public mode.
   * **Off:** nothing is sent.
 
 The welcome dialog offers the three (Public is preselected and says what it is for; Anonymous sends no Steam ID).
@@ -314,14 +350,14 @@ switches Online Services off. Details and the interface: servers.mxb-mods.com.
 
 ## MXB TrackTalk - proximity voice
 
-A plugin of its own in the same download (`plugins\mxb_tracktalk.dlo` + `plugins\mxb_tracktalk_data\`; an MXB-UI update brings
-it along once - a player who deletes it does not get it back): talk to the riders
+A plugin of its own with its own download (`plugins\mxb_tracktalk.dlo` + `plugins\mxb_tracktalk_data\`; an option in MXB-UI's
+setup, its own releases and updates): talk to the riders
 near you on the same server - the closer, the louder, from their direction (3D sound). Settings > Plugins > **MXB TrackTalk**: on / off, volume, range, mute everyone, microphone (push to talk / voice activation / always on / off),
 push-to-talk key (default P), microphone volume, voice activation level. While riding a **TrackTalk card** shows
 state, range and push-to-talk (Auto / Always / Off; key I pins it, then + / - change the range) - with MXB-UI drawn in your
 theme, without it by the plugin itself (`htmlui.ini plugin_huds=0` lets the plugin draw it). It also runs **without MXB-UI** (settings then in
 `Documents\PiBoSo\MX Bikes\tracktalk\settings.ini`). The room is your server: TrackTalk asks servers.mxb-mods.com for it itself (with or without MXB-UI) with the server name,
-track, your Steam ID and race number; the voice service shows its operator race number, name and Steam ID (abuse reports). Spectators do not talk. **Volume per rider:** TrackTalk settings > page **Riders** (also in the F8 window while riding) - one slider per rider with TrackTalk on your server, saved by rider name (`tracktalk\rider_volume.txt`). With MXB-UI the TAB player view has a **Mic** column: the microphone button (or M / the controller's X on the selected rider) mutes a rider for you - the same as 0 % on the Riders page. The voice range is 5-50 m (default 30 m). While you type in the chat or use an MXB-UI view, TrackTalk ignores its keys (no talking when you type "p"; with MXB-UI). The card key works only on the track. In the server browser a green microphone with a number shows how many riders use TrackTalk on a server (with MXB-UI and "Share the server list" on). TrackTalk finds the server's address itself (the busiest destination of the game's network packets) and sends it with the room request, so servers with the same name are told apart. The sound goes directly from rider to rider (WebRTC, encrypted); the voice service (voice.mxb-mods.com)
+track, your Steam ID and race number; the voice service shows its operator race number, name and Steam ID (abuse reports). Spectators do not talk. **Volume per rider:** TrackTalk settings > page **Riders** (also in the F8 window while riding) - one slider per rider with TrackTalk on your server, saved by rider name (`tracktalk\rider_volume.txt`). With MXB-UI the TAB player view has a **Mic** column: the microphone button (or M / the controller's X on the selected rider) mutes a rider for you - the same as 0 % on the Riders page. The voice range is 5-50 m (default 30 m; further than 50 m would no longer be proximity chat). The default keys P (push to talk) and I (card) are free in the game's default controls. While you type in the chat or use an MXB-UI view, TrackTalk ignores its keys (no talking when you type "p"; with MXB-UI). The card key works only on the track. In the server browser a green microphone with a number shows how many riders use TrackTalk on a server (with MXB-UI and "Share the server list" on). TrackTalk finds the server's address itself (the busiest destination of the game's network packets) and sends it with the room request, so servers with the same name are told apart. The sound goes directly from rider to rider (WebRTC, encrypted); the voice service (voice.mxb-mods.com)
 only introduces the riders of a server to each other. Riders without headphones may echo.
 
 **TrackTalk privacy:**

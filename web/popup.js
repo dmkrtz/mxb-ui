@@ -13,7 +13,7 @@
  *   "heading" starts a section: a left-aligned line with more space above it (theme: --modal-section-gap)
  *     options: [{ name, text, checked, disabled }],          // check boxes below the input fields, one per row (optional; e.g. "Send a screenshot")
  *     memo: { name, text, rows },                           // a read-only text box with its own scroll bar (optional; e.g. a log)
- *     buttons: [{ name, text }],                            // 1 = centred, 2-3 = button bar (left / centre / right)
+ *     buttons: [{ name, text, disabled }],                  // 1 = centred, 2-3 = button bar (left / centre / right)
  *     width, minWidth, maxWidth, minHeight                  // own size for this call (template pixels; optional)
  *   }) -> dialog (data only, no DOM)
  * Without own sizes the theme's standard applies (--modal-min-w / --modal-min-h / --modal-max-w, themes/README.md "Popups").
@@ -58,7 +58,7 @@
     if (checks.length && o.checks.heading) heading("mx_pop_checks_head", o.checks.heading);
     checks.forEach(function (c, i) {   // the game's check box (like "Preload" in Settings > Input 2): box left, text right
       var cw = Math.floor((W - 20) / cols), cx = X + 10 + (i % cols) * cw, cy = y + Math.floor(i / cols) * 25;
-      items.push(base({ type: T.CHECKBOX, name: c.name || "mx_pop_check" + i, checked: c.checked ? 1 : 0, text: clean(c.text, 60),
+      items.push(base({ type: T.CHECKBOX, name: c.name || "mx_pop_check" + i, checked: c.checked ? 1 : 0, text: clean(c.text, 90),
         s1: "check1.tga", s2: "check2.tga", spx: 0, spy: 0, ssx: 0.0125, ssy: 0.02222, color: 0xFF3C3C3C, align: 0, px: 0.01562, py: 0,
         disabled: c.disabled ? 1 : 0, rect: R(cx, cy, cw - 10, 20) }));
     });
@@ -103,14 +103,14 @@
     }
     if (btns.length === 1) {   // like "Close" in idd_error
       items.push(base({ type: T.BUTTON, name: btns[0].name, text: btns[0].text, on: 0, s1: "button1.tga", s2: "button2.tga", s3: "button3.tga",
-        c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: 2, rect: R(X + 200, Y + H - 40, 200, 30) }));
+        c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: 2, disabled: btns[0].disabled ? 1 : 0, rect: R(X + 200, Y + H - 40, 200, 30) }));
     } else if (btns.length) {   // like "Yes" / "No" in exit_confirm: dark bar, buttons left / centre / right
       items.push(base({ type: T.DARKBOX, name: "mx_pop_bar", color: 0x7F000000, rect: R(X + 10, Y + H - 40, W - 20, 30) }));
       var bw = btns.length === 2 ? 160 : Math.floor((W - 20) / btns.length);
       btns.forEach(function (b, i) {
         var last = i === btns.length - 1, x = i === 0 ? X + 10 : last ? X + W - 10 - bw : X + 10 + i * bw;
         items.push(base({ type: T.BUTTON, name: b.name, text: b.text, on: 0, s2: "b_button2.tga", s3: "b_button3.tga",
-          c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: i === 0 ? 0 : last ? 1 : 2, rect: R(x, Y + H - 40, bw, 30) }));
+          c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: i === 0 ? 0 : last ? 1 : 2, disabled: b.disabled ? 1 : 0, rect: R(x, Y + H - 40, bw, 30) }));
       });
     }
     var opts = {};

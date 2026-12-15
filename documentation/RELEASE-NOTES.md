@@ -5,11 +5,12 @@ many features the game lacks. It comes with **MXB TrackTalk** (proximity voice c
 loading, crash fixes). Standalone and Steam version.
 
 ### Install, update, remove
-- **Install - two ways, the same files:**
+- **Install - two ways:**
   - **`MXB-UI-Setup.exe`** (the easy way): a wizard that finds your game (Steam or standalone) or asks for the folder, lets you choose MXB-UI / MXB TrackTalk / MXB Runtime Fixes
-    (all preselected) and installs them. The installer and the uninstaller run without administrator rights; Windows asks for them only when the game's `plugins` folder is protected. The plugins themselves never do. The installer is not code-signed,
-    so Windows' SmartScreen may say "unknown publisher" (More info > Run anyway). Silent: `MXB-UI-Setup.exe /S [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`.
-  - **`mxb-htmlui-latest.zip`**: close MX Bikes, unpack it and copy the `plugins` folder into the game folder (next to `mxbikes.exe`).
+    (TrackTalk and Runtime Fixes are ticked only when already installed - a new installation chooses them) and installs them. The installer and the uninstaller run without administrator rights; Windows asks for them only when the game's `plugins` folder is protected. The plugins themselves never do. The installer is not code-signed,
+    so Windows' SmartScreen may say "unknown publisher" (More info > Run anyway). Silent: `MXB-UI-Setup.exe /S [/TRACKTALK] [/FIXES] [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`.
+  - **`mxb-htmlui-latest.zip`** (MXB-UI only): close MX Bikes, unpack it and copy the `plugins` folder into the game folder (next to `mxbikes.exe`).
+  - **MXB TrackTalk** and **MXB Runtime Fixes** have their own downloads (ZIP and setup, where MXB-UI is the option): [mxb-tracktalk](https://github.com/dmkrtz/mxb-tracktalk/releases/latest), [mxb-runtime-fixes](https://github.com/dmkrtz/mxb-runtime-fixes/releases/latest).
 - **Update:** from 1.0.0 the game offers the update itself (Settings > Interface > Updates; signed, installed only after you click). If your 1.0.0 menus
   stay invisible (that version could not draw in full screen), install again from this download.
 - **Remove:** **`Uninstall MXB-UI.exe`** (in the game's `plugins` folder, or Windows' Installed apps) - choose which parts go and whether your settings and data go with them (ticked by default).
@@ -22,8 +23,8 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 
 **Looks and layout**
 - Two themes of our own, **mxbui-original** (the original look as an adaptive layout - 16:9 like the game, wider windows use the room, texts always fit their fields) and **mxbui-dark**; the game's own look stays as *original* and *original-html*.
-- The game's real typeface (Enter Sansman, freeware, licence included), soft text edges like the game's, display ratio setting, **UI scale** (80 - 200 %, as far as the window has room).
-- Interface texts in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian, Finnish and Polish.
+- The game's real typeface (Enter Sansman, freeware, licence included), soft text edges like the game's, display ratio setting.
+- Interface texts in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian and Finnish.
 - Your settings (favourites, server history and filters, language, keyboard, ratio, scale ...) also live in a file in `Documents\PiBoSo\MX Bikes\mxb-ui\store` - a backup that survives a reinstall.
 
 **Server browser:** a History tab (re-join your last servers), a **Filter** window (class, track, session, ping, order, grouping by provider, hide full / password / spam / rude names, own words), favourites, live riders and TrackTalk counts. **Retry** when joining hangs on "Syncing... / Waiting" (e.g. after a crash; it types the server password again from memory), **Enter** in a password field joins at once, and with the controller the list has the focus, **Y** searches by name and **X** shows the server info.
@@ -34,8 +35,8 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 
 **Menus and extras:** the plugin window (F8) on the track with only what is worth setting while riding (Esc closes it, T opens the chat), a settings bar with Scene and Music, menu music (local files, YouTube, Spotify), the MXB-Mods widget and in-game browser, the report window (Alt+Shift+F), "Restart MX Bikes" after an update, plugin settings for other plugins (Settings > Plugins).
 
-**MXB TrackTalk 1.0.25:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window, peer to peer (WebRTC), updates through MXB-UI.
-**MXB Runtime Fixes 1.0.8:** faster loading (INI cache, checksum, libdeflate, archive cache, mip levels on all cores, no 3 s splash), three crash fixes, menu animation length fix.
+**MXB TrackTalk 1.0.27:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window (also when an older settings file lacks its setup flag), peer to peer (WebRTC), updates through MXB-UI.
+**MXB Runtime Fixes 1.0.10:** faster loading (INI cache, checksum, libdeflate, archive cache, mip levels on all cores, no 3 s splash), three crash fixes, menu animation length fix.
 
 ### Fixed since 1.0.0 (a selection - the full list is in the changelog)
 - Menus invisible in borderless / exclusive full screen.

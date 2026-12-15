@@ -487,7 +487,8 @@ static std::string build() {
          toggle("mod_music", "Music", module("music"), "Your own music files, YouTube or Spotify in the menus (page Music)") + "," +
          toggle("mod_chat", "Better chat", module("chat"), "Chat designs, coloured server messages, quick chat; Steam avatars and names of MXB-UI riders (Online Services) - click one for the Steam profile") + "," +
          toggle("mod_mods", "MXB-Mods", module("mods"), "Trending, popular and new mods from mxb-mods.com in the main menu (page MXB-Mods: its look)") + "," +
-         toggle("online_on", "Online Services", modhost::onlineOn(), "Live server list with the riders and the Steam avatars of MXB-UI riders (page Online)") + "," +
+         // (the module's main switch: off = nothing is sent - neither you as a player nor the server list; page Online has the single parts)
+         toggle("mod_online", "Online Services", modhost::onlineOn() || modhost::onlineListOn(), "Live server list with the riders, the Steam avatars of MXB-UI riders and sharing the server list - off: nothing is sent (page Online: the single parts)") + "," +
          choice("crash_reports", "Crash reports", modhost::crashReports(), {"Ask after a crash", "Send automatically", "Off"}, true,
                 "Only crashes in which MXB-UI or MXB TrackTalk took part: an anonymous report (where it crashed, versions, the plugin's log - no names, no IP addresses) becomes a public issue on GitHub (dmkrtz/mxb-ui, label report: crash)") + "]}";
     return j + "]}";
@@ -796,6 +797,7 @@ void event(const char* ev) {
     }
     if (type == "set" && id == "mod_chat") { setModule("chat", v != 0); g_chatVer++; g_dirty = true; return; }   // (no hooks needed)
     if (type == "set" && id == "online_on") { setOnlineOn(v != 0); return; }
+    if (type == "set" && id == "mod_online") { setOnlineOn(v != 0); setOnlineListOn(v != 0); g_dirty = true; return; }   // (Features: the main switch - both parts)
     if (type == "set" && id == "online_list") { WritePrivateProfileStringA("online", "serverlist", v != 0 ? "1" : "0", g_cfgIni.c_str()); g_onList = v != 0 ? 1 : 0; logf("server list sharing %s", v != 0 ? "on" : "off"); g_dirty = true; return; }
     if (type == "set" && id == "online_vis") { WritePrivateProfileStringA("online", "visibility", v != 0 ? "1" : "0", g_cfgIni.c_str()); g_onVis = v != 0 ? 1 : 0; g_dirty = true; return; }
     if (type == "press" && id == "online_delete") { g_onlineDelete = true; setOnlineOn(false); onlineStatus("Deleting ..."); return; }   // (switched off too - else the next heartbeat sends again)

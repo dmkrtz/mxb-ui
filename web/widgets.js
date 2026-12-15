@@ -1919,6 +1919,16 @@
       var r = it.rect, sa = scrollArea, e = 0.001;
       return r[0] >= sa[0] - e && r[1] <= sa[1] + e && r[3] > sa[2] - e && r[2] < sa[3] + e;
     };   // (the switch went off: back to the rects - the items are placed again below)
+    // ... but relative to the area as the flow laid it out: the rows are built for exactly that area, so they go INTO its element
+    // (a layer over mx_items_area) at their share of it. Placed by the stage before, they missed the column at a UI scale other than
+    // 100 % (the flow is drawn in --u, which holds the UI scale; the stage is not): at 125 % they overlapped the page list.
+    var rowsLayer = function () {
+      var m = D.items["mx_items_area"]; if (!m) return D.root;
+      var l = m._rows; if (!l) { l = m._rows = document.createElement("div"); l.className = "mx-rows"; l.style.cssText = "position:absolute;inset:0;pointer-events:none"; }
+      if (l.parentNode !== m) m.appendChild(l);
+      return l;
+    };
+    var uiScale = flowItem ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ui-scale")) || 1) : 1;
     D.root.style.zIndex = z;
     D.root.classList.toggle("blocked", !!dlg.blocked);
     D.root.classList.toggle("mx-popup", !!dlg.popup);   // own popups (popup.js): one hook for themes
@@ -1949,10 +1959,12 @@
             el.appendChild(box); el.classList.add("custom-content");
           }
           host.appendChild(el);
-        } else if (!flowItem || inScroll(it)) D.root.appendChild(el);
+        } else if (flowItem && inScroll(it)) rowsLayer().appendChild(el);
+        else if (!flowItem) D.root.appendChild(el);
       }
       if (flowItem && !host && !inScroll(it) && el.parentNode === D.root) el.remove();   // (was placed by rect before the switch)
-      if (flowItem && !host && inScroll(it) && el.parentNode !== D.root) { if (el._cell) el._cell.remove(); D.root.appendChild(el); el.classList.remove("fill"); }   // (a row that was in the flow)
+      if (flowItem && !host && inScroll(it) && el.parentNode !== rowsLayer()) { if (el._cell) el._cell.remove(); rowsLayer().appendChild(el); el.classList.remove("fill"); }   // (a row that was in the flow / on the stage)
+      if (!flowItem && !host && el.parentNode && el.parentNode.classList && el.parentNode.classList.contains("mx-rows")) D.root.appendChild(el);   // (the switch went off: back on the stage)
       el.classList.toggle("mx-inscroll", !!(flowItem && !host && inScroll(it)));   // (marked: placed by its rect on purpose - for themes and the layout check)
       if (host) {
         // inside the placeholder: fills it completely; position/size are determined by the template
@@ -1968,12 +1980,13 @@
         else if (el.style.clipPath) el.style.clipPath = "";
       } else {
         el.hidden = !!it.hidden;
-        place(el, it.rect);
+        if (flowItem && !host && inScroll(it)) placeIn(el, it.rect, scrollArea); else place(el, it.rect);   // (a row: its share of the laid-out area, see rowsLayer)
         el.style.zIndex = idx;
         if (!it.clipTop && !it.clipBottom && el._clipTop) el.style.clipPath = "";   // (no longer cut: see the clip after holes() below)
         el._clipTop = (it.clipTop || 0) + (it.clipBottom || 0);
       }
       setHpx(el, it.rect);
+      if (flowItem && !host && inScroll(it) && it.rect && uiScale !== 1) el.style.setProperty("--hpx", ((it.rect[3] - it.rect[2]) * stageH() * uiScale) + "px");   // (its height in the flow's scale)
       if (!flowItem && it.rect && !it.hidden && !it.native) anchors.push({ el: host || el, r: it.rect, host: !!host, type: it.type });
       Wt.update(el, applyTemplate(el, it, host), dlg, ctx);   // template attributes (.mnu translation) take precedence
       // tooltip/hint box (uiglobal.js): text ID from the template, otherwise from the game
@@ -2014,6 +2027,7 @@
   function centerModals() {
     if (document.body.classList.contains("mx-edframe")) return;   // (the UI editor: the game's positions, 1:1)
     var W = window.innerWidth, H = window.innerHeight;
+    centerModals.retryShift = null;
     document.querySelectorAll("#generic .g-dlg").forEach(function (d) {
       (d._mxc || []).forEach(function (t) { t.style.transform = t._mxcOld || ""; t.style.transformOrigin = t._mxcOrg || ""; });
       d._mxc = [];
@@ -2032,6 +2046,8 @@
       box.forEach(function (x) { l = Math.min(l, x.q.left); t = Math.min(t, x.q.top); r = Math.max(r, x.q.right); b = Math.max(b, x.q.bottom); });
       var dx = Math.round(W / 2 - (l + r) / 2), dy = Math.round(H / 2 - (t + b) / 2), s = Math.min(1, (W * 0.98) / (r - l), (H * 0.98) / (b - t));
       if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && s >= 0.999) return;
+      // the connection window moves: the Retry button (its own dialog, placed from the game's Cancel) moves with it - it sits next to Cancel
+      if (/^connection_dialog$/i.test(d.dataset.name || "")) centerModals.retryShift = { dx: dx, dy: dy };
       // the smallest element that holds every box element (and no dim / header): moved as one piece
       var lca = box[0].e.parentElement;
       while (lca && lca !== d && !box.every(function (x) { return lca.contains(x.e); })) lca = lca.parentElement;
@@ -2049,6 +2065,8 @@
         d._mxc.push(el);
       });
     });
+    var rt = document.querySelector('#generic .g-dlg[data-name="idd_mxbui_retry" i]'), sh = centerModals.retryShift;
+    if (rt) { rt.style.transform = sh ? "translate(" + sh.dx + "px, " + sh.dy + "px)" : ""; }
   }
   window.addEventListener("resize", function () { requestAnimationFrame(centerModals); });
   function anchorFluid(D, dlg, list, perItem) {

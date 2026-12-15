@@ -11,8 +11,7 @@ MXB-UI replaces the complete menu interface of MX Bikes - every page, every popu
 - **Every display mode**: windowed, borderless and exclusive full screen - MXB-UI draws into the game's own picture like the Steam overlay, so it also shows in screenshots and recordings.
 - **Standalone and Steam** version of the game (build beta21g). On a game build it does not know, MXB-UI stays passive and the game runs normally.
 - **Every window shape**: the themes mxbui-original and mxbui-dark look like the original at 16:9 and use the extra room on 21:9, 32:9, 16:10, 4:3 or 5:4 - panels, lists and columns grow, controls keep their size. **Display ratio** (Settings > Interface) can pin a shape: Auto, like the game, or 4:3 to 32:9.
-- **UI scale** 80 - 200 % for the menu pages (above 100 % as far as the window has room).
-- **Your language**: MXB-UI's own texts in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian, Finnish and Polish - "Auto" follows the game's language. The game's texts always come live from the game.
+- **Your language**: MXB-UI's own texts in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian and Finnish - "Auto" follows the game's language. The game's texts always come live from the game.
 - **The game's real typeface** (Enter Sansman, included with its licence), drawn sharp at every size; a text that is too long widens its field where there is room and only then gets a slightly smaller font.
 - **Menu sounds**: the game's own UI sounds, or MXB-UI's softer ones (mxbui themes), always through the game's sound output and its UI volume.
 
@@ -105,7 +104,7 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 
 ![The welcome dialog](img/features/welcome.jpg)
 
-- **Installer** (`MXB-UI-Setup.exe`): finds the game, lets you choose MXB-UI / MXB TrackTalk / MXB Runtime Fixes, no administrator rights unless the game folder is protected; **Uninstall MXB-UI.exe** asks which parts and whether your settings go. Or the plain ZIP.
+- **Installer** (`MXB-UI-Setup.exe`): finds the game, installs MXB-UI and offers MXB TrackTalk / MXB Runtime Fixes as options (the ZIP is MXB-UI only; the two plugins have their own downloads and setups, with MXB-UI as the option), no administrator rights unless the game folder is protected; **Uninstall MXB-UI.exe** asks which parts and whether your settings go. Or the plain ZIP.
 - **Welcome dialog** at the first start: what you get, Online Services (Public / Anonymous / Off - nothing is sent before you choose), the update channel, your theme, background and language.
 - **Signed updates** inside the game, Stable or Preview channel: nothing is installed without the author's signature and your click; "Restart MX Bikes" when a plugin needs it.
 - **Your settings in a file** (`Documents\PiBoSo\MX Bikes\mxb-ui\store`): favourites, history, filters, language, keyboard, ratio, scale - a backup that survives a reinstall.
@@ -115,7 +114,7 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 
 ## MXB TrackTalk - proximity voice chat
 
-A plugin of its own in the same download, **off until you switch it on**: on a multiplayer server you hear the riders near you - the closer, the louder, from their direction (3D sound).
+A plugin of its own with its own download (an option in MXB-UI's setup), **off until you switch it on**: on a multiplayer server you hear the riders near you - the closer, the louder, from their direction (3D sound).
 
 - Push to talk (key or controller button), voice activation that keeps up with speech, always on, or listen only.
 - Range 5 - 50 m, volume per rider, mute everyone; voice only while you ride (not in the pits, a replay or when spectating).
@@ -124,7 +123,7 @@ A plugin of its own in the same download, **off until you switch it on**: on a m
 
 ## MXB Runtime Fixes
 
-A plugin of its own that comes with MXB-UI (Settings > Plugins > MXB Runtime Fixes): **faster loading** - INI cache (opening Best Laps read files more than 50 000 times), fast checksum, libdeflate, faster archive reading, an archive RAM cache, mip levels on all CPU cores, no 3 s splash - **three crash fixes**, and the right length of the rider's menu animation. Every fix finds its place by an exact byte pattern and steps aside if the game, another plugin or mxbfix already changed it. Details: [MXB Runtime Fixes on GitHub](https://github.com/dmkrtz/mxb-runtime-fixes).
+A plugin of its own with its own download (an option in MXB-UI's setup; Settings > Plugins > MXB Runtime Fixes): **faster loading** - INI cache (opening Best Laps read files more than 50 000 times), fast checksum, libdeflate, faster archive reading, an archive RAM cache, mip levels on all CPU cores, no 3 s splash - **three crash fixes**, and the right length of the rider's menu animation. Every fix finds its place by an exact byte pattern and steps aside if the game, another plugin or mxbfix already changed it. Details: [MXB Runtime Fixes on GitHub](https://github.com/dmkrtz/mxb-runtime-fixes).
 
 ## Privacy and safety
 

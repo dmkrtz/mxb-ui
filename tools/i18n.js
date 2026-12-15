@@ -18,7 +18,9 @@ const langDir = path.join(root, "web", "lang");
 
 const JS_SKIP = new Set(["editor-bridge.js", "i18n.js", "fonts.js", "padicons.js"]);
 const CPP = ["src/modules/modhost.cpp", "src/modules/music.cpp", "src/update.h", "src/htmlui.cpp", "src/online.h", "src/serverlist.h",
-             "src/mxbmods.h", "src/modsweb.h", "src/betterchat.h", "voice/src/tracktalk.cpp", "voice/src/overlay.h", "fixes/src/ui.cpp", "fixes/src/plugin.cpp"];
+             "src/mxbmods.h", "src/modsweb.h", "src/betterchat.h"];
+// (MXB TrackTalk and MXB Runtime Fixes are not scanned any more: every plugin translates itself - voice/lang/<code>.json,
+// fixes/lang/<code>.json, moved there by tools/i18n-plugin-split.js on 2026-12-15; MXB-UI's packs hold MXB-UI's texts)
 
 // ---------------------------------------------------------------- literals
 function literals(src, cpp) {

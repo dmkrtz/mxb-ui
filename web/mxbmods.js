@@ -1,5 +1,5 @@
 /* MXB-UI - the MXB-Mods widget of the main menu (like the
- * old UI: Trending (7 days) / Popular / Newest, 5 mods each, a click opens the mod's page).
+ * old UI: Trending (7 days) / Popular / Newest, 8 mods each - 5 shown at 16:9, up to 8 in a wider window - a click opens the mod's page).
  * It is the own dialog idd_mxbui_mods (mods-dialog.js), built from the game's elements, so every theme draws it in its own look
  * Shown in the main menu with nothing in front of it (no question /
  * pop-up, no idle showcase, side menu closed); narrower (3 mods) while "Now playing" sits bottom right. Module "MXB-Mods"
@@ -38,6 +38,18 @@
                tip: it.author && it.author.name ? "by " + clean(it.author.name) : "" };
     });
   }
+  // The room of the page area in template px (the 16:9 stage = 1600 wide): ext = how far it reaches past the stage on each side (fluid
+  // themes in a wider window; base.css --mx-lr), panel = the main menu panel's right edge from the page's left edge (340 --u, which grows
+  // with the UI scale). 16:9 or a classic theme: { ext: 0, panel: 340 } - the widget as before.
+  var MAXCARDS = 8, CARD_W = 228;   // (5 cards of about 228 px at 16:9; more cards when there is room for them at that width)
+  function room() {
+    var de = root.document.documentElement, body = root.document.body;
+    if (!body || !body.classList.contains("mx-fluid")) return { ext: 0, panel: 340 };
+    var iw = root.innerWidth || 1600, ih = root.innerHeight || 900, r = root.MXBRatio && root.MXBRatio.effective ? root.MXBRatio.effective() : 0;
+    var pw = r > 0 ? Math.min(iw, ih * r) : iw, u = Math.min(pw, ih * 16 / 9) / 1600;
+    var sc = parseFloat(getComputedStyle(de).getPropertyValue("--ui-scale")) || 1;
+    return { ext: u > 0 ? Math.max(0, Math.floor((pw / u - 1600) / 2)) : 0, panel: Math.round(340 * sc) };
+  }
   // the in-game browser (modsweb.js, login + downloads); without it the Steam overlay / default browser (mxbmods.h)
   function openPage(url) { if (root.MXBModsWeb) root.MXBModsWeb.open(url); else send("mxbmods\topen\t" + url); }
   function onAct(name) {
@@ -62,9 +74,12 @@
     if (!shownBefore) { shownBefore = true; ask("categories"); ask(feed); }
     // "Now playing" bottom right (a setting - default top right): the widget makes room for it
     var np = root.MXBMusic && root.MXBMusic.dialogs && root.MXBMusic.bottom && root.MXBMusic.bottom() && root.MXBMusic.dialogs().length > 0;
-    var n = np ? 3 : 5, c = cards(n);
+    // a wider page area (fluid theme, 21:9 / 32:9): the widget fills it from the menu's panel to the right edge and shows more cards (up to 8)
+    var g = room(), right = (np ? 1164 : style === "window" ? 1572 : 1600) + g.ext;
+    var x0 = style === "window" ? 372 - g.ext + (g.panel - 340) : g.panel - g.ext;
+    var n = np ? 3 : Math.max(5, Math.min(MAXCARDS, Math.floor((right - x0 - 60 + 16) / (CARD_W + 16)))), c = cards(n);
     var note = c ? "" : status[feed] && status[feed] !== 200 ? "MXB-Mods is not available right now" : "Loading ...";
-    var d = root.MXBModsDialog.build({ style: style, feed: feed, items: c || [], note: note, cards: n, right: np ? 1164 : style === "window" ? 1572 : 1600 });
+    var d = root.MXBModsDialog.build({ style: style, feed: feed, items: c || [], note: note, cards: n, right: right, left: x0 });
     d.onAct = onAct;
     return [d];
   }

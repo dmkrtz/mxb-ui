@@ -43,7 +43,11 @@
     var base = Math.min(mxw, vh * 16 / 9) / 1600;
     return base > 0 ? Math.max(1, mxw / (MINU * base)) : 1;
   }
-  function effectiveScale() { var s = scale() / 100; return s > 1 ? Math.min(s, maxScale()) : s; }
+  // UI scale is not offered for now (1.1.0, 2026-12-15): the pages are not made to scroll or wrap yet, so a scale other than 100 %
+  // squeezed them (overlaps at 125 % in 21:9) and the texts of some parts did not grow. A stored value stays stored and is ignored;
+  // the code stays for the later rework (OFFERED = true brings the setting back).
+  var OFFERED = false;
+  function effectiveScale() { if (!OFFERED) return 1; var s = scale() / 100; return s > 1 ? Math.min(s, maxScale()) : s; }
   // the scale changes sizes without a window resize: the pages that measure (canvas lists, text fit, hit areas) listen to "resize"
   function setScale(v) {
     if (SCALES.indexOf(+v) < 0) return;
@@ -72,5 +76,5 @@
   apply();
   if (root.addEventListener) root.addEventListener("resize", function () { if (scale() !== 100) apply(); });   // (the clamp depends on the window)
   if (root.addEventListener) root.addEventListener("load", function () { flowTheme = null; applied = null; apply(); });   // (all CSS is there now: look at the theme's switch again)
-  root.MXBRatio = { maxScale: maxScale, SCALES: SCALES, scale: scale, scaleIndex: scaleIndex, setScale: setScale, LIST: LIST, get: get, set: set, index: index, apply: apply, observe: observe, effective: effective, gameRatio: function () { return ls(GKEY); } };
+  root.MXBRatio = { scaleOffered: OFFERED, maxScale: maxScale, SCALES: SCALES, scale: scale, scaleIndex: scaleIndex, setScale: setScale, LIST: LIST, get: get, set: set, index: index, apply: apply, observe: observe, effective: effective, gameRatio: function () { return ls(GKEY); } };
 })(window);

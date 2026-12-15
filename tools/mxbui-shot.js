@@ -2,6 +2,7 @@
 // sizes, and checks the layout (elements outside the window, overlaps, clipped texts).
 //
 //   node tools/mxbui-shot.js --theme mxbui-original --state multi-world [--size 1920x1080,3440x1440,1280x1024] [--out DIR] [--wait 4500] [--no-audit]
+//   ... [--scrollbars]          show scroll bars (hidden by default; own pages that scroll draw a themed one)
 //   ... [--jobs N]              N browsers at once (default 3); a page is taken as soon as it is ready (loaded, fonts there, quiet
 //                               for 400 ms) - --wait is only the upper limit. All 134 pages with --compare: about 80 s with 4 jobs.
 //   ... [--translate map.json]  the game's texts replaced by { "English": "other" } (layout with longer texts)
@@ -70,7 +71,7 @@ const edge = ["C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function browser() {   // one headless Edge with its own profile (a background tab would be throttled - separate browsers are not)
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), "mxbui-shot-"));
-  const proc = cp.spawn(edge, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + prof, "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "about:blank"], { stdio: "ignore" });
+  const proc = cp.spawn(edge, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + prof, "--disable-gpu"].concat(opt.scrollbars ? [] : ["--hide-scrollbars"], ["--force-device-scale-factor=1", "about:blank"]), { stdio: "ignore" });
   const close = () => { try { cp.execSync("taskkill /T /F /PID " + proc.pid, { stdio: "ignore" }); } catch (e) {} try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) {} };
   let port = 0; for (let i = 0; i < 80 && !port; i++) { await sleep(150); try { port = +fs.readFileSync(path.join(prof, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch (e) {} }
   if (!port) { close(); throw new Error("Edge did not start"); }

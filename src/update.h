@@ -332,6 +332,9 @@ struct PlugSrc {
 };
 static std::vector<PlugSrc> plugs;          // (Lock) the plugins found at the last check
 static std::map<std::string, std::string> plugDone;   // (Lock) id -> version installed in this game session (no new offer for it)
+// (Lock) id -> why the last install of that offer failed (this game session): kept over the check that follows the install, so the
+// page can still say why (the fresh check set the status back to "available" before the page had seen "failed")
+static std::map<std::string, std::string> plugFail;
 // ... kept in the process environment too ("id=version;..."): MXB-UI's own update reloads the core, and the new core asked again for
 // the plugin installed a moment before (a loaded plugin still reports its old version until the game restarts) - reported 2026-12-13
 static void PlugDoneSave() {   // (Lock held)
@@ -424,6 +427,9 @@ static std::vector<PlugSrc> ScanPlugins() {
         // loads after the game start - a check before that saw only the .dlo and offered the same version as "installed: 0.0.0"
         // (2026-12-14). The next check (every 30 min, Settings > Interface) finds the core and its real version.
         if (ver == "0.0.0") { static std::set<std::string> waited; if (waited.insert(k.id).second) Log("update: %s loaded, its version not known yet - checked again later", k.name); continue; }
+        // (MXB-UI's own channel: the bridge - signed with MXB-UI's key. TrackTalk 1.0.26 / Runtime Fixes 1.0.9 and newer name their
+        // own channel and key in MXBUI_UpdateInfo and are found by the scan above; when the bridge files are taken down, this
+        // fallback must point to the plugins' own releases WITH their public keys)
         const std::string base = "https://github.com/dmkrtz/mxb-ui/releases/download/updates/";
         const std::string j = std::string("{\"id\":\"") + k.id + "\",\"name\":\"" + k.name + "\",\"version\":\"" + ver + "\",\"stable\":\"" + base + k.stable +
                               "\",\"preview\":\"" + base + k.preview + "\",\"files\":" + k.files + "}";
@@ -435,9 +441,24 @@ static std::vector<PlugSrc> ScanPlugins() {
     }
     return out;
 }
+// The plugins (id + version) the last check looked at. A plugin that finishes loading after the first check - MXB TrackTalk exports its
+// update interface from its core, which its loader starts a moment later - was looked at only with the next periodic check (30 minutes;
+// "Check now" helped): UpdateFrame compares this with what is loaded and checks again when something new is there (PluginsChanged).
+static std::string checkedSig;
+static std::string PlugSig(const std::vector<PlugSrc>& list) {
+    std::vector<std::string> v; for (const auto& p : list) v.push_back(p.id + " " + p.version);
+    std::sort(v.begin(), v.end());
+    std::string out; for (const auto& x : v) out += x + "|";
+    return out;
+}
+static bool PluginsChanged() {   // (game thread, only while no check runs)
+    std::string was; { Lock l; was = checkedSig; }
+    return PlugSig(ScanPlugins()) != was;
+}
 static void CheckPlugins() {
     { static bool loaded = false; if (!loaded) { loaded = true; PlugDoneLoad(); } }
     std::vector<PlugSrc> list = ScanPlugins();
+    { const std::string sig = PlugSig(list); Lock l; checkedSig = sig; }
     const bool pre = Channel() == "preview";
     const std::wstring bust = L"?t=" + std::to_wstring(GetTickCount64());
     for (auto& p : list) {
@@ -445,6 +466,7 @@ static void CheckPlugins() {
         std::vector<unsigned char> j, s; std::string err;
         if (!HttpGet(U2W(p.url) + bust, j, 1 << 20, false, err) || !HttpGet(U2W(p.url) + L".sig" + bust, s, 4096, false, err)) {
             p.status = err.find("404") != std::string::npos ? "no " + std::string(pre ? "Preview" : "Stable") + " release" : "not reachable";
+            Log("update: %s %s - %s (%s)", p.id.c_str(), p.version.c_str(), p.status.c_str(), p.url.c_str());
             continue;
         }
         std::string json(j.begin(), j.end()), sig(s.begin(), s.end());
@@ -454,8 +476,15 @@ static void CheckPlugins() {
         const std::string v = upd::JsonStr(json, "version");
         std::string done; { Lock l; auto it = plugDone.find(p.id); if (it != plugDone.end()) done = it->second; }
         const long long have = (std::max)(upd::VersionKey(p.version), upd::VersionKey(done));
-        if (upd::VersionKey(v) > have) { p.offer = v; p.notes = upd::JsonStr(json, "notes"); p.json = json; p.sig = sig; p.status = "available"; Log("update: %s %s available (installed %s)", p.id.c_str(), v.c_str(), p.version.c_str()); }
+        if (upd::VersionKey(v) > have) {
+            p.offer = v; p.notes = upd::JsonStr(json, "notes"); p.json = json; p.sig = sig; p.status = "available"; Log("update: %s %s available (installed %s)", p.id.c_str(), v.c_str(), p.version.c_str());
+            // (this very offer failed to install a moment ago: it stays offered, and the page still learns why)
+            Lock l; auto f = plugFail.find(p.id);
+            if (f != plugFail.end() && f->second.rfind(v + "\t", 0) == 0) p.status = "failed: " + f->second.substr(v.size() + 1);
+        }
         else p.status = done.empty() ? "up to date" : "installed " + done;
+        // (every plugin's result in the log - also "up to date": which channel it asked, signed with which key)
+        if (p.status != "available") Log("update: %s %s - %s (%s, %s key)", p.id.c_str(), p.version.c_str(), p.status.c_str(), p.url.c_str(), p.key.empty() ? "MXB-UI's" : "its own");
     }
     Lock l; plugs = list; changed = true;
 }
@@ -468,6 +497,18 @@ static bool InstallPlugin(const PlugSrc& p, std::string& err, bool& restart) {
     const std::string file = upd::JsonStr(p.json, "file"), sha = upd::JsonStr(p.json, "sha256");
     const long long size = upd::JsonNum(p.json, "size");
     if (!SafeName(file) || sha.size() != 64 || size <= 0 || size > (64ll << 20)) { err = "update description incomplete"; return false; }
+    {   // a game in a protected folder (C:\Program Files) without administrator rights cannot take new plugin files: say so before
+        // downloading (it failed later as "could not replace ...")
+        std::wstring pd = g_pluginDir; while (!pd.empty() && (pd.back() == L'\\' || pd.back() == L'/')) pd.pop_back();
+        HANDLE t = pd.empty() ? INVALID_HANDLE_VALUE : CreateFileW((pd + L"\\.mxbui-write-test").c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                                                                   FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
+        if (t == INVALID_HANDLE_VALUE) {
+            err = GetLastError() == ERROR_ACCESS_DENIED ? "the game folder is write-protected - start MX Bikes once as administrator to install it, or copy its ZIP's plugins folder by hand"
+                                                         : "the plugins folder cannot be written";
+            return false;
+        }
+        CloseHandle(t);
+    }
     std::vector<unsigned char> zip;
     if (!HttpGet(Sibling(U2W(p.url), file), zip, (size_t)size + 1, false, err)) return false;
     unsigned char h[32];
@@ -525,7 +566,7 @@ static void InstallPlugins(const std::string& sel) {
         Log("update: %s %s %s%s", p.name.c_str(), p.offer.c_str(), ok ? "installed" : "NOT installed: ", ok ? (restart ? " - used from the next game start" : "") : err.c_str());
         Lock l;
         for (auto& q : plugs) if (q.id == p.id) { q.status = ok ? (restart ? "installed - restart the game" : "installed") : "failed: " + err; if (ok) q.offer.clear(); }
-        if (ok) { plugDone[p.id] = p.offer; PlugDoneSave(); }
+        if (ok) { plugDone[p.id] = p.offer; PlugDoneSave(); plugFail.erase(p.id); } else plugFail[p.id] = p.offer + "\t" + err;
         if (ok && restart) restartNames += (restartNames.empty() ? "" : ", ") + p.name;
         changed = true;
     }
@@ -761,7 +802,8 @@ static void UpdateFrame() {
         else if (st == update::Available) Log("update: %s available", update::offerVersion.c_str());
         else if (st == update::None) Log("update: up to date (%s)", MXBUI_VERSION);
     }
-    {   // during play: check again every 10 minutes (only in the menus); a new version then asks in the menus like at start
+    {   // during play: check again every update_interval minutes (30, or 1 - Settings > Interface > "Auto check"; only in the menus);
+        // a new version then asks in the menus like at start (back in the main menu from a track: below, after 10 minutes)
         static ULONGLONG nextLook = 0;
         const ULONGLONG now = GetTickCount64();
         if (now >= nextLook) {
@@ -773,6 +815,12 @@ static void UpdateFrame() {
             const ULONGLONG every = (ULONGLONG)update::IntervalMin() * 60 * 1000;
             if (last && now - last > every && idle && !update::Busy() && g_lastPage.rfind("home/", 0) == 0 && update::Mode() == "start") {
                 update::silent = true; update::Run(false); Log("update: periodic check");
+            }
+            // a plugin that was not loaded (or not ready) at the last check: look at it now instead of with the next periodic check
+            // (at most 3 times a game session - never a loop if a plugin's data keeps changing)
+            else if (last && now - last > 10 * 1000 && idle && !update::Busy() && g_lastPage.rfind("home/", 0) == 0 && update::Mode() == "start") {
+                static int again = 0;
+                if (again < 3 && update::PluginsChanged()) { again++; update::silent = true; update::Run(false); Log("update: check (a plugin finished loading)"); }
             }
         }
         // back in the main menu from a track / server: check if the last check is older than 10 minutes
