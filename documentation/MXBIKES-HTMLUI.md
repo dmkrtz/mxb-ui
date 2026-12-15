@@ -34,8 +34,9 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   whether your settings and data go with them; your music and downloads folders are never touched. By hand: delete
   `plugins\mxb_htmlui.dlo` and the folder `plugins\mxb_htmlui_data` (and `%LOCALAPPDATA%\MXBikesHtmlUI` for installed
   updates and settings of the interface, and `mxb-ui` in the game's profile folder, `Documents\PiBoSo\MX Bikes\mxb-ui`,
-  for your settings, music and downloads). MXB TrackTalk (`mxb_tracktalk.dlo`, `mxb_tracktalk_data`) and MXB Runtime
-  Fixes (`mxb_fixes.dlo`, `mxb_fixes`) come with MXB-UI and are removed the same way.
+  for your settings; the folders `music` and `downloads` next to it are yours). MXB TrackTalk (`mxb_tracktalk.dlo`,
+  `mxb_tracktalk_data`) and MXB Runtime Fixes (`mxb_fixes.dlo`, `mxb_fixes`) are plugins of their own with their own
+  downloads; if you installed them, remove them the same way.
 * First start after installing: a welcome dialog in the main menu shows what you get and asks about **Online Services**
   (Public / Anonymous / Off - "Let's ride" stays locked until you tick the agreement or choose Off, and nothing is sent
   before), the update channel, and your interface (theme, menu background, language). "Let's ride" closes it for good
@@ -97,7 +98,8 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   while you ride), when you come back
   to the main menu from a track or server (if the last check is older than 10 minutes, 1 with "1 min") and
   when you open Settings > Interface (older than 5 minutes) - a version released while the game runs is found without a
-  restart. Every version found is offered as a pop-up in the main menu, unless you chose "Later" (until the game is
+  restart. A plugin that finishes loading after the check at start is looked at a few seconds later (at most three such
+  checks a game session). Every version found is offered as a pop-up in the main menu, unless you chose "Later" (until the game is
   closed) or "Skip" (saved in `settings.ini`). The pop-up takes no input in its first second and puts the focus on
   "Later", so a key press meant for the menu never installs anything.
 * **Plugins update in the same window**: MXB TrackTalk, MXB Runtime Fixes - and any other plugin that uses MXB-UI's update
@@ -236,9 +238,9 @@ Enabling more pages: add them to `pages` in `htmlui.ini` (for page names see the
 * Game texts come **live from the game**: the plugin reads the text table loaded by the game (active language from the
   profile, `ui\<language>.str` or `ui.pkz`) and sends it to the HTML; if the language is changed in the game, the HTML follows automatically.
   No language is hard-coded in the HTML; new language files from the game work without any changes.
-* MXB-UI's own texts (its pages, popups, the welcome dialog, the settings pages of MXB-UI, MXB TrackTalk and MXB Runtime
-  Fixes) come in the languages the MX Bikes community translates the game into: English, German, French, Spanish, Italian,
-  Portuguese (Brazil), Russian and Finnish (`web\lang\<code>.json`). Which one: **Settings > Interface > MXB-UI
+* MXB-UI's own texts (its pages, popups, the welcome dialog, its settings pages) come in the languages the MX Bikes community translates the game into: English, German, French, Spanish, Italian,
+  Portuguese (Brazil), Russian and Finnish (`web\lang\<code>.json`). MXB TrackTalk and MXB Runtime Fixes bring their own
+  translations in the same languages (every plugin translates itself - Plugins, "Translations"). Which one: **Settings > Interface > MXB-UI
   language** - **Auto** (default) takes the game's language (Profile > Language: the language file by its name - `deutsch`,
   `German`, `de`, `de-DE`, `francais` ... - or a modded file with any other name by its words). The game in English = MXB-UI
   in English; a language without a pack: English; only a file that cannot be recognised at all: the Windows language. Quick chat messages stay as they are (they go to the chat).
@@ -311,8 +313,8 @@ Private messages (lines starting with `@`) are shown in their own colour with th
 Esc / B / Tab close it. Settings > Plugins > MXB-UI > **Players**: keys, map, avatars, size.
 
 The data comes from the game's plugin interface (riders, classification, laps, track positions, centerline) and is
-turned into JSON and drawn **only while the view is open** - closed, it costs nothing. Needs loader 4 (MXB-UI 0.10.0:
-install once with the full installer; the self-update replaces only the core and says so). The map follows MXBMRP3's track map
+turned into JSON and drawn **only while the view is open** - closed, it costs nothing. Needs loader 4 (MXB-UI 0.10.0 or
+newer; an update brings the current loader along). The map follows MXBMRP3's track map
 (thomas4f, MIT): centerline from the track segments, positions relative to start / finish.
 
 ## Online Services (live server list, riders, avatars)
@@ -363,10 +365,11 @@ only introduces the riders of a server to each other. Riders without headphones 
 **TrackTalk privacy:**
 
 * **What is sent, and when:** only while TrackTalk is on and you ride on a multiplayer server.
-  * To servers.mxb-mods.com (only without Online Services, see above): the server name, the track, your Steam ID and race
-    number, to get the room.
-  * To voice.mxb-mods.com: your race number and rider name, and every few seconds a short status (TrackTalk version,
-    microphone on/off, talking yes/no, push to talk / voice activation, range, number of working links, riders in range).
+  * To servers.mxb-mods.com (TrackTalk's own request, with or without Online Services): a random install id, the plugin
+    version, your Steam ID, rider name and race number, the server's name and address and the track, to get the room.
+  * To voice.mxb-mods.com: your race number and rider name, and a short status when it changes (at most once a second, else
+    every 10 s): TrackTalk version, name, microphone on/off, sending yes/no, mode, range, noise filter, number of working
+    links and their quality (delay, loss, relayed or direct).
   * Never sent: your position, your PC, the chat, and never any sound.
 * **Who sees it:** the operator of the voice service has a password-protected status page. It shows which riders (Steam ID,
   name, number) are in which server's room, and their status. This is for debugging only; there is no way to listen in.
@@ -383,7 +386,7 @@ only introduces the riders of a server to each other. Riders without headphones 
 
 ## MXB-Mods in the main menu
 
-The main menu shows mods from [mxb-mods.com](https://mxb-mods.com): **Trending** (most viewed in the last 7 days), **Popular** (all time) and **Newest**, five each with picture, category, rating and views. Click a mod to open its page in the Steam overlay (you stay in the game; without Steam it opens in your browser); **Browse mxb-mods.com** opens the whole site. It is made of the game's own elements, so it takes the look of your theme. It hides while a dialog is open, during the idle camera and while the side menu is open, and shows three mods while "Now playing" is visible. Off: Settings > Plugins > MXB-UI > **Features** > MXB-Mods.
+The main menu shows mods from [mxb-mods.com](https://mxb-mods.com): **Trending** (most viewed in the last 7 days), **Popular** (all time) and **Newest**, five each (up to eight in a window wider than 16:9) with picture, category, rating and views. Click a mod to open its page in the MXB-Mods browser inside the game (below); **Browse mxb-mods.com** opens the whole site there. It is made of the game's own elements, so it takes the look of your theme. It hides while a dialog is open, during the idle camera and while the side menu is open, and shows three mods while "Now playing" is visible. Off: Settings > Plugins > MXB-UI > **Features** > MXB-Mods.
 
 **MXB-Mods browser:** a click on a mod (or Browse) opens mxb-mods.com in a browser inside the game: a toolbar in your theme (Back, < >, Reload, Home, the page and its address, Open in browser) and the site below it. Log in there like in any browser - the login stays. Downloads go without a "Save as" straight into `Documents\PiBoSo\MX Bikes\downloads` and show in a strip under the browser (progress, Cancel, Show in the folder). The browser opens only mxb-mods.com, the login pages of Discord / Google / Steam and the file hosts the download buttons lead to (MediaFire, Google Drive, MEGA, Dropbox, OneDrive, GitHub); other links open in your normal browser, pop-ups of those sites are dropped. Esc or Back closes it.
 

@@ -1,6 +1,6 @@
 # Features
 
-*Everything MXB-UI 1.1.0 brings, in one tour - with MXB TrackTalk and MXB Runtime Fixes, which come with it. Pictures: the theme mxbui-original at 1920 x 1080 (the server list shows sample data).*
+*Everything MXB-UI 1.1.0 brings, in one tour - with MXB TrackTalk and MXB Runtime Fixes, two plugins of their own that work with it (own downloads; MXB-UI's setup offers them as options). Pictures: the theme mxbui-original at 1920 x 1080 (the server list shows sample data).*
 
 MXB-UI replaces the complete menu interface of MX Bikes - every page, every popup, the pit box, the riding HUD's chat and the replay - with a web page drawn into the game's own picture. It looks like the game, works with mouse, keyboard and controller, and adds what the game lacks. **F9** switches to the game's own menus and back at any time.
 
@@ -107,7 +107,7 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 - **Installer** (`MXB-UI-Setup.exe`): finds the game, installs MXB-UI and offers MXB TrackTalk / MXB Runtime Fixes as options (the ZIP is MXB-UI only; the two plugins have their own downloads and setups, with MXB-UI as the option), no administrator rights unless the game folder is protected; **Uninstall MXB-UI.exe** asks which parts and whether your settings go. Or the plain ZIP.
 - **Welcome dialog** at the first start: what you get, Online Services (Public / Anonymous / Off - nothing is sent before you choose), the update channel, your theme, background and language.
 - **Signed updates** inside the game, Stable or Preview channel: nothing is installed without the author's signature and your click; "Restart MX Bikes" when a plugin needs it.
-- **Your settings in a file** (`Documents\PiBoSo\MX Bikes\mxb-ui\store`): favourites, history, filters, language, keyboard, ratio, scale - a backup that survives a reinstall.
+- **Your settings in a file** (`Documents\PiBoSo\MX Bikes\mxb-ui\store`): favourites, history, filters, language, keyboard, ratio - a backup that survives a reinstall.
 - **Report a problem** (Alt+Shift+F): tick what went wrong, write a line, see exactly what is sent (anonymised), optionally a screenshot. After a crash in which MXB-UI or TrackTalk took part, it offers an anonymous crash report.
 
 ![Report a problem](img/features/report.jpg)

@@ -11,6 +11,7 @@ MXB-UI changes nothing the game sends and nothing about physics, timing or lap d
 5. **In the menus only**: an action started by Enter / Space / Esc / Backspace / pad A / B reaches the game when the key is **released**, so the question it opens ("Discard changes?", "assign a control") is not answered by the same, still held key.
 6. While riding, **Windows' mouse pointer** is hidden over the game window when MXB-UI shows no pointer of its own.
 7. **Retry** when joining hangs on "Syncing... / Waiting" (after 2 s, e.g. after the game crashed while on that server): MXB-UI presses the game's Cancel, picks the same server in the server browser and presses Join - and types the password the player entered for that server again. That password is kept **only in memory, only for this button and only for that server**; it is never written to a file, logged or sent anywhere but into the game's own password field.
+8. **After an update of MXB-UI the player installed**, the reloaded interface is dimmed ("Applying the new MXB-UI update ... Reloading") and takes no click or key for about 2.5 s - so no press lands on a menu that is just being replaced.
 
 Also: the "Continue" click on the pause menu (to open the player view), swallowed Tab messages, the characters typed right after the chat key, and pad D-pad buttons while an MXB-UI window is open. The network functions are only watched (the destination address is counted, every packet passes unchanged).
 

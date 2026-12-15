@@ -7,7 +7,7 @@ and gamepad. You add one header file and describe your settings as JSON; MXB-UI 
 player did.
 
 Naming: the product is **MXB-UI**; in the game it calls itself **MXB-UI** (version badge, update page).
-Interface version 1 (`MXBUI_API_VERSION`), available since MXB-UI 0.9.0; `MXBUI_PLUGIN_INFO` and the version badge
+Interface version 2 (`MXBUI_API_VERSION`; version 1 since MXB-UI 0.9.0, version 2 adds `ShowWindow`); `MXBUI_PLUGIN_INFO` and the version badge
 since 0.9.3.
 
 ![Settings > Plugins with a plugin's settings](img/plugins-all-controls.png)

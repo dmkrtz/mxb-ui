@@ -1,8 +1,8 @@
 ## MXB-UI {VERSION} - the first Stable release since 1.0.0
 
 MXB-UI replaces the complete MX Bikes menu interface with a web page in the original look - themes, a browser editor, controller navigation and
-many features the game lacks. It comes with **MXB TrackTalk** (proximity voice chat, off until you switch it on) and **MXB Runtime Fixes** (faster
-loading, crash fixes). Standalone and Steam version.
+many features the game lacks. Its setup offers **MXB TrackTalk** (proximity voice chat, off until you switch it on) and **MXB Runtime Fixes** (faster
+loading, crash fixes) as options - plugins of their own with their own downloads; the ZIP holds MXB-UI only. Standalone and Steam version.
 
 ### Install, update, remove
 - **Install - two ways:**
@@ -25,7 +25,7 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 - Two themes of our own, **mxbui-original** (the original look as an adaptive layout - 16:9 like the game, wider windows use the room, texts always fit their fields) and **mxbui-dark**; the game's own look stays as *original* and *original-html*.
 - The game's real typeface (Enter Sansman, freeware, licence included), soft text edges like the game's, display ratio setting.
 - Interface texts in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian and Finnish.
-- Your settings (favourites, server history and filters, language, keyboard, ratio, scale ...) also live in a file in `Documents\PiBoSo\MX Bikes\mxb-ui\store` - a backup that survives a reinstall.
+- Your settings (favourites, server history and filters, language, keyboard, ratio ...) also live in a file in `Documents\PiBoSo\MX Bikes\mxb-ui\store` - a backup that survives a reinstall.
 
 **Server browser:** a History tab (re-join your last servers), a **Filter** window (class, track, session, ping, order, grouping by provider, hide full / password / spam / rude names, own words), favourites, live riders and TrackTalk counts. **Retry** when joining hangs on "Syncing... / Waiting" (e.g. after a crash; it types the server password again from memory), **Enter** in a password field joins at once, and with the controller the list has the focus, **Y** searches by name and **X** shows the server info.
 
