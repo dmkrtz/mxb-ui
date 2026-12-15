@@ -51,7 +51,7 @@ try {
     $sdkStage = Join-Path ([IO.Path]::GetTempPath()) ('mxbui-sdk-' + [guid]::NewGuid().ToString('N'))
     try {
         New-Item -ItemType Directory -Force -Path $sdkStage | Out-Null
-        Copy-Item -LiteralPath (Join-Path $root 'src\mxbui_plugin_api.h'), (Join-Path $root 'examples\settings-plugin\mxbui_example.c'), (Join-Path $root 'examples\settings-plugin\mxbui_example.dlo') -Destination $sdkStage
+        Copy-Item -LiteralPath (Join-Path $root 'src\mxbui_plugin_api.h'), (Join-Path $root 'examples\settings-plugin\mxbui_example.c'), (Join-Path $root 'dist\sdk\mxbui_example.dlo') -Destination $sdkStage
         $sdkZip = Join-Path $Out 'mxb-ui-sdk.zip'
         if (Test-Path -LiteralPath $sdkZip) { Remove-Item -LiteralPath $sdkZip }
         Add-Type -AssemblyName System.IO.Compression.FileSystem

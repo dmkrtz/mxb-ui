@@ -2,7 +2,7 @@
 //  - Own files and YouTube play in the page (web/music.js + web/player/ in an iframe of its own origin - YouTube's scripts
 //    never get the page's channel to the plugin). A video YouTube does not allow embedded (official music videos: errors
 //    5/101/150/153) goes on in a hidden Microsoft Edge on youtube.com (ytedge.cpp, as in the old UI) - with its playlist;
-//    signed in to YouTube there (Premium: no ads), everything plays over Edge.
+//    InPrivate there (no sign-in, no cookies kept - ytedge.cpp), everything plays over Edge.
 //  - Spotify 1:1 as in the old UI (spotify.cpp): the user's own Spotify app (Client ID), sign-in with PKCE in the
 //    browser, the hidden "MX Bikes" player (Edge with Widevine) or the Spotify app, "take over?" when Spotify plays
 //    elsewhere, and on exit what played before is put back, paused, on its device.

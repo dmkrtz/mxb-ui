@@ -4,10 +4,10 @@
 // visual (topmost, see CompDone) shows the browser through it; mouse and keyboard go to the child window directly.
 //   - Profile: an environment of its own (data folder %LOCALAPPDATA%\MXBikesHtmlUI\WebView2-mods - a windowed controller in the
 //     HTML layer's environment fails with 0x8007139f) - logins and cookies of mxb-mods.com stay (the site's own login, e.g. a
-//     code by mail, or Discord / Google / Steam).
-//   - Navigation: only https://mxb-mods.com (+ subdomains), the login pages of Discord, Google and Steam and the file hosts the
-//     download buttons lead to (MediaFire, Google Drive, MEGA, Dropbox, OneDrive, GitHub); every other link opens in the default
-//     browser. Pop-ups load in the same view when allowed, else they are dropped (the file hosts' ads).
+//     code by mail).
+//   - Navigation: only https://mxb-mods.com (+ subdomains) and the file hosts the download buttons lead to (MediaFire, Google
+//     Drive, MEGA, Dropbox, OneDrive, GitHub - their own pages, sign-ins included, open here); every other link, Discord / Google /
+//     Steam sign-in pages too, opens in the default browser. Pop-ups load in the same view when allowed, else they are dropped (the file hosts' ads).
 //   - Downloads: no "Save as": into <save path>\downloads\ (Documents\PiBoSo\MX Bikes\downloads), progress to the page; cancel,
 //     show in the folder (Explorer).
 //   - Esc closes it; while it is open the game's menu takes no input (g_htmlHover is held) and the page shows only the toolbar.

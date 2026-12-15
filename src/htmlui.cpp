@@ -1734,7 +1734,7 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (m == WM_KEYUP && w == VK_TAB && tabDown) { tabDown = false; if (g_pvOpen || PlayerViewAllowed()) PlayerView(!g_pvOpen); return 0; }
     // Esc on the multiplayer track while riding: its window messages are held back as well - online the game's HUD opens the pause menu
     // from WM_KEYDOWN (measured 2026-12-09 in a hosted session: DirectInput held back, the pause menu still opened on the press).
-    // PlayerViewEsc decides: a short press is sent again at its release (g_escInject lets it through), a long one opens the player view.
+    // PlayerViewEsc decides: a held Esc is ours (g_escOurs: its messages go to the game as WM_NULL), a long one opens the player view.
     if (((m == WM_KEYDOWN || m == WM_KEYUP) && w == VK_ESCAPE) || (m == WM_CHAR && w == 27)) {
         if (g_escInject) { if (m == WM_KEYUP) g_escInject = false; }
         else if (g_escOurs) return 0;
