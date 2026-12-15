@@ -65,6 +65,8 @@ jobs:
           Get-ChildItem $root -Recurse -File | Sort-Object { $_.FullName.Substring($root.Length + 1).Replace('\', '/') } -CaseSensitive | ForEach-Object {
             '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.FullName.Substring($root.Length + 1).Replace('\', '/')
           } | Set-Content dist\SHA256SUMS.txt -Encoding ascii
+          # the SDK download's example plugin, built from examples\settings-plugin\mxbui_example.c by build.ps1
+          '{0}  {1}' -f (Get-FileHash dist\sdk\mxbui_example.dlo -Algorithm SHA256).Hash.ToLowerInvariant(), 'sdk/mxbui_example.dlo' | Add-Content dist\SHA256SUMS.txt -Encoding ascii
           Get-Content dist\SHA256SUMS.txt | Select-String '\.(dlo|dll)$'
 
       - name: Installer (NSIS) and the download ZIP
@@ -86,6 +88,10 @@ jobs:
           Remove-Item "$stage\plugins\mxb_htmlui_data\web\img", "$stage\plugins\mxb_htmlui_data\web\preview" -Recurse -Force -ErrorAction SilentlyContinue
           Get-ChildItem "$stage\plugins\mxb_htmlui_data\web" -Filter '_preview*' -ErrorAction SilentlyContinue | Remove-Item -Force
           Compress-Archive -Path "$stage\plugins" -DestinationPath dist\release\mxb-htmlui-latest.zip
+          # the SDK ZIP for plugin authors: the interface header, the example's source and the example built from exactly that source
+          $sdk = Join-Path $env:RUNNER_TEMP 'sdk'; New-Item -ItemType Directory -Force $sdk | Out-Null
+          Copy-Item src\mxbui_plugin_api.h, examples\settings-plugin\mxbui_example.c, dist\sdk\mxbui_example.dlo $sdk
+          Compress-Archive -Path "$sdk\*" -DestinationPath dist\release\mxb-ui-sdk.zip
           Get-ChildItem dist\release | Select-Object Name, Length
           Get-FileHash dist\release\* -Algorithm SHA256 | ForEach-Object { '{0}  {1}' -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf) } | Set-Content dist\release\SHA256SUMS-release.txt -Encoding ascii
 
@@ -95,6 +101,7 @@ jobs:
           name: mxb-ui-plugins-${{ github.sha }}
           path: |
             dist/plugins
+            dist/sdk
             dist/release
             dist/SHA256SUMS.txt
 
@@ -108,6 +115,8 @@ jobs:
             dist/plugins/mxb_tracktalk.dlo
             dist/plugins/mxb_tracktalk_data/tracktalk_core.dll
             dist/plugins/mxb_fixes.dlo
+            dist/sdk/mxbui_example.dlo
+            dist/release/mxb-ui-sdk.zip
             dist/release/MXB-UI-Setup.exe
             dist/release/MXB-TrackTalk-Setup.exe
             dist/release/MXB-Runtime-Fixes-Setup.exe
@@ -121,4 +130,4 @@ jobs:
         run: |
           $tag = $env:GITHUB_REF_NAME
           $notes = "Built by GitHub Actions from $tag ($env:GITHUB_SHA) - the files of the official release can be compared with these. SHA256SUMS.txt lists every program file, SHA256SUMS-release.txt the ZIP and the installer; build provenance (who built what from which commit) is attached to them and can be checked with 'gh attestation verify <file> --repo $env:GITHUB_REPOSITORY'."
-          gh release create "ci-$tag" dist\release\MXB-UI-Setup.exe dist\release\MXB-TrackTalk-Setup.exe dist\release\MXB-Runtime-Fixes-Setup.exe dist\release\mxb-htmlui-latest.zip dist\release\SHA256SUMS-release.txt dist\SHA256SUMS.txt --title "MXB-UI $tag (CI build)" --notes $notes --prerelease --target $env:GITHUB_SHA
+          gh release create "ci-$tag" dist\release\MXB-UI-Setup.exe dist\release\MXB-TrackTalk-Setup.exe dist\release\MXB-Runtime-Fixes-Setup.exe dist\release\mxb-htmlui-latest.zip dist\release\mxb-ui-sdk.zip dist\release\SHA256SUMS-release.txt dist\SHA256SUMS.txt --title "MXB-UI $tag (CI build)" --notes $notes --prerelease --target $env:GITHUB_SHA

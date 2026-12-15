@@ -99,4 +99,10 @@ if (Test-Path -LiteralPath (Join-Path $root 'fixes\build.ps1')) {
     & (Join-Path $root 'fixes\build.ps1') -Gxx $gxx -Out $dist | Select-Object -Last 1
     if (-not $?) { throw 'build of MXB Runtime Fixes failed' }
 }
+# The example plugin of the SDK download (examples\settings-plugin\mxbui_example.c): built here from the source in the repository with the
+# same reproducible options, so the .dlo in mxb-ui-sdk.zip is the one this source makes (it was a local build of an older source before)
+$sdkDir = Join-Path $root 'dist\sdk'; New-Item -ItemType Directory -Force $sdkDir | Out-Null
+& $gcc -std=c11 -O2 -Wall -shared '-Wl,--no-insert-timestamp' '-Wl,--disable-auto-image-base' "-ffile-prefix-map=$root=." -I (Join-Path $root 'src') `
+    -o (Join-Path $sdkDir 'mxbui_example.dlo') (Join-Path $root 'examples\settings-plugin\mxbui_example.c') -static-libgcc -lshell32
+if ($LASTEXITCODE -ne 0) { throw "Compiler error (example plugin) ($LASTEXITCODE)" }
 Get-ChildItem $dist -Recurse -File | Select-Object FullName, Length
