@@ -9,7 +9,8 @@
 ;   copies them into <game>\plugins\, writes its uninstaller next to them and one entry in Windows' "Installed apps" (of the current user).
 ;   NO ADMINISTRATOR RIGHTS by default: setup and the uninstaller start as the normal user. Only when the game's plugins folder cannot be
 ;   written (a game in a protected folder), they start themselves again through Windows' administrator prompt (UAC) for that one copy job.
-;   Nothing else: no game file is changed. Silent: Setup.exe /S [/MXBUI] [/TRACKTALK] [/FIXES] [/NOMXBUI] [/NOTRACKTALK] [/NOFIXES]
+;   Nothing else in the game folder: no game file is changed. For an option left out, a marker file (tracktalk.installed /
+;   fixes.installed) is written to %LOCALAPPDATA%\MXBikesHtmlUI, so that an update does not bring it back. Silent: Setup.exe /S [/MXBUI] [/TRACKTALK] [/FIXES] [/NOMXBUI] [/NOTRACKTALK] [/NOFIXES]
 ;   [/D=<game folder>] (/D must be last; /MXBUI, /TRACKTALK, /FIXES add an optional part to a new installation, /NO... leave it out also
 ;   where it is installed)
 ; UNINSTALL: the uninstaller (plugins folder) or Windows' Installed apps. Choose what goes: the parts (MXB-UI's ticks the installed others,

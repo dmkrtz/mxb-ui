@@ -35,9 +35,10 @@ All of them with pictures: **[Features](https://dmkrtz.github.io/mxb-ui/features
   ([Plugin API](https://dmkrtz.github.io/mxb-ui/plugins.html)).
 - **Signed self-update** (Stable / Preview), installer and uninstaller, settings backup file, report window (Alt+Shift+F),
   optional anonymous crash reports.
-- Ships **[MXB TrackTalk](https://github.com/dmkrtz/mxb-tracktalk)** (proximity voice chat, off until you switch it on)
-  and **[MXB Runtime Fixes](https://github.com/dmkrtz/mxb-runtime-fixes)** (faster loading, crash fixes) - each its own
-  repository.
+- Works with **[MXB TrackTalk](https://github.com/dmkrtz/mxb-tracktalk)** (proximity voice chat, off until you switch it on)
+  and **[MXB Runtime Fixes](https://github.com/dmkrtz/mxb-runtime-fixes)** (faster loading, crash fixes) - each a plugin of its
+  own with its own repository and download. MXB-UI's ZIP holds MXB-UI only; its setup offers the two as options (not ticked for
+  a new installation).
 
 ## How it works
 
@@ -68,15 +69,15 @@ and the [Technical Reference](https://dmkrtz.github.io/mxb-ui/developer.html) (a
 ## Building
 
 Windows, MinGW-w64 g++ (winlibs, UCRT, posix-seh; GCC 16) – path in `MXBUI_GXX` or on `PATH`, Node.js and Python 3 for the
-documentation. MXB TrackTalk is built along when its repository is checked out as `voice\`.
+documentation. The build needs both submodules (`voice\`, `fixes\`) and also builds MXB TrackTalk and MXB Runtime Fixes.
 
 ```
-.\build.ps1                       # -> dist\plugins\ (mxb_htmlui.dlo, mxb_htmlui_data\, TrackTalk)
+.\build.ps1                       # -> dist\plugins\ (MXB-UI, MXB TrackTalk, MXB Runtime Fixes)
 .\Deploy.ps1                      # into a local game installation (test)
 python tools\docs2html.py --out <folder>    # the documentation website
 ```
 
-Third-party parts and their licences: `third_party/` (MinHook, WebView2 SDK), `web/pad/` (Kenney input prompts,
+Third-party parts and their licences: `third_party/` (MinHook, WebView2 SDK), libdeflate (from `fixes/third_party`), `web/pad/` (Kenney input prompts,
 SVG Repo icon). Game graphics are not part of this repository or of the download: the plugin makes them at its first start from the player's own `ui.pkz`.
 
 ## Credits

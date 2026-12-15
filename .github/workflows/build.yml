@@ -1,4 +1,4 @@
-# Builds MXB-UI (with MXB TrackTalk, the submodule voice/) on GitHub's Windows runners.
+# Builds MXB-UI with MXB TrackTalk (voice/) and MXB Runtime Fixes (fixes/), their three setups and MXB-UI's ZIP on GitHub's Windows runners.
 # Started by hand on a version tag (v*), it also publishes the build as a release of this repository.
 # The build is reproducible: the same source gives byte-identical files (no link time stamps, no machine paths,
 # a fixed image base) - SHA256SUMS.txt lists every file, so a release can be compared with this build.
@@ -70,7 +70,7 @@ jobs:
       - name: Installer (NSIS) and the download ZIP
         shell: pwsh
         run: |
-          # NSIS 3.x from Chocolatey (the package checks the installer's hash); the installer's files are the same as the ZIP's
+          # NSIS 3.x from Chocolatey (the package checks the installer's hash); the MXB-UI files in the setups are the same as the ZIP's
           choco install nsis --version 3.11 --no-progress -y | Out-Null
           $mk = 'C:\Program Files (x86)\NSIS\makensis.exe'
           if (-not (Test-Path $mk)) { throw 'makensis not found' }
