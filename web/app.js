@@ -634,6 +634,7 @@
           document.body.classList.remove("mx-idle");
           // (widgets.js repeater: a state arrived = the game has handled the last step)
           window.MXB_STATE_N = (window.MXB_STATE_N || 0) + 1;
+          if (m.toggleKey) window.MXBToggleKey = m.toggleKey;   // (Settings > Interface and the welcome dialog name the key that switches the interface)
           if (m.seq) paintSeq = m.seq;
           var t0 = performance.now();
           render(m);

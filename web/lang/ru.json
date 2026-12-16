@@ -922,6 +922,6 @@
  "Only an F-key, or Ctrl + a key": "Только F-клавиша или Ctrl + клавиша",
  "Alt and Shift are not used here": "Alt и Shift здесь не используются",
  "F10 belongs to Windows": "F10 принадлежит Windows",
- "Taken by another plugin": "Занята другим плагином",
+ "Used by": "Занята",
  "This key cannot be used": "Эту клавишу нельзя использовать"
 }

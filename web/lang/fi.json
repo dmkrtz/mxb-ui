@@ -922,6 +922,6 @@
  "Only an F-key, or Ctrl + a key": "Vain F-näppäin tai Ctrl + näppäin",
  "Alt and Shift are not used here": "Alt ja Vaihto eivät ole käytössä tässä",
  "F10 belongs to Windows": "F10 kuuluu Windowsille",
- "Taken by another plugin": "Toisen lisäosan käytössä",
+ "Used by": "Käytössä",
  "This key cannot be used": "Tätä näppäintä ei voi käyttää"
 }

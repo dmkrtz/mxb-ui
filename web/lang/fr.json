@@ -922,6 +922,6 @@
  "Only an F-key, or Ctrl + a key": "Uniquement une touche F ou Ctrl + touche",
  "Alt and Shift are not used here": "Alt et Maj ne sont pas utilisées ici",
  "F10 belongs to Windows": "F10 appartient à Windows",
- "Taken by another plugin": "Utilisée par un autre plugin",
+ "Used by": "Utilisée par",
  "This key cannot be used": "Cette touche ne peut pas être utilisée"
 }

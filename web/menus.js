@@ -89,7 +89,7 @@
     if (/(Alt|Shift)\+/.test(name)) tkNote = tr("Alt and Shift are not used here");
     else if (!/^Ctrl\+/.test(name) && !/^F\d+$/.test(n)) tkNote = tr("Only an F-key, or Ctrl + a key");
     else if (name === "F10") tkNote = tr("F10 belongs to Windows");
-    else if (tkClash(name)) tkNote = tr("Taken by another plugin") + ": " + tkClash(name);
+    else if (tkClash(name)) tkNote = tr("Used by") + ": " + tkClash(name);
     else { sendFn("togglekey\t" + name); tkNote = ""; }
     tkCapture = false;
     request();
