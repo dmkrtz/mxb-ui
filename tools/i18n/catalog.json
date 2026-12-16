@@ -780,6 +780,7 @@
  "TrackTalk: connected": "src/htmlui.cpp:3613",
  "TrackTalk: connecting ...": "src/htmlui.cpp:3613",
  "TrackTalk: connection lost - reconnecting ...": "src/htmlui.cpp:3614",
+ "TrackTalk: off": "src/htmlui.cpp:3733",
  "Trebuchet MS": "src/modules/modhost.cpp:333",
  "Trending": "web/mods-dialog.js:21",
  "Trending, popular and new mods from mxb-mods.com in the main menu (page MXB-Mods: its look)": "src/modules/modhost.cpp:489",

@@ -3730,8 +3730,10 @@ static void TrackTalkNotes() {
     { const size_t a = buf.find("\"conn\":\""); if (a != std::string::npos) { const size_t e = buf.find('"', a + 8); if (e != std::string::npos) conn = buf.substr(a + 8, e - a - 8); } }
     if (conn.empty() || conn == was) return;
     const bool first = !inEvent; inEvent = true;
+    // ("off" + "enabled":false = the rider switched TrackTalk off: no "connection lost", nothing reconnects)
+    const bool switchedOff = buf.find("\"enabled\":false") != std::string::npos;
     const char* text = conn == "connecting" ? "TrackTalk: connecting ..." : conn == "connected" ? "TrackTalk: connected" :
-                       (was == "connected" ? "TrackTalk: connection lost - reconnecting ..." : nullptr);
+                       switchedOff ? "TrackTalk: off" : (was == "connected" ? "TrackTalk: connection lost - reconnecting ..." : nullptr);
     if (conn == "off" && was.empty()) text = nullptr;
     was = conn;
     // (the same note twice in a row - "connecting ..." again after a short other state - says nothing new: reported, two lines)

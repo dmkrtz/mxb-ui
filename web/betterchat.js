@@ -75,7 +75,9 @@
   }
   // MXB-UI's own notes in the chat (only on this PC, blue): MXB TrackTalk connecting / connected ({type:"chatnote", text})
   var notes = [];
-  function isNote(text) { return notes.some(function (n) { return n.t === text; }); }
+  // (the note's text is shown in the game's language: the lines come from web\lang as "TrackTalk: connected" ...)
+  function noteTr(t) { return root.MXB && root.MXB.tr ? String(root.MXB.tr(t)) : t; }
+  function isNote(text) { return notes.some(function (n) { return n.t === text || noteTr(n.t) === text; }); }
   function kind(text, list) {
     text = String(text || "");
     if (isNote(text)) return "bc-note";
@@ -152,7 +154,7 @@
     notes.forEach(function (n) {
       var at = -1;
       if (n.a !== null && n.a !== undefined) { var k = 0; for (var i = 0; i < (lineText || []).length; i++) { var l = lineText[i]; if (l && l[1] === n.a && ++k === n.nth) { at = pos[i]; break; } } }
-      (after[at] = after[at] || []).push([null, n.t]);
+      (after[at] = after[at] || []).push([null, noteTr(n.t)]);
     });
     var res = (after[-1] || []).slice();
     out.forEach(function (o, j) { res.push(o); if (after[j]) res.push.apply(res, after[j]); });
@@ -332,7 +334,7 @@
     var items = (d.items || []).filter(function (it) { return /^ID_CHAT\d$/i.test(it.name); }).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
     var lines = merge(items.filter(function (it) { return !it.hidden && /\S/.test(it.text || ""); }).map(function (it) { return [it.color, it.text]; }))
       .map(function (l) { return l[1]; })   // (the name alone on one line, the message on the next: one line - like the chat window)
-      .filter(function (t) { var n = notes.filter(function (x) { return x.t === t; })[0]; return !n || Date.now() - n.at < 12000; });   // (own notes: 12 s on the track)
+      .filter(function (t) { var n = notes.filter(function (x) { return x.t === t || noteTr(x.t) === t; })[0]; return !n || Date.now() - n.at < 12000; });   // (own notes: 12 s on the track)
     if (!feed) { feed = document.createElement("div"); feed.id = "bc-hud"; feed.className = "bc-feed"; (document.getElementById("stage") || document.body).appendChild(feed); }
     feed.hidden = logOpen || (!lines.length && !typing);
     var key = version + "|" + lines.join("\n") + "|" + (typing ? "1" + typed : "0");
