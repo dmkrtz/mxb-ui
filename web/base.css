@@ -225,6 +225,11 @@ body.preview [mx-act] { cursor: pointer; }
 .w-slider .track { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; }
 .w-slider .knob { position: absolute; background-clip: content-box; }      /* background only inside the padding -> gap to the track */
 .w-slider .ticks { position: absolute; inset: 0; pointer-events: none; }
+/* replay timeline: light bar + the game's knob picture (r_box), square - like the original (specificity above the themes' knob rules) */
+.w-slider.handle .track { background: #e6e6e6; border-radius: 0; }
+.w-slider.handle:not(.vertical):not(.stepped) .knob { background: var(--bg1); background-clip: border-box; padding: 0; border-radius: 0; min-width: 0; }
+.w-slider.handle .knob:hover { filter: none; }
+.w-slider.marker .track { background: none; }
 .w-slider .ticks i { position: absolute; top: 0; bottom: 0; }
 .w-slider.vertical .ticks i { left: 0; right: 0; top: auto; bottom: auto; }
 /* History (e.g. chat): list of lines instead of a text field */

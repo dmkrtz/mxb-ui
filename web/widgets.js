@@ -651,7 +651,13 @@
       setSprites(el._knob, it.s1 || "slider_box");
       // without track sprite (e.g. replay timeline) -> .progress
       // (not the calibration's axis marker c_box: the game draws only that small box at the axis value, no bar)
-      el.classList.toggle("progress", !it.s2 && !/^c_box/i.test(it.s1 || ""));
+      // the replay timeline: a light bar with the game's own knob (r_box) like in the original - handle (a bar filled up to the value: progress)
+      var handle = !it.s2 && /^r_box/i.test(it.s1 || "");
+      // the replay's start / end marks (id_marker_start / id_marker_end): only the small triangle picture at the value, no bar behind it
+      var marker = !it.s2 && /^marker(start|end)/i.test(it.s1 || "");
+      el.classList.toggle("handle", handle || marker);
+      el.classList.toggle("marker", marker);
+      el.classList.toggle("progress", !it.s2 && !handle && !marker && !/^c_box/i.test(it.s1 || ""));
       el.classList.toggle("vertical", !!it.vertical);
       el.classList.toggle("off", !!it.disabled || !!it.readonly || !!dlg.blocked);
       queueSlider(el);
@@ -672,7 +678,7 @@
   }
   function measure(el) {
     var it = el._it, k = el._knob, tr = el._track.getBoundingClientRect(), len = it.vertical ? tr.height : tr.width;
-    return { len: len, fieldsCss: getComputedStyle(el).getPropertyValue("--slider-steps").trim() === "fields", min: cssPx(k, it.vertical ? "minHeight" : "minWidth") };
+    return { len: len, thick: it.vertical ? tr.width : tr.height, fieldsCss: getComputedStyle(el).getPropertyValue("--slider-steps").trim() === "fields", min: cssPx(k, it.vertical ? "minHeight" : "minWidth") };
   }
   function render(el) { apply(el, measure(el)); }
   function apply(el, ms) {
@@ -691,6 +697,7 @@
     el.classList.toggle("stepped", !!steps);
     el._fields = !!steps && ms.fieldsCss;
     kpx = Math.max(kpx, ms.min);   // the theme may set a minimum length
+    if (el.classList.contains("handle") && !it.vertical && ms.thick > 0) kpx = ms.thick;   // the knob is square (as high as the bar)
     el._kpx = kpx;
     var key = steps + "|" + Math.round(len);
     if (el._ticks !== key) {
