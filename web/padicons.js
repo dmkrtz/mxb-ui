@@ -181,7 +181,7 @@
   // = A (Cross), negative (No / Cancel / Close / Back) = B (Circle). Before, the page's Back under the modal got the B and Yes got Start
   // (Missing Bikes "Close", Delete Replay "No", Keep Resolution "Yes").
   // (Yes = A, No / Cancel / Close = B; OK / Join / Continue stay on Start like on the pages)
-  var POS = ["id_yes"], OKS = ["id_ok", "id_join", "id_continue", "id_start", "id_done", "id_save"], NEG = ["id_no", "id_cancel", "id_close", "id_back"];
+  var POS = ["id_yes"], OKS = ["id_ok", "id_join", "id_continue", "id_start", "id_done", "id_save"], NEG = ["id_no", "id_cancel", "id_close", "id_back", "mx_sq_back"];
   var EXITQ = /^(exit_confirm|idd_raceexit)$/i;
   function modal() {
     var tops = Array.prototype.filter.call(document.querySelectorAll("#generic .g-dlg.pop-mode, #generic .g-dlg.mx-popdlg, #generic .g-dlg.own-modal"), function (d) { return d.offsetParent || getComputedStyle(d).position === "fixed"; });

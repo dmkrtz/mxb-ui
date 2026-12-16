@@ -1985,6 +1985,13 @@ static void ComboCancel() {
     const bool combo = b == 0x30;
     if (combo && !was) { Log("pad: Select + Options held - assign a control cancelled"); DoClick(h, "ID_CANCEL"); swallow = true; lastSingle = 0; }
     was = combo;
+    if (!b) swallow = false;
+    if (!swallow) {
+        if (b == 0x10 || b == 0x20) lastSingle = b;
+        else if (!b && lastSingle) { pulse = lastSingle; pulseUntil = now + 150; lastSingle = 0; Log("pad: %s released alone - assigned", pulse == 0x10 ? "Options" : "Select"); }
+    }
+    const unsigned f = (now < pulseUntil) ? pulse : 0u;
+    g_xiBindForce = f; dimouse::padBindForce(f);
 }
 // The game waits for a key/button to assign (or calibrates axes): navigation must not take any input then
 static bool ReplayGameKeyDown() {   // a key the replay of the game itself uses (see the "?" of the replay)
@@ -2011,13 +2018,6 @@ static void ChatWithPrefix(const std::string& prefix) {
     g_dmKey = modhost::chatKeyDik();   // the player's own chat key (Settings > Controls), read when needed
     if (g_dmKey <= 0) { Log("player view: the chat is not on a keyboard key (Settings > Controls) - not opened"); return; }
     g_dmPrefix = prefix; g_dmAt = GetTickCount64(); g_dmStage = 0; Log("player view: private message - opening the chat (key %d)", g_dmKey);
-    if (!b) swallow = false;
-    if (!swallow) {
-        if (b == 0x10 || b == 0x20) lastSingle = b;
-        else if (!b && lastSingle) { pulse = lastSingle; pulseUntil = now + 150; lastSingle = 0; Log("pad: %s released alone - assigned", pulse == 0x10 ? "Options" : "Select"); }
-    }
-    const unsigned f = (now < pulseUntil) ? pulse : 0u;
-    g_xiBindForce = f; dimouse::padBindForce(f);
 }
 static void ChatPrefixTick() {
     if (g_dmPrefix.empty()) return;
