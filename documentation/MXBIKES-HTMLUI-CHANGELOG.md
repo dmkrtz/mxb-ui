@@ -93,8 +93,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### Next version - not released
+### 1.1.6 - 2026-12-16 - Preview
 
+- **Version line (Ctrl+V)**: breaks only between the entries, never inside a name ("MXB TrackTalk 1.0.28" stays in one piece), and its background is darker so page elements behind it do not shine through.
 - **Replay > Settings** is the themed Settings page now (mxbui-original, mxbui-dark, original-html, original) - the replay's own page `replay/background/settings` was missing from the pages MXB-UI handles, so the game's old Settings menu opened.
 - **Settings opened from the garage, the pause menu or the replay**: Esc / B / Options / Start act like the Cancel button, once; "Discard Changes?" is asked when something was changed (it was answered "Yes" silently there) and Esc / B / Options in that question only close the question.
 
