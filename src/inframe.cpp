@@ -59,6 +59,9 @@ int g_poolW = 0, g_poolH = 0;
 int g_contentW = 0, g_contentH = 0;    // the part of the texture that holds the picture
 bool g_have = false;                   // a picture arrived
 ULONGLONG g_frames = 0;
+// perf: time in the interop lock and in drawing the picture (summed; read and reset by Times)
+double g_tLock = 0, g_tQuad = 0, g_tTake = 0; unsigned g_tN = 0;
+double Us() { static double inv = 0; LARGE_INTEGER c; if (!inv) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); inv = 1e6 / (double)f.QuadPart; } QueryPerformanceCounter(&c); return (double)c.QuadPart * inv; }
 
 // GL
 GLuint g_tex = 0; int g_texW = 0, g_texH = 0;
@@ -68,6 +71,12 @@ bool g_forceMemory = false;            // htmlui.ini in_frame_gpu=0 (ForceMemory
 int g_lockFails = 0;                   // the interop lock failed this many frames in a row
 HANDLE g_ioDev = nullptr, g_ioObj = nullptr;
 ID3D11Texture2D* g_shared = nullptr;   // interop: our texture GL reads (the capture's own buffers rotate)
+// interop: GL's own copy of the picture. Locking the shared texture (wglDXLockObjectsNV / Unlock) makes the CPU wait for the graphics
+// card - every frame that cost 1 - 9 ms (measured: pit 8.7 ms a frame, 168 -> 77 fps). So the shared texture is locked only when a
+// new picture arrived (the page changed), copied into g_own, and every frame draws g_own without a lock.
+GLuint g_own = 0; bool g_ownValid = false; bool g_dirty = false;
+int g_copyWay = 0;   // 0 = glCopyImageSubData, 1 = blit between two framebuffers (AMD refuses the copy from the interop texture: GL 0x502)
+GLuint g_fbo[2] = {0, 0};
 ID3D11Texture2D* g_staging = nullptr;  // memory path
 
 const IID kIID_DxgiAccess = {0xa9b3d012, 0x3df2, 0x4ee3, {0xb8, 0xd1, 0x86, 0x95, 0xf4, 0x57, 0xd3, 0xc1}};
@@ -120,6 +129,11 @@ typedef BOOL (WINAPI* PDXUnregisterObject)(HANDLE, HANDLE);
 typedef BOOL (WINAPI* PDXLockObjects)(HANDLE, GLint, HANDLE*);
 typedef BOOL (WINAPI* PDXUnlockObjects)(HANDLE, GLint, HANDLE*);
 typedef const char* (WINAPI* PGetExtStringARB)(HDC);
+typedef void (APIENTRY* PGenFramebuffers)(GLsizei, GLuint*);
+typedef void (APIENTRY* PFramebufferTexture2D)(GLenum, GLenum, GLenum, GLuint, GLint);
+typedef void (APIENTRY* PBlitFramebuffer)(GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum);
+typedef GLenum (APIENTRY* PCheckFramebufferStatus)(GLenum);
+typedef void (APIENTRY* PCopyImageSubData)(GLuint, GLenum, GLint, GLint, GLint, GLint, GLuint, GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei);
 struct {
     PCreateShader createShader; PShaderSource shaderSource; PCompileShader compileShader; PGetShaderiv getShaderiv;
     PCreateProgram createProgram; PAttachShader attachShader; PLinkProgram linkProgram; PGetProgramiv getProgramiv;
@@ -127,6 +141,8 @@ struct {
     PBindFramebuffer bindFramebuffer; PBindSampler bindSampler; PBindBuffer bindBuffer; PBindVertexArray bindVertexArray;
     PDXOpenDevice dxOpen; PDXCloseDevice dxClose; PDXRegisterObject dxRegister; PDXUnregisterObject dxUnregister;
     PDXLockObjects dxLock; PDXUnlockObjects dxUnlock;
+    PCopyImageSubData copyImage;
+    PGenFramebuffers genFramebuffers; PFramebufferTexture2D framebufferTexture2D; PBlitFramebuffer blitFramebuffer; PCheckFramebufferStatus checkFramebufferStatus;
 } gl = {};
 template <class T> void gp(T& f, const char* n) { f = (T)wglGetProcAddress(n); }
 
@@ -136,6 +152,9 @@ bool LoadGl(HDC dc) {
     gp(gl.linkProgram, "glLinkProgram"); gp(gl.getProgramiv, "glGetProgramiv"); gp(gl.useProgram, "glUseProgram");
     gp(gl.getUniformLocation, "glGetUniformLocation"); gp(gl.uniform1i, "glUniform1i"); gp(gl.activeTexture, "glActiveTexture");
     gp(gl.bindFramebuffer, "glBindFramebuffer"); if (!gl.bindFramebuffer) gp(gl.bindFramebuffer, "glBindFramebufferEXT");
+    gp(gl.copyImage, "glCopyImageSubData");   // (OpenGL 4.3: the interop picture copied into our own texture - see g_own)
+    gp(gl.genFramebuffers, "glGenFramebuffers"); gp(gl.framebufferTexture2D, "glFramebufferTexture2D");   // (3.0: the same by a blit,
+    gp(gl.blitFramebuffer, "glBlitFramebuffer"); gp(gl.checkFramebufferStatus, "glCheckFramebufferStatus");  // where the copy is refused)
     gp(gl.bindSampler, "glBindSampler"); gp(gl.bindBuffer, "glBindBuffer"); gp(gl.bindVertexArray, "glBindVertexArray");
     if (!gl.createShader || !gl.useProgram || !gl.activeTexture) { LOG("in-frame: OpenGL 2.0 functions missing"); return false; }
     PGetExtStringARB ext = (PGetExtStringARB)wglGetProcAddress("wglGetExtensionsStringARB");
@@ -230,6 +249,8 @@ void DropTexture() {
     if (g_ioObj && gl.dxUnregister) { gl.dxUnregister(g_ioDev, g_ioObj); g_ioObj = nullptr; }
     rel(g_shared); rel(g_staging);
     if (g_tex) { glDeleteTextures(1, &g_tex); g_tex = 0; }
+    if (g_own) { glDeleteTextures(1, &g_own); g_own = 0; }
+    g_ownValid = false; g_dirty = false;
     g_texW = g_texH = 0;
 }
 bool EnsureTexture(int w, int h) {
@@ -245,6 +266,16 @@ bool EnsureTexture(int w, int h) {
         d.Usage = D3D11_USAGE_DEFAULT; d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
         if (SUCCEEDED(g_dev->CreateTexture2D(&d, nullptr, &g_shared))) g_ioObj = gl.dxRegister(g_ioDev, g_shared, g_tex, GL_TEXTURE_2D, WGL_ACCESS_READ_ONLY_NV);
         if (!g_ioObj) { LOG("in-frame: the graphics card path failed (%lu) - through memory from now on", GetLastError()); rel(g_shared); g_interop = false; }
+        else if (gl.copyImage || (gl.genFramebuffers && gl.blitFramebuffer)) {
+            glGenTextures(1, &g_own);
+            glBindTexture(GL_TEXTURE_2D, g_own);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, nullptr);
+            while (glGetError() != GL_NO_ERROR) {}
+            static bool told = false;
+            if (!told) { told = true; LOG("in-frame: the picture is copied into an own texture when it changes (no lock in the other frames)"); }
+        }
     }
     if (!g_interop) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, nullptr);
@@ -270,7 +301,7 @@ void TakeFrame() {
         if (EnsureTexture((int)d.Width, (int)d.Height)) {
             g_contentW = cs.Width > 0 && cs.Width <= (int)d.Width ? cs.Width : (int)d.Width;
             g_contentH = cs.Height > 0 && cs.Height <= (int)d.Height ? cs.Height : (int)d.Height;
-            if (g_interop) { g_ctx->CopyResource(g_shared, tex); g_ctx->Flush(); g_have = true; }
+            if (g_interop) { g_ctx->CopyResource(g_shared, tex); g_ctx->Flush(); g_have = true; g_dirty = true; }
             else {
                 g_ctx->CopyResource(g_staging, tex);
                 D3D11_MAPPED_SUBRESOURCE m;
@@ -295,7 +326,39 @@ void TakeFrame() {
     rel(tex); rel(acc); rel(surf); last->Release();
 }
 
-void Quad(HWND wnd) {
+// the shared (interop) texture -> g_own, while it is locked. GL_NO_ERROR when it worked.
+#define GL_READ_FRAMEBUFFER 0x8CA8
+#define GL_DRAW_FRAMEBUFFER 0x8CA9
+#define GL_READ_FRAMEBUFFER_BINDING 0x8CAA
+#define GL_COLOR_ATTACHMENT0 0x8CE0
+#define GL_FRAMEBUFFER_COMPLETE 0x8CD5
+GLenum CopyToOwn() {
+    while (glGetError() != GL_NO_ERROR) {}
+    if (g_copyWay == 0) {
+        if (!gl.copyImage) return GL_INVALID_OPERATION;
+        gl.copyImage(g_tex, GL_TEXTURE_2D, 0, 0, 0, 0, g_own, GL_TEXTURE_2D, 0, 0, 0, 0, g_texW, g_texH, 1);
+        return glGetError();
+    }
+    // blit: everything the game may have set is put back (framebuffers, scissor, sRGB)
+    GLint rd = 0, dr = 0; glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &rd); glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &dr);
+    if (!g_fbo[0]) gl.genFramebuffers(2, g_fbo);
+    glPushAttrib(GL_ENABLE_BIT | GL_SCISSOR_BIT | GL_COLOR_BUFFER_BIT);
+    glDisable(GL_SCISSOR_TEST); glDisable(GL_FRAMEBUFFER_SRGB);
+    gl.bindFramebuffer(GL_READ_FRAMEBUFFER, g_fbo[0]);
+    gl.framebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g_tex, 0);
+    gl.bindFramebuffer(GL_DRAW_FRAMEBUFFER, g_fbo[1]);
+    gl.framebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g_own, 0);
+    GLenum e = GL_NO_ERROR;
+    if (gl.checkFramebufferStatus && (gl.checkFramebufferStatus(GL_READ_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE || gl.checkFramebufferStatus(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)) e = 0x0506;
+    else { gl.blitFramebuffer(0, 0, g_texW, g_texH, 0, 0, g_texW, g_texH, GL_COLOR_BUFFER_BIT, GL_NEAREST); e = glGetError(); }
+    gl.framebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+    gl.framebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+    gl.bindFramebuffer(GL_READ_FRAMEBUFFER, (GLuint)rd); gl.bindFramebuffer(GL_DRAW_FRAMEBUFFER, (GLuint)dr);
+    glPopAttrib();
+    return e;
+}
+
+void Quad(HWND wnd, GLuint pic) {
     RECT cr; GetClientRect(wnd, &cr);
     const int vw = cr.right - cr.left, vh = cr.bottom - cr.top;
     if (vw <= 0 || vh <= 0 || !g_texW || !g_texH) return;
@@ -319,7 +382,7 @@ void Quad(HWND wnd) {
     glDepthMask(GL_FALSE); glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE); glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);   // (the picture is premultiplied)
     gl.useProgram(g_prog);
-    glBindTexture(GL_TEXTURE_2D, g_tex);
+    glBindTexture(GL_TEXTURE_2D, pic);
     {   // the picture as big as the window (the normal case): every pixel taken exactly, no smoothing (text stays as sharp as the
         // page drew it); only while the sizes differ (a moment during a resize) it is scaled smoothly
         const GLint f = (g_contentW == vw && g_contentH == vh) ? GL_NEAREST : GL_LINEAR;
@@ -391,6 +454,8 @@ void SetExtraRect(int x, int y, int w, int h) {
 void SetExtraShown(bool on) { if (g_extraV) g_extraV->put_IsVisible(on ? TRUE : FALSE); }
 bool Failed() { return g_failed; }
 bool Active() { return g_rootV && !g_failed; }
+unsigned long long Captured() { return g_frames; }
+bool OnGpu() { return g_interop; }
 
 void Draw(HDC dc) {
     if (!g_rootV || g_failed) return;
@@ -402,22 +467,50 @@ void Draw(HDC dc) {
         ABI::Windows::Graphics::SizeInt32 sz = {w, h};
         if (SUCCEEDED(g_pool->Recreate(g_rtDev, ABI::Windows::Graphics::DirectX::DirectXPixelFormat_B8G8R8A8UIntNormalized, 2, sz))) { g_poolW = w; g_poolH = h; }
     }
+    const double ta = Us();
     TakeFrame();
+    g_tTake += Us() - ta;
     if (!g_shown || !g_have) return;
     HWND wnd = WindowFromDC(dc);
     if (!wnd) return;
     // the graphics card path that fails while running (a driver whose interop locks fail - AMD / Intel were never tested): 30 frames in
     // a row and the layer goes through memory from then on - nothing at all was drawn before (an invisible interface)
-    if (g_interop) {
-        if (!gl.dxLock(g_ioDev, 1, &g_ioObj)) {
-            if (++g_lockFails >= 30) { LOG("in-frame: the graphics card path does not lock (%lu) - through memory from now on", GetLastError()); DropTexture(); g_interop = false; g_lockFails = 0; }
-            return;
+    g_tN++;
+    GLuint pic = g_tex; bool unlock = false;
+    if (g_interop && (!g_own || g_dirty)) {   // (with g_own: only when a new picture arrived)
+        const double tb = Us();
+        const BOOL locked = gl.dxLock(g_ioDev, 1, &g_ioObj);
+        g_tLock += Us() - tb;
+        if (!locked) {
+            if (++g_lockFails >= 30) { LOG("in-frame: the graphics card path does not lock (%lu) - through memory from now on", GetLastError()); DropTexture(); g_interop = false; g_lockFails = 0; return; }
+            if (!g_own || !g_ownValid) return;   // (g_own: the last picture stays on the screen; the copy is tried again next frame)
+        } else {
+            g_lockFails = 0;
+            if (g_own) {
+                GLenum e = CopyToOwn();
+                if (e != GL_NO_ERROR && g_copyWay == 0 && gl.genFramebuffers && gl.blitFramebuffer) {
+                    LOG("in-frame: copying the picture refused (GL 0x%x) - by a framebuffer blit from now on", e);
+                    g_copyWay = 1; e = CopyToOwn();
+                }
+                const double tu = Us();
+                gl.dxUnlock(g_ioDev, 1, &g_ioObj);
+                g_tLock += Us() - tu;
+                if (e != GL_NO_ERROR) {   // (a driver that cannot copy between these textures: the lock every frame, as before)
+                    LOG("in-frame: copying the picture failed (GL 0x%x) - locked every frame from now on", e);
+                    glDeleteTextures(1, &g_own); g_own = 0; g_ownValid = false;
+                    return;
+                }
+                g_ownValid = true; g_dirty = false;
+            } else unlock = true;
         }
-        g_lockFails = 0;
     }
-    Quad(wnd);
-    if (g_interop) gl.dxUnlock(g_ioDev, 1, &g_ioObj);
+    if (g_interop && g_own) pic = g_own;
+    const double tq = Us();
+    Quad(wnd, pic);
+    if (unlock) gl.dxUnlock(g_ioDev, 1, &g_ioObj);
+    g_tQuad += Us() - tq;
 }
+void Times(double& take, double& lock, double& quad, unsigned& n) { take = g_tTake; lock = g_tLock; quad = g_tQuad; n = g_tN; g_tTake = g_tLock = g_tQuad = 0; g_tN = 0; }
 
 void ForceMemory(bool on) { g_forceMemory = on; }
 
@@ -432,6 +525,6 @@ void Shutdown() {
     rel(g_shared); rel(g_staging); rel(g_rtDev); rel(g_ctx); rel(g_dev);
     rel(g_extraV); rel(g_extra); rel(g_rootV); rel(g_root); rel(g_compositor);
     if (g_dqc) { ((IUnknown*)g_dqc)->Release(); g_dqc = nullptr; }
-    g_capTried = false; g_have = false; g_tex = 0; g_texW = g_texH = 0; g_prog = 0; g_progTried = false; g_failed = false;
+    g_capTried = false; g_have = false; g_tex = 0; g_own = 0; g_ownValid = false; g_dirty = false; g_fbo[0] = g_fbo[1] = 0; g_texW = g_texH = 0; g_prog = 0; g_progTried = false; g_failed = false;
 }
 }  // namespace inframe

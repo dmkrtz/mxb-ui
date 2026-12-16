@@ -93,7 +93,10 @@ In HTML mode:
   ("visual hosting", `DefaultBackgroundColor` = transparent) renders into a Windows.UI.Composition visual that is on no
   window; Windows Graphics Capture takes its picture (only when it changed) and the plugin's SwapBuffers hook draws it over
   the finished game frame (premultiplied alpha) - on the graphics card via `WGL_NV_DX_interop2` (NVIDIA, AMD, Intel; the
-  Direct3D device is created on the card that runs the game's OpenGL), otherwise through memory. Whatever is transparent in
+  Direct3D device is created on the card that runs the game's OpenGL), otherwise through memory. On the graphics card the
+  shared texture is locked only when a new picture arrived and copied into a GL texture of its own (`glCopyImageSubData`, or a
+  framebuffer blit where the driver refuses that - AMD); every other frame draws that copy without a lock (1.1.1: the lock in
+  every frame made the CPU wait for the card, 1 - 9 ms a frame). Whatever is transparent in
   the HTML shows the game image. The interface is part of the game's picture: it shows in every display mode (also a
   borderless full screen game that the driver puts directly on the monitor - nothing over the game window shows there),
   in screenshots and in game capture. The page renders at scale 1 (one page pixel = one pixel of the game's picture).

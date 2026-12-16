@@ -29,6 +29,7 @@
 #include <stdint.h>
 #include <string>
 #include <vector>
+#include <algorithm>
 #include <unordered_map>
 #include <atomic>
 #include "WebView2.h"
@@ -1387,11 +1388,21 @@ static void MaybeFinalShot() {
     fwrite(&fh, sizeof fh, 1, f); fwrite(&bi, sizeof bi, 1, f); fwrite(px.data(), 1, px.size(), f); fclose(f);
     Log("final-shot saved (%dx%d, in-frame active: %d)", w, h, inframe::Active() ? 1 : 0);
 }
+// perf: the frame end's own time (modules + the layer into the picture) and the time between two frames (the real frame rate)
+static PerfAcc g_pfSwap, g_pfLayer; static std::vector<float> g_pfGaps; static double g_pfLastSwap = 0;
 static void OnSwap(HDC dc) {
     if (g_inSwap++ != 0 || g_stopped) return;   // (wglSwapBuffers calls SwapBuffers: once per frame)
+    const double t0 = g_perf ? NowUs() : 0;
     modhost::swapFrame();
+    const double tl = g_perf ? NowUs() : 0;
     inframe::Draw(dc);
+    if (g_perf) g_pfLayer.add(NowUs() - tl);
     MaybeFinalShot();
+    if (g_perf) {
+        const double t1 = NowUs(); g_pfSwap.add(t1 - t0);
+        if (g_pfLastSwap && g_pfGaps.size() < 20000) g_pfGaps.push_back((float)(t0 - g_pfLastSwap));
+        g_pfLastSwap = t0;
+    }
 }
 static BOOL WINAPI SwapWglHook(HDC dc) { OnSwap(dc); const BOOL r = g_swapWglOrig(dc); --g_inSwap; return r; }
 static BOOL WINAPI SwapGdiHook(HDC dc) { OnSwap(dc); const BOOL r = g_swapGdiOrig(dc); --g_inSwap; return r; }
@@ -3492,6 +3503,25 @@ static void PerfReport() {
     Log("perf: page %s %s | %u frames (%.0f/s): own time avg %.1f us, max %.1f us | state builds %u: avg %.1f us, max %.1f us | %u messages, %.1f KB/s",
         g_lastPage.c_str(), g_active ? "HTML" : "classic", f.n, f.n / sec, f.n ? f.sum / f.n : 0.0, f.max, s.n, s.n ? s.sum / s.n : 0.0, s.max,
         g_pfPosts, g_pfBytes / 1024.0 / sec);
+    {   // the frame end (SwapBuffers): its own time, the real frame rate (avg and 1 % low from the time between frames) and how often
+        // the layer's picture changed (each change is copied into the game's picture)
+        static unsigned long long capLast = 0; const unsigned long long cap = inframe::Captured();
+        double avgGap = 0, p99 = 0;
+        if (!g_pfGaps.empty()) {
+            for (float g : g_pfGaps) avgGap += g;
+            avgGap /= g_pfGaps.size();
+            const size_t k = g_pfGaps.size() * 99 / 100;
+            std::nth_element(g_pfGaps.begin(), g_pfGaps.begin() + k, g_pfGaps.end()); p99 = g_pfGaps[k];
+        }
+        Log("perf: frame end | own time avg %.1f us, max %.1f us (layer avg %.1f us, max %.1f us) | %.0f fps, 1%% low %.0f fps | layer pictures %.1f/s (%s)",
+            g_pfSwap.n ? g_pfSwap.sum / g_pfSwap.n : 0.0, g_pfSwap.max, g_pfLayer.n ? g_pfLayer.sum / g_pfLayer.n : 0.0, g_pfLayer.max,
+            avgGap > 0 ? 1e6 / avgGap : 0.0, p99 > 0 ? 1e6 / p99 : 0.0,
+            (cap - capLast) / sec, inframe::Active() ? (inframe::OnGpu() ? "graphics card" : "memory") : "off");
+        double tt = 0, tlk = 0, tq = 0; unsigned tn = 0; inframe::Times(tt, tlk, tq, tn);
+        Log("perf: layer detail | taking pictures %.1f us/frame | drawn in %u frames: lock avg %.1f us, draw+unlock avg %.1f us",
+            g_pfLayer.n ? tt / g_pfLayer.n : 0.0, tn, tn ? tlk / tn : 0.0, tn ? tq / tn : 0.0);
+        capLast = cap; g_pfSwap = PerfAcc(); g_pfLayer = PerfAcc(); g_pfGaps.clear();
+    }
     g_pfFrame = PerfAcc(); g_pfState = PerfAcc(); g_pfPosts = 0; g_pfBytes = 0;
 }
 extern "C" int HookUiInput(int dt) {

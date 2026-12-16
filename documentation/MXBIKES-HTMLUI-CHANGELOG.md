@@ -80,10 +80,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### 1.1.1 - 2026-12-15 - Stable
+### 1.1.1 - 2026-12-16 - Stable
 Fixes for 1.1.0, built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 (their program files unchanged; the licence texts in this release's setups now also name each plugin's own repository releases and own signed update as official releases).
 
 #### Fixed
+- **Frame rate while MXB-UI shows something** (menus, pit, pause menu, chat, player view, cards on the track): drawing the interface into the game's picture locked a texture shared between Direct3D and OpenGL in every frame, and each lock made the game wait for the graphics card. Now it is locked only when the interface's picture changed. Measured on an AMD Radeon 760M (integrated, 1600 x 900 window): in the pit 77 -> 170 fps, the cost per frame 8.7 ms -> 0.02 ms (main menu 2.5 ms -> 0.02 ms); riding with nothing of MXB-UI on the screen was not affected (168 fps before and after). The way through memory (`in_frame_gpu=0`) had no such lock. Thanks to thomas4f for the hint.
 - **Settings opened from the pause menu** (Esc > Settings while riding, in practice or offline) now use the themed Settings pages like the main menu - the page `background/settings` was missing from the pages MXB-UI handles. An existing `htmlui.ini` gets it added once; a page you removed from `pages` yourself stays removed.
 
 #### Changed

@@ -14,6 +14,9 @@ void SetSize(int w, int h);      // game thread: the game window's client size (
 void SetShown(bool on);          // the layer is on the screen (else it renders off screen, nothing is drawn)
 void Draw(HDC dc);               // in the game's SwapBuffers (its GL context current), before the frame is shown
 bool Active();                   // the visual exists and nothing failed
+unsigned long long Captured();   // pictures taken from the capture so far (perf: how often the page's picture changed)
+void Times(double& take, double& lock, double& quad, unsigned& n);   // perf: summed us since the last call (take = new pictures, lock = interop lock, quad = drawing + unlock), n = frames drawn
+bool OnGpu();                    // the graphics card path (interop) is in use (else through memory)
 bool Failed();                   // the capture / drawing could not start: the caller falls back to DirectComposition
 void Shutdown();                 // game thread
 // A second visual over the page's (game thread): another WebView renders into it - the MXB-Mods browser, which as a child window

@@ -5,6 +5,7 @@ many features the game lacks. Its setup offers **MXB TrackTalk** (proximity voic
 loading, crash fixes) as options - plugins of their own with their own downloads; the ZIP holds MXB-UI only. Standalone and Steam version.
 
 ### What is new in 1.1.1
+- **Much higher frame rate while MXB-UI shows something** (menus, pit, pause menu, chat, player view): the interface no longer makes the game wait for the graphics card in every frame. Measured on an AMD Radeon 760M: pit 77 -> 170 fps. Riding with nothing of MXB-UI on the screen was not affected.
 - **Settings from the pause menu** (Esc > Settings while riding, in practice or offline) now use MXB-UI's themed Settings pages like the main menu - 1.1.0 left that page in the game's old look. An existing `htmlui.ini` gets the page added once.
 - **SDK download**: the example plugin in `mxb-ui-sdk.zip` is now built by the release workflow from its source.
 - MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 are unchanged (the licence texts in the setups name their own releases as official). Players on 1.1.0 get 1.1.1 through the game's update window.
