@@ -93,6 +93,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.11 - 2026-12-16 - Preview
+
+- **Hide the interface**: **Ctrl+Shift+I** hides and shows everything MXB-UI draws over the game - menus, pause menu, chat, status cards of other plugins, windows - and gives every key and click to the game (the game's own menus show where it has them). The key is yours to change: Settings > Interface > Hide interface key. The game's instant replay (I) does not start from it: while Ctrl+Shift are held the key stays away from the game.
+- **Plugin interface 3**: `GetUiHidden`, `SetUiHidden`, `ToggleUiHidden` - plugins (a drone, a photo mode) can hide and show the interface and ask for its state; `AddUiListener` tells them every change (a callback, no settings entry needed), registered plugins also get it as an event. Older plugins run as before. The loader is new (6) and is taken over by this update - it is used from the next game start.
+
 ### 1.1.10 - 2026-12-16 - Preview
 
 - **Replay standings**: the two image columns of the list are drawn like in the game - the bike's team picture between number and name, and the rider's status (P in the pit, chequered flag at the finish) on the right. The pictures are the game's own, read from its sprite table.
