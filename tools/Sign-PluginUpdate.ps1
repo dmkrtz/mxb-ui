@@ -23,7 +23,7 @@ Add-Type -AssemblyName System.Security
 if ($PSCmdlet.ParameterSetName -eq 'new') {
     if (Test-Path -LiteralPath $NewKey) { throw "$NewKey exists - not overwritten" }
     $p = New-Object Security.Cryptography.CngKeyCreationParameters; $p.ExportPolicy = [Security.Cryptography.CngExportPolicies]::AllowPlaintextExport
-    $k = [Security.Cryptography.CngKey]::Create([Security.Cryptography.CngAlgorithm]::ECDsaP256, $null, $p)
+    $k = [Security.Cryptography.CngKey]::Create([Security.Cryptography.CngAlgorithm]::ECDsaP256, [NullString]::Value, $p)   # (no name: a key that is not stored in Windows)
     [IO.File]::WriteAllBytes($NewKey, $k.Export([Security.Cryptography.CngKeyBlobFormat]::EccPrivateBlob))
     $pub = $k.Export([Security.Cryptography.CngKeyBlobFormat]::EccPublicBlob)   # "ECS1", 32, x(32), y(32)
     Write-Host "private key: $NewKey (keep it secret)"; Write-Host 'key for MXBUI_UPDATE_INFO:'; ($pub[8..71] | ForEach-Object { $_.ToString('x2') }) -join ''
