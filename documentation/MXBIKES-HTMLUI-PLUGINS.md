@@ -178,7 +178,7 @@ The example plugin's page as players see it (theme original):
 | `MXBUI_PLUGIN_INFO(name, version, author)` | macro: name/version for the version badge without `Register()` - see "Version badge" |
 | `MXBUI_DataDir(name, ...)` | `<folder of your .dlo>\<name>_data\` - see "Files and folders" |
 | `MXBUI_UserDir(savePath, name, ...)` | `<save path>\<name>\` (created) - see "Files and folders" |
-| `MXBUI_UPDATE_INFO(json)` | macro: exports `MXBUI_UpdateInfo` so MXB-UI's update window checks and installs your plugin's signed updates (your own ECDSA P-256 key; only the files you list); optional export `MXBUI_UpdateApplied(version)`. Format in `mxbui_plugin_api.h`, details in the Technical Reference, section 15 |
+| `MXBUI_UPDATE_INFO(json)` | macro: exports `MXBUI_UpdateInfo` so MXB-UI's update window checks and installs your plugin's signed updates (your own ECDSA P-256 key; only the files you list); optional export `MXBUI_UpdateApplied(version)`. Format in `mxbui_plugin_api.h`, details in the Technical Reference, section 15. Give a `preview` address to offer a Preview channel: the player picks Stable or Preview for all plugins (Settings > Interface > Updates) or for yours alone (Plugin Updates, MXB-UI 1.1.3); without one your plugin shows "Stable only" |
 
 All functions may be called from any thread (they lock internally); your callback always runs on the game thread.
 MXB-UI can replace its own core while the game runs (updates); your handle, callback and last description stay

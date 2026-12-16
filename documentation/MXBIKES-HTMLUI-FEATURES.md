@@ -1,6 +1,6 @@
 # Features
 
-*Everything MXB-UI 1.1.2 brings, in one tour - with MXB TrackTalk and MXB Runtime Fixes, two plugins of their own that work with it (own downloads; MXB-UI's setup offers them as options). Pictures: the theme mxbui-original at 1920 x 1080 (the server list shows sample data).*
+*Everything MXB-UI brings (state: 1.1.3 Preview; Stable is 1.1.2), in one tour - with MXB TrackTalk and MXB Runtime Fixes, two plugins of their own that work with it (own downloads; MXB-UI's setup offers them as options). Pictures: the theme mxbui-original at 1920 x 1080 (the server list shows sample data).*
 
 MXB-UI replaces the complete menu interface of MX Bikes - every page, every popup, the pit box, the riding HUD's chat and the replay - with a web page drawn into the game's own picture. It looks like the game, works with mouse, keyboard and controller, and adds what the game lacks. **F9** switches to the game's own menus and back at any time.
 
@@ -104,9 +104,10 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 
 ![The welcome dialog](img/features/welcome.jpg)
 
-- **Installer** (`MXB-UI-Setup.exe`): finds the game, installs MXB-UI and offers MXB TrackTalk / MXB Runtime Fixes as options (the ZIP is MXB-UI only; the two plugins have their own downloads and setups, with MXB-UI as the option), no administrator rights unless the game folder is protected; **Uninstall MXB-UI.exe** asks which parts and whether your settings go. Or the plain ZIP.
-- **Welcome dialog** at the first start: what you get, Online Services (Public / Anonymous / Off - nothing is sent before you choose), the update channel, your theme, background and language.
-- **Signed updates** inside the game, Stable or Preview channel: nothing is installed without the author's signature and your click; "Restart MX Bikes" when a plugin needs it.
+- **Installer** (`MXB-UI-Setup.exe`, part of every Stable release): finds the game, installs MXB-UI and offers MXB TrackTalk / MXB Runtime Fixes as options - in the versions that were Stable at that release (the ZIP is MXB-UI only; the two plugins have their own downloads and setups, with MXB-UI as the option), no administrator rights unless the game folder is protected; **Uninstall MXB-UI.exe** asks which parts and whether your settings go. Or the plain ZIP.
+- **Welcome dialog** at the first start: what you get, Online Services (Public / Anonymous / Off - nothing is sent before you choose), the update channel (Stable - tested releases, or Preview - every new version first), your theme, background and language.
+- **Signed updates** inside the game, Stable or Preview channel: nothing is installed without the author's signature and your click; "Restart MX Bikes" when a plugin needs it. MXB-UI, MXB TrackTalk and MXB Runtime Fixes update in one window, each with its own signed channel. **Plugin Updates** (Settings > Interface > Updates, since 1.1.3) lets you choose the channel for each plugin: Default, Stable or Preview.
+- **Stable and Preview:** Stable releases carry the ZIP, the installer and the SDK; a Preview is a pre-release with the plugin ZIP only and reaches the players on the Preview channel through the game's update window.
 - **Your settings in a file** (`Documents\PiBoSo\MX Bikes\mxb-ui\store`): favourites, history, filters, language, keyboard, ratio - a backup that survives a reinstall.
 - **Report a problem** (Alt+Shift+F): tick what went wrong, write a line, see exactly what is sent (anonymised), optionally a screenshot. After a crash in which MXB-UI or TrackTalk took part, it offers an anonymous crash report.
 
@@ -118,7 +119,8 @@ A plugin of its own with its own download (an option in MXB-UI's setup), **off u
 
 - Push to talk (key or controller button), voice activation that keeps up with speech, always on, or listen only.
 - Range 5 - 50 m, volume per rider, mute everyone; voice only while you ride (not in the pits, a replay or when spectating).
-- Peer to peer and encrypted (WebRTC) - no voice server carries your voice; a first-start setup window.
+- Rider to rider and end-to-end encrypted (WebRTC) - no voice server carries or hears your voice; a first-start setup window.
+- **Preview 1.0.28:** the voice goes **through a relay by default** (Cloudflare Realtime TURN, mxb-mods.com's own relay as the fallback), so the other riders do not see your IP address; direct connections are a setting. A **noise guard** holds back a microphone that stays loud for 20 s (and mutes such a rider for you), the settings show the **connection quality**, and a rider with a poor link shows the connection icon in the voice list. The Stable 1.0.27 connects the riders directly (peer to peer; a relay only as a fallback).
 - Works without MXB-UI too; with it, its settings, card and mute buttons are in your theme. Details: [MXB TrackTalk](tracktalk.html).
 
 ## MXB Runtime Fixes
