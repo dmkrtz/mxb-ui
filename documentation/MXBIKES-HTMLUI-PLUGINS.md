@@ -341,9 +341,11 @@ another plugin sends `preview off` + `close` to the old one and `open` + `previe
 ## The interface switch (hide MXB-UI)
 
 Some plugins need the game alone: a drone or free camera, a photo mode, a replay editor. MXB-UI has one global switch for that.
-**Hidden** means: MXB-UI draws nothing over the game - no menu, no pause menu, no chat, no status cards of other plugins, no
-floating window, no notices - and every key and click stays with the game. Wherever the game has an interface of its own it
-shows that one (the original menus, the original pause menu) - MXB-UI cannot hide what the game itself draws.
+**Hidden** is a "clean interface": no menu of MXB-UI **and none of the game's own** (main menu, pit box, pause menu, replay bar, the
+riding HUD with its map and messages), no chat, no notices, no floating window - only the picture of the game itself. What other
+plugins draw into the HUD stays (their own drawing, and the status cards they ask MXB-UI to draw, e.g. MXB TrackTalk's). On the track and
+in the replay every key still reaches the game (the replay keys work; Esc still opens the - invisible - pause menu); in the other
+menus keys and clicks are ignored until the interface is shown again.
 
 * **The player's key.** **Ctrl+Shift+I** (I for interface) hides and shows it, wherever the player is: menus, track, replay.
   It is the player's to change: *Settings > Interface > Hide interface key* (any F-key, or Ctrl + a key, also with Alt / Shift;
@@ -373,9 +375,8 @@ void EndFlight(void)   { if (ui && ui->version >= 3) ui->SetUiHidden(0, 0); }
 ```
 
 Rules: check `api->version >= 3` (an older MXB-UI has a shorter table; `MXBUI_Load()` still returns it for version 2 and up).
-The status cards of plugins that draw through MXB-UI (`MXBUI_PluginHud`, e.g. MXB TrackTalk) are not drawn while the interface is
-hidden, and those plugins are told to draw nothing of their own either - hidden means hidden. A plugin that draws by itself
-(MXBMRP3, your own HUD) is not affected: follow the event or `GetUiHidden()` if it should hide with the interface. Opening
+The status cards of plugins that draw through MXB-UI (`MXBUI_PluginHud`, e.g. MXB TrackTalk) stay, like every plugin's own HUD
+(MXBMRP3, your own drawing): follow the event or `GetUiHidden()` if your HUD should hide with the interface (a drone view usually does). Opening
 MXB-UI's floating window (F8) while hidden does nothing. The switch needs the loader of MXB-UI 1.1.11 (it is part of
 the update; it is used from the next game start after the update).
 

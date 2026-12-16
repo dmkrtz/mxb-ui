@@ -926,5 +926,5 @@
  "Used by": "Usada por",
  "This key cannot be used": "Esta tecla no se puede usar",
  "Hide interface key": "Tecla para ocultar la interfaz",
- "Hides everything MXB-UI draws, e.g. for screenshots or plugins that want the game alone. Click, then press a key: an F-key, or Ctrl + key (Alt / Shift too). Esc cancels": "Oculta todo lo que dibuja MXB-UI, p. ej. para capturas o plugins que quieren mostrar solo el juego. Haz clic y pulsa una tecla: una tecla F o Ctrl + tecla (también con Alt / Mayús). Esc cancela"
+ "Hides the whole interface for clean pictures and drone flights. Click, then press a key: an F-key, or Ctrl + key (Alt / Shift too). Esc cancels": "Oculta toda la interfaz para imágenes limpias y vuelos de dron. Haz clic y pulsa una tecla: una tecla F o Ctrl + tecla (también con Alt / Mayús). Esc cancela"
 }

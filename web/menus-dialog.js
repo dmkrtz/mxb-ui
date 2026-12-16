@@ -154,7 +154,7 @@
     return [
       text("mx_uikey_label", o.uiNote || "Hide interface key", x, y + 5, lw - 10, o.uiNote ? 0xFF1E1EC8 : 0xFF000000),   // (a refused key: the reason, in red, instead of the label)
       Object.assign(button("mx_uikey", o.uiCapture ? tr("Press a key ...") : (o.uiKey || "Ctrl+Shift+I"), x + lw, y, w - lw), { align: 2,
-        tooltip: o.uiNote || tr("Hides everything MXB-UI draws, e.g. for screenshots or plugins that want the game alone. Click, then press a key: an F-key, or Ctrl + key (Alt / Shift too). Esc cancels") })
+        tooltip: o.uiNote || tr("Hides the whole interface for clean pictures and drone flights. Click, then press a key: an F-key, or Ctrl + key (Alt / Shift too). Esc cancels") })
     ];
   }
   // Controller: on-screen keyboard (osk.js) on/off and its layout, the button icons (padicons.js)
