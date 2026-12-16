@@ -80,6 +80,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.3 - 2026-12-16 - Preview
+New: the update channel can be chosen for each plugin. Preview channel only; MXB TrackTalk and MXB Runtime Fixes are unchanged.
+
+#### Added
+- **Settings > Interface > Updates > "Plugin Updates"**: a window with one list per plugin that updates through MXB-UI (MXB TrackTalk, MXB Runtime Fixes): Default (the channel set under Updates), Stable or Preview. A plugin without a Preview of its own shows "Stable only". After a choice the plugins are checked again; the choice is saved as `update_channel_<id>` in `settings.ini` (`[htmlui]`).
+
 ### 1.1.2 - 2026-12-16 - Stable
 The Stable release after 1.1.0 - it also brings everything from the preview 1.1.1 (below). Built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 (program files unchanged).
 
