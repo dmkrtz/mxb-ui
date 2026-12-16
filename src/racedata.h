@@ -9,7 +9,7 @@
 
 namespace racedata {
 
-struct Entry { int num = 0; std::string name, bike, category; bool active = true; int pos = 0, best = 0, last = 0, laps = 0, penalty = 0, state = 0, pit = 0, bestLap = -1, gap = 0, gapLaps = 0; bool lastInvalid = false; float tpos = -1; int crashed = 0; float x = 0, z = 0; bool hasXZ = false; };
+struct Entry { int num = 0; std::string name, bike, category; bool active = true; int pos = 0, best = 0, last = 0, laps = 0, penalty = 0, state = 0, pit = 0, bestLap = -1, gap = 0, gapLaps = 0; bool lastInvalid = false; float tpos = -1; int crashed = 0; float x = 0, z = 0; bool hasXZ = false; float yaw = 0, fwd = 0; ULONGLONG posAt = 0; ULONGLONG backAt = 0; };
 static std::map<int, Entry> g_riders;
 static std::vector<float> g_line;            // centerline as x, y pairs (meters)
 static float g_sf = 0, g_len = 0;            // start / finish along the centerline, its length (meters) - rider positions are S/F-relative (as in MXBMRP3's map)
@@ -18,6 +18,11 @@ static int g_session = 0, g_sessionState = 0, g_sessionLaps = 0, g_type = 0;
 static bool g_listDirty = true, g_lineDirty = true, g_have = false;
 static ULONGLONG g_timingAt = 0;   // last new lap / classification (online.h: live timing to servers.mxb-mods.com)
 static ULONGLONG g_lastList = 0, g_lastPos = 0;
+// Direction of travel (quick chat: D-pad down while walking the bike backwards must not open it): the speed along the bike's heading from
+// two track positions (fwd, m/s, < 0 = backwards). The yaw convention of the game is learned while riding (displacement direction vs yaw,
+// circular mean, only at > 4 m/s - that is forwards) so no assumption on north / sign is needed. backAt = last time it moved backwards.
+static double g_yawS = 0, g_yawC = 0;   // sum of sin / cos of (displacement angle - yaw)
+static const float kBackSpeed = 0.5f;   // m/s backwards that counts as walking backwards (rolling / standing: below)
 
 static std::string Str(const void* p, int max) { const char* s = (const char*)p; size_t n = 0; while (n < (size_t)max && s[n]) n++; return std::string(s, n); }
 static int I(const void* p, int off) { return *(const int*)((const char*)p + off); }
@@ -97,6 +102,18 @@ static void Game(int id, const void* a, int an, const void* b, int bn, int c) {
             const char* e = (const char*)b + (size_t)i * bn;
             auto it = g_riders.find(I(e, 0)); if (it == g_riders.end()) continue;
             it->second.tpos = F(e, 20); it->second.crashed = I(e, 24);
+            {   // direction of travel from the step since the last position
+                Entry& r = it->second; const float nx = F(e, 4), nz = F(e, 12), yaw = F(e, 16) * 0.0174532925f; const ULONGLONG t = GetTickCount64();
+                if (r.hasXZ && r.posAt && t > r.posAt + 15 && t - r.posAt < 1500) {
+                    const float dt = (t - r.posAt) / 1000.f, dx = nx - r.x, dz = nz - r.z, sp = sqrtf(dx * dx + dz * dz) / dt;
+                    const float off = (float)atan2(g_yawS, g_yawC);
+                    if (sp > 4.f) { const float a = atan2f(dx, dz) - yaw; g_yawS = g_yawS * 0.995 + sin(a); g_yawC = g_yawC * 0.995 + cos(a); }
+                    const float h = yaw + off, f = (dx * sinf(h) + dz * cosf(h)) / dt;
+                    r.fwd = sp < 0.15f ? 0.f : f;
+                    if (r.fwd < -kBackSpeed) r.backAt = t;
+                }
+                r.yaw = yaw; r.posAt = t;
+            }
             it->second.x = F(e, 4); it->second.z = F(e, 12); it->second.hasXZ = true;   // (world position: the dot exactly where the rider is - like MXBMRP3)
         }
         break;

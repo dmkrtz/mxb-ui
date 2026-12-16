@@ -2444,7 +2444,11 @@ static void QuickChatTrigger(DWORD bits) {
     if ((bits & 0xFFFF) == want) {
         if (!since) since = now;
         else if (!fired && now - since >= (ULONGLONG)modhost::chatValue("qchold")) {
-            fired = true; g_qcOpen = true; showPill(false, 0);
+            fired = true;
+            // D-pad down held while the bike moves backwards (many riders have forward / back walking on up / down): that is movement, not quick chat.
+            // Only this press is dropped (fired stays set); a new press when standing still opens as usual.
+            if (modhost::chatValue("qcbtn") == 1 && online::OwnMovedBackwards(1000)) { showPill(false, 0); Log("quick chat not opened: the bike moves backwards"); return; }
+            g_qcOpen = true; showPill(false, 0);
             const std::string au = modhost::chatAutoJson();
             std::wstring j = L"{\"type\":\"qchat\",\"open\":true,\"auto\":" + U2W(au) + L"}";
             PostJs(j.c_str());

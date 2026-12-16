@@ -109,6 +109,15 @@ static void ReadProfile() {
     s_profileNum = *b ? (int)GetPrivateProfileIntA("info", "race_number", -1, (sp + "profiles\\" + b + "\\profile.ini").c_str()) : -1;
 }
 
+// The own rider moved backwards within the last `ms` (pushing / walking the bike back): quick chat on D-pad down stays closed then.
+static bool OwnMovedBackwards(ULONGLONG ms) {
+    ReadProfile();
+    const racedata::Entry* me = nullptr;
+    for (auto& kv : racedata::g_riders) if (!s_nick.empty() && !_stricmp(kv.second.name.c_str(), s_nick.c_str())) { me = &kv.second; break; }
+    if (!me) for (auto& kv : racedata::g_riders) if (kv.second.num == s_profileNum) { me = &kv.second; break; }
+    return me && me->backAt && GetTickCount64() - me->backAt <= ms;
+}
+
 // ---------------------------------------------------------------- HTTP (one request at a time, on its own thread)
 static bool Request(const wchar_t* method, const std::wstring& path, const std::string& body, int& status, std::string& answer) {
     HINTERNET s = WinHttpOpen((L"MXB-UI/" + U2W(MXBUI_VERSION)).c_str(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
