@@ -93,6 +93,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.14 - 2026-12-16 - Preview
+
+- **Clean interface**: the plugin window (F8) also opens while the interface is hidden. A chat line in the replay (on a server) no longer brings pieces of the interface back: only the main menu's and the pit box's 3D views are drawn while hidden, every other page (also with the chat layer) draws nothing.
+
 ### 1.1.13 - 2026-12-16 - Preview
 
 - **Plugin window (F8) in the replay**, offline and on a server (before: on the track only).

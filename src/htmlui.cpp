@@ -640,6 +640,9 @@ static bool OnlineConsentPending() {
 // the free 3D views: main menu > Viewer and pit box > Photo (pit/photo, idd_photo - built like the viewer): Space hides / shows the game's
 // interface, the mouse turns the camera
 // the replay: "replay" offline, "chat/replay" on a server (the multiplayer pages carry the chat layer in front) - the same keys either way
+// the main menu's and the pit box's pages: there the clean interface still draws the 3D views (bike) and takes no input. Every other page (riding, the
+// replay with or without the chat layer, whatever a chat line makes of the page name) draws nothing at all and keeps its input.
+static bool CleanMenuPage(const std::string& p) { return p.rfind("home/", 0) == 0 || p.find("pit/") != std::string::npos; }
 static bool ReplayPage(const std::string& p) { return p == "replay" || p == "chat/replay"; }
 static bool ViewerPage(const std::string& p) { return p == "home/viewer" || p == "pit/photo" || p == "chat/pit/photo"; }
 static bool g_chatModule = false;
@@ -1261,7 +1264,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
         else if (s.rfind("update\t", 0) == 0) UpdateFromPage(s);
             else if (s.rfind("togglekey\t", 0) == 0) ToggleKeyFromPage(s.substr(10));
             else if (s.rfind("uikey\t", 0) == 0) UiKeyFromPage(s.substr(6));
-            else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1' && !UiHidden(), "page");
+            else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1', "page");
             else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) { const bool had = g_hudRect.right > g_hudRect.left; g_hudRect = { x, y, x + w, y + hh }; if (had != (w > 0)) Log("plugin card: %s (%d,%d %dx%d)", w > 0 ? "shown - the mouse over it belongs to the card" : "gone", x, y, w, hh); } }
             else if (s.rfind("joined\t", 0) == 0) { online::s_joined = s.substr(7); Log("server list: joining the server '%s' (picked in the server browser)", online::s_joined.c_str()); }   // (server names are public)
             else if (s.rfind("frect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) g_floatRect = { x, y, x + w, y + hh }; }
@@ -2580,7 +2583,7 @@ static std::wstring FloatMsg(bool open) {
     if (!open) return L"{\"type\":\"float\",\"open\":false}";
     std::wstring m = L"{\"type\":\"float\",\"open\":true";
     if (modhost::wantsFloat()) m += L",\"plugin\":\"mxb-ui\"";   // in a 3D menu (scene module on): MXB-UI's own pages first
-    if (!RidePage(g_lastPage)) m += L",\"side\":true";
+    if (!RidePage(g_lastPage) && !(UiHidden() && ReplayPage(g_lastPage))) m += L",\"side\":true";   // (docked at the edge in the menus and the replay; a free window over the picture on the track and in the replay with the interface hidden - no page behind it then)
     return m + L"}";
 }
 static void SetFloat(bool open, const char* why) {
@@ -2678,7 +2681,6 @@ static void UiHiddenFrame() {
     was = h;
     modhost::nativeUi(!HtmlOn());
     if (h) {
-        if (g_floatOpen) SetFloat(false, "uiswitch");
         if (g_pvOpen) PlayerView(false);
         g_qcOpen = false; g_qcPill = false; g_tkCapture = g_ukCapture = false;
     }
@@ -2723,7 +2725,7 @@ static void Evaluate() {
         }
         Log("HTML layer %s", want ? "ON" : "off");
     }
-    const bool overlay = g_floatOpen && !g_active && HtmlOn() && g_pageReady && !g_wvFailed;
+    const bool overlay = g_floatOpen && !g_active && g_htmlMode && g_pageReady && !g_wvFailed;   // (also with the interface hidden: F8 is the player's own window)
     if (overlay != g_overlay) {
         g_overlay = overlay;
         if (overlay) ResumeWebView();
@@ -2934,7 +2936,7 @@ static void PerFrame() {
         static bool fWas = false;
         const bool f = g_cfg.floatVk && (GetAsyncKeyState(g_cfg.floatVk) & 0x8000) != 0;
         // on the track (riding, pause menu) and in the replay (offline and on a server): in the menus the settings are under Settings > Plugins
-        if (f && !fWas && GameFront() && g_pageReady && !UiHidden() && (RidePage(g_lastPage) || ReplayPage(g_lastPage) || g_floatOpen || modhost::wantsFloat())) SetFloat(!g_floatOpen, "key");
+        if (f && !fWas && GameFront() && g_pageReady && (RidePage(g_lastPage) || ReplayPage(g_lastPage) || g_floatOpen || modhost::wantsFloat())) SetFloat(!g_floatOpen, "key");
         fWas = f;
     }
 
@@ -2956,7 +2958,7 @@ static void PerFrame() {
         }
         std::wstring freq = g_dataDir + L"float.req";   // test: open/close the floating window like its key ("1"/"0")
         FILE* ff = _wfopen(freq.c_str(), L"rb");
-        if (ff) { char m[4] = {}; fread(m, 1, 1, ff); fclose(ff); DeleteFileW(freq.c_str()); SetFloat(m[0] == '1' && !UiHidden(), "float.req"); }
+        if (ff) { char m[4] = {}; fread(m, 1, 1, ff); fclose(ff); DeleteFileW(freq.c_str()); SetFloat(m[0] == '1', "float.req"); }
         std::wstring ureq = g_dataDir + L"ui.req";   // test: the interface switch like its key ("1" hide, "0" show, "t" toggle)
         FILE* uf = _wfopen(ureq.c_str(), L"rb");
         if (uf) { char m[4] = {}; fread(m, 1, 1, uf); fclose(uf); DeleteFileW(ureq.c_str()); UiSetHidden(m[0] == 't' ? !UiHidden() : m[0] == '1', "test"); }
@@ -3212,7 +3214,7 @@ static int HookUiInputImpl(int dt) {
     }
     // clean interface (Ctrl+Shift+I): the game's own menus are not drawn (see HookUiDrawImpl) - an invisible menu must not react to keys and clicks
     // either. Riding and the replay keep their input (the keys of the game work as usual, e.g. the replay controls).
-    if (!g_active && UiHidden() && !RidePage(g_lastPage) && !ReplayPage(g_lastPage)) {
+    if (!g_active && UiHidden() && !g_floatOpen && CleanMenuPage(g_lastPage)) {
         g_cmds.clear();
         *reinterpret_cast<int*>(A(G.gUiTime)) += dt;
         return 0;
@@ -3500,7 +3502,11 @@ static int HookUiDrawImpl() {
     if (!g_active && UiHidden()) {   // clean interface: nothing of the game's own interface is drawn (menus, pause menu, HUD, replay bar) - only what the game must
         // draw itself (the menus' 3D views, runtime textures); on the track and in the replay nothing at all (the map, the messages, the replay bar
         // are all the game's interface); other plugins' HUDs are theirs and stay
-        if (G.fnDrawItem) DrawKeptItems(false, !RidePage(g_lastPage) && !ReplayPage(g_lastPage));
+        if (G.fnDrawItem) DrawKeptItems(false, CleanMenuPage(g_lastPage));
+        if (g_overlay && g_pageReady) {   // F8 window over the clean picture: the page needs a state to draw anything - an empty one (no dialogs of the game), so only the window shows
+            static ULONGLONG at = 0; const ULONGLONG now = GetTickCount64();
+            if (now - at > 300) { at = now; PostJs(L"{\"type\":\"state\",\"active\":false,\"page\":\"clean\",\"guide\":null,\"dialogs\":[]}"); }
+        }
         return 0;
     }
     if (HoldNativeMenu()) {
