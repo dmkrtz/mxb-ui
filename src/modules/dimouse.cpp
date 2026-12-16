@@ -13,6 +13,7 @@
 #include <atomic>
 #include <mutex>
 #include <unordered_map>
+#include "headingmod.h"
 
 void logf(const char* fmt, ...);
 
@@ -60,6 +61,7 @@ std::atomic<int> g_keyMask2{0};   // a second one: the key of the plugin's inter
 std::atomic<int> g_keyMask{0};   // one key (DirectInput code) hidden from the game: its chat key while the server has the chat switched off
 std::atomic<bool> g_keyBlock{false};   // the whole keyboard held back from the game (the plugin's report window is open)   // keyboard Esc: held back from the game / pressed for it   // test mode: log every change of a controller's buttons as the game reads them
 void padFilter(void* dev, DWORD cb, void* data) {
+    if (!(g_own && g_own(dev))) headingmod::filterDI(dev, cb, data);   // module "Heading dead zone" (off: returns at once)
     if (g_padDiag && !(g_own && g_own(dev))) {
         static std::unordered_map<void*, unsigned> last;
         const BYTE* b = cb == sizeof(DIJOYSTATE2) ? ((DIJOYSTATE2*)data)->rgbButtons : ((DIJOYSTATE*)data)->rgbButtons;
