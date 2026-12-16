@@ -133,8 +133,12 @@
     var ck = /^mx_upd_ck_(.+)$/.exec(item || "");
     if (ck) { updSel[ck[1]] = !updTicked(ck[1]); request(); return true; }   // (a tick: toggled)
     if (item === "mx_upd_pinstall") {
-      var ids = window.MXBMenusDialog.offers(upd).map(function (x) { return x.id; }).filter(updTicked);
-      if (!ids.length) return true;   // (nothing ticked: nothing to do)
+      var offs = window.MXBMenusDialog.offers(upd), ids;
+      // ONE offer: the window has no tick boxes and says "Install now" - it is installed whatever plugin it is (another plugin's
+      // update was "not ticked" by default, so the button did nothing at all)
+      if (offs.length === 1) ids = [offs[0].id]; else ids = offs.map(function (x) { return x.id; }).filter(updTicked);
+      if (!ids.length) { sendFn("log\tupdate window: install pressed with nothing ticked"); return true; }   // (nothing ticked: nothing to do)
+      sendFn("log\tupdate window: install " + ids.join(","));
       sendFn("update\tinstall\t" + ids.join(",")); startInstalling(ids.indexOf("mxb-ui") >= 0);
     }
     else if (item === "mx_upd_pskip") sendFn("update\tskip");
