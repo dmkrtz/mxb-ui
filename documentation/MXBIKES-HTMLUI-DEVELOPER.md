@@ -923,6 +923,7 @@ void Shutdown(void) { if (ui) ui->Unregister(h); }
 | `IsShown(h)` | 1 while the page shows your plugin (publish only then if describing is expensive) |
 | `Unregister(h)` | in Shutdown |
 | `ShowWindow(h, page)` | API 2 (check `api->version >= 2`): asks MXB-UI to open its plugin window on your plugin at that page, e.g. a first-start setup page. MXB-UI opens it in the main menu once nothing else is in front (its welcome dialog, an update question). Use it rarely - MXB TrackTalk asks once, on a new installation |
+| `GetUiHidden()` / `SetUiHidden(h, hidden)` / `ToggleUiHidden(h)` / `AddUiListener(fn, user)` / `RemoveUiListener(fn, user)` | API 3 (check `api->version >= 3`): the interface switch - hides everything MXB-UI draws (key Ctrl+Shift+I, or a plugin). The state lives in the loader (survives a core reload), a change is queued as `{"type":"ui","hidden":true,"by":"key"}` for every registered plugin and as `fn(hidden, by, user)` for the listeners (no `Register` needed); the core polls the state every frame (`UiHiddenFrame`) and `HtmlOn()` (= mode switch F9 on and not hidden) replaces `g_htmlMode` in every place that decides about the HTML layer. See PLUGINS.md "The interface switch" |
 | `MXBUI_DataDir(name, out, size)` | `<folder of your .dlo>\<name>_data\` - see "Where settings are stored" |
 
 **Optional by design - three ways to use it.** MXB-UI is never a requirement of the interface itself: without it

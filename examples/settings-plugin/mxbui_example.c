@@ -88,6 +88,7 @@ static void Publish(void) {
             "{\"type\":\"stepper\",\"id\":\"freeze\",\"label\":\"Freeze\",\"text\":\"%s\",\"enabled\":%s},"
             "{\"type\":\"text\",\"id\":\"name\",\"label\":\"Name\",\"value\":\"%s\",\"maxlen\":31},"
             "{\"type\":\"button\",\"id\":\"reset_all\",\"label\":\"Reset all profiles\",\"confirm\":\"reset both profiles\"},"
+            "{\"type\":\"button\",\"id\":\"hide_ui\",\"label\":\"Hide the interface (API 3)\",\"tooltip\":\"The player's key Ctrl+Shift+I shows it again\"},"
             "{\"type\":\"link\",\"id\":\"docs\",\"label\":\"Documentation\",\"text\":\"https://dmkrtz.github.io/mxb-ui/plugins.html\"}",
             s->show ? "true" : "false", s->show != DEFAULTS.show ? "true" : "false", s->mode,
             fz, s->mode ? "true" : "false", name);
@@ -130,6 +131,13 @@ static void OnEvent(int h, const char* ev, void* user) {
     else if (!strcmp(type, "profile") && Num(ev, "index", &v) && (v == 0 || v == 1)) { g_profile = (int)v; Save(); }
     else if (!strcmp(type, "press") && !strcmp(id, "docs")) ShellExecuteA(NULL, "open", "https://dmkrtz.github.io/mxb-ui/plugins.html", NULL, NULL, SW_SHOWNORMAL);   /* a link: open it yourself */
     else if (!strcmp(type, "press") && !strcmp(id, "reset_all")) { g_s[0] = g_s[1] = DEFAULTS; Save(); snprintf(g_status, sizeof g_status, "Both profiles reset"); }
+    /* the interface switch (API 3, MXB-UI 1.1.11): hide everything MXB-UI draws, e.g. for a drone view or a photo - check api->version first.
+       Whoever hides it should show it again; the player's key (Ctrl+Shift+I) always works. */
+    else if (!strcmp(type, "press") && !strcmp(id, "hide_ui")) {
+        if (g_ui && g_ui->version >= 3) g_ui->SetUiHidden(g_handle, 1); else snprintf(g_status, sizeof g_status, "Needs MXB-UI 1.1.11 or newer");
+    }
+    /* every change of the switch reaches every registered plugin (also one without settings): {"type":"ui","hidden":true,"by":"key"} */
+    else if (!strcmp(type, "ui")) { Num(ev, "hidden", &v); Str(ev, "by", sv, sizeof sv); snprintf(g_status, sizeof g_status, "Interface %s (by %s)", v != 0 ? "hidden" : "shown", *sv ? sv : "-"); }
     else if (!strcmp(type, "action")) {
         if (!strcmp(id, "copy")) { g_s[1 - g_profile] = *s; Save(); snprintf(g_status, sizeof g_status, "Copied to %s", PROFILES[1 - g_profile]); }
         else if (!strcmp(id, "reset_page")) {

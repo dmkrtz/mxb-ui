@@ -147,6 +147,16 @@
           tooltip: o.toggleNote || tr("Click, then press a key: an F-key, or Ctrl + key. Esc cancels") })
       ]);
   }
+  // Hide interface: the key that hides / shows everything MXB-UI draws (the interface switch, plugin API 3) - click, then press the keys.
+  // Under the Controller block (right column): the Interface block on the left is full
+  function uiKeyRow(o, X, y, W) {
+    var x = X + 10, w = W - 20, lw = Math.round(w * 0.46);
+    return [
+      text("mx_uikey_label", o.uiNote || "Hide interface key", x, y + 5, lw - 10, o.uiNote ? 0xFF1E1EC8 : 0xFF000000),   // (a refused key: the reason, in red, instead of the label)
+      Object.assign(button("mx_uikey", o.uiCapture ? tr("Press a key ...") : (o.uiKey || "Ctrl+Shift+I"), x + lw, y, w - lw), { align: 2,
+        tooltip: o.uiNote || tr("Hides everything MXB-UI draws, e.g. for screenshots or plugins that want the game alone. Click, then press a key: an F-key, or Ctrl + key (Alt / Shift too). Esc cancels") })
+    ];
+  }
   // Controller: on-screen keyboard (osk.js) on/off and its layout, the button icons (padicons.js)
   function controller(k, X, y, W) {
     k = k || {};
@@ -246,7 +256,7 @@
     // Theme (full width): the list left, preview + details + Apply right
     var lw = Math.round(W * 0.55), ix = L + lw + 20, iw = W - lw - 20;
     // Interface | Controller (two columns), Updates (full width), Credits & licenses | Report a problem (the last row)
-    var midY = y + 280, updY = midY + 200 + (o.ratio ? 70 : 0), botY = bot - 38, half = Math.floor((W - 20) / 2);
+    var midY = y + 280, updY = midY + (o.ratio ? 270 : 235), botY = bot - 38, half = Math.floor((W - 20) / 2);
     return {
       h: HANDLE, name: NAME, visible: 1, modal: 0, blocked: 0, own: true,
       items: [
@@ -254,7 +264,7 @@
         base({ type: T.BITMAP, name: "mx_menus_area", rect: R(A.x, A.y, A.w, A.h) }),   // where the page goes (template: position)
         heading("mx_theme_head", "Theme", L, y, W),
         themeList(o, L, y + 30, lw)
-      ].concat(themeInfo(o, ix, y + 30, iw), iface(o, L, midY, half), controller(o.osk, L + half + 20, midY, W - half - 20), updates(o.update, L, updY, W), [
+      ].concat(themeInfo(o, ix, y + 30, iw), iface(o, L, midY, half), controller(o.osk, L + half + 20, midY, W - half - 20), uiKeyRow(o, L + half + 20, midY + 200, W - half - 20), updates(o.update, L, updY, W), [
         Object.assign(button("mx_credits", "Credits & licenses", L, botY, 280), { align: 2 }),
         Object.assign(button("mx_welcome", "Welcome dialog", L + Math.round((W - 280) / 2), botY, 280), { align: 2, tooltip: "Shows the welcome dialog again in the main menu" }),
         Object.assign(button("mx_report", "Report a problem", L + W - 280, botY, 280), { align: 2 })   // (also Alt+Shift+F everywhere - report.js)

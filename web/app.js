@@ -635,6 +635,7 @@
           // (widgets.js repeater: a state arrived = the game has handled the last step)
           window.MXB_STATE_N = (window.MXB_STATE_N || 0) + 1;
           if (m.toggleKey) window.MXBToggleKey = m.toggleKey;   // (Settings > Interface and the welcome dialog name the key that switches the interface)
+          if (m.uiKey) window.MXBUiKey = m.uiKey;   // (the key that hides / shows the whole interface - Settings > Interface)
           if (m.seq) paintSeq = m.seq;
           var t0 = performance.now();
           render(m);
@@ -652,6 +653,8 @@
         else if (m.type === "sprite" && window.MXBSprite) window.MXBSprite.set(m);   // a game sprite for a list's image cells (sprites.h)
         else if (m.type === "key") onKey(m.vk);
         else if (m.type === "togglekey" && window.MXBMenus) window.MXBMenus.toggleKeyMsg(m);   // the key that switches the interface (Settings > Interface)
+        else if (m.type === "uikey" && window.MXBMenus) window.MXBMenus.uiKeyMsg(m);   // the key that hides / shows the interface (Settings > Interface)
+        else if (m.type === "uihidden") {}   // the interface was hidden / shown (the plugin stops drawing - nothing to do on the page)
         else if (m.type === "pvtest") window.MXB_PV_ANYTRACK = true;   // (test: the player view also on an offline track)
         else if (m.type === "pad" && window.MXBPlugins && window.MXBPlugins.padCapture && window.MXBPlugins.padCapture(m.b)) {}   // (a key item waits: the pad binds)
         else if (m.type === "pad" && window.MXBNav) { if (m.b && !m.h) pointerIdle(true); if (m.h) window.MXBNav.padBeat(m.b); else window.MXBNav.pad(m.b, true); }   // gamepad (XInput) via the plugin; h = still held

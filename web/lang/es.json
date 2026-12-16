@@ -924,5 +924,7 @@
  "Alt and Shift are not used here": "Alt y Mayús no se usan aquí",
  "F10 belongs to Windows": "F10 pertenece a Windows",
  "Used by": "Usada por",
- "This key cannot be used": "Esta tecla no se puede usar"
+ "This key cannot be used": "Esta tecla no se puede usar",
+ "Hide interface key": "Tecla para ocultar la interfaz",
+ "Hides everything MXB-UI draws, e.g. for screenshots or plugins that want the game alone. Click, then press a key: an F-key, or Ctrl + key (Alt / Shift too). Esc cancels": "Oculta todo lo que dibuja MXB-UI, p. ej. para capturas o plugins que quieren mostrar solo el juego. Haz clic y pulsa una tecla: una tecla F o Ctrl + tecla (también con Alt / Mayús). Esc cancela"
 }

@@ -84,6 +84,9 @@
  *   {"type":"bind","id":"toggle_key","key":"F5","vk":116}   key: the key the player pressed (Esc cancels = no event)
  *   {"type":"bind","id":"toggle_key","key":"Pad A","vk":0,"pad":"a","padbit":4096}   ... or a controller button (XInput bit) -
  *                                    plugins that only take keys ignore events with "padbit"
+ *   {"type":"ui","hidden":true,"by":"key"}      (API 3) the interface was hidden / shown - by the player's key ("by":"key") or by a plugin
+ *                                    (its id): sent to EVERY registered plugin. A plugin without settings needs no Register for it:
+ *                                    AddUiListener(), or just GetUiHidden() once per frame. Ignore event types you do not know.
  *   {"type":"profile","index":1}                 profile chooser
  *   {"type":"action","id":"reset_page","page":"general"}   footer button
  *   {"type":"preview","on":true,"page":"radar"}   the floating window (riding, see below) shows this page: show the HUD it
@@ -107,10 +110,13 @@
 #include <string.h>
 #endif
 
-#define MXBUI_API_VERSION 2   /* 2: ShowWindow */
+#define MXBUI_API_VERSION 3   /* 2: ShowWindow, 3: the interface switch (GetUiHidden / SetUiHidden / ToggleUiHidden) */
+#define MXBUI_API_MIN_VERSION 2   /* MXBUI_Load() accepts an MXB-UI whose table is at least this version - check api->version >= 3 before using the version 3 functions */
 
 /* Event callback: h = your handle, event = JSON (below "Events"), user = your pointer from SetCallback. */
 typedef void (*MXBUI_EventFn)(int h, const char* event, void* user);
+/* API 3: the interface switch changed (see AddUiListener): hidden = the new state, by = "key" / the id of the plugin that asked / "". */
+typedef void (*MXBUI_UiFn)(int hidden, const char* by, void* user);
 
 typedef struct MXBUI_Api {
     int version;                                            /* MXBUI_API_VERSION of MXB-UI */
@@ -135,6 +141,23 @@ typedef struct MXBUI_Api {
        question); a second request before it opened replaces the first. The player closes it like the F8 window. Returns 1 if
        taken. Use it rarely (first start, a setting that must be chosen) - not to advertise. */
     int (*ShowWindow)(int handle, const char* page);
+    /* ---- version 3 (check api->version >= 3 first) ---- */
+    /* The interface switch: Ctrl+Shift+I (the player's choice, Settings > Interface) hides everything MXB-UI draws over the game
+       (menus, pause menu, chat, cards, windows) and gives every key and click to the game - e.g. for a drone or photo plugin that
+       shows the game alone. The state is not saved: a game start always begins with the interface shown. */
+    /* 1 = the interface is hidden now. Cheap, any thread - ask as often as you like (every frame is fine). */
+    int (*GetUiHidden)(void);
+    /* Hides (1) or shows (0) the interface. handle = yours from Register() (it is named in the event "by"), or 0. Returns the state
+       afterwards. A change reaches every registered plugin as the event {"type":"ui","hidden":true,"by":"<plugin id>"} ("by": "key"
+       = the player's key; "" = a caller without a handle). Nothing happens - and no event is sent - when the state is already so. */
+    int (*SetUiHidden)(int handle, int hidden);
+    /* Toggles it like the player's key; returns the new state. */
+    int (*ToggleUiHidden)(int handle);
+    /* Calls fn(hidden, by, user) on the game thread (once per frame at most, in the order of the changes) whenever the interface is hidden or
+       shown - without Register(): a plugin that has no settings (a drone, a camera) needs no entry in the Plugins page for it. Up to 16
+       listeners; the same fn + user twice counts once; returns 1 if taken. The module that added one stays loaded until the game exits. */
+    int (*AddUiListener)(MXBUI_UiFn fn, void* user);
+    void (*RemoveUiListener)(MXBUI_UiFn fn, void* user);
 } MXBUI_Api;
 
 typedef const MXBUI_Api* (*MXBUI_GetApiFn)(int version);
@@ -204,7 +227,7 @@ static inline const MXBUI_Api* MXBUI_Load(void) {
     get = (MXBUI_GetApiFn)(void*)GetProcAddress(m, "MXBUI_GetApi");
     if (!get) return NULL;
     api = get(MXBUI_API_VERSION);
-    return (api && api->version >= MXBUI_API_VERSION) ? api : NULL;
+    return (api && api->version >= MXBUI_API_MIN_VERSION) ? api : NULL;   /* an MXB-UI older than your header: use only what api->version allows */
 }
 
 /* Folders - the layout MXBMRP3 uses, so all plugins look alike:

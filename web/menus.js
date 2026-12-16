@@ -54,7 +54,8 @@
     else if (item === "mx_apply") apply(names[sel]);
     else if (item === "mx_reload") { remember(); if (window.chrome && window.chrome.webview) sendFn("reload"); else location.reload(); }
     else if (item === "mx_classic") sendFn("native");
-    else if (item === "mx_togglekey" && action === "click") { tkCapture = !tkCapture; tkNote = ""; sendFn(tkCapture ? "togglekey\tcapture" : "togglekey\tcancel"); request(); }   // "Switch interface key": the next key (below)
+    else if (item === "mx_togglekey" && action === "click") { tkCapture = !tkCapture; tkNote = ""; if (tkCapture && ukCapture) { ukCapture = false; sendFn("uikey\tcancel"); } sendFn(tkCapture ? "togglekey\tcapture" : "togglekey\tcancel"); request(); }   // "Switch interface key": the next key (below)
+    else if (item === "mx_uikey" && action === "click") { ukCapture = !ukCapture; ukNote = ""; if (ukCapture && tkCapture) { tkCapture = false; sendFn("togglekey\tcancel"); } sendFn(ukCapture ? "uikey\tcapture" : "uikey\tcancel"); request(); }   // "Hide interface key" (below)
     else if (item === "mx_theme_folder") { sendFn("themesfolder"); themesPoll(); }
     else if (item === "mx_snd_route" && action === "pick" && window.MXBSound) { window.MXBSound.setRoute(+value === 1 ? "page" : "game"); request(); }
     else if (item === "mx_uiscale" && action === "pick" && window.MXBRatio) { var sv = window.MXBRatio.SCALES[+value]; if (sv) window.MXBRatio.setScale(sv); request(); }
@@ -78,11 +79,31 @@
   // (not the plugin window's key, not F10) and keeps it in settings.ini; plugins' own key bindings are checked here
   var tkCapture = false, tkNote = "";
   function tr(t) { return window.MXB && window.MXB.tr ? window.MXB.tr(t) : t; }
+  function chordNorm(t) { return String(t).toLowerCase().replace(/\s/g, "").split("+").sort().join("+"); }   // "Ctrl + Shift + I" = "shift+ctrl+i": the same keys in any order
   function tkClash(name) {
     var hit = "";
     var list = window.MXBPlugins && window.MXBPlugins.keyTexts ? window.MXBPlugins.keyTexts() : [];
-    list.forEach(function (k) { if (!hit && String(k.text).toLowerCase().replace(/\s/g, "") === name.toLowerCase()) hit = k.plugin; });
+    list.forEach(function (k) { if (!hit && chordNorm(k.text) === chordNorm(name)) hit = k.plugin; });
     return hit;
+  }
+  // Settings > Interface > "Hide interface key" (the interface switch, plugin API 3): click, then press an F-key, or Ctrl (+ Alt / Shift) + a key.
+  // The plugin checks it again (not F10, not the keys of MXB-UI); plugins' own bindings are checked here like above
+  var ukCapture = false, ukNote = "";
+  function ukPick(raw) {
+    var name = String(raw || ""), n = name.replace(/^(Ctrl\+)?(Alt\+)?(Shift\+)?/, "");
+    if (!/^Ctrl\+/.test(name) && !/^F\d+$/.test(n)) ukNote = tr("Only an F-key, or Ctrl + a key");
+    else if (n === "F10") ukNote = tr("F10 belongs to Windows");
+    else if (tkClash(name)) ukNote = tr("Used by") + ": " + tkClash(name);
+    else { sendFn("uikey\t" + name); ukNote = ""; }
+    ukCapture = false;
+    request();
+  }
+  function ukMsg(m) {   // the plugin's answer
+    if (m.captured !== undefined) { ukPick(m.captured); return; }
+    if (m.cancel) { ukCapture = false; if (OPEN) request(); return; }
+    if (m.ok && m.key) { window.MXBUiKey = m.key; ukNote = ""; }
+    else ukNote = tr("This key cannot be used");
+    if (OPEN) request();
   }
   function tkPick(raw) {   // the plugin reports the first key pressed while the page waits (it polls the keys itself)
     var name = String(raw || ""), n = name.replace(/^Ctrl\+/, "");
@@ -185,7 +206,7 @@
     menusArea = areaOf();
     if (sel < 0 || sel >= names.length) sel = Math.max(0, names.indexOf(current));
     var flow = false; try { flow = getComputedStyle(document.documentElement).getPropertyValue("--own-flow").trim() === "1"; } catch (e) {}   // (themes with the fluid layout)
-    var d = window.MXBMenusDialog.build({ toggleKey: window.MXBToggleKey || "F9", toggleCapture: tkCapture, toggleNote: tkNote, ratio: flow && window.MXBRatio ? { list: window.MXBRatio.LIST.map(function (e) { return e[1] || e[0]; }), sel: window.MXBRatio.index(),
+    var d = window.MXBMenusDialog.build({ toggleKey: window.MXBToggleKey || "F9", toggleCapture: tkCapture, toggleNote: tkNote, uiKey: window.MXBUiKey || "Ctrl+Shift+I", uiCapture: ukCapture, uiNote: ukNote, ratio: flow && window.MXBRatio ? { list: window.MXBRatio.LIST.map(function (e) { return e[1] || e[0]; }), sel: window.MXBRatio.index(),
              scales: !window.MXBRatio.scaleOffered ? null : window.MXBRatio.SCALES.map(function (v) { var mx = Math.floor(window.MXBRatio.maxScale() * 100); return v > 100 && v > mx ? v + " % (" + mx + " % fits)" : v + " %"; }), scaleSel: Math.max(0, window.MXBRatio.scaleIndex()),
              scaleNote: window.MXBRatio.scale() > 100 && window.MXBRatio.maxScale() < window.MXBRatio.scale() / 100 ? "This window has room for " + Math.floor(window.MXBRatio.maxScale() * 100) + " % at most - a wider window shape allows more" : "Size of the menu pages (above 100 % only as far as the window has room)" } : null, themes: names, current: current, desc: desc, info: info[names[sel]] || null, sel: sel, update: upd, area: menusArea, soundRoute: window.MXBSound && window.MXBSound.route ? window.MXBSound.route() : "game",
       lang: window.MXB && window.MXB.uiLangs ? { choice: window.MXB.uiLangChoice(), list: window.MXB.uiLangs(), ui: window.MXB.uiLang() } : null,
@@ -455,6 +476,7 @@
     inject: inject,   // app.js: before rendering - our tabs into the game's settings dialog
     update: update,
     toggleKeyMsg: tkMsg,
+    uiKeyMsg: ukMsg,
     themes: function (list, cur) { window.MXB_THEMES = list; if (cur) current = cur; setThemes(list || []); },
     plugins: function (list) { window.MXBPlugins.list(list); },
     plugin: function (h, json) { window.MXBPlugins.data(h, json); },
