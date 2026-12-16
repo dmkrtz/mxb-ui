@@ -54,6 +54,7 @@
     else if (item === "mx_apply") apply(names[sel]);
     else if (item === "mx_reload") { remember(); if (window.chrome && window.chrome.webview) sendFn("reload"); else location.reload(); }
     else if (item === "mx_classic") sendFn("native");
+    else if ((item === "mx_togglekey" || item === "mx_uikey") && action === "click" && Date.now() - capEndAt < 700) return true;   // (the key that was just chosen - Enter / A on the focused button - must not open the next capture)
     else if (item === "mx_togglekey" && action === "click") { tkCapture = !tkCapture; tkNote = ""; if (tkCapture && ukCapture) { ukCapture = false; sendFn("uikey\tcancel"); } sendFn(tkCapture ? "togglekey\tcapture" : "togglekey\tcancel"); request(); }   // "Switch interface key": the next key (below)
     else if (item === "mx_uikey" && action === "click") { ukCapture = !ukCapture; ukNote = ""; if (ukCapture && tkCapture) { tkCapture = false; sendFn("togglekey\tcancel"); } sendFn(ukCapture ? "uikey\tcapture" : "uikey\tcancel"); request(); }   // "Hide interface key" (below)
     else if (item === "mx_theme_folder") { sendFn("themesfolder"); themesPoll(); }
@@ -156,6 +157,27 @@
     // MXB-UI itself: the page loads again when it is installed - app.js holds the input for a moment then (no press on a half-loaded menu)
     if (ui !== false) { try { localStorage.setItem("mxbui.afterUpdate", String(Date.now())); } catch (e) {} }
     settleLater(); request();
+  }
+  // "Switch interface key" / "Hide interface key": the game's own waiting window (like every key assignment) - the key itself is read by
+  // the plugin; Cancel (or Esc) ends it. A press that is still held when the window opens does not cancel it at once.
+  var capSince = 0, capEndAt = 0, wasCap = false;
+  function keyCaptureDialogs() {
+    var cap = tkCapture || ukCapture;
+    if (cap && !wasCap) capSince = Date.now();
+    if (!cap && wasCap) capEndAt = Date.now();
+    wasCap = cap;
+    if (!cap || EDITOR) return [];
+    var d = window.MXBPopup.build({ name: "idd_mxbui_waitkey", handle: 0x7f00a00d, title: tkCapture ? "Switch interface key" : "Hide interface key",
+      lines: ["Waiting for key ...", "​"], buttons: [{ name: "mx_key_cancel", text: "Cancel" }] });
+    d.onAct = function (n) {
+      if (n === "mx_key_cancel" && Date.now() - capSince > 500) {
+        if (tkCapture) { tkCapture = false; sendFn("togglekey	cancel"); }
+        if (ukCapture) { ukCapture = false; sendFn("uikey	cancel"); }
+        capEndAt = Date.now(); wasCap = false; request();
+      }
+      return true;
+    };
+    return [d];
   }
   function installDialogs() {
     if (!installing || EDITOR) return [];
@@ -360,7 +382,7 @@
       c.onAct = function (item) { if (item === "mx_cred_close") { creditsOpen = false; request(); } return true; };
       out.push(c);
     } else creditsOpen = false;
-    return out.concat(installDialogs());   // (on every page: over everything until the reload)
+    return out.concat(keyCaptureDialogs(), installDialogs());   // (on every page: over everything until the reload)
   }
   // after rendering: tab states, the game's own settings page hidden while one of ours is shown
   // ---- pause menu (test_panel, riding): a button "Plugin settings" below it opens the floating window
