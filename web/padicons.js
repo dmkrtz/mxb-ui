@@ -230,7 +230,7 @@
       else if (tr) s.style.left = Math.max(0, tr.left - br.left - gap - w) + "px";                        // text on the right / centre: before it
     };
     var md = modal();
-    if (md && md.wait) { if (md.neg) { var sw = put(md.neg, kbd ? key("Esc") : icon("view") + icon("menu"), "pp-btn")   /* Select + Options held together */; if (sw) onButtonPlace(md.neg, sw); } return; }
+    if (md && md.wait) { if (md.neg) { var sw = put(md.neg, kbd ? key("Esc") : icon("view") + '<span class="pp-plus">+</span>' + icon("menu"), "pp-btn")   /* Select + Options held together */; if (sw) onButtonPlace(md.neg, sw); } return; }
     if (md) {   // a dialog on top: its own positive / negative buttons (keyboard: Enter / Esc)
       if (md.pos) { var sp = put(md.pos, kbd ? key("Enter") : icon("a"), "pp-btn"); if (sp) onButtonPlace(md.pos, sp); }
       else if (md.ok && !kbd) { var so = put(md.ok, icon("menu"), "pp-btn"); if (so) onButtonPlace(md.ok, so); }
