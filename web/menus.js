@@ -54,6 +54,7 @@
     else if (item === "mx_apply") apply(names[sel]);
     else if (item === "mx_reload") { remember(); if (window.chrome && window.chrome.webview) sendFn("reload"); else location.reload(); }
     else if (item === "mx_classic") sendFn("native");
+    else if (item === "mx_togglekey" && action === "click") { tkCapture = !tkCapture; tkNote = ""; sendFn(tkCapture ? "togglekey\tcapture" : "togglekey\tcancel"); request(); }   // "Switch interface key": the next key (below)
     else if (item === "mx_theme_folder") { sendFn("themesfolder"); themesPoll(); }
     else if (item === "mx_snd_route" && action === "pick" && window.MXBSound) { window.MXBSound.setRoute(+value === 1 ? "page" : "game"); request(); }
     else if (item === "mx_uiscale" && action === "pick" && window.MXBRatio) { var sv = window.MXBRatio.SCALES[+value]; if (sv) window.MXBRatio.setScale(sv); request(); }
@@ -72,6 +73,33 @@
     else if (item === "mx_upd_channel" && action === "pick") sendFn("update\tchannel\t" + (+value === 1 ? "preview" : "stable"));   // Stable / Preview
     else if (item === "mx_upd_mode" && action === "pick") sendFn("update\tmode\t" + (["off", "1", "30"][+value] || "30"));   // Off / 1 min / 30 min
     return true;
+  }
+  // Settings > Interface > "Switch interface key": click, then press the key (F1 - F24, or Ctrl + key; Esc cancels). The plugin checks it again
+  // (not the plugin window's key, not F10) and keeps it in settings.ini; plugins' own key bindings are checked here
+  var tkCapture = false, tkNote = "";
+  function tr(t) { return window.MXB && window.MXB.tr ? window.MXB.tr(t) : t; }
+  function tkClash(name) {
+    var hit = "";
+    var list = window.MXBPlugins && window.MXBPlugins.keyTexts ? window.MXBPlugins.keyTexts() : [];
+    list.forEach(function (k) { if (!hit && String(k.text).toLowerCase().replace(/\s/g, "") === name.toLowerCase()) hit = k.plugin; });
+    return hit;
+  }
+  function tkPick(raw) {   // the plugin reports the first key pressed while the page waits (it polls the keys itself)
+    var name = String(raw || ""), n = name.replace(/^Ctrl\+/, "");
+    if (/(Alt|Shift)\+/.test(name)) tkNote = tr("Alt and Shift are not used here");
+    else if (!/^Ctrl\+/.test(name) && !/^F\d+$/.test(n)) tkNote = tr("Only an F-key, or Ctrl + a key");
+    else if (name === "F10") tkNote = tr("F10 belongs to Windows");
+    else if (tkClash(name)) tkNote = tr("Taken by another plugin") + ": " + tkClash(name);
+    else { sendFn("togglekey\t" + name); tkNote = ""; }
+    tkCapture = false;
+    request();
+  }
+  function tkMsg(m) {   // the plugin's answer
+    if (m.captured !== undefined) { tkPick(m.captured); return; }
+    if (m.cancel) { tkCapture = false; if (OPEN) request(); return; }
+    if (m.ok && m.key) { window.MXBToggleKey = m.key; tkNote = ""; }
+    else tkNote = tr("This key cannot be used");
+    if (OPEN) request();
   }
   var promptSince = 0;
   var updSel = {};   // the update window's ticks: id -> true / false; MXB-UI's own parts are ticked by default, another plugin's update is NOT (it comes from that plugin's own address and key)
@@ -157,7 +185,7 @@
     menusArea = areaOf();
     if (sel < 0 || sel >= names.length) sel = Math.max(0, names.indexOf(current));
     var flow = false; try { flow = getComputedStyle(document.documentElement).getPropertyValue("--own-flow").trim() === "1"; } catch (e) {}   // (themes with the fluid layout)
-    var d = window.MXBMenusDialog.build({ ratio: flow && window.MXBRatio ? { list: window.MXBRatio.LIST.map(function (e) { return e[1] || e[0]; }), sel: window.MXBRatio.index(),
+    var d = window.MXBMenusDialog.build({ toggleKey: window.MXBToggleKey || "F9", toggleCapture: tkCapture, toggleNote: tkNote, ratio: flow && window.MXBRatio ? { list: window.MXBRatio.LIST.map(function (e) { return e[1] || e[0]; }), sel: window.MXBRatio.index(),
              scales: !window.MXBRatio.scaleOffered ? null : window.MXBRatio.SCALES.map(function (v) { var mx = Math.floor(window.MXBRatio.maxScale() * 100); return v > 100 && v > mx ? v + " % (" + mx + " % fits)" : v + " %"; }), scaleSel: Math.max(0, window.MXBRatio.scaleIndex()),
              scaleNote: window.MXBRatio.scale() > 100 && window.MXBRatio.maxScale() < window.MXBRatio.scale() / 100 ? "This window has room for " + Math.floor(window.MXBRatio.maxScale() * 100) + " % at most - a wider window shape allows more" : "Size of the menu pages (above 100 % only as far as the window has room)" } : null, themes: names, current: current, desc: desc, info: info[names[sel]] || null, sel: sel, update: upd, area: menusArea, soundRoute: window.MXBSound && window.MXBSound.route ? window.MXBSound.route() : "game",
       lang: window.MXB && window.MXB.uiLangs ? { choice: window.MXB.uiLangChoice(), list: window.MXB.uiLangs(), ui: window.MXB.uiLang() } : null,
@@ -426,6 +454,7 @@
     promptOpen: function () { return !!promptOpen; },   // the update question is shown (welcome.js waits for it)
     inject: inject,   // app.js: before rendering - our tabs into the game's settings dialog
     update: update,
+    toggleKeyMsg: tkMsg,
     themes: function (list, cur) { window.MXB_THEMES = list; if (cur) current = cur; setThemes(list || []); },
     plugins: function (list) { window.MXBPlugins.list(list); },
     plugin: function (h, json) { window.MXBPlugins.data(h, json); },

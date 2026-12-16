@@ -80,6 +80,7 @@
     var home = find(dlg, "ID_HOME");
     document.getElementById("btn-viewer").hidden = !home || home.hidden;
     document.getElementById("toggle-key").textContent = st.toggleKey || "F9";
+    window.MXBToggleKey = st.toggleKey || "F9";   // (Settings > Interface shows it; the player may change it)
 
     root.querySelectorAll("[data-item]").forEach(function (b) {
       b.onclick = function () { if (!b.disabled && !topBlocks(dlg)) click(dlg, b.getAttribute("data-item")); };
@@ -648,6 +649,7 @@
         else if (m.type === "pad" && window.MXBPlugins && window.MXBPlugins.padCapture && window.MXBPlugins.padCapture(m.b)) {}   // (a key item waits: the pad binds)
         else if (m.type === "pad" && window.MXBNav) { if (m.b && !m.h) pointerIdle(true); if (m.h) window.MXBNav.padBeat(m.b); else window.MXBNav.pad(m.b, true); }   // gamepad (XInput) via the plugin; h = still held
         else if (m.type === "themes" && window.MXBMenus) window.MXBMenus.themes(m.list, m.current);   // installed themes
+        else if (m.type === "togglekey" && window.MXBMenus) window.MXBMenus.toggleKeyMsg(m);   // the key that switches the interface (Settings > Interface)
     else if (m.type === "plugins" && window.MXBMenus) window.MXBMenus.plugins(m.list);            // other plugins with settings (page "Plugins")
     else if (m.type === "plugin" && window.MXBMenus) window.MXBMenus.plugin(m.h, m.json);        // a plugin's settings description
     else if (m.type === "pluglang" && window.MXBPlugins && window.MXBPlugins.lang) window.MXBPlugins.lang(m);   // a plugin's own language file (loader: ExtLangFile)

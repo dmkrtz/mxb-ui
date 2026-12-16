@@ -141,7 +141,10 @@
       .concat([
         Object.assign(button("mx_reload", "Reload interface", x, y + 115 + dy, bw), { align: 2 }),
         Object.assign(button("mx_classic", "Classic interface", x + bw + 20, y + 115 + dy, w - bw - 20), { align: 2 }),
-        Object.assign(text("mx_classic_note", "F9 switches between interfaces", x, y + 155 + dy, w, 0xFF505050), { align: 2 })
+        // the key that switches between MXB-UI and the classic interface (any F-key, or Ctrl + key) - click, then press the new key
+        text("mx_togglekey_label", o.toggleNote || "Switch interface key", x, y + 160 + dy, Math.round(w * 0.46) - 10, o.toggleNote ? 0xFF1E1EC8 : 0xFF000000),   // (a refused key: the reason, in red, instead of the label)
+        Object.assign(button("mx_togglekey", o.toggleCapture ? tr("Press a key ...") : (o.toggleKey || "F9"), x + Math.round(w * 0.46), y + 155 + dy, w - Math.round(w * 0.46)), { align: 2,
+          tooltip: o.toggleNote || tr("Click, then press a key: an F-key, or Ctrl + key. Esc cancels") })
       ]);
   }
   // Controller: on-screen keyboard (osk.js) on/off and its layout, the button icons (padicons.js)

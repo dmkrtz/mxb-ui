@@ -916,5 +916,13 @@
  "Standard": "Standard",
  "Stable only": "Nur Stabil",
  "No plugin that updates through MXB-UI was found.": "Kein Plugin gefunden, das über MXB-UI aktualisiert wird.",
- "Plugins offer this with MXBUI_UpdateInfo.": "Plugins bieten das mit MXBUI_UpdateInfo an."
+ "Plugins offer this with MXBUI_UpdateInfo.": "Plugins bieten das mit MXBUI_UpdateInfo an.",
+ "Switch interface key": "Taste zum Umschalten der Oberfläche",
+ "Press a key ...": "Taste drücken ...",
+ "Click, then press a key: an F-key, or Ctrl + key. Esc cancels": "Klicken, dann eine Taste drücken: eine F-Taste oder Strg + Taste. Esc bricht ab",
+ "Only an F-key, or Ctrl + a key": "Nur eine F-Taste oder Strg + Taste",
+ "Alt and Shift are not used here": "Alt und Umschalt werden hier nicht verwendet",
+ "F10 belongs to Windows": "F10 gehört zu Windows",
+ "Taken by another plugin": "Von einem anderen Plugin belegt",
+ "This key cannot be used": "Diese Taste kann nicht verwendet werden"
 }

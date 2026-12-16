@@ -910,5 +910,13 @@
  "the plugins folder cannot be written": "не удаётся записать в папку plugins",
  "MXB-UI {0} is being downloaded and installed.": "MXB-UI {0} загружается и устанавливается.",
  "Applying the new MXB-UI update ...": "Применяется новое обновление MXB-UI ...",
- "Reloading": "Перезагрузка"
+ "Reloading": "Перезагрузка",
+ "Switch interface key": "Клавиша переключения интерфейса",
+ "Press a key ...": "Нажмите клавишу ...",
+ "Click, then press a key: an F-key, or Ctrl + key. Esc cancels": "Нажмите, затем клавишу: F-клавиша или Ctrl + клавиша. Esc отменяет",
+ "Only an F-key, or Ctrl + a key": "Только F-клавиша или Ctrl + клавиша",
+ "Alt and Shift are not used here": "Alt и Shift здесь не используются",
+ "F10 belongs to Windows": "F10 принадлежит Windows",
+ "Taken by another plugin": "Занята другим плагином",
+ "This key cannot be used": "Эту клавишу нельзя использовать"
 }
