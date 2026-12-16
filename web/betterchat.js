@@ -403,7 +403,11 @@
     if (m.type === "chatnote") {
       if (m.reset) notes = [];
       if (m.text) {
-        var ll = lastLines.filter(function (l) { return l && l[1]; }), a = ll.length ? ll[ll.length - 1][1] : null;
+        // a status line replaces the previous one of the same plugin ("TrackTalk: connecting ..." -> "connected" -> "connection lost ..."):
+        // the chat shows the current state, not the history
+        var pre = /^[A-Za-z][\w -]{0,30}: /.exec(String(m.text));
+        if (pre) notes = notes.filter(function (n) { return n.t.indexOf(pre[0]) !== 0; });
+        var ll =lastLines.filter(function (l) { return l && l[1]; }), a = ll.length ? ll[ll.length - 1][1] : null;
         notes.push({ t: String(m.text), at: Date.now(), a: a, nth: a === null ? 0 : ll.filter(function (l) { return l[1] === a; }).length });
         if (notes.length > 8) notes.shift();
       }
