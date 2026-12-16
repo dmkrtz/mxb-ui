@@ -93,6 +93,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.10 - 2026-12-16 - Preview
+
+- **Replay standings**: the two image columns of the list are drawn like in the game - the bike's team picture between number and name, and the rider's status (P in the pit, chequered flag at the finish) on the right. The pictures are the game's own, read from its sprite table.
+
 ### 1.1.9 - 2026-12-16 - Preview
 
 - **Replay on a server**: Space (hide / show the replay interface), Tab and the other replay keys reach the game there like in the offline replay; before, Space selected a field of the page.
