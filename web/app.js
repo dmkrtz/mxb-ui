@@ -145,7 +145,7 @@
   }
   function optConfirm(st) {
     if (st.page !== optPage) { optPage = st.page; if (isSettingsPage(st.page)) optEdited = false; }
-    if (optEdited || Date.now() - optAutoAt < 1500) return;
+    if ((optEdited && !(window.MXBSettingsQuit && window.MXBSettingsQuit.isDiscarding())) || Date.now() - optAutoAt < 1500) return;
     var c = (st.dialogs || []).filter(function (d) { return d.visible && /^idd_options_confirm$/i.test(d.name || ""); })[0];
     if (c && itemOf(c, "id_yes")) { optAutoAt = Date.now(); send("log\tsettings: nothing changed - \"Discard Changes?\" answered by itself"); click(c, "id_yes"); }
   }
@@ -186,7 +186,10 @@
     localStorage.removeItem("mxbui.afterUpdate");
   } catch (e) { /* storage off: no hold */ }
   var CTX = {
-    click: function (dlg, item) { if (inputHeld()) return; snd(dlg, item, "click"); if (window.MXBRetry) window.MXBRetry.click(dlg, item); if (window.MXBServers) window.MXBServers.click(dlg, item); if (dlg.onAct && dlg.onAct(item, "click") !== false) return; optNote(dlg, item); click(dlg, item); },
+    click: function (dlg, item) { if (inputHeld()) return; snd(dlg, item, "click"); if (window.MXBRetry) window.MXBRetry.click(dlg, item); if (window.MXBServers) window.MXBServers.click(dlg, item); if (dlg.onAct && dlg.onAct(item, "click") !== false) return;
+      // Back on a Settings page after changes: Save / Discard / Back instead of the game's "Discard Changes?" (settingsquit.js)
+      if (window.MXBSettingsQuit && optEdited && /^idd_options$/i.test(dlg.name || "") && /^id_back$/i.test(item || "") && state && isSettingsPage(state.page) && !window.MXBSettingsQuit.isDiscarding()) { window.MXBSettingsQuit.ask(); return; }
+      optNote(dlg, item); click(dlg, item); },
     act: function (dlg, item, action, value) {
       if (inputHeld()) return;
       snd(dlg, item, action);
@@ -260,6 +263,7 @@
     if (window.MXBSceneButton) own = own.concat(window.MXBSceneButton.dialogs(st));   // the "Scene" button of the 3D menus
     if (window.MXBMods) own = own.concat(window.MXBMods.dialogs(st));   // the MXB-Mods widget of the main menu (mxbmods.js, mods-dialog.js)
     if (window.MXBNotice) own = own.concat(window.MXBNotice.dialogs(st));   // a notice of the plugin (notice.js: "Restart MX Bikes")
+    if (window.MXBSettingsQuit) own = own.concat(window.MXBSettingsQuit.dialogs(st));   // Save / Discard / Back when leaving Settings with changes (settingsquit.js)
     if (window.MXBCrash) own = own.concat(window.MXBCrash.dialogs(st));   // after a crash with MXB-UI / TrackTalk: send a report? (crashprompt.js)
     if (window.MXBRetry) own = own.concat(window.MXBRetry.dialogs(st));   // "Retry" when joining hangs on "Syncing..." (retry.js)
     if (window.MXBMusic) own = own.concat(window.MXBMusic.dialogs(st));   // music: the "Music" button of the main menu, "Now playing"
@@ -585,7 +589,7 @@
 
   if (window.MXBNav) window.MXBNav.init({ send: function (m) { send(m); } });
   if (window.MXBMenus) window.MXBMenus.init(function (m) { send(m); }, function () { if (state) render(state); });
-  if (window.MXBMusic) window.MXBMusic.init(function () { if (state) render(state); }); if (window.MXBPluginHud) window.MXBPluginHud.init(function () { if (state) render(state); }); if (window.MXBMods) window.MXBMods.init(function () { if (state) render(state); }); if (window.MXBModsWeb) window.MXBModsWeb.init(function () { if (state) render(state); }); if (window.MXBNotice) window.MXBNotice.init(function () { if (state) render(state); }); if (window.MXBCrash) window.MXBCrash.init(function () { if (state) render(state); }); if (window.MXBRetry) window.MXBRetry.init(function (m) { send(m); }, function () { if (state) render(state); });
+  if (window.MXBSettingsQuit) window.MXBSettingsQuit.init(function () { if (state) render(state); }); if (window.MXBMusic) window.MXBMusic.init(function () { if (state) render(state); }); if (window.MXBPluginHud) window.MXBPluginHud.init(function () { if (state) render(state); }); if (window.MXBMods) window.MXBMods.init(function () { if (state) render(state); }); if (window.MXBModsWeb) window.MXBModsWeb.init(function () { if (state) render(state); }); if (window.MXBNotice) window.MXBNotice.init(function () { if (state) render(state); }); if (window.MXBCrash) window.MXBCrash.init(function () { if (state) render(state); }); if (window.MXBRetry) window.MXBRetry.init(function (m) { send(m); }, function () { if (state) render(state); });
   window.MXB_STATE = function () { return state; };   // (retry.js: the last state)   // (plugin status cards)
   if (window.MXBSceneButton) window.MXBSceneButton.init(function () { if (state) render(state); });
   function startPreview() {
@@ -645,11 +649,11 @@
         else if (m.type === "welcome" && window.MXBWelcome) window.MXBWelcome.msg(m);   // welcome dialog (welcome.js)
         else if (m.type === "report" && window.MXBReport) window.MXBReport.msg(m);   // "Report a problem" window (report.js)
         else if (m.type === "key") onKey(m.vk);
+        else if (m.type === "togglekey" && window.MXBMenus) window.MXBMenus.toggleKeyMsg(m);   // the key that switches the interface (Settings > Interface)
         else if (m.type === "pvtest") window.MXB_PV_ANYTRACK = true;   // (test: the player view also on an offline track)
         else if (m.type === "pad" && window.MXBPlugins && window.MXBPlugins.padCapture && window.MXBPlugins.padCapture(m.b)) {}   // (a key item waits: the pad binds)
         else if (m.type === "pad" && window.MXBNav) { if (m.b && !m.h) pointerIdle(true); if (m.h) window.MXBNav.padBeat(m.b); else window.MXBNav.pad(m.b, true); }   // gamepad (XInput) via the plugin; h = still held
         else if (m.type === "themes" && window.MXBMenus) window.MXBMenus.themes(m.list, m.current);   // installed themes
-        else if (m.type === "togglekey" && window.MXBMenus) window.MXBMenus.toggleKeyMsg(m);   // the key that switches the interface (Settings > Interface)
     else if (m.type === "plugins" && window.MXBMenus) window.MXBMenus.plugins(m.list);            // other plugins with settings (page "Plugins")
     else if (m.type === "plugin" && window.MXBMenus) window.MXBMenus.plugin(m.h, m.json);        // a plugin's settings description
     else if (m.type === "pluglang" && window.MXBPlugins && window.MXBPlugins.lang) window.MXBPlugins.lang(m);   // a plugin's own language file (loader: ExtLangFile)

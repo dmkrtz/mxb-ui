@@ -13,6 +13,11 @@
  "htmlui.sub.id_bike": "Bike and gear",
  "htmlui.sub.id_settings": "Graphics, controls, sound",
  "htmlui.pad_cancel_binding": "Controller: Select + Options = cancel",
+ "htmlui.sq_title": "Unsaved changes",
+ "htmlui.sq_text": "You changed settings. Save them, or discard the changes?",
+ "htmlui.sq_save": "Save",
+ "htmlui.sq_discard": "Discard",
+ "htmlui.sq_back": "Back",
  "htmlui.tab_interface": "Interface",
  "htmlui.tab_plugins": "Plugins",
  "htmlui.poll": "Poll"

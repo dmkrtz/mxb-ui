@@ -383,7 +383,7 @@
       // a pop-up (question / dialog) on top: Esc / B / Options = its negative button, nothing else is touched (the exit questions: only B / Esc)
       var mp = window.MXBPad && window.MXBPad.modal && window.MXBPad.modal();
       if (mp && !mp.wait && mp.neg && (name === "back" || !/^(exit_confirm|idd_raceexit)$/i.test(mp.dlg.dataset.name || ""))) { mp.neg.click(); return true; }
-      if (!mp) { var sc = settingsCancel(); if (sc) { sc.click(); return true; } }
+      if (!mp && name === "back") { var sc = settingsCancel(); if (sc) { sc.click(); return true; } }
     }
     if (name === "back") { if (!(wasVisible && toTabs())) ctx.send("esc"); return true; }
     // back from the mouse: the control clicked last is where the keyboard/pad continues - a direction moves on from
