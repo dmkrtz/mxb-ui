@@ -24,8 +24,9 @@
     st.textContent =
       ":host{all:initial}" +
       ".b{position:absolute;right:0;bottom:0;max-width:70%;box-sizing:border-box;text-align:right;white-space:normal;" +
-      "overflow-wrap:anywhere;color:#f0f0f0;font-family:'MXB-main','Arial Black',Arial,sans-serif;font-weight:400}" +
-      ".b.bar{background:rgba(0,0,0,.498)}" +
+      "overflow-wrap:normal;color:#f0f0f0;font-family:'MXB-main','Arial Black',Arial,sans-serif;font-weight:400}" +
+      ".b.bar{background:rgba(0,0,0,.8)}" +
+      ".e{white-space:nowrap}" +
       ".b[hidden]{display:none}";
     box = document.createElement("div"); box.className = "b"; box.hidden = true;
     root.appendChild(st); root.appendChild(box);
@@ -51,8 +52,18 @@
     box.style.bottom = ((1 - barTop) * 900 * u) + "px";
   }
 
+  // every entry ("MXB TrackTalk 1.0.28") stays in one piece: the line only breaks between entries, never inside a name
+  function fill(t) {
+    box.textContent = "";
+    String(t).split(" - ").forEach(function (part, i, a) {
+      var e = document.createElement("span"); e.className = "e"; e.textContent = part + (i < a.length - 1 ? " –" : "");
+      if (i) box.appendChild(document.createTextNode(" "));
+      box.appendChild(e);
+    });
+  }
+
   window.MXBBadge = {
-    set: function (m) { make(); on = !!m.on; text = m.text || ""; box.textContent = text; box.hidden = !on; layout(window.MXB_LAST_STATE); },
+    set: function (m) { make(); on = !!m.on; text = m.text || ""; fill(text); box.hidden = !on; layout(window.MXB_LAST_STATE); },
     place: function (st) { window.MXB_LAST_STATE = st; if (on) { make(); layout(st); } }
   };
 })();
