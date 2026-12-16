@@ -144,7 +144,9 @@ void noteFormat(void* dev, DWORD cb, const char* how) {
     DIDEVCAPS caps{}; caps.dwSize = sizeof caps; ((IDirectInputDevice8W*)dev)->GetCapabilities(&caps);
     logf("dimouse: device type %u reads %s, size %u (standard pad sizes %u / %u)", (unsigned)GET_DIDEVICE_TYPE(caps.dwDevType), how, (unsigned)cb, (unsigned)sizeof(DIJOYSTATE), (unsigned)sizeof(DIJOYSTATE2));
 }
+unsigned long long g_nCalls = 0;   // (the game's DirectInput reads that pass here - for the sampling profile, src/prof.h)
 HRESULT state(StateFn orig, void* dev, DWORD cb, LPVOID data) {
+    ++g_nCalls;
     const HRESULT r = orig(dev, cb, data);
     if (SUCCEEDED(r) && cb != 256) noteFormat(dev, cb, "state");
     if (g_padDiag) {   // (diagnosis: which reads arrive here at all - counted, one line every 10 s, a few per session)
@@ -238,6 +240,7 @@ void padEvents(void* dev, DWORD cbObj, LPDIDEVICEOBJECTDATA rg, LPDWORD inOut, D
 }
 
 HRESULT buffered(DataFn orig, void* dev, DWORD cbObj, LPDIDEVICEOBJECTDATA rg, LPDWORD inOut, DWORD flags) {
+    ++g_nCalls;
     const DWORD cap = inOut ? *inOut : 0;
     const HRESULT r = orig(dev, cbObj, rg, inOut, flags);
     if (SUCCEEDED(r) && inOut && rg && *inOut) noteFormat(dev, 100000 + cbObj, "events (100000 + object size)");
@@ -375,6 +378,7 @@ void escForce(bool on) { g_escForce = on; }
 void keyBlock(bool on) { g_keyBlock = on; }
 void keyMask(int dik) { g_keyMask = dik; }
 void keyMask2(int dik) { g_keyMask2 = dik; }
+unsigned long long calls() { return g_nCalls; }
 void padPass(bool on) { g_padPass = on; }
 std::atomic<bool> g_blockOsk{false}, g_blockView{false};
 void padBindArm(bool on) { g_bindArmed = on; }
