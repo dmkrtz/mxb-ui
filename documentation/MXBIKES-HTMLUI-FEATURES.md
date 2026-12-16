@@ -1,6 +1,6 @@
 # Features
 
-*Everything MXB-UI brings (state: 1.1.3 Preview; Stable is 1.1.2), in one tour - with MXB TrackTalk and MXB Runtime Fixes, two plugins of their own that work with it (own downloads; MXB-UI's setup offers them as options). Pictures: the theme mxbui-original at 1920 x 1080 (the server list shows sample data).*
+*Everything MXB-UI brings (state: 1.1.3, Stable), in one tour - with MXB TrackTalk and MXB Runtime Fixes, two plugins of their own that work with it (own downloads; MXB-UI's setup offers them as options). Pictures: the theme mxbui-original at 1920 x 1080 (the server list shows sample data).*
 
 MXB-UI replaces the complete menu interface of MX Bikes - every page, every popup, the pit box, the riding HUD's chat and the replay - with a web page drawn into the game's own picture. It looks like the game, works with mouse, keyboard and controller, and adds what the game lacks. **F9** switches to the game's own menus and back at any time.
 
@@ -119,8 +119,8 @@ A plugin of its own with its own download (an option in MXB-UI's setup), **off u
 
 - Push to talk (key or controller button), voice activation that keeps up with speech, always on, or listen only.
 - Range 5 - 50 m, volume per rider, mute everyone; voice only while you ride (not in the pits, a replay or when spectating).
-- Rider to rider and end-to-end encrypted (WebRTC) - no voice server carries or hears your voice; a first-start setup window.
-- **Preview 1.0.28:** the voice goes **through a relay by default** (Cloudflare Realtime TURN, mxb-mods.com's own relay as the fallback), so the other riders do not see your IP address; direct connections are a setting. A **noise guard** holds back a microphone that stays loud for 20 s (and mutes such a rider for you), the settings show the **connection quality**, and a rider with a poor link shows the connection icon in the voice list. The Stable 1.0.27 connects the riders directly (peer to peer; a relay only as a fallback).
+- Rider to rider and end-to-end encrypted (WebRTC) - nobody in between can hear your voice (the relay only forwards encrypted packets); a first-start setup window.
+- **Private by default (1.0.28):** the voice goes **through a relay** (Cloudflare Realtime TURN, mxb-mods.com's own relay as the fallback), so the other riders do not see your IP address; direct connections (peer to peer, a little less delay) are a setting. A **noise guard** holds back a microphone that stays loud for 20 s (and mutes such a rider for you), the settings show the **connection quality**, and a rider with a poor link shows the connection icon in the voice list.
 - Works without MXB-UI too; with it, its settings, card and mute buttons are in your theme. Details: [MXB TrackTalk](tracktalk.html).
 
 ## MXB Runtime Fixes

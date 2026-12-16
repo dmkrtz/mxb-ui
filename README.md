@@ -62,7 +62,7 @@ and the [Technical Reference](https://dmkrtz.github.io/mxb-ui/developer.html) (a
 | Problem reports (`report_url`) | When the player sends a report (anonymised, with a preview) - and crash reports: by default after a question, optionally automatically (Features > Crash reports). |
 | MXB-Mods browser | A second WebView2 window on `mxb-mods.com` and file hosts, only after a click. |
 | YouTube / Spotify (Music module) | Only when the player plays a YouTube link or signs in to Spotify with their own client id. |
-| MXB TrackTalk | Off until switched on: room request to `servers.mxb-mods.com`, signalling at `voice.mxb-mods.com`, STUN, the voice relay (Cloudflare Realtime TURN, mxb-mods.com as the fallback; TrackTalk 1.0.28+ - direct peer to peer with the riders of the room only if allowed, always in 1.0.27). |
+| MXB TrackTalk | Off until switched on: room request to `servers.mxb-mods.com`, signalling at `voice.mxb-mods.com`, STUN, the voice relay (Cloudflare Realtime TURN, mxb-mods.com as the fallback; TrackTalk 1.0.28+ - direct peer to peer with the riders of the room only if you allow it; 1.0.27 and older always connected directly). |
 | Full list with data, timing and switches | [Privacy & Safety](documentation/MXBIKES-HTMLUI-SAFETY.md) |
 | Untested setups (AMD / Intel graphics, Windows 10, other game builds) and known limitations | [Known issues](documentation/MXBIKES-HTMLUI-KNOWN-ISSUES.md) |
 

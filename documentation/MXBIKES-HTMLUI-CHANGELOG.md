@@ -58,6 +58,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Website & documentation
 
+### 2026-12-16 (2)
+- All documents describe the Stable release 1.1.3 with MXB TrackTalk 1.0.28 (relay by default, "Direct connections" setting, connection quality, noise guard) and MXB Runtime Fixes 1.0.10: the "Preview" notes for 1.1.3 and TrackTalk 1.0.28 are gone, the downloads are the Stable release 1.1.3, and the release text names what is new in 1.1.3.
+
 ### 2026-12-16
 - All documents brought to the state of the code of that day: MXB-UI 1.1.3 (Preview; Stable 1.1.2), MXB TrackTalk 1.0.28 (Preview; Stable 1.0.27) with relay by default, connection quality and noise guard, MXB Runtime Fixes 1.0.10, the per-plugin update channel ("Plugin Updates"), the channel choice in the welcome window, and what a Stable (ZIP, setup, SDK) and a Preview (plugin ZIP only) release contain. Removed statements that were no longer true ("no relay yet", "a relay is planned").
 - The website: the "MX" mark in the header is gone; the Download button is now two buttons - **Installer** (`MXB-UI-Setup.exe`) and **ZIP** - in the header, the mobile menu and on the start page; the start page names the Stable version of the downloads and the newer Preview.
@@ -84,8 +87,8 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### 1.1.3 - 2026-12-16 - Preview
-New: the update channel can be chosen for each plugin. Preview channel only; MXB TrackTalk and MXB Runtime Fixes are unchanged.
+### 1.1.3 - 2026-12-16 - Stable
+New: the update channel can be chosen for each plugin. The Stable release after 1.1.2 (it was tested as a Preview first, unchanged). It ships MXB TrackTalk 1.0.28 (its own changelog: voice through a relay by default, connection quality, noise guard) and MXB Runtime Fixes 1.0.10 (unchanged) - the setup installs them, and players on 1.1.2 get TrackTalk 1.0.28 through the update window.
 
 #### Added
 - **Settings > Interface > Updates > "Plugin Updates"**: a window with one list per plugin that updates through MXB-UI (MXB TrackTalk, MXB Runtime Fixes): Default (the channel set under Updates), Stable or Preview. A plugin without a Preview of its own shows "Stable only". After a choice the plugins are checked again; the choice is saved as `update_channel_<id>` in `settings.ini` (`[htmlui]`).
