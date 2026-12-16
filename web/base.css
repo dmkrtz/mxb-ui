@@ -327,7 +327,12 @@ img.pad-ic.pad-img { width: 1.6em; height: 1.6em; min-width: 0; padding: 0; marg
 .pad-prompt { position: absolute; top: 50%; z-index: 3; pointer-events: none; line-height: 0; transform: translateY(-50%); }
 .pad-prompt { display: flex; gap: calc(var(--u) * 2); }
 .pad-prompt img.pad-ic.pad-img { width: var(--prompt-size); height: var(--prompt-size); margin: 0; vertical-align: top; }
-.pad-prompt .pp-plus { align-self: center; font: 700 calc(var(--prompt-size) * .6)/1 Arial, Helvetica, sans-serif; color: currentColor; line-height: 1; }   /* "icon + icon" (cancel of "assign a control") */
+.pad-prompt { align-items: center; }
+.pad-prompt .pp-plus { position: relative; flex: none; width: calc(var(--prompt-size) * .45); height: calc(var(--prompt-size) * .45); color: inherit; }   /* "icon + icon" (cancel of "assign a control"): a drawn plus, centred on the icons, in the label's colour */
+.pad-prompt .pp-plus::before, .pad-prompt .pp-plus::after { content: ""; position: absolute; left: 50%; top: 50%; background: currentColor; transform: translate(-50%, -50%); border-radius: 1px; }
+.pad-prompt .pp-plus::before { width: 100%; height: max(2px, calc(var(--prompt-size) * .09)); }
+.pad-prompt .pp-plus::after { height: 100%; width: max(2px, calc(var(--prompt-size) * .09)); }
+.pad-prompt.pp-combo img.pad-ic { filter: none; }   /* (the dark outline softened the icons on the dark Cancel button) */
 .pad-prompt.pp-btn { left: calc(var(--u) * 4); }   /* (padicons.js puts it beside the text) */
 .pad-prompt.pp-tab-l { right: 100%; margin-right: calc(var(--u) * 3); }
 .pad-prompt.pp-tab-r { left: 100%; margin-left: calc(var(--u) * 3); }
