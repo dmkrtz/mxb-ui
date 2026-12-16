@@ -473,7 +473,7 @@
       var n = (d.dataset.name || "").toLowerCase();
       // (popups stay: "Report a problem" opened by the page's button, a notice of the plugin - the report window
       // only appeared after Done)
-      d.style.visibility = shownKey && keep.indexOf(n) < 0 && !/^idd_mxbui_(report|notice)/.test(n) ? "hidden" : "";
+      d.style.visibility = shownKey && keep.indexOf(n) < 0 && !/^idd_mxbui_(report|notice|waitkey|updating)/.test(n) ? "hidden" : "";
     });
   }
   // clicks: our tabs open their page, any game tab closes it again
