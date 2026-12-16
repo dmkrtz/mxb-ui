@@ -93,6 +93,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.5 - 2026-12-16 - Preview
+Setup pages at wide windows and controller fixes (Preview channel only). MXB TrackTalk 1.0.28 and MXB Runtime Fixes 1.0.10 are unchanged.
+
+#### Fixed
+- **Testing Setup and Race Setup (also Host World) at 21:9 and 5:4** in MXB-UI's own themes (mxbui-original, mxbui-dark): the cut-out that lets the game's own track picture show through also cut the whole page at the 16:9 picture (title bar, track bar and bottom bar ended at its edges), and the panel around the track picture sat at the window's edge while the game draws the picture at the 16:9 picture's edge - so the picture hung half outside its panel. The page now uses the whole window and the track panel starts where the game draws the picture. At 16:9 nothing changes; the original and original-html themes still show the game's 16:9 picture centred.
+- **Controller, "assign a control"**: the pressed button is held back until it is released, so A no longer opened the dialog again and LB / RB no longer switched the tab right after the assignment. Cancel is **Select + Options** held together (the Xbox / PS button never worked: Steam and Windows take it); Start / Back cannot be assigned by accident.
+- **Controller / keyboard in Settings and pop-ups**: Options, Esc and B act as **Cancel** like the Back button (the game took Esc / Options as "Done": the whole dialog closed and saved, also while a pop-up was open). A pop-up on top is answered with its negative button first.
+
 ### 1.1.4 - 2026-12-16 - Preview
 Replay fixes (Preview channel only). MXB TrackTalk 1.0.28 and MXB Runtime Fixes 1.0.10 are unchanged.
 
