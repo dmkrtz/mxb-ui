@@ -672,9 +672,27 @@ static void MigrateFolders() {
 // them. Deleted or disabled (the .dlo renamed or moved) after that = not installed again by MXB-UI's updates (InstallOwnPlugins) - the
 // player gets it back from GitHub / mxb-mods.com. (Before, the mark was written only by an update: removed right after the first
 // installation, the first update brought it back.)
+// The <name>.old files an earlier update moved aside (the module was loaded then). DeleteOld() only ever looked inside folders,
+// so these stayed forever: every start removes them from the plugins folder (best effort - one the game still has loaded,
+// e.g. right after the update while that game runs, is locked and goes at a later start). Only our own files, never a reparse point.
+static void CleanOldPluginFiles(const std::wstring& plug) {
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((plug + L"\\*.old").c_str(), &fd); if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        if (fd.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) continue;
+        const std::wstring n = fd.cFileName;
+        const bool ours = (_wcsnicmp(n.c_str(), L"mxb_", 4) == 0 && (n.size() > 8 && (_wcsicmp(n.c_str() + n.size() - 8, L".dlo.old") == 0 || _wcsicmp(n.c_str() + n.size() - 8, L".dll.old") == 0)))
+                          || _wcsicmp(n.c_str(), L"WebView2Loader.dll.old") == 0;
+        if (!ours) continue;
+        const std::wstring p = plug + L"\\" + n;
+        SetFileAttributesW(p.c_str(), FILE_ATTRIBUTE_NORMAL);
+        if (DeleteFileW(p.c_str())) Log("update: removed the leftover %ls", n.c_str());
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+}
 static void MarkOwnPlugins() {
     if (g_pluginDir.empty() || g_dataDir.empty()) return;
     std::wstring plug = g_pluginDir; if (plug.back() == L'\\' || plug.back() == L'/') plug.pop_back();
+    CleanOldPluginFiles(plug);
     if (GetFileAttributesW((plug + L"\\mxb_tracktalk.dlo").c_str()) != INVALID_FILE_ATTRIBUTES) WriteBytes(g_dataDir + L"tracktalk.installed", "1", 1);
     if (GetFileAttributesW((plug + L"\\mxb_fixes.dlo").c_str()) != INVALID_FILE_ATTRIBUTES) WriteBytes(g_dataDir + L"fixes.installed", "1", 1);
 }
