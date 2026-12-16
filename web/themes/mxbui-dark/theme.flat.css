@@ -783,6 +783,9 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 :root { --sb-toolbar: on; }
 .g-dlg[data-name="idd_multi_world" i] .w-list { --list-group-back: rgba(0, 0, 0, .13); --list-group-text: #000; }
 
+/* the replay's picture cells (team picture, status) sit on the row background like the text cells (the game itself leaves them without) */
+.w-list { --list-sprite-back: 1; }
+
 /* ---- mxbui-dark ---- */
 /* =================================================================================================
  * Theme "mxbui-dark" - MXB-UI's own theme in dark: the layout of mxbui-original (every page in Flexbox / Grid, adaptive to the

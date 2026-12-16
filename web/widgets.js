@@ -935,6 +935,12 @@
         var rowB = m.w * 4;
         for (var yy = 0; yy < m.ht; yy++) { var src = (m.ht - 1 - yy) * rowB, dst = yy * rowB; for (var xx = 0; xx < rowB; xx++) id.data[dst + xx] = raw.charCodeAt(src + xx); }
         cx.putImageData(id, 0, 0);
+        // the same picture without its translucent parts (the status icon's grey box): for the themes that put the row's background behind it
+        var cv2 = document.createElement("canvas"); cv2.width = m.w; cv2.height = m.ht;
+        var id2 = cx.createImageData(m.w, m.ht); id2.data.set(id.data);
+        for (var q = 3; q < id2.data.length; q += 4) if (id2.data[q] < 230) id2.data[q] = 0;
+        cv2.getContext("2d").putImageData(id2, 0, 0);
+        cv.clean = cv2;
         gameSprites[m.h] = cv; redrawAll();
       } catch (e) {}
     },
@@ -1116,6 +1122,9 @@
              hover: v("--list-text-hover"), head: v("--list-head-text"), headHover: v("--list-head-text-hover"),
              // (selBold: the selected row bold - only if the theme wants it, --list-sel-bold: 1)
              selBold: v("--list-sel-bold") === "1",
+             // the game's image cells (the replay's team picture / status) sit on no row background (their column has the "gap" bit);
+             // --list-sprite-back: 1 puts the row's background behind them like behind the text cells (the MXB-UI themes)
+             spriteBack: v("--list-sprite-back") === "1",
              // a fill behind the selected row / the row under the mouse (--list-sel-back / --list-hover-back; none by default: the game's
              // lists show them only by the text colour - for the replay's standings that is no change at all)
              selBack: v("--list-sel-back"), hoverBack: v("--list-hover-back"),
@@ -1250,7 +1259,8 @@
         if (!colW[i]) return;
         if (it.cols[i].type & 1) {   // image column: the cell holds the game's sprite handle - its picture fills the cell like the game's (sprites.h)
           var sp = c.k ? gameSprites[c.k] : null;
-          if (sp) g.drawImage(sp, colX[i], y, colW[i], rowH);
+          if (C.spriteBack) { g.fillStyle = C.back || "rgb(220,220,220)"; g.fillRect(colX[i], y, colW[i], rowH); }
+          if (sp) g.drawImage(C.spriteBack && sp.clean ? sp.clean : sp, colX[i], y, colW[i], rowH);
           return;
         }
         var color = rc || (C.cellTheme && (!c.k || c.k === it.c1) ? C.text : argb(c.k, C.text)), avail = colW[i] - px - fs * 0.35;   // small gap to the next column
