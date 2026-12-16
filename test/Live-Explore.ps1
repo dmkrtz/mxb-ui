@@ -110,7 +110,7 @@ function Shot([string]$name) {
 }
 
 if (Get-Process mxbikes -ErrorAction SilentlyContinue | Where-Object { $_.Path -notlike '*\MCSManager\*' -and $_.Path -notlike '*\GameServers\*' }) { throw 'MX Bikes is already running' }   # (a dedicated server on this PC is also mxbikes.exe)
-$game = if ($Edition -eq 'standalone') { 'C:\Program Files\MX Bikes' } else { 'C:\Program Files (x86)\Steam\steamapps\common\MX Bikes' }
+$game = if ($env:MXBUI_TEST_GAME) { $env:MXBUI_TEST_GAME } elseif ($Edition -eq 'standalone') { 'C:\Program Files\MX Bikes' } else { 'C:\Program Files (x86)\Steam\steamapps\common\MX Bikes' }
 $gIni = Join-Path $game 'mxbikes.ini'; $hIni = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PiBoSo\MX Bikes\mxb-ui\htmlui.ini'   # (since 0.10.28 in the save folder, like settings.ini)
 $gOrig = [IO.File]::ReadAllBytes($gIni); $hOrig = if (Test-Path -LiteralPath $hIni) { [IO.File]::ReadAllBytes($hIni) } else { $null }   # (htmlui.ini: written by the plugin itself since 0.10.26 - may be missing)
 # Back up game settings (the test may change values, everything is restored at the end)
@@ -150,7 +150,7 @@ if ($PadServe) {   # -PadServe: a virtual Xbox 360 pad plugged in BEFORE the gam
 }
 try {
     Remove-Item $log -ErrorAction SilentlyContinue
-    $startCmd = Join-Path $t $(if ($Edition -eq 'standalone') { 'start-standalone-mxb.cmd' } else { 'start-steam-mxb.cmd' })
+    $startCmd = Join-Path $t $(if ($env:MXBUI_TEST_GAME) { 'start-hide-mxb.cmd' } elseif ($Edition -eq 'standalone') { 'start-standalone-mxb.cmd' } else { 'start-steam-mxb.cmd' })
     if ($RecordStart -gt 0) {   # -RecordStart <ms>: record the screen (dupcap, every frame) from just before the game starts (paths without spaces);
         # -RecordScale '/2' = half size, -RecordCmds 'ms=command line' run at those times during the recording (e.g. padtool)
         $rd = Join-Path $out "rec-$Prefix-start"; Remove-Item $rd -Recurse -Force -ErrorAction SilentlyContinue
