@@ -1112,7 +1112,7 @@ next to the full ZIP it writes `mxb-ui-update-<v>.zip` (core + `web\` without `i
 gets it; `-Channel stable` writes both files. A preview that was tested and confirmed later goes to Stable with
 `tools\Promote-Stable.ps1 -Version <x.y.z>` (copies `update-preview.json` + `.sig` to `update.json` + `.sig` - same
 bytes, so the signature stays valid; checks version, ZIP hash and that Stable is not newer; `-WhatIf`).
-Build-Package passes `min_loader` = `MXBUI_LOADER_VERSION` from `src/version.h`: if the loader itself changed, raise it
+Build-Package passes `min_loader` = `MXBUI_MIN_LOADER` from `src/version.h` (falls back to `MXBUI_LOADER_VERSION`): if a core needs a newer loader, raise it
 there, so older loaders are offered the full download.
 Release flow - new versions go to Preview first, Stable only by decision:
 * Preview: `package\Build-Package.ps1 -Channel preview` -> `tools\Publish-Site.ps1 -Preview` (only `update-preview.json` + its

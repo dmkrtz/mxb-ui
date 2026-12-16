@@ -8,6 +8,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## UI Editor
 
+### 2026-12-16
+- The README in an exported theme ZIP and the editor's guide name the right folder for themes (`plugins\mxb_htmlui_data\web	hemes`).
+
 ### 2026-12-14
 - Layout per dialog: **automatic** (the theme's flex layout) or **free** (every element keeps its place and is moved by X / Y / W / H and dragging, like in the classic themes) - switch with "make free" / "back to automatic" under the dialog's name in the element list. See "Layout per dialog" in the editor guide.
 - New bases **mxbui-original** and **mxbui-dark** (MXB-UI's themes since 1.0.89); projects on original-mxbui / dark-mxbui open on them.
@@ -58,6 +61,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Website & documentation
 
+### 2026-12-16 (3)
+- Texts checked against the code: TrackTalk's installer text, the Privacy & Safety page and the guide now say that STUN is contacted only with "Direct connections" on and that the voice service writes anonymous relay usage sums (numbers only) to disk; the status line lists all its fields; the channel list is called "Standard" like in the game.
+
 ### 2026-12-16 (2)
 - All documents describe the Stable release 1.1.3 with MXB TrackTalk 1.0.28 (relay by default, "Direct connections" setting, connection quality, noise guard) and MXB Runtime Fixes 1.0.10: the "Preview" notes for 1.1.3 and TrackTalk 1.0.28 are gone, the downloads are the Stable release 1.1.3, and the release text names what is new in 1.1.3.
 
@@ -91,7 +97,7 @@ All notable changes to MXB-UI, newest first, in three parts:
 New: the update channel can be chosen for each plugin. The Stable release after 1.1.2 (it was tested as a Preview first, unchanged). It ships MXB TrackTalk 1.0.28 (its own changelog: voice through a relay by default, connection quality, noise guard) and MXB Runtime Fixes 1.0.10 (unchanged) - the setup installs them, and players on 1.1.2 get TrackTalk 1.0.28 through the update window.
 
 #### Added
-- **Settings > Interface > Updates > "Plugin Updates"**: a window with one list per plugin that updates through MXB-UI (MXB TrackTalk, MXB Runtime Fixes): Default (the channel set under Updates), Stable or Preview. A plugin without a Preview of its own shows "Stable only". After a choice the plugins are checked again; the choice is saved as `update_channel_<id>` in `settings.ini` (`[htmlui]`).
+- **Settings > Interface > Updates > "Plugin Updates"**: a window with one list per plugin that updates through MXB-UI (MXB TrackTalk, MXB Runtime Fixes): Standard (the channel set under Updates), Stable or Preview. A plugin without a Preview of its own shows "Stable only". After a choice the plugins are checked again; the choice is saved as `update_channel_<id>` in `settings.ini` (`[htmlui]`).
 
 ### 1.1.2 - 2026-12-16 - Stable
 The Stable release after 1.1.0 - it also brings everything from the preview 1.1.1 (below). Built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 (program files unchanged).

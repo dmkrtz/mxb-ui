@@ -451,7 +451,7 @@ FunctionEnd
 !else
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC_UI} "Optional, a plugin of its own: MX Bikes' menus rebuilt (themes, server browser, chat ...) - with it, the settings of this plugin are in Settings > Plugins."
 !endif
-  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_TT} "Proximity voice chat for multiplayer servers: you hear riders near you. Off until you switch it on in the game; peers see your public IP address."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_TT} "Proximity voice chat for multiplayer servers: you hear riders near you. Off until you switch it on in the game; by default the voice goes through a relay, so other riders do not see your IP address (only with Direct connections on)."
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC_FX} "Faster loading (INI cache, archive cache, mip levels on all cores, no 3 s splash), three crash fixes and a menu animation fix."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 

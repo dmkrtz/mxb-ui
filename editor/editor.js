@@ -1519,8 +1519,8 @@
     if (S.info.preview) files.push({ name: name + "/preview.png", data: dataUrlBytes(S.info.preview) });
     Object.keys(S.dialogs).forEach((n) => { const d = S.dialogs[n]; if (isModified(d)) files.push({ name: name + "/dialogs/" + n + ".html", data: resolveRefs(strip(d.html), "export") }); });
     files.push({ name: name + "/editor-project.json", data: snapshot() });
-    files.push({ name: name + "/README.txt", data: "Theme \"" + name + "\" for MXB-UI\r\n\r\nInstall: copy this folder to <MX Bikes>\\plugins\\mxb-ui_data\\web\\themes\\" + name +
-      "\r\nthen choose it in the game: Settings > Interface (or set  theme=" + name + "  in <MX Bikes>\\plugins\\mxb-ui_data\\htmlui.ini).\r\nEdit again: https://dmkrtz.github.io/mxb-ui/editor/ -> Import theme.\r\n" });
+    files.push({ name: name + "/README.txt", data: "Theme \"" + name + "\" for MXB-UI\r\n\r\nInstall: copy this folder to <MX Bikes>\\plugins\\mxb_htmlui_data\\web\\themes\\" + name +
+      "\r\nthen choose it in the game: Settings > Interface (or set  theme=" + name + "  in <MX Bikes>\\plugins\\mxb_htmlui_data\\htmlui.ini).\r\nEdit again: https://dmkrtz.github.io/mxb-ui/editor/ -> Import theme.\r\n" });
     return { name, files };
   }
   // ------------------------------------------------------------------ projects: save/open in the browser, project file
