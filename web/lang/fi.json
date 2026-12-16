@@ -910,5 +910,13 @@
  "the plugins folder cannot be written": "plugins-kansioon ei voi kirjoittaa",
  "MXB-UI {0} is being downloaded and installed.": "MXB-UI {0} ladataan ja asennetaan.",
  "Applying the new MXB-UI update ...": "Otetaan käyttöön uutta MXB-UI-päivitystä ...",
- "Reloading": "Ladataan uudelleen"
+ "Reloading": "Ladataan uudelleen",
+ "Switch interface key": "Käyttöliittymän vaihtonäppäin",
+ "Press a key ...": "Paina näppäintä ...",
+ "Click, then press a key: an F-key, or Ctrl + key. Esc cancels": "Napsauta ja paina näppäintä: F-näppäin tai Ctrl + näppäin. Esc peruu",
+ "Only an F-key, or Ctrl + a key": "Vain F-näppäin tai Ctrl + näppäin",
+ "Alt and Shift are not used here": "Alt ja Vaihto eivät ole käytössä tässä",
+ "F10 belongs to Windows": "F10 kuuluu Windowsille",
+ "Taken by another plugin": "Toisen lisäosan käytössä",
+ "This key cannot be used": "Tätä näppäintä ei voi käyttää"
 }

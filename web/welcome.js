@@ -112,7 +112,7 @@
       var nm = tr(f[1]);   // (a long name in a language: a size smaller, so it fits its half of the column)
       items.push(Object.assign(text("mx_wel_f" + i, nm, fx + 42, fy + 6, Math.floor(CWl / 2) - 46, BLACK, nm.length > 24 ? 0.017 : 0.02), { tooltip: f[2], noTranslate: 1 }));
     });
-    items.push(text("mx_wel_keys", "F9: the game's own menus  -  Alt+Shift+F: report a problem", L, y + 165, CWl, GRAY, 0.018));
+    items.push(text("mx_wel_keys", (function () { var t = "F9: the game's own menus  -  Alt+Shift+F: report a problem"; if (window.MXB && window.MXB.tr) t = window.MXB.tr(t); return t.replace(/^F9/, window.MXBToggleKey || "F9"); })(), L, y + 165, CWl, GRAY, 0.018));   // (the key the player chose for switching)
     y += 195;
     items.push(heading("mx_wel_online_head", "Online Services", L, y, CWl));
     // (translated first, then broken into lines - each line is no key of its own; at most 3 lines)

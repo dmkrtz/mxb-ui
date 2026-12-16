@@ -292,18 +292,27 @@ static void EnsureIni() {
     }
     if (!added.empty()) Log("htmlui.ini: added%s", added.c_str());
 }
+// toggle key "F1".."F24", a letter / digit, optionally "Ctrl+" in front; false = not a key
+static bool ParseToggleKey(std::wstring k, int& vk, bool& ctrl) {
+    ctrl = false;
+    if (k.rfind(L"Ctrl+", 0) == 0) { ctrl = true; k = k.substr(5); }
+    if (k.size() >= 2 && (k[0] == L'F' || k[0] == L'f')) {
+        int n = _wtoi(k.c_str() + 1);
+        if (n < 1 || n > 24) return false;
+        vk = VK_F1 + n - 1; return true;
+    }
+    if (k.size() == 1 && iswalnum(k[0])) { vk = towupper(k[0]); return true; }
+    return false;
+}
 static void LoadConfig() {
     EnsureIni();
     std::wstring ini = g_iniPath;
     wchar_t buf[1024];
     GetPrivateProfileStringW(L"htmlui", L"toggle_key", L"F9", buf, 1024, ini.c_str());
-    std::wstring k = buf;
-    if (k.rfind(L"Ctrl+", 0) == 0) { g_cfg.toggleCtrl = true; k = k.substr(5); }
-    if (k.size() >= 2 && (k[0] == L'F' || k[0] == L'f')) {
-        int n = _wtoi(k.c_str() + 1);
-        if (n >= 1 && n <= 24) g_cfg.toggleVk = VK_F1 + n - 1;
-    } else if (k.size() == 1) {
-        g_cfg.toggleVk = towupper(k[0]);
+    { int vk = VK_F9; bool ctrl = false; if (ParseToggleKey(buf, vk, ctrl)) { g_cfg.toggleVk = vk; g_cfg.toggleCtrl = ctrl; } }
+    if (!g_userIni.empty()) {   // the player's own choice (Settings > Interface, settings.ini) wins over the installation's htmlui.ini
+        GetPrivateProfileStringW(L"htmlui", L"toggle_key", L"", buf, 1024, g_userIni.c_str());
+        int vk = 0; bool ctrl = false; if (buf[0] && ParseToggleKey(buf, vk, ctrl)) { g_cfg.toggleVk = vk; g_cfg.toggleCtrl = ctrl; }
     }
     GetPrivateProfileStringW(L"htmlui", L"plugins_key", L"F8", buf, 1024, ini.c_str());
     {   // F1..F24 or one letter/digit; anything else (e.g. "off") = no key
@@ -681,6 +690,23 @@ static bool RideNeedsHtml() {
     return false;
 }
 
+// Settings > Interface > "Switch interface": the player picks the key (an F-key, or Ctrl + key; not the plugin window's key, not F10 = the system menu)
+static bool g_tkCapture = false;   // the page waits for the key (Settings > Interface): the next key press is reported to it (polled in the frame, no keyboard focus needed)
+static void ToggleKeyFromPage(const std::string& name) {
+    if (name == "capture") { g_tkCapture = true; return; }
+    if (name == "cancel") { g_tkCapture = false; return; }
+    g_tkCapture = false;
+    int vk = 0; bool ctrl = false;
+    const std::wstring w = U2W(name);
+    const bool ok = ParseToggleKey(w, vk, ctrl) && (ctrl || (vk >= VK_F1 && vk <= VK_F24)) && vk != VK_F10 && !(g_cfg.floatVk && vk == g_cfg.floatVk && !ctrl);
+    if (!ok) { Log("toggle key: '%s' refused", name.c_str()); PostJs(L"{\"type\":\"togglekey\",\"ok\":false}"); return; }
+    g_cfg.toggleVk = vk; g_cfg.toggleCtrl = ctrl;
+    g_keyWasDown = true;   // (the key that was just picked is still held: its press must not switch the interface)
+    WriteUserSetting(L"toggle_key", w.c_str());
+    Log("toggle key: %s", name.c_str());
+    std::wstring m = L"{\"type\":\"togglekey\",\"ok\":true,\"key\":"; JsonStr(m, name.c_str(), 32); m += L"}";
+    PostJs(m.c_str());
+}
 static std::wstring BuildState(const std::string& page) {
     std::wstring s = L"{\"type\":\"state\",\"active\":";
     s += g_active ? L"true" : L"false";
@@ -1173,6 +1199,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("store\t", 0) == 0) StoreSave(s.substr(6));
             else if (s.rfind("plugin\t", 0) == 0) ExtFromPage(s);
         else if (s.rfind("update\t", 0) == 0) UpdateFromPage(s);
+            else if (s.rfind("togglekey\t", 0) == 0) ToggleKeyFromPage(s.substr(10));
             else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1', "page");
             else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) { const bool had = g_hudRect.right > g_hudRect.left; g_hudRect = { x, y, x + w, y + hh }; if (had != (w > 0)) Log("plugin card: %s (%d,%d %dx%d)", w > 0 ? "shown - the mouse over it belongs to the card" : "gone", x, y, w, hh); } }
             else if (s.rfind("joined\t", 0) == 0) { online::s_joined = s.substr(7); Log("server list: joining the server '%s' (picked in the server browser)", online::s_joined.c_str()); }   // (server names are public)
@@ -2769,6 +2796,26 @@ static void PerFrame() {
         if (GetFileAttributesW(req.c_str()) != INVALID_FILE_ATTRIBUTES) { DeleteFileW(req.c_str()); Log("reload.req -> reloading the core"); g_hostp->RequestReload(nullptr); }
     }
 
+    if (g_tkCapture) {   // Settings > Interface: "Switch interface key" waits - the first key pressed goes to the page (Esc = cancel)
+        static bool was[256];
+        std::string hit; bool esc = false;
+        for (int k = 8; k < 256 && hit.empty() && !esc; k++) {
+            const bool d = (GetAsyncKeyState(k) & 0x8000) != 0, isNew = d && !was[k]; was[k] = d;
+            if (!isNew) continue;
+            if (k == VK_ESCAPE) { esc = true; break; }
+            char nm[24] = {0};
+            if (k >= VK_F1 && k <= VK_F24) snprintf(nm, sizeof nm, "F%d", k - VK_F1 + 1);
+            else if ((k >= '0' && k <= '9') || (k >= 'A' && k <= 'Z')) snprintf(nm, sizeof nm, "%c", k);
+            else continue;
+            hit = std::string((GetAsyncKeyState(VK_CONTROL) & 0x8000) ? "Ctrl+" : "") + ((GetAsyncKeyState(VK_MENU) & 0x8000) ? "Alt+" : "") + ((GetAsyncKeyState(VK_SHIFT) & 0x8000) ? "Shift+" : "") + nm;
+        }
+        if (esc) { g_tkCapture = false; PostJs(L"{\"type\":\"togglekey\",\"cancel\":true}"); }
+        else if (!hit.empty()) {
+            g_tkCapture = false;
+            std::wstring m = L"{\"type\":\"togglekey\",\"captured\":"; JsonStr(m, hit.c_str(), 32); m += L"}"; PostJs(m.c_str());
+        }
+        g_keyWasDown = true;   // (the press that picked the key must not switch the interface when the capture ends)
+    }
     // Toggle key (only when the game is in the foreground)
     bool down = (GetAsyncKeyState(g_cfg.toggleVk) & 0x8000) != 0;
     if (g_cfg.toggleCtrl) down = down && (GetAsyncKeyState(VK_CONTROL) & 0x8000);

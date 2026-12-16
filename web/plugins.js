@@ -510,6 +510,16 @@
     WINDOW_NAME: F.NAME,
     floatName: fname,
     isFloating: function () { return floating; },
+    keyTexts: function () {   // the key bindings of all plugins ({plugin, text}) - Settings > Interface checks the interface key against them
+      var out = [];
+      plugins.forEach(function (p) {
+        var d = descs[p.h]; if (!d) return;
+        var arr = [].concat(Array.isArray(d.items) ? d.items : []);
+        (Array.isArray(d.pages) ? d.pages : []).forEach(function (pg) { arr = arr.concat(Array.isArray(pg.items) ? pg.items : []); });
+        arr.forEach(function (it) { if (it && it.type === "key" && it.text) out.push({ plugin: d.name || p.id || "", text: String(it.text) }); });
+      });
+      return out;
+    },
     isSide: function () { return floating && side; },
     floatDialog: floatDialog,
     openFor: openFor,

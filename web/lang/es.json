@@ -910,5 +910,13 @@
  "the plugins folder cannot be written": "no se puede escribir en la carpeta plugins",
  "MXB-UI {0} is being downloaded and installed.": "MXB-UI {0} se está descargando e instalando.",
  "Applying the new MXB-UI update ...": "Aplicando la nueva actualización de MXB-UI ...",
- "Reloading": "Recargando"
+ "Reloading": "Recargando",
+ "Switch interface key": "Tecla para cambiar de interfaz",
+ "Press a key ...": "Pulsa una tecla ...",
+ "Click, then press a key: an F-key, or Ctrl + key. Esc cancels": "Haz clic y pulsa una tecla: una tecla F o Ctrl + tecla. Esc cancela",
+ "Only an F-key, or Ctrl + a key": "Solo una tecla F o Ctrl + tecla",
+ "Alt and Shift are not used here": "Alt y Mayús no se usan aquí",
+ "F10 belongs to Windows": "F10 pertenece a Windows",
+ "Taken by another plugin": "Usada por otro plugin",
+ "This key cannot be used": "Esta tecla no se puede usar"
 }
