@@ -120,7 +120,7 @@ A plugin of its own with its own download (an option in MXB-UI's setup), **off u
 - Push to talk (key or controller button), voice activation that keeps up with speech, always on, or listen only.
 - Range 5 - 50 m, volume per rider, mute everyone; voice only while you ride (not in the pits, a replay or when spectating).
 - Rider to rider and end-to-end encrypted (WebRTC) - nobody in between can hear your voice (the relay only forwards encrypted packets); a first-start setup window.
-- **Private by default (1.0.28):** the voice goes **through a relay** (Cloudflare Realtime TURN, mxb-mods.com's own relay as the fallback), so the other riders do not see your IP address; direct connections (peer to peer, a little less delay) are a setting. A **noise guard** holds back a microphone that stays loud for 20 s (and mutes such a rider for you), the settings show the **connection quality**, and a rider with a poor link shows the connection icon in the voice list.
+- **Private by default (1.0.28):** the voice goes **through a relay** (Cloudflare Realtime TURN, mxb-mods.com's own relay offered as a second route), so the other riders do not see your IP address; direct connections (peer to peer, a little less delay) are a setting. A **noise guard** holds back a microphone that stays loud for 20 s (and mutes such a rider for you), the settings show the **connection quality**, and a rider with a poor link shows the connection icon in the voice list.
 - Works without MXB-UI too; with it, its settings, card and mute buttons are in your theme. Details: [MXB TrackTalk](tracktalk.html).
 
 ## MXB Runtime Fixes
