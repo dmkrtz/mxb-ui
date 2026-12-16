@@ -81,7 +81,6 @@ img { max-width:100%; height:auto; }
 .site-head .in { max-width:1280px; margin:0 auto; padding:0 24px; height:60px; display:flex; align-items:center; gap:28px; }
 .brand { display:flex; align-items:center; gap:10px; color:#fff; font-weight:700; font-size:18px; letter-spacing:.2px; white-space:nowrap; }
 .brand:hover { text-decoration:none; }
-.brand .mark { width:28px; height:28px; border-radius:7px; background:var(--accent); display:grid; place-items:center; font-size:13px; font-weight:800; }
 .brand .ver { font-size:12px; font-weight:600; color:#c9ccd3; background:rgba(255,255,255,.08); padding:2px 8px; border-radius:20px; }
 .mainnav { display:flex; gap:4px; }
 .mainnav a { color:#c9ccd3; padding:7px 11px; border-radius:8px; font-size:15px; }
@@ -207,7 +206,8 @@ article img { border:1px solid var(--line); border-radius:8px; }
 
 CSS_VER = None   # (set in main: hash of the CSS - a new style gets a new URL)
 DL_BASE = ""
-VERSION = ""
+VERSION = ""          # the Stable version (what the download buttons give); --stable, else srcersion.h
+PREVIEW = ""          # a newer Preview version, if there is one (--preview) - named on the landing page
 
 
 def nav_links(active):
@@ -227,17 +227,23 @@ def download_url():
     return (DL_BASE or "download/") + "mxb-htmlui-latest.zip"
 
 
+def installer_url():
+    return (DL_BASE or "download/") + "MXB-UI-Setup.exe"
+
+
 def page(title, active, body, stamp, desc=""):
     ver = '<span class="ver">v%s</span>' % html.escape(VERSION) if VERSION else ""
     head = ('<header class="site-head"><div class="in">'
-            '<a class="brand" href="index.html"><span class="mark">MX</span>MXB-UI %s</a>'
+            '<a class="brand" href="index.html">MXB-UI %s</a>'
             '<nav class="mainnav">%s</nav>'
             '<div class="actions"><a class="btn ghost txt" href="editor/">UI Editor</a>'
             '<a class="icon" href="%s" title="Source on GitHub">%s</a>'
-            '<a class="btn primary" href="%s">Download</a></div>'
+            '<a class="btn ghost txt" href="%s" title="MXB-UI only: the plugins folder as a ZIP">ZIP</a>'
+            '<a class="btn primary" href="%s" title="MXB-UI-Setup.exe: finds your game and installs MXB-UI (TrackTalk and Runtime Fixes optional)">Installer</a></div>'
             '<details class="menu"><summary aria-label="Menu">&#9776;</summary><div class="panel">%s'
+            '<div class="row"><a class="btn primary" href="%s">Installer</a><a class="btn" href="%s">ZIP</a></div>'
             '<div class="row"><a class="btn" href="editor/">UI Editor</a><a class="btn" href="%s">%s GitHub</a></div></div></details>'
-            '</div></header>') % (ver, nav_links(active), REPO, GH_ICON, download_url(), grouped(active), REPO, GH_ICON)
+            '</div></header>') % (ver, nav_links(active), REPO, GH_ICON, download_url(), installer_url(), grouped(active), installer_url(), download_url(), REPO, GH_ICON)
     foot = ('<footer class="site-foot"><div class="in"><div>'
             '<p><b>MXB-UI</b> is made by dmkrtz, developed together with Claude (Anthropic). Source-available '
             '(<a href="%s/blob/main/LICENSE">licence</a>) &middot; <a href="%s/blob/main/THIRD-PARTY-NOTICES.md">credits &amp; third-party notices</a>.</p>'
@@ -271,7 +277,7 @@ def features():
     extra = ('<div class="feat-more"><div><b>Also inside:</b> MXB TrackTalk proximity voice chat &middot; MXB Runtime Fixes (faster loading, crash fixes) &middot; '
              'signed updates &middot; installer &middot; report window &middot; MXB-Mods browser &middot; settings backup file</div>'
              '<a class="btn" href="features.html">All features &rarr;</a></div>')
-    return '<section class="wrap"><h2>What you get</h2><p class="lead">MXB-UI 1.1.2 at a glance - pictures from the theme mxbui-original.</p><div class="feats">%s</div>%s</section>' % (tiles, extra)
+    return '<section class="wrap"><h2>What you get</h2><p class="lead">MXB-UI at a glance - pictures from the theme mxbui-original.</p><div class="feats">%s</div>%s</section>' % (tiles, extra)
 
 
 def landing():
@@ -285,13 +291,14 @@ def landing():
     return (
         '<section class="hero"><div class="in"><h1>MXB-UI</h1><p class="tag">The MX Bikes UI total overhaul mod</p>'
         '<p>Replaces the complete user interface of MX Bikes with HTML, CSS and JavaScript &ndash; in the original look or in your own themes, '
-        'with mouse, keyboard and gamepad. Adds what the game lacks, gives other plugins native settings pages, and ships '
-        '<a href="tracktalk.html" style="color:#fff">MXB TrackTalk</a>, proximity voice chat.</p>'
-        '<div class="cta"><a class="btn primary big" href="%s">Download%s</a>'
+        'with mouse, keyboard and gamepad. Adds what the game lacks, gives other plugins native settings pages, and works with '
+        '<a href="tracktalk.html" style="color:#fff">MXB TrackTalk</a> (proximity voice chat) and MXB Runtime Fixes (faster loading, crash fixes).</p>'
+        '<div class="cta"><a class="btn primary big" href="%s">Download installer%s</a>'
+        '<a class="btn ghost big" href="%s">Download ZIP</a>'
         '<a class="btn ghost big" href="editor/">Open the UI Editor</a>'
         '<a class="btn ghost big" href="%s">%s View on GitHub</a></div>'
-        '<div class="fine">For MX Bikes Standalone and Steam. The easy way: <a href="%s">MXB-UI-Setup.exe</a> finds your game and installs it. Or close the game and copy the <b>plugins</b> folder from the ZIP into your MX Bikes folder '
-        '(next to mxbikes.exe) &ndash; updates then come through the game. <a href="%s">SHA-256</a></div></div></section>'
+        '<div class="fine">For MX Bikes Standalone and Steam. <b>Installer</b> (<code>MXB-UI-Setup.exe</code>, the easy way): finds your game, installs MXB-UI and offers MXB TrackTalk and MXB Runtime Fixes. '
+        '<b>ZIP</b>: MXB-UI only &ndash; close the game and copy the <b>plugins</b> folder into your MX Bikes folder (next to mxbikes.exe). Updates then come through the game. %s<a href="%s">SHA-256</a></div></div></section>'
         '%s'
         '<section class="wrap"><h2>Documentation</h2><p class="lead">Everything about using, extending and understanding MXB-UI.</p>'
         '<div class="grid">%s%s%s</div></section>'
@@ -299,7 +306,9 @@ def landing():
         '<div class="split">%s%s</div></div></section>'
         '<section class="wrap"><h2>How it&rsquo;s built</h2><p class="lead">How MX Bikes was analysed, and how MXB-UI works inside.</p>'
         '<div class="grid">%s%s%s</div></section>'
-    ) % (download_url(), " v" + html.escape(VERSION) if VERSION else "", REPO, GH_ICON, (DL_BASE or "download/") + "MXB-UI-Setup.exe", sums, features(),
+    ) % (installer_url(), " v" + html.escape(VERSION) if VERSION else "", download_url(), REPO, GH_ICON,
+         ("The downloads are the Stable release %s; the newer Preview %s comes through the game&rsquo;s update window (Settings &gt; Interface &gt; Updates) or as a ZIP on the <a href=\"%s/releases\">releases page</a>. " % (html.escape(VERSION), html.escape(PREVIEW), REPO)) if PREVIEW and PREVIEW != VERSION else "",
+         sums, features(),
          card("features", "Players") + card("user", "Players"), card("editor", "Themes"), card("themes", "Themes"),
          card("plugins", "API"), card("tracktalk", "API"),
          card("analysis"), card("developer"), card("changelog"))
@@ -311,11 +320,16 @@ def main():
     # GitHub Pages: the downloads are the assets of the repository's newest release, e.g.
     # https://github.com/dmkrtz/mxb-ui/releases/latest/download/
     ap.add_argument("--download-base", default="")
+    # the version of the Stable download (update.json) and of the Preview (update-preview.json); without them srcersion.h counts
+    ap.add_argument("--stable", default="")
+    ap.add_argument("--preview", default="")
     a = ap.parse_args()
-    global DL_BASE, CSS_VER, VERSION
+    global DL_BASE, CSS_VER, VERSION, PREVIEW
     DL_BASE = a.download_base
+    PREVIEW = a.preview
+    VERSION = a.stable
     vh = os.path.join(ROOT, "src", "version.h")
-    if os.path.exists(vh):
+    if not VERSION and os.path.exists(vh):
         m = re.search(r'#define MXBUI_VERSION "([^"]+)"', io.open(vh, encoding="utf-8").read())
         VERSION = m.group(1) if m else ""
     os.makedirs(a.out, exist_ok=True)

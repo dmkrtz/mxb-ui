@@ -53,7 +53,7 @@ if (-not $UpdatesOnly) {
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('mxbui-site-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage | Out-Null
 try {
-    & python (Join-Path $root 'tools\docs2html.py') --out $stage --download-base $base | Out-Null
+    & python (Join-Path $root 'tools\docs2html.py') --out $stage --download-base $base --stable=$(if ($stableVer) { $stableVer } else { $ver }) --preview=$previewVer | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'docs2html failed' }
     if ($Editor -and (Test-Path -LiteralPath $Editor)) { Copy-Item -LiteralPath $Editor -Destination (Join-Path $stage 'editor') -Recurse -Force } else { Write-Warning "editor not found: $Editor" }
     Push-Location $stage

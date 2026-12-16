@@ -58,6 +58,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Website & documentation
 
+### 2026-12-16
+- All documents brought to the state of the code of that day: MXB-UI 1.1.3 (Preview; Stable 1.1.2), MXB TrackTalk 1.0.28 (Preview; Stable 1.0.27) with relay by default, connection quality and noise guard, MXB Runtime Fixes 1.0.10, the per-plugin update channel ("Plugin Updates"), the channel choice in the welcome window, and what a Stable (ZIP, setup, SDK) and a Preview (plugin ZIP only) release contain. Removed statements that were no longer true ("no relay yet", "a relay is planned").
+- The website: the "MX" mark in the header is gone; the Download button is now two buttons - **Installer** (`MXB-UI-Setup.exe`) and **ZIP** - in the header, the mobile menu and on the start page; the start page names the Stable version of the downloads and the newer Preview.
+
 ### 2026-12-11 (2)
 - The website, the UI editor and the downloads are now on GitHub: https://dmkrtz.github.io/mxb-ui/ (downloads: the newest release of dmkrtz/mxb-ui).
 

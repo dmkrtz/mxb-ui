@@ -1073,6 +1073,11 @@ player's settings.ini `update_channel`); switching checks again at once. Stable 
 (`update.json`), Preview the file next to it with `-preview` before `.json` (`update-preview.json`). Both are signed
 with the same key; a stable release is always written to both, so Preview is never older than Stable. A player who
 goes back from Preview to Stable keeps the newer preview until Stable passes it (no downgrade).
+**Per plugin (since 1.1.3):** every plugin that updates through MXB-UI can have its own channel: page -> plugin
+`update	plugchannel	<plugin id>	<default|stable|preview>` (Settings > Interface > Updates > "Plugin Updates", `menus-dialog.js`),
+saved as `update_channel_<id>` in the player's settings.ini (empty = `update_channel`). Only an id found at the last check is
+accepted; the plugin's offer is dropped and checked again at once. The update message's `plugins` entries carry `channel` (the one used),
+`set` (the player's own choice, `""` = default) and `hasPreview` (the plugin's description names a Preview address; else the list shows "Stable only").
 
 1. `update_url` (htmlui.ini; default the GitHub release `updates`) -> `update.json` + `update.json.sig`. Signature: ECDSA P-256 /
    SHA-256 over the exact bytes, base64 of r|s. The public key is built in (`src/update_pubkey.h`); the private key lies

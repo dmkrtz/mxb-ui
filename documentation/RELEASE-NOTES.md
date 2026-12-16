@@ -43,7 +43,7 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 
 **Menus and extras:** the plugin window (F8) on the track with only what is worth setting while riding (Esc closes it, T opens the chat), a settings bar with Scene and Music, menu music (local files, YouTube, Spotify), the MXB-Mods widget and in-game browser, the report window (Alt+Shift+F), "Restart MX Bikes" after an update, plugin settings for other plugins (Settings > Plugins).
 
-**MXB TrackTalk 1.0.27:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window (also when an older settings file lacks its setup flag), peer to peer (WebRTC), updates through MXB-UI.
+**MXB TrackTalk 1.0.27:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window (also when an older settings file lacks its setup flag), rider to rider (WebRTC, directly; TrackTalk 1.0.28, relay by default, is in Preview), updates through MXB-UI.
 **MXB Runtime Fixes 1.0.10:** faster loading (INI cache, checksum, libdeflate, archive cache, mip levels on all cores, no 3 s splash), three crash fixes, menu animation length fix.
 
 ### Fixed since 1.0.0 (a selection - the full list is in the changelog)
@@ -59,7 +59,7 @@ In short:
 - **Updates are signed and asked for:** an update is installed only after you click Install; a wrong signature or hash means nothing is installed.
 - **No game file is changed.** The game's program is patched in memory only: the main spots by byte patterns that must match exactly once (on any difference MXB-UI stays passive), others by function name, import slot or fixed offset (listed in Privacy & Safety). Network functions are only watched, never altered.
 - The plugins need no administrator rights and install no service, driver, scheduled task or autostart (the installer writes one "Installed apps" entry for the current user, the uninstaller removes it). The helper for Spotify (127.0.0.1) exists only if you set up Spotify.
-- TrackTalk is off until you switch it on; its peers see your public IP address (that is how direct voice works).
+- TrackTalk is off until you switch it on; its peers see your public IP address (that is how direct voice works in 1.0.27; the Preview 1.0.28 uses a relay by default, so they do not).
 
 ### Known limitations (we say them ourselves)
 - **Tested on three PCs** (NVIDIA desktop 21:9, Surface on ARM 3:2, a 1080p PC). **AMD / Intel graphics, Windows 10 and other game builds are untested** - what can happen and what to do (e.g. `in_frame_gpu=0` if the menus stay invisible): [Known issues](https://dmkrtz.github.io/mxb-ui/known.html).

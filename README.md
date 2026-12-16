@@ -33,7 +33,7 @@ All of them with pictures: **[Features](https://dmkrtz.github.io/mxb-ui/features
 - **Plugin settings in the game** – other plugins describe their settings as JSON and get native pages under
   Settings > Plugins, live cards on the track and one update window
   ([Plugin API](https://dmkrtz.github.io/mxb-ui/plugins.html)).
-- **Signed self-update** (Stable / Preview), installer and uninstaller, settings backup file, report window (Alt+Shift+F),
+- **Signed self-update** (Stable / Preview, per plugin via Settings > Interface > Updates > Plugin Updates), installer and uninstaller, settings backup file, report window (Alt+Shift+F),
   optional anonymous crash reports.
 - Works with **[MXB TrackTalk](https://github.com/dmkrtz/mxb-tracktalk)** (proximity voice chat, off until you switch it on)
   and **[MXB Runtime Fixes](https://github.com/dmkrtz/mxb-runtime-fixes)** (faster loading, crash fixes) - each a plugin of its
@@ -62,7 +62,7 @@ and the [Technical Reference](https://dmkrtz.github.io/mxb-ui/developer.html) (a
 | Problem reports (`report_url`) | When the player sends a report (anonymised, with a preview) - and crash reports: by default after a question, optionally automatically (Features > Crash reports). |
 | MXB-Mods browser | A second WebView2 window on `mxb-mods.com` and file hosts, only after a click. |
 | YouTube / Spotify (Music module) | Only when the player plays a YouTube link or signs in to Spotify with their own client id. |
-| MXB TrackTalk | Off until switched on: room request to `servers.mxb-mods.com`, signalling at `voice.mxb-mods.com`, STUN, and peer to peer with the riders of the room. |
+| MXB TrackTalk | Off until switched on: room request to `servers.mxb-mods.com`, signalling at `voice.mxb-mods.com`, STUN, the voice relay (Cloudflare Realtime TURN, mxb-mods.com as the fallback; TrackTalk 1.0.28+ - direct peer to peer with the riders of the room only if allowed, always in 1.0.27). |
 | Full list with data, timing and switches | [Privacy & Safety](documentation/MXBIKES-HTMLUI-SAFETY.md) |
 | Untested setups (AMD / Intel graphics, Windows 10, other game builds) and known limitations | [Known issues](documentation/MXBIKES-HTMLUI-KNOWN-ISSUES.md) |
 

@@ -2,7 +2,7 @@
 
 *The MX Bikes UI total overhaul mod*
 
-*New here? The [Features](features.html) page shows everything MXB-UI 1.1.2 brings, with pictures. This guide explains how to use it, its files and settings.*
+*New here? The [Features](features.html) page shows everything MXB-UI brings (state: 1.1.3 Preview, Stable is 1.1.2), with pictures. This guide explains how to use it, its files and settings.*
 
 Replaces the entire menu UI in **both the standalone and the Steam version** (all pages under `home/*`: main menu, settings,
 testing, bike selection, profiles, best times, server browser ...) with an HTML/CSS/JS interface in the **original look**
@@ -28,8 +28,12 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
     MXB-UI as an option): [mxb-tracktalk](https://github.com/dmkrtz/mxb-tracktalk/releases/latest),
     [mxb-runtime-fixes](https://github.com/dmkrtz/mxb-runtime-fixes/releases/latest).
 
-  That is all - updates come through the game afterwards. The download on the website is the newest Stable release; the
-  game then follows the channel chosen in Settings > Interface (Stable or Preview).
+  That is all - updates come through the game afterwards. The downloads on the website (ZIP and `MXB-UI-Setup.exe`) are the newest **Stable**
+  release; the game then follows the channel chosen in the welcome window or in Settings > Interface (Stable or Preview).
+  **Stable and Preview:** a Stable release is tested and has the ZIP, the setup, the SDK and the checksums on its GitHub release page. A Preview
+  (the newest version, first) is offered only in the game's update window to players on the Preview channel; on GitHub it is a pre-release with the plugin ZIP
+  `mxb-htmlui-preview-<version>.zip` only (to install by hand) - no setup, no SDK. A Preview becomes Stable unchanged once it has proved itself.
+  The setup of a Stable release carries the plugin versions that were Stable then (MXB-UI 1.1.2: MXB TrackTalk 1.0.27, MXB Runtime Fixes 1.0.10).
 * Remove: **`Uninstall MXB-UI.exe`** (in the game's `plugins` folder, or Windows' Installed apps) asks which parts go and
   whether your settings and data go with them; your music and downloads folders are never touched. By hand: delete
   `plugins\mxb_htmlui.dlo` and the folder `plugins\mxb_htmlui_data` (and `%LOCALAPPDATA%\MXBikesHtmlUI` for installed
@@ -56,7 +60,9 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
     through the browser), "Display ratio" (themes with the fluid layout), "Reload interface", "Classic
     interface" (like F9).
   * **Updates:** installed version, status in colour (green up to date, orange update available, red error) with the
-    time of the last check, "Auto check: Off / 1 min / 30 min", "Channel: Stable / Preview", "Check now", and
+    time of the last check, "Auto check: Off / 1 min / 30 min", "Channel: Stable / Preview", **"Plugin Updates"** (since 1.1.3:
+    a window with a list per plugin that updates through MXB-UI - MXB TrackTalk, MXB Runtime Fixes: Default = the channel above, Stable or Preview; a plugin
+    without a Preview of its own shows "Stable only"), "Check now", and
     "Install <version>" while an update is offered (see below). Why two channels: players who want only tested releases
     should not get every small update; Preview gets each new version first.
   * **Settings file:** the choices the interface remembers itself (favourites, server history / filters, language, keyboard, button icons,
@@ -86,7 +92,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   pads (buttons in the usual order A B X Y LB RB View Start, D-pad, left stick; no LT/RT).
   The game itself reads controllers through DirectInput anyway - for riding, bind them in Settings > Input as usual.
 * **Version badge** (Ctrl+V in the game, bottom right): in the HTML menus it replaces the game's version text with the
-  game version, the plugins and MXB-UI, e.g. `beta21g - MXBMRP3 1.36.1.1 - MXB-UI 1.1.2` - bottom right, growing to the
+  game version, the plugins and MXB-UI, e.g. `beta21g - MXBMRP3 1.36.1.1 - MXB-UI 1.1.3` - bottom right, growing to the
   left and, when long, upwards in further lines; line height, colour and font of the bottom bar. Like the original it
   lies under all other elements (readable in the main menu). Not changeable by themes or the editor. While riding the
   game's own badge (game version only) shows as usual.
@@ -109,7 +115,8 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   (signed with that plugin's own key - TrackTalk and Runtime Fixes have their own since 1.0.26 / 1.0.9) and download and replaces
   only that plugin's own files; a plugin file the game has loaded is used from the next game start (a notice says so). A game
   folder that cannot be written (C:\Program Files without administrator rights) is reported before anything is downloaded.
-  The channel (Stable / Preview) is the same for all.
+  The channel (Stable / Preview) is the one set under Updates for all of them - since 1.1.3 each plugin can have its own (Settings > Interface >
+  Updates > Plugin Updates, saved as `update_channel_<plugin id>` in `settings.ini`): for example MXB-UI on Stable and MXB TrackTalk on Preview.
   Settings > Interface > Updates shows the installed version, the status, "Auto check", "Channel", "Check now" and, while an
   update is offered, "Install <version>" - with several, "Choose updates" opens the same window there. An update is downloaded, checked (signed by the author - anything
   else is refused), installed into `%LOCALAPPDATA%\MXBikesHtmlUI\versions\` and loaded at once, the game keeps running.
@@ -359,8 +366,10 @@ push-to-talk key (default P), microphone volume, voice activation level. While r
 state, range and push-to-talk (Auto / Always / Off; key I pins it, then + / - change the range) - with MXB-UI drawn in your
 theme, without it by the plugin itself (`htmlui.ini plugin_huds=0` lets the plugin draw it). It also runs **without MXB-UI** (settings then in
 `Documents\PiBoSo\MX Bikes\tracktalk\settings.ini`). The room is your server: TrackTalk asks servers.mxb-mods.com for it itself (with or without MXB-UI) with the server name,
-track, your Steam ID and race number; the voice service shows its operator race number, name and Steam ID (abuse reports). Spectators do not talk. **Volume per rider:** TrackTalk settings > page **Riders** (also in the F8 window while riding) - one slider per rider with TrackTalk on your server, saved by rider name (`tracktalk\rider_volume.txt`). With MXB-UI the TAB player view has a **Mic** column: the microphone button (or M / the controller's X on the selected rider) mutes a rider for you - the same as 0 % on the Riders page. The voice range is 5-50 m (default 30 m; further than 50 m would no longer be proximity chat). The default keys P (push to talk) and I (card) are free in the game's default controls. While you type in the chat or use an MXB-UI view, TrackTalk ignores its keys (no talking when you type "p"; with MXB-UI). The card key works only on the track. In the server browser a green microphone with a number shows how many riders use TrackTalk on a server (with MXB-UI and "Share the server list" on). TrackTalk finds the server's address itself (the busiest destination of the game's network packets) and sends it with the room request, so servers with the same name are told apart. The sound goes directly from rider to rider (WebRTC, encrypted); the voice service (voice.mxb-mods.com)
-only introduces the riders of a server to each other. Riders without headphones may echo.
+track, your Steam ID and race number; the voice service shows its operator race number, name and Steam ID (abuse reports). Spectators do not talk. **Volume per rider:** TrackTalk settings > page **Riders** (also in the F8 window while riding) - one slider per rider with TrackTalk on your server, saved by rider name (`tracktalk\rider_volume.txt`). With MXB-UI the TAB player view has a **Mic** column: the microphone button (or M / the controller's X on the selected rider) mutes a rider for you - the same as 0 % on the Riders page. The voice range is 5-50 m (default 30 m; further than 50 m would no longer be proximity chat). The default keys P (push to talk) and I (card) are free in the game's default controls. While you type in the chat or use an MXB-UI view, TrackTalk ignores its keys (no talking when you type "p"; with MXB-UI). The card key works only on the track. In the server browser a green microphone with a number shows how many riders use TrackTalk on a server (with MXB-UI and "Share the server list" on). TrackTalk finds the server's address itself (the busiest destination of the game's network packets) and sends it with the room request, so servers with the same name are told apart. The sound goes from rider to rider (WebRTC, encrypted end to end); the voice service (voice.mxb-mods.com)
+only introduces the riders of a server to each other. **Since TrackTalk 1.0.28 (Preview)** the sound goes through a relay by default (below) and TrackTalk has a **noise guard**
+(a microphone that stays loud for 20 s without a pause is held back - "Microphone held back"; a rider who does that is muted for you for 60 s) and shows the
+**connection quality** (good / fair / poor, with the connection icon in the voice list for a poor link). Riders without headphones may echo.
 
 **TrackTalk privacy:**
 
@@ -377,9 +386,13 @@ only introduces the riders of a server to each other. Riders without headphones 
   restarts, and its debug log keeps only the last 300 events (join / leave / link state). IP addresses are used only for
   rate limits.
 * **Sound:** it is end-to-end encrypted (WebRTC, DTLS-SRTP), from rider to rider.
-* **Your IP address:** the sound goes directly between the riders (peer to peer). So the riders in your voice room can see
-  your internet IP address, as with most voice chats in games. If you do not want that, switch TrackTalk off. A relay
-  that hides the addresses may come later.
+* **Your IP address:**
+  * **TrackTalk 1.0.28 and newer (Preview):** the sound goes **through a relay** (Cloudflare Realtime TURN, mxb-mods.com's own relay as the fallback), which only forwards
+    the encrypted packets and cannot hear them. The other riders see only the relay's address, **not yours**. The relay's operator sees your IP address, as any server you connect to does.
+    "Direct connections (peer to peer)" (TrackTalk settings > General > Connection, off by default) allows a direct link as well - a little less delay, but then
+    the riders you talk to can see your IP address in the connection data (never in the game).
+  * **TrackTalk 1.0.27 (shipped with Stable 1.1.2):** the sound goes directly between the riders (peer to peer; a relay is only a fallback when a direct link fails), so the riders in your voice room can see
+    your internet IP address, as with most voice chats in games. If you do not want that, switch TrackTalk off or move TrackTalk to Preview (Plugin Updates).
   Addresses inside your home network (for example 192.168.x.x) never leave your PC: TrackTalk does not send them.
 * **Your microphone:** it is only opened while TrackTalk is on and you are on a server, or while its settings page shows
   the level meter (that stays on your PC). "Listen only" never opens it.
