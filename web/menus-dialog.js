@@ -102,7 +102,7 @@
     var offs = offers(u), avail = offs.length > 0 && !busy;
     var plugOnly = avail && u.state !== "available";   // (only plugins have an update)
     var color = u.state === "error" && u.silent ? 0xFF505050 : (UPD_COLOR[u.state] || 0xFF505050);
-    var bw = 240, cw = 220, mw = 260, gap = 20, rx = X + W - bw, cx = rx - gap - cw, mx = cx - gap - mw, sx = x + 230, sw = mx - gap - sx;
+    var bw = 200, cw = 190, mw = 220, pw = 170, gap = 20, rx = X + W - bw, px = rx - gap - pw, cx = px - gap - cw, mx = cx - gap - mw, sx = x + 230, sw = mx - gap - sx;
     var modes = ["Off", "1 min", "30 min"], mode = u.mode === "off" ? 0 : u.interval === 1 ? 1 : 2;
     return [
       heading("mx_upd_head", "Updates", X, y, W),
@@ -115,6 +115,8 @@
       pull("mx_upd_mode", modes.map(function (m) { return "Auto check: " + m; }), mode, mx, y + 40, mw),
       // Stable = only tested and confirmed releases (default), Preview = every release (update.h Channel)
       pull("mx_upd_channel", ["Channel: Stable", "Channel: Preview"], u.channel === "preview" ? 1 : 0, cx, y + 40, cw, { disabled: busy ? 1 : 0 }),
+      // each plugin's own channel (a window): only with plugins that update through MXB-UI
+      Object.assign(button("mx_upd_plugins", "Plugin Updates", px, y + 35, pw), { align: 2, disabled: busy ? 1 : 0 }),
       Object.assign(button("mx_upd_check", "Check now", rx, y + 35, bw), { align: 2, disabled: busy ? 1 : 0, hidden: avail ? 1 : 0 }),
       // several: the update window (a tick per update, what is new) - one: installed directly
       Object.assign(button("mx_upd_install", offs.length > 1 ? tr("Choose updates") : tr("Install") + " " + (offs[0] ? offs[0].version : ""), rx, y + 35, bw), { align: 2, hidden: avail ? 0 : 1 })
@@ -180,6 +182,24 @@
       buttons: [{ name: "mx_cred_close", text: "Close" }] });
   }
   // the question at start: a box over the menu, like the game's message boxes
+  // Settings > Interface > Updates > "Plugin Updates": the channel of each plugin that updates through MXB-UI (u.plugins from update.h:
+  // channel = the one used, set = the player's own choice or "" = like the global channel above, hasPreview = the plugin offers Preview)
+  var PLUGUP_POPUP = "idd_mxbui_plugupdates", PLUGUP_HANDLE = 0x7f00a030, PLUGUP_MAX = 4;   // (popup.js shows at most 4 dropdowns)
+  function plugList(u) { return ((u || {}).plugins || []).slice(0, PLUGUP_MAX); }
+  function pluginUpdatesPopup(u) {
+    var g = (u && u.channel === "preview") ? "Preview" : "Stable", list = plugList(u);
+    var busy = /^(checking|downloading|installing|ready)$/.test((u || {}).state || "");
+    return root.MXBPopup.build({ name: PLUGUP_POPUP, handle: PLUGUP_HANDLE, title: "Plugin Updates", width: 760,
+      lines: list.length ? [tr("Which channel each plugin gets its updates from:"), tr("Standard = the channel set under Updates") + " (" + tr(g) + ")."]
+                         : [tr("No plugin that updates through MXB-UI was found."), tr("Plugins offer this with MXBUI_UpdateInfo.")],
+      selects: list.map(function (p, i) {
+        var pv = p.hasPreview !== false;   // (no Preview of its own: Stable for both)
+        return { name: "mx_pu_" + i, label: p.name + " " + (p.current || ""), noTranslate: 1,
+                 entries: pv ? [tr("Standard") + " (" + tr(g) + ")", tr("Stable"), tr("Preview")] : [tr("Stable only")],
+                 sel: pv ? (p.set === "stable" ? 1 : p.set === "preview" ? 2 : 0) : 0, disabled: !pv || busy };
+      }),
+      buttons: [{ name: "mx_pu_close", text: "Close" }] });
+  }
   var PROMPT = "idd_mxbui_update", PROMPT_HANDLE = 0x7f00a004;   // own handle (0x7f00a003 = floating window)
   // everything on offer: MXB-UI itself and the plugins that use MXB-UI's update interface (update.h "other plugins' updates")
   function offers(u) {
@@ -238,6 +258,6 @@
       ])
     };
   }
-  root.MXBMenusDialog = { NAME: NAME, HANDLE: HANDLE, AREA: AREA, build: build, prompt: prompt, offers: offers, PROMPT: PROMPT, credits: creditsPopup, CREDITS: CREDITS_POPUP };
+  root.MXBMenusDialog = { NAME: NAME, HANDLE: HANDLE, AREA: AREA, build: build, prompt: prompt, offers: offers, PROMPT: PROMPT, plugUp: pluginUpdatesPopup, plugList: plugList, PLUGUP: PLUGUP_POPUP, credits: creditsPopup, CREDITS: CREDITS_POPUP };
   if (typeof module !== "undefined") module.exports = root.MXBMenusDialog;   // node: editor build (tools/own_dialogs.js)
 })(typeof window !== "undefined" ? window : globalThis);

@@ -17,6 +17,7 @@
   // self-update (plugin -> {"type":"update",...}): state for the "Updates" section, and the question at start
   var upd = { state: "idle", current: "", mode: "start" }, promptOpen = false, promptShown = false, promptDone = {};
   var promptHere = false;   // the update window was asked for on Settings > Interface ("Choose updates"): shown there, not only in the main menu
+  var plugUpOpen = false;   // "Plugin Updates": the channel of each plugin (a popup over the Interface page)
   var creditsOpen = false;   // "Credits & licenses" (a popup over the Interface page)
   // UI editor: no plugin sends the state - a sample like in the game (version from version.txt, written by Build-Editor)
   if (EDITOR) {
@@ -64,6 +65,7 @@
     else if (item === "mx_credits") { creditsOpen = true; request(); }   // "Credits & licenses": a window of its own
     else if (item === "mx_welcome" && action === "click") sendFn("welcome\trestart");   // the welcome dialog once more (shown in the main menu)
     else if (item === "mx_report") sendFn("report\topen");   // "Report a problem" (report.js; the plugin opens the window)
+    else if (item === "mx_upd_plugins") { plugUpOpen = true; request(); }
     else if (item === "mx_upd_check") sendFn("update\tcheck");
     else if (item === "mx_upd_install" && window.MXBMenusDialog.offers(upd).length > 1) { promptOpen = true; promptHere = true; request(); }   // several: the update window, here on the page (a tick each)
     else if (item === "mx_upd_install") { sendFn("update\tinstall"); startInstalling(window.MXBMenusDialog.offers(upd).some(function (x) { return x.id === "mxb-ui"; })); }   // (everything on offer)
@@ -288,6 +290,18 @@
       if (!wasShown) promptSince = Date.now();
       var q = window.MXBMenusDialog.prompt(upd, updTicked); q.onAct = promptAct; out.push(q);
     }
+    if (plugUpOpen && OPEN === "menus" && !EDITOR) {
+      var pu = window.MXBMenusDialog.plugUp(upd);
+      pu.onAct = function (item, action, value) {
+        var m = /^mx_pu_(\d+)$/.exec(item || "");
+        if (m && action === "pick") {   // Standard / Stable / Preview for that plugin (a plugin without Preview has the one entry only)
+          var p = window.MXBMenusDialog.plugList(upd)[+m[1]];
+          if (p && p.hasPreview !== false) sendFn("update\tplugchannel\t" + p.id + "\t" + ["default", "stable", "preview"][+value]);
+        } else if (item === "mx_pu_close") { plugUpOpen = false; request(); }
+        return true;
+      };
+      out.push(pu);
+    } else plugUpOpen = false;
     if (creditsOpen && OPEN === "menus" && !EDITOR) {
       var c = window.MXBMenusDialog.credits();
       c.onAct = function (item) { if (item === "mx_cred_close") { creditsOpen = false; request(); } return true; };
@@ -416,11 +430,12 @@
     plugins: function (list) { window.MXBPlugins.list(list); },
     plugin: function (h, json) { window.MXBPlugins.data(h, json); },
     update_: setUpdate,
-    isOpen: function () { return !!OPEN || promptShown || window.MXBPlugins.isFloating(); },   // Esc: what is on the screen
+    isOpen: function () { return !!OPEN || promptShown || plugUpOpen || window.MXBPlugins.isFloating(); },   // Esc: what is on the screen
     // Esc: a prompt / the floating window close. Our page inside the Settings ("Menus" / "Plugins") is NOT closed here: false = Esc
     // goes on like on a game tab (content -> tabs, then the game leaves the Settings; the page comes back with the Settings)
     close: function () {
-      if (creditsOpen) { creditsOpen = false; request(); }
+      if (plugUpOpen) { plugUpOpen = false; request(); }
+      else if (creditsOpen) { creditsOpen = false; request(); }
       else if (promptShown) promptAct("mx_upd_plater");
       else if (window.MXBPlugins.isFloating()) window.MXBPlugins.closeFloat();
       else if (OPEN && optsH) return false;

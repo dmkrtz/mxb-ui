@@ -134,7 +134,7 @@ In HTML mode:
 | `update_url` | `https://github.com/dmkrtz/mxb-ui/releases/download/updates/update.json` | signed update description; `off` = no checks (section 15) |
 
 * The player's own choices are in `<save path>\mxb-ui\settings.ini` (section `[htmlui]`): `theme`, `update_check`
-  (`start`/`off`), `update_interval` (`30`/`1` minutes), `update_channel` (`stable`/`preview`), `update_skip` (skipped
+  (`start`/`off`), `update_interval` (`30`/`1` minutes), `update_channel` (`stable`/`preview`), `update_channel_<plugin id>` (`stable`/`preview`; empty = like `update_channel`, set on Settings > Interface > Updates > Plugin Updates), `update_skip` (skipped
   version), `welcome` (`1` or missing = the welcome dialog is still to come and Online Services send nothing -
   `OnlineConsentPending`; `0` after "Let's ride". A missing key counts as "not chosen", so an installation upgraded from a
   version without the dialog asks too).
