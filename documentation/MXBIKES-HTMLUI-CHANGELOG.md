@@ -93,6 +93,15 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.4 - 2026-12-16 - Preview
+Replay fixes (Preview channel only). MXB TrackTalk 1.0.28 and MXB Runtime Fixes 1.0.10 are unchanged.
+
+#### Fixed
+- **Space in the replay** hides and shows the replay interface again, like in the game. MXB-UI used it to press the focused button of its own page instead (the replay looked as if it clicked through a menu). The game's other replay keys work as well: **Tab** (rating), **Ctrl+Tab** (telemetry), the numeric keypad (play, pause, rewind, fast forward, frame by frame) and **1 - 4 / 0** (camera and rider range) - also with the mouse over the replay's buttons, where the game got no keys before. Enter and the controller's A button still press the focused button; a text field of the page (the name of a replay to save) keeps its keys.
+- **The replay timeline has its handle back**: the game's own knob (`r_box`) on a light bar, as in the original - MXB-UI drew a bar that filled up to the position and gave nothing to grab.
+- **Start and end marks of the replay** (green and red buttons) were drawn as a wide light area under the timeline. Now each is the small triangle of the original (`markerstart`, `markerend`) at its position.
+- **The replay page at other window shapes** (5:4, 16:10, 21:9) in MXB-UI's own themes (mxbui-original, mxbui-dark): the timeline stayed in the middle of the window while the buttons sat at its lower edge, and the page had no layout of its own. It is now built like the other replay pages (Flexbox / Grid): the rider panel hangs at the upper right, the timeline, marks, buttons and the Help / Settings / Done row at the lower edge over the whole width. At 16:9 every element stays at the original's pixels. The original and original-html themes show the game's 16:9 picture centred, as before.
+
 ### 1.1.3 - 2026-12-16 - Stable
 New: the update channel can be chosen for each plugin. The Stable release after 1.1.2 (it was tested as a Preview first, unchanged). It ships MXB TrackTalk 1.0.28 (its own changelog: voice through a relay by default, connection quality, noise guard) and MXB Runtime Fixes 1.0.10 (unchanged) - the setup installs them, and players on 1.1.2 get TrackTalk 1.0.28 through the update window.
 

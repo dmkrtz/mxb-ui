@@ -22,6 +22,7 @@ If something here happens to you, a report helps a lot: **Alt+Shift+F** in the g
 - **Windows SmartScreen** may say "unknown publisher" for the installer: the files are not code-signed (More info > Run anyway, or use the ZIP).
 - **Online Services on a server in your own network** (LAN) may show "waiting for a multiplayer server": the service knows servers by their public address. On servers on the internet this does not happen.
 - **Display ratios other than 16:9 and 21:9** (3:2, 16:10, 4:3): the fluid themes adapt, but a few pages were only checked in 16:9 and may leave gaps or place a button oddly.
+- **Replay at 21:9 and wider**: the replay page was checked in the game at 16:9 and 5:4; at 21:9 only in the browser test (the test PC cannot make a wider window).
 - **Exclusive full screen on a second monitor** and **HDR** were not tested.
 - **Two rare game pages keep the game's own look**: the password prompt and the error page the game shows over a running session (`background/password`, `background/errorpage`) - they are not taken over yet because they were not tested. Add them to `pages` in `htmlui.ini` to try them; F9 switches back.
 - **"Keep resolution?" after Done in Settings** comes from the game itself (also in its classic interface) whenever the window size is not one of the resolutions in its Graphics list - e.g. a window you resized by hand. With a listed resolution and nothing changed it did not come in our test.
