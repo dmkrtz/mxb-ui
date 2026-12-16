@@ -207,6 +207,14 @@
     });
     return best && best.el;
   }
+  // Settings (the game's own page, from the main menu or the pause menu): its "Back" button is the Cancel - Esc / B / Options act exactly like it, once
+  // (the game itself took Esc / Options as "Done": the whole dialog closed and saved - also while a pop-up was open)
+  function settingsCancel() {
+    var d = document.querySelector('#generic .g-dlg[data-name="idd_options"]');
+    if (!d || !(d.offsetParent || getComputedStyle(d).position === "fixed")) return null;
+    var b = Array.prototype.filter.call(d.querySelectorAll(".g-item.w-button"), function (e) { return (e.dataset.item || "").toLowerCase() === "id_back" && e.offsetParent && !e.disabled && !e.classList.contains("disabled"); })[0];
+    return b || null;
+  }
   // B: from the content to the page's tabs (the active one) - from the tabs it leaves the menu (Esc to the game)
   function toTabs() {
     if (!cur || cur.classList.contains("w-tab")) return false;
@@ -371,6 +379,12 @@
       // Scene button or Close did) - a dropdown / slider in it was already handled above (editEl / dropEl)
       if (window.MXBPlugins && window.MXBPlugins.isFloating()) { window.MXBPlugins.closeFloat(); return true; }
     }
+    if (name === "back" || name === "start") {
+      // a pop-up (question / dialog) on top: Esc / B / Options = its negative button, nothing else is touched (the exit questions: only B / Esc)
+      var mp = window.MXBPad && window.MXBPad.modal && window.MXBPad.modal();
+      if (mp && !mp.wait && mp.neg && (name === "back" || !/^(exit_confirm|idd_raceexit)$/i.test(mp.dlg.dataset.name || ""))) { mp.neg.click(); return true; }
+      if (!mp) { var sc = settingsCancel(); if (sc) { sc.click(); return true; } }
+    }
     if (name === "back") { if (!(wasVisible && toTabs())) ctx.send("esc"); return true; }
     // back from the mouse: the control clicked last is where the keyboard/pad continues - a direction moves on from
     // there at once (e.g. clicked the tab "Simulation", then right = into its settings), A only shows the ring
@@ -508,6 +522,7 @@
              [PAD.x, "x", true], [PAD.y, "y"]];
   var viewWas = false;   // View/Select: switches the on-screen keyboard's layout while it is open
   function pad(bits, fromPlugin) {
+    if (blocked) { bumpDown = 0; aOnRelease = false; }   // "assign a control": nothing of it counts afterwards (LB / RB switched the tab, A opened the dialog again)
     var view = !!(bits & PAD.view);
     if (view && !viewWas && !blocked && window.MXBOsk && window.MXBOsk.isOpen()) window.MXBOsk.input("view");   // keyboard layout
     viewWas = view;
@@ -601,14 +616,13 @@
       // took over the chat and locked all input).
       rideLock = /^mtrack/i.test((st && st.page) || "") && !vis.some(function (d) { return /test_panel/i.test(d.name); })
         && !document.querySelector('#generic .g-dlg[data-name="idd_mxbui_window"]') && !(window.MXBQuickChat && window.MXBQuickChat.isOpen()) && !(window.MXBPlayers && window.MXBPlayers.isOpen()) && !(window.MXBReport && window.MXBReport.isOpen());
-      // "assign a control": every pad button becomes the binding - only the Xbox (Guide) button cancels (the plugin
+      // "assign a control": every pad button becomes the binding - only Select + Options held together cancel (the plugin
       // reads it, the game cannot). Shown when a controller was used in this session; our own layer, so it fits every
       // theme (colours: --pad-banner-back / --pad-banner-text)
       var waiting = vis.some(function (d) { return /^idd_wait_control$/i.test(d.name); });
       inputPage = vis.some(function (d) { return /^idd_input\d?_options$/i.test(d.name); });
       if (!guideHint) { guideHint = document.createElement("div"); guideHint.id = "pad-hint"; guideHint.className = "pad-banner"; (document.getElementById("stage") || document.body).appendChild(guideHint); }
-      var psPad = window.MXBPad && /^ps/.test(window.MXBPad.get());   // (PS4 / PS5: the PS button)
-      guideHint.textContent = psPad ? "Controller: PS button = cancel" : (window.MXB && window.MXB.t ? window.MXB.t("htmlui.pad_cancel_binding", "Controller: Xbox button = cancel") : "Controller: Xbox button = cancel");
+      guideHint.textContent = (window.MXB && window.MXB.t ? window.MXB.t("htmlui.pad_cancel_binding", "Controller: Select + Options = cancel") : "Controller: Select + Options = cancel");   // (both middle buttons held together)
       guideHint.hidden = !(waiting && padUsed);
       // (assigning a control switches the navigation off - the game takes every key; remembered, so the ring comes back on the control
       // that was assigned as soon as the binding dialog closes - the focus was gone after assigning)

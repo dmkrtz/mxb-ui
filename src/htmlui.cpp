@@ -1934,15 +1934,6 @@ static FnXInputGetState g_xget = nullptr;
 // the one button that can leave "assign a control" (idd_wait_control) with a gamepad: every other button would be
 // taken as the new binding.
 static FnXInputGetState g_xgetEx = nullptr;
-static void GuideCancel() {
-    if (!g_xgetEx || (g_frame & 1)) return;
-    static bool was = false;
-    const int h = VisibleDialogHandle("idd_wait_control");
-    bool down = false;
-    if (h) for (DWORD i = 0; i < 4 && !down; i++) { XPadState st = {}; if (g_xgetEx(i, &st) == ERROR_SUCCESS) down = (st.buttons & 0x0400) != 0; }
-    if (down && !was && h) { Log("Guide button: assign a control cancelled"); DoClick(h, "ID_CANCEL"); }
-    was = down;
-}
 static bool g_xtried = false;
 static DWORD g_padBits = 0, g_padSeen = 0;   // last sent bits, slots with a connected pad
 static void PostPad(DWORD bits, bool beat = false) {
@@ -1950,6 +1941,23 @@ static void PostPad(DWORD bits, bool beat = false) {
     PostJs(b);
 }
 #include "dipad.h"   // PlayStation and other controllers without XInput (DirectInput)
+// "assign a control" (idd_wait_control): every button becomes the binding, so the cancel is a COMBINATION of the two middle buttons
+// (Select + Options / View + Menu / Create + Options) held together. Start / Back are held back from the game while the dialog waits
+// (dimouse / GameXInputGetState), so neither can be assigned by accident. (The Xbox / PS button did not work: Steam / Windows take it.)
+static void ComboCancel() {
+    if (g_frame & 1) return;
+    static bool was = false;
+    const int h = VisibleDialogHandle("idd_wait_control");
+    bool combo = false;
+    if (h) {
+        DWORD bits = 0;
+        for (DWORD i = 0; g_xget && i < 4; i++) { XPadState st = {}; if (g_xget(i, &st) == ERROR_SUCCESS) bits |= st.buttons; }
+        bits |= dipad::Poll(g_hwnd);
+        combo = (bits & 0x30) == 0x30;
+    }
+    if (combo && !was && h) { Log("pad: Select + Options held - assign a control cancelled"); DoClick(h, "ID_CANCEL"); }
+    was = combo;
+}
 // The game waits for a key/button to assign (or calibrates axes): navigation must not take any input then
 static bool ReplayGameKeyDown() {   // a key the replay of the game itself uses (see the "?" of the replay)
     auto k = [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
@@ -2044,12 +2052,19 @@ static void PlayerView(bool open) {
 // once). Its import of XInputGetState is redirected (only that module - the plugin's own pad reading is not touched): buttons can be
 // held back from the game (mask), pressed for it (force), or all buttons and the D-pad held back (block: player view open). Same bit
 // values as the plugin's nav bits (0x10 Menu / Start / Options, 0x20 View / Back / Create).
+static std::atomic<bool> g_xiBindArm{false}, g_xiBindBlock{false};   // "assign a control": see GameXInputGetState
 static std::atomic<unsigned> g_xiMask{0}, g_xiForce{0}; static std::atomic<bool> g_xiBlock{false}, g_xiDiag{false}, g_xiBlockNav{false};
 static FnXInputGetState g_xiOrig = nullptr;
 static DWORD WINAPI GameXInputGetState(DWORD i, XPadState* st) {
     const DWORD r = g_xiOrig(i, st);
     if (r != ERROR_SUCCESS || !st) return r;
     if (g_xiDiag) { static WORD last[4]; static int n = 0; if (i < 4 && last[i] != st->buttons) { last[i] = st->buttons; if (++n <= 60) Log("game controller plugin reads pad %lu buttons %04x (mask %x)", (unsigned long)i, st->buttons, (unsigned)g_xiMask); } }
+    if (g_xiBindBlock) { if (!(st->buttons & 0x0FFF & ~0x0400)) g_xiBindBlock = false; else st->buttons = 0; return r; }   // after the assignment: held back until everything is released (the same button would open the dialog again / switch the tab)
+    if (g_xiBindArm) {   // the first press is the one that is assigned; Start / Back stay away (they are the cancel combination)
+        st->buttons &= (WORD)~0x0030;
+        if (st->buttons & 0x0FFF & ~0x0400) g_xiBindBlock = true;
+        return r;
+    }
     if (g_xiBlock) st->buttons &= 0x0400;   // (the Guide button stays - the game does not use it)
     else if (g_xiBlockNav) st->buttons &= (WORD)(0x0400 | 0x0010 | 0x0020) & (WORD)~g_xiMask;   // menu block: only Guide / Start / Back (dimouse g_padBlockNav)
     else { st->buttons &= (WORD)~g_xiMask; st->buttons |= (WORD)g_xiForce; }
@@ -2371,7 +2386,7 @@ static void PollPad() {
         }
         if (!g_xget) Log("Gamepad: XInput not available");
     }
-    GuideCancel();
+    ComboCancel();
     if (g_frame & 1) return;
     // the first DirectInput device search takes ~20 ms: done while the game is still on its splash (or a non-HTML
     // page), not in the frame in which the first HTML menu appears - that would be a visible hitch
@@ -2389,7 +2404,7 @@ static void PollPad() {
     // (e.g. LB / RB) must not also switch the tab when it is released
     static bool holdAfterBind = false;
     if (NavBlocked()) holdAfterBind = true;
-    dimouse::padBindArm(AnyVisibleDialog("idd_wait_control"));   // (the game side of the same - dimouse)
+    { const bool wc = AnyVisibleDialog("idd_wait_control"); dimouse::padBindArm(wc); g_xiBindArm = wc; }   // (the game side of the same - dimouse / the game's XInput plugin)
     const bool polling = (g_active || qcWatch) && g_htmlMode && g_hwnd && (anyFocus || GameFront()) && !NavBlocked();
     if (!polling) { dimouse::padMask(0); dimouse::padPass(false); dimouse::padBlockView(false); dimouse::padBlockNav(false); g_xiMask = 0; g_xiForce = 0; g_xiBlock = false; g_xiBlockNav = false; }   // (the player view's button is only held back while it is watched)
     if (polling) {
@@ -2424,7 +2439,7 @@ static void PollPad() {
         // optional camera module, bike selection: the right stick (and R3) move the camera - the page does not get them
         if (modhost::padStick(rsx, rsy, (bits & 0x80) != 0, (bits & 0x40) != 0)) bits &= ~(DWORD)(0x40 | 0x80 | 0x400000 | 0x800000 | 0x1000000 | 0x2000000);
     }
-    if (holdAfterBind) { if (bits) bits = 0; else holdAfterBind = false; }
+    if (holdAfterBind && !NavBlocked()) { if (bits) bits = 0; else holdAfterBind = false; }   // (only once the dialog is gone: while it is open nothing is polled - bits are 0 - and the hold ended at once)
     QuickChatTrigger(bits);
     PlayerViewPad(bits);
     if (!g_active) return;   // (only watched for the quick chat)

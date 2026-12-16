@@ -12,7 +12,7 @@
   function dlg() { return document.querySelector('#generic .g-dlg[data-name="idd_replay" i]'); }
   function active() {
     var d = dlg(); if (!d || d.offsetParent === null) return null;
-    if (document.querySelector("#generic .g-dlg.pop-mode, #generic .g-dlg.own-modal, #generic .g-dlg.mx-popup")) return null;   // a question on top: its own buttons
+    if (document.querySelector("#generic .g-dlg.pop-mode, #generic .g-dlg.mx-popdlg, #generic .g-dlg.own-modal, #generic .g-dlg.mx-popup")) return null;   // a question on top: its own buttons
     return d;
   }
   function item(d, name) { return d.querySelector('.g-item[data-item="' + name + '" i]'); }

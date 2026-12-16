@@ -708,7 +708,7 @@
  "htmlui.sub.id_profiles": "Perfil de piloto",
  "htmlui.sub.id_bike": "Moto y equipo",
  "htmlui.sub.id_settings": "Gráficos, controles, sonido",
- "htmlui.pad_cancel_binding": "Mando: botón Xbox = cancelar",
+ "htmlui.pad_cancel_binding": "Mando: Select + Options = cancelar",
  " only test the controls. ": " solo prueban los controles. ",
  "active": "activo",
  "Author": "Autor",
