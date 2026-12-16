@@ -93,6 +93,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.8 - 2026-12-16 - Preview
+
+- **Chat**: the status line of a plugin ("TrackTalk: connecting ...", "connected", "connection lost - reconnecting ...") replaces its previous line instead of piling up in the chat.
+
 ### 1.1.7 - 2026-12-16 - Preview
 
 - **The key that switches between MXB-UI and the classic interface can be chosen** (Settings > Interface > "Switch interface key"; was fixed to F9, which other plugins use too): click the button, press the new key - any F-key, or Ctrl + a key; Esc cancels. Refused: F8 (the plugin window), F10 (Windows) and a key that another plugin shows as its own binding in Settings > Plugins. The choice is kept in the player's `settings.ini` (`toggle_key`) and wins over `toggle_key` in `htmlui.ini` (default F9). The welcome dialog names the chosen key.
