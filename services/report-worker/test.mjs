@@ -45,3 +45,24 @@ r = await post({ ...good, log: "", screenshot: "A".repeat(2200000) }, "5.5.5.5")
 r = await post({ ...good, log: "z".repeat(470000), screenshot: Buffer.alloc(900000, 0xff).fill(0xd8, 1, 2).toString("base64") }, "4.4.4.4");
 ok(r.status === 200, "a 470 KB log + a 900 KB screenshot -> ok (the screenshot has its own limit)");
 env.ENABLED = "0"; r = await post(good); ok(r.status === 503, "switched off -> 503");
+// GitHub App login: the token is fetched with a signed JWT, cached, and used for the issue
+{
+  const { privateKey } = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+  const pkcs8 = Buffer.from(await crypto.subtle.exportKey("pkcs8", privateKey)).toString("base64");
+  const pem = "-----BEGIN PRIVATE KEY-----\n" + pkcs8.match(/.{1,64}/g).join("\n") + "\n-----END PRIVATE KEY-----\n";
+  const seen = [];
+  globalThis.fetch = async (url, init) => {
+    seen.push({ url, auth: init.headers.authorization });
+    if (url.includes("/access_tokens")) return { ok: true, status: 201, json: async () => ({ token: "ghs_inst" }) };
+    return { ok: true, status: 201, json: async () => (url.endsWith("/issues") ? { number: 1 } : {}) };
+  };
+  const appEnv = { ...env, ENABLED: "1", GITHUB_TOKEN: undefined, APP_ID: "123", APP_PRIVATE_KEY: pem, INSTALLATION_ID: "456" };
+  const p = (ip) => worker.fetch(new Request("https://reports.example/", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": ip }, body: JSON.stringify({ ...good, log: "" }) }), appEnv);
+  let a = await p("9.9.9.1"); ok(a.status === 200, "app login: report ok");
+  const tokReq = seen.find((x) => x.url.includes("/app/installations/456/access_tokens"));
+  const jwt = tokReq && tokReq.auth.replace("Bearer ", "").split(".");
+  ok(jwt && jwt.length === 3 && JSON.parse(Buffer.from(jwt[1], "base64url")).iss === "123", "app login: JWT with the app id");
+  ok(seen.filter((x) => x.url.endsWith("/issues")).every((x) => x.auth === "Bearer ghs_inst"), "app login: the issue is written with the installation token");
+  const n = seen.filter((x) => x.url.includes("/access_tokens")).length;
+  await p("9.9.9.2"); ok(seen.filter((x) => x.url.includes("/access_tokens")).length === n, "app login: the token is cached");
+}

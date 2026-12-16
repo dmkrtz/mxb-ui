@@ -15,5 +15,6 @@ ENABLED = "1"   # "0" switches the reports off (the plugin then shows "reports a
 binding = "RATE"
 id = "967ee3888b5e437abf9a5fb40e7b7068"   # mxb-ui-reports-rate (wrangler kv namespace create mxb-ui-reports-rate)
 
-# secret (never in this file): wrangler secret put GITHUB_TOKEN
+# secrets (never in this file): APP_ID, INSTALLATION_ID, APP_PRIVATE_KEY (GitHub App "mxb-ui-reports", permission "Issues: Read and write",
+#   installed on dmkrtz/mxb-ui only); or - without an app - GITHUB_TOKEN
 #   a fine-grained token: repository dmkrtz/mxb-ui only, permission "Issues: Read and write", nothing else
