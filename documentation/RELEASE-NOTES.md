@@ -4,13 +4,15 @@ MXB-UI replaces the complete MX Bikes menu interface with a web page in the orig
 many features the game lacks. Its setup offers **MXB TrackTalk** (proximity voice chat, off until you switch it on) and **MXB Runtime Fixes** (faster
 loading, crash fixes) as options - plugins of their own with their own downloads; the ZIP holds MXB-UI only. Standalone and Steam version.
 
-### What is new in 1.1.2 (with the preview 1.1.1)
-- **Much higher frame rate while MXB-UI shows something** (menus, pit, pause menu, chat, player view): the interface no longer makes the game wait for the graphics card in every frame. Measured on an AMD Radeon 760M: pit 77 -> 170 fps. Riding with nothing of MXB-UI on the screen was not affected.
+### What is new in 1.1.3 (with 1.1.2 and the preview 1.1.1)
+- **Plugin Updates** (Settings > Interface > Updates > Plugin Updates): choose the update channel - Default, Stable or Preview - for each plugin that updates through MXB-UI (MXB TrackTalk, MXB Runtime Fixes), e.g. MXB-UI on Stable and MXB TrackTalk on Preview. A plugin without a Preview of its own shows "Stable only".
+- **MXB TrackTalk 1.0.28 comes with this release** (the setup installs it; players on 1.1.2 get it through the update window): **private by default** - voice goes through a relay, so the other riders do not see your IP address (direct peer to peer connections are a setting); the General page shows how many connections use the relay and the **connection quality**; a rider whose connection is poor shows the connection icon in the voice list; a **noise guard** holds back a microphone that stays loud for 20 s. Details in the TrackTalk part below.
+- **Much higher frame rate (1.1.2) while MXB-UI shows something** (menus, pit, pause menu, chat, player view): the interface no longer makes the game wait for the graphics card in every frame. Measured on an AMD Radeon 760M: pit 77 -> 170 fps. Riding with nothing of MXB-UI on the screen was not affected.
 - **Player view (Tab)**: its track map moves 4 times a second instead of 10 - the open view now costs about 3 fps instead of about 10 (measured on servers with 11 and 21 riders).
 - **Settings from the pause menu** (Esc > Settings while riding, in practice or offline) now use MXB-UI's themed Settings pages like the main menu - 1.1.0 left that page in the game's old look. An existing `htmlui.ini` gets the page added once.
 - **Retry when joining hangs** no longer joins another server that has the same name.
 - **SDK download**: the example plugin in `mxb-ui-sdk.zip` is now built by the release workflow from its source.
-- MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 are unchanged (the licence texts in the setups name their own releases as official). Players on 1.1.0 get 1.1.2 through the game's update window.
+- MXB Runtime Fixes 1.0.10 is unchanged. Players on 1.1.0 or 1.1.2 get 1.1.3 through the game's update window.
 
 ### Install, update, remove
 - **Install - two ways:**
@@ -43,7 +45,7 @@ also on monitors where the graphics driver shows the game directly. (1.0.0 laid 
 
 **Menus and extras:** the plugin window (F8) on the track with only what is worth setting while riding (Esc closes it, T opens the chat), a settings bar with Scene and Music, menu music (local files, YouTube, Spotify), the MXB-Mods widget and in-game browser, the report window (Alt+Shift+F), "Restart MX Bikes" after an update, plugin settings for other plugins (Settings > Plugins).
 
-**MXB TrackTalk 1.0.27:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window (also when an older settings file lacks its setup flag), rider to rider (WebRTC, directly; TrackTalk 1.0.28, relay by default, is in Preview), updates through MXB-UI.
+**MXB TrackTalk 1.0.28:** voice only while you ride (not in the pits, a replay or when spectating), range 5 - 50 m, a first-start setup window (also when an older settings file lacks its setup flag), rider to rider (WebRTC, end-to-end encrypted) **through a relay by default** (Cloudflare Realtime TURN, mxb-mods.com's own relay as the fallback - the other riders do not see your IP address; "Direct connections (peer to peer)" is a setting: a little less delay, but the riders can then see each other's IP addresses in the connection data), connection counts and quality on the General page, a poor-connection icon in the voice list, a noise guard, updates through MXB-UI.
 **MXB Runtime Fixes 1.0.10:** faster loading (INI cache, checksum, libdeflate, archive cache, mip levels on all cores, no 3 s splash), three crash fixes, menu animation length fix.
 
 ### Fixed since 1.0.0 (a selection - the full list is in the changelog)
@@ -59,7 +61,7 @@ In short:
 - **Updates are signed and asked for:** an update is installed only after you click Install; a wrong signature or hash means nothing is installed.
 - **No game file is changed.** The game's program is patched in memory only: the main spots by byte patterns that must match exactly once (on any difference MXB-UI stays passive), others by function name, import slot or fixed offset (listed in Privacy & Safety). Network functions are only watched, never altered.
 - The plugins need no administrator rights and install no service, driver, scheduled task or autostart (the installer writes one "Installed apps" entry for the current user, the uninstaller removes it). The helper for Spotify (127.0.0.1) exists only if you set up Spotify.
-- TrackTalk is off until you switch it on; its peers see your public IP address (that is how direct voice works in 1.0.27; the Preview 1.0.28 uses a relay by default, so they do not).
+- TrackTalk is off until you switch it on; its voice goes through a relay by default, so the other riders do not see your public IP address (the relay's operator and the STUN server do); only if you switch on "Direct connections (peer to peer)" the riders in your room can see it.
 
 ### Known limitations (we say them ourselves)
 - **Tested on three PCs** (NVIDIA desktop 21:9, Surface on ARM 3:2, a 1080p PC). **AMD / Intel graphics, Windows 10 and other game builds are untested** - what can happen and what to do (e.g. `in_frame_gpu=0` if the menus stay invisible): [Known issues](https://dmkrtz.github.io/mxb-ui/known.html).
