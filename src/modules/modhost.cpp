@@ -20,6 +20,7 @@
 #include "skeleton.h"
 #include "life.h"
 #include "music.h"
+#include "headingmod.h"
 
 namespace dimouse { void install(bool (*blocked)()); void setCapture(bool on); }
 namespace scenecore {
@@ -129,6 +130,30 @@ static const int kHome[] = {0, 3, 5, 10, 20};
 static const char* kBgName[] = {"Game default (grey)", "Black", "Graphite", "Night blue", "Warm dark"};
 static const char* kBgCode[] = {"", "000000", "16181c", "0b1424", "1e130c"};
 static int indexOf(const int* a, int n, int v) { for (int i = 0; i < n; i++) if (a[i] == v) return i; return 0; }
+// ---- module "Heading dead zone" (headingmod.h): a dead zone / linearity / smoothing for the axis Heading is bound to.
+// config.ini [heading]: enabled (default 0 - off), dz 0..50 (%), lin 0..200 (%), sp / sr 0..100 (smooth press / release in %, 0 = off).
+// The values are edited on Settings > Input (web/heading.js: "Heading" in the Advanced dropdown) and reach us as "heading\t<key>\t<value>".
+static int g_hOn = 0, g_hDz = 0, g_hLin = 100, g_hSp = 0, g_hSr = 0;
+static void headingApply() { headingmod::configure(g_hOn != 0, g_hDz / 100.f, g_hLin / 100.f, (float)g_hSp, (float)g_hSr); }
+static void headingPost() {
+    char j[160]; snprintf(j, sizeof j, "{\"type\":\"heading\",\"on\":%d,\"dz\":%d,\"lin\":%d,\"sp\":%d,\"sr\":%d}", g_hOn, g_hDz, g_hLin, g_hSp, g_hSr);
+    server::broadcast("heading", j, true);
+}
+static void headingLoad() {
+    if (g_cfgIni.empty()) return;
+    const char* c = g_cfgIni.c_str();
+    auto rd = [&](const char* k, int d, int lo, int hi) { const int v = (int)GetPrivateProfileIntA("heading", k, d, c); return v < lo ? lo : v > hi ? hi : v; };
+    g_hOn = rd("enabled", 0, 0, 1) != 0; g_hDz = rd("dz", 0, 0, 50); g_hLin = rd("lin", 100, 0, 200); g_hSp = rd("sp", 0, 0, 100); g_hSr = rd("sr", 0, 0, 100);
+}
+static void headingSave(const char* key, int v) { if (!g_cfgIni.empty()) WritePrivateProfileStringA("heading", key, std::to_string(v).c_str(), g_cfgIni.c_str()); }
+static std::string headingNote() {
+    switch (headingmod::status()) {
+        case 1: return "Heading is not on a stick or trigger axis (Settings > Input) - nothing to filter.";
+        case 2: return "Filtering the axis Heading is bound to. Set the dead zone on Settings > Input > Advanced > Heading.";
+        case 3: return "Heading shares its axis with another control (e.g. Lean) - a dead zone would change that one too, so nothing is filtered. Bind Heading to its own axis.";
+        default: return "";
+    }
+}
 // ---- module "Online Services" (config.ini [online]; src/online.h sends): on (public) by default like the other modules - can be switched off
 static std::string g_onlineStatus = "Off";
 static std::atomic<bool> g_onlineDelete{false};
@@ -487,6 +512,8 @@ static std::string build() {
          toggle("mod_music", "Music", module("music"), "Your own music files, YouTube or Spotify in the menus (page Music)") + "," +
          toggle("mod_chat", "Better chat", module("chat"), "Chat designs, coloured server messages, quick chat; Steam avatars and names of MXB-UI riders (Online Services) - click one for the Steam profile") + "," +
          toggle("mod_mods", "MXB-Mods", module("mods"), "Trending, popular and new mods from mxb-mods.com in the main menu (page MXB-Mods: its look)") + "," +
+         toggle("mod_heading", "Heading dead zone", g_hOn != 0, "Adds Heading to the Advanced list on Settings > Input with its own dead zone, linearity and smoothing - for Heading on a stick axis (e.g. right stick left / right) that reacts while you lean forward / back. Off by default") + "," +
+         (g_hOn && !headingNote().empty() ? note(headingNote()) + "," : std::string()) +
          // (the module's main switch: off = nothing is sent - neither you as a player nor the server list; page Online has the single parts)
          toggle("mod_online", "Online Services", modhost::onlineOn() || modhost::onlineListOn(), "Live server list with the riders, the Steam avatars of MXB-UI riders and sharing the server list - off: nothing is sent (page Online: the single parts)") + "," +
          choice("crash_reports", "Crash reports", modhost::crashReports(), {"Ask after a crash", "Send automatically", "Off"}, true,
@@ -504,6 +531,7 @@ void start(const Host& host, const Addresses& a, const char* dataDir, const char
     g_glcapFile = std::string(dataDir) + "\\glcap.txt";
     g_cfgIni = std::string(dataDir) + "\\config.ini";
     g_modSavePath = savePath ? savePath : "";
+    headingmod::setSavePath(g_modSavePath); headingLoad(); headingApply(); headingPost();
     scenecore::start(reloaded);
     music::start(g_cfgIni, savePath, scenecore::module("music"));
     if (!reloaded) music::gameStart();
@@ -522,6 +550,7 @@ void stop() {
     g_started = false;
     life::g_quit = true;
     dimouse::setCapture(false);
+    headingmod::configure(false, 0, 1, 0, 0);   // (the core ends: the axis is left alone)
     const ULONGLONG t0 = GetTickCount64();
     while ((life::g_running > 0 || life::g_inside > 0) && GetTickCount64() - t0 < 3000) Sleep(5);   // threads end, no hook running
     if (g_hooked) {
@@ -541,6 +570,17 @@ void pageReady() {
         for (auto& kv : g_keep) g_queue.push_back(kv.second);
     }
     music::pageReady();
+}
+// "heading	<key>	<value>" from the page (web/heading.js: a slider of Heading on Settings > Input): dz / lin / sp / sr
+void headingFromPage(const char* s) {
+    char k[8] = ""; int v = 0;
+    if (!g_started || sscanf(s, "%7[a-z]	%d", k, &v) != 2) return;
+    if (!strcmp(k, "dz")) { g_hDz = v < 0 ? 0 : v > 50 ? 50 : v; headingSave("dz", g_hDz); }
+    else if (!strcmp(k, "lin")) { g_hLin = v < 0 ? 0 : v > 200 ? 200 : v; headingSave("lin", g_hLin); }
+    else if (!strcmp(k, "sp")) { g_hSp = v < 0 ? 0 : v > 100 ? 100 : v; headingSave("sp", g_hSp); }
+    else if (!strcmp(k, "sr")) { g_hSr = v < 0 ? 0 : v > 100 ? 100 : v; headingSave("sr", g_hSr); }
+    else return;
+    headingApply();
 }
 void musicState(const char* json) { if (g_started) { music::fromPage(json); g_dirty = true; } }
 bool audible() { return g_started && music::audible(); }
@@ -795,6 +835,7 @@ void event(const char* ev) {
         else if (type == "press" && id == "chat_logback") { for (const char* k : {"logx", "logy", "logw", "logh"}) chatSet(k, -9999); }
         g_dirty = true; return;
     }
+    if (type == "set" && id == "mod_heading") { g_hOn = v != 0; headingSave("enabled", g_hOn); headingApply(); headingPost(); g_dirty = true; return; }
     if (type == "set" && id == "mod_chat") { setModule("chat", v != 0); g_chatVer++; g_dirty = true; return; }   // (no hooks needed)
     if (type == "set" && id == "online_on") { setOnlineOn(v != 0); return; }
     if (type == "set" && id == "mod_online") { setOnlineOn(v != 0); setOnlineListOn(v != 0); g_dirty = true; return; }   // (Features: the main switch - both parts)

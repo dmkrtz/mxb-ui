@@ -93,6 +93,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.16 - 2026-12-16 - Preview
+
+- **Heading dead zone** (new module, Features > "Heading dead zone", off by default): Settings > Input > Advanced gets a **Heading** entry in the control list, with its own Dead zone, Linearity and Smooth press / release. For Heading on a stick axis (e.g. the right stick left / right while leaning forward / back on the same stick): the plugin filters that axis before the game reads it (XInput pads and DirectInput controllers; a dead zone with the full deflection still reachable). The axis is read from the profile (controls.txt), nothing is hard-coded; Heading on a key or button stays as it is, and when another control uses the same axis (e.g. Lean) nothing is filtered (the Features page says so). The game's own entries and values are not touched. With the module off the page looks exactly as before.
+- **Settings > Interface**: the "Hide interface key" sits under the "Switch interface key"; clicking either opens the usual "Waiting for key ..." window (Cancel / Esc cancel it).
+- **MXB TrackTalk 1.0.29** (own download): the close code and errors of the voice service are written to its log; nothing else changed.
+
 ### 1.1.15 - 2026-12-16 - Preview
 
 - **Update window**: "Install now" did nothing when the only update on offer was another plugin's (e.g. MXB FPV Drone) - it was "not ticked" and the button had nothing to install. A single update is installed whatever plugin it is; the click is written to the log.

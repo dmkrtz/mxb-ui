@@ -1293,6 +1293,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
                 else Log("quick chat: no chat line (idd_multi_hud) - not sent");
                 g_qcOpen = false;
             }
+            else if (s.rfind("heading\t", 0) == 0) modhost::headingFromPage(s.c_str() + 8);   // module "Heading dead zone": a slider of Heading
             else if (s.rfind("chatlog\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 8, "%d;%d;%d;%d", &x, &y, &w, &hh) == 4) modhost::chatLog(x, y, w, hh); }   // better chat: chat window moved
             else if (s == "chatoff") {   // (betterchat.js: the game's "Chat Disabled") - said once in the chat right away, the chat key repeats it
             if (!g_chatOff) {
@@ -1393,6 +1394,7 @@ static void ExtFlush() {
 }
 #include "update.h"
 #include "modules/modhost.h"   // optional modules from the old UI (camera, sun, rider ...): src/modules/
+#include "modules/headingmod.h"   // module "Heading dead zone": the axis filter
 // ---- the interface switch (plugin API 3, src/mxbui_plugin_api.h): "hidden" = MXB-UI draws nothing over the game and takes no key and no
 // click (the game's own UI shows as without the HTML layer). The state lives in the loader (loader 6: it survives a reload of this core and
 // answers the plugins); an older loader has no table for it - the key still works then, the state is kept here.
@@ -2169,6 +2171,7 @@ static FnXInputGetState g_xiOrig = nullptr;
 static DWORD WINAPI GameXInputGetState(DWORD i, XPadState* st) {
     const DWORD r = g_xiOrig(i, st);
     if (r != ERROR_SUCCESS || !st) return r;
+    if (headingmod::enabled()) headingmod::filterXInput(&st->lt, &st->rt, &st->lx, &st->ly, &st->rx, &st->ry, (unsigned)i);   // (Heading dead zone)
     if (g_xiDiag) { static WORD last[4]; static int n = 0; if (i < 4 && last[i] != st->buttons) { last[i] = st->buttons; if (++n <= 60) Log("game controller plugin reads pad %lu buttons %04x (mask %x)", (unsigned long)i, st->buttons, (unsigned)g_xiMask); } }
     if (g_xiBindBlock) { if (!(st->buttons & 0x0FFF & ~0x0400)) g_xiBindBlock = false; else st->buttons = 0; return r; }   // after the assignment: held back until everything is released (the same button would open the dialog again / switch the tab)
     if (g_xiBindArm) {   // the first press is the one that is assigned; Start / Back stay away (they are the cancel combination)
