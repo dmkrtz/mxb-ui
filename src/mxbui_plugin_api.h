@@ -142,9 +142,9 @@ typedef struct MXBUI_Api {
        taken. Use it rarely (first start, a setting that must be chosen) - not to advertise. */
     int (*ShowWindow)(int handle, const char* page);
     /* ---- version 3 (check api->version >= 3 first) ---- */
-    /* The interface switch: Ctrl+Shift+I (the player's choice, Settings > Interface) hides everything MXB-UI draws over the game
-       (menus, pause menu, chat, cards, windows) and gives every key and click to the game - e.g. for a drone or photo plugin that
-       shows the game alone. The state is not saved: a game start always begins with the interface shown. */
+    /* The interface switch: Ctrl+Shift+I (the player's choice, Settings > Interface) hides the whole interface - MXB-UI's and the game's own
+       (menus, pause menu, HUD, replay bar, chat, windows); what other plugins draw into the HUD stays - e.g. for clean pictures and drone
+       flights. On the track and in the replay the keys still reach the game. The state is not saved: a game start always begins with the interface shown. */
     /* 1 = the interface is hidden now. Cheap, any thread - ask as often as you like (every frame is fine). */
     int (*GetUiHidden)(void);
     /* Hides (1) or shows (0) the interface. handle = yours from Register() (it is named in the event "by"), or 0. Returns the state

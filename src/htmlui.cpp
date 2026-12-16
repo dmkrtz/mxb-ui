@@ -2844,10 +2844,8 @@ static void PerFrame() {
     TrackTalkNotes();
     online::Frame();
     serverlist::Frame();
-    {   // (the interface switch: the cards are not drawn, and the plugins are told "draw nothing" (2), not "draw your own" - hidden means hidden)
-        const bool hid = UiHidden();
-        pluginhud::Frame(!hid && g_cfg.pluginHuds && g_pageReady && g_htmlMode && !g_wvFailed && RidePage(g_lastPage), !hid && g_pageReady && !g_wvFailed && RidePage(g_lastPage), g_pageReady, hid || g_pvOpen || g_floatOpen);
-    }
+    // (the interface switch: the status cards of other plugins are plugin HUD and stay - only MXB-UI's own pages go)
+    pluginhud::Frame(g_cfg.pluginHuds && g_pageReady && g_htmlMode && !g_wvFailed && RidePage(g_lastPage), g_pageReady && !g_wvFailed && RidePage(g_lastPage), g_pageReady, g_pvOpen || g_floatOpen);
     g_keysBusy = RidePage(g_lastPage) && !UiHidden() && (RideChatEditing() || g_pvOpen || g_floatOpen || g_qcOpen || report::g_open);   // (MXBUI_KeysBusy: other plugins ignore their keys meanwhile)
     mxbmods::Frame(g_pageReady);   // (MXB-Mods widget: answers + the module switch to the page)
     if (modsweb::Frame(g_active && g_lastPage.rfind("home/", 0) == 0)) { g_htmlHover = true; modhost::input(true); }   // (browser open: the game's menu takes no input, no idle showcase - it hid the toolbar)
@@ -3212,6 +3210,13 @@ static int HookUiInputImpl(int dt) {
         *reinterpret_cast<int*>(A(G.gUiTime)) += dt;
         return 0;
     }
+    // clean interface (Ctrl+Shift+I): the game's own menus are not drawn (see HookUiDrawImpl) - an invisible menu must not react to keys and clicks
+    // either. Riding and the replay keep their input (the keys of the game work as usual, e.g. the replay controls).
+    if (!g_active && UiHidden() && !RidePage(g_lastPage) && !ReplayPage(g_lastPage)) {
+        g_cmds.clear();
+        *reinterpret_cast<int*>(A(G.gUiTime)) += dt;
+        return 0;
+    }
     if (!g_active) {
         g_cmds.clear();
         int r; GAME(r = ((FnUiInput)A(G.fnUiInput))(dt)); return r;
@@ -3479,7 +3484,7 @@ static void DrawLoadingText() {
     // alignment - called like the game does (variadic: the doubles also travel in the integer registers)
     ((items::FnApi)(g_base + G.fnApi))(G.cmdText, g_loadFont, 0.04, 0.93, 0.025, 0xB4FFFFFFu, "MXB-UI loading...", 0);
 }
-static void DrawKeptItems(bool customs);
+static void DrawKeptItems(bool customs, bool draw = true);
 static int HookUiDrawFallback();
 static ULONGLONG g_chatHoldSince = 0;   // better chat: since when the game's chat line / poll box is held back without the layer (HookUiDrawImpl)
 // Optional modules: the start curtain also in the game's own picture (the old UI drew it in OpenGL) - the HTML layer
@@ -3492,6 +3497,12 @@ static void DrawModuleCurtain() {
     ((items::FnApi)(g_base + G.fnApi))(G.cmdFill, -3200.0, -1800.0, 4800.0, 2700.0, 0xFF000000u);
 }
 static int HookUiDrawImpl() {
+    if (!g_active && UiHidden()) {   // clean interface: nothing of the game's own interface is drawn (menus, pause menu, HUD, replay bar) - only what the game must
+        // draw itself (the menus' 3D views, runtime textures); on the track and in the replay nothing at all (the map, the messages, the replay bar
+        // are all the game's interface); other plugins' HUDs are theirs and stay
+        if (G.fnDrawItem) DrawKeptItems(false, !RidePage(g_lastPage) && !ReplayPage(g_lastPage));
+        return 0;
+    }
     if (HoldNativeMenu()) {
         static bool logged = false;
         if (!logged) { logged = true; Log("HTML still loading -> classic menu held back"); }
@@ -3630,7 +3641,7 @@ static int HookUiDrawImpl() {
 //  2) draw only the items the game must draw itself (3D view, runtime textures; with customs: also self-drawn
 //     elements that the HTML does not draw yet)
 //  No native mouse pointer, no tooltip/guide, no frames - the HTML does that.
-static void DrawKeptItems(bool customs) {
+static void DrawKeptItems(bool customs, bool draw) {   // draw = false: only the frame message to the dialogs (the game keeps running), nothing is drawn
     {
         int n = StackCount();
         for (int i = 0; i < n; i++) {
@@ -3641,6 +3652,7 @@ static void DrawKeptItems(bool customs) {
             if (cb) GAME(cb(e.handle, 5, rd<int>(d + G.dlgBlocked), nullptr));
             n = StackCount();
         }
+        if (!draw) return;
         *reinterpret_cast<int*>(A(G.gDrawColor)) = -1;
         for (int i = 0; i < n; i++) {
             StackEntry e = StackAt(i);

@@ -93,6 +93,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.12 - 2026-12-16 - Preview
+
+- **Clean interface**: Ctrl+Shift+I now hides the game's own interface as well - main menu, pit box, pause menu, replay bar, the riding HUD (map, messages) - not only MXB-UI's. What other plugins draw into the HUD stays, and so do their status cards (MXB TrackTalk). In the menus keys and clicks are ignored while it is hidden; on the track and in the replay the game's keys work as usual.
+
 ### 1.1.11 - 2026-12-16 - Preview
 
 - **Hide the interface**: **Ctrl+Shift+I** hides and shows everything MXB-UI draws over the game - menus, pause menu, chat, status cards of other plugins, windows - and gives every key and click to the game (the game's own menus show where it has them). The key is yours to change: Settings > Interface > Hide interface key. The game's instant replay (I) does not start from it: while Ctrl+Shift are held the key stays away from the game.
