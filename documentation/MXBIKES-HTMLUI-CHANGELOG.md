@@ -93,6 +93,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.9 - 2026-12-16 - Preview
+
+- **Replay on a server**: Space (hide / show the replay interface), Tab and the other replay keys reach the game there like in the offline replay; before, Space selected a field of the page.
+- **Cancel hint of "assign a control"**: sharp icons, a white plus, everything on one line.
+- **Updates**: the `.old` files an update leaves behind (a plugin the game had loaded) are deleted at the next start.
+
 ### 1.1.8 - 2026-12-16 - Preview
 
 - **Chat**: the status line of a plugin ("TrackTalk: connecting ...", "connected", "connection lost - reconnecting ...") replaces its previous line instead of piling up in the chat.
