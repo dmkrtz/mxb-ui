@@ -909,5 +909,12 @@
  "the plugins folder cannot be written": "in den plugins-Ordner kann nicht geschrieben werden",
  "MXB-UI {0} is being downloaded and installed.": "MXB-UI {0} wird heruntergeladen und installiert.",
  "Applying the new MXB-UI update ...": "Neues MXB-UI-Update wird angewendet ...",
- "Reloading": "Lädt neu"
+ "Reloading": "Lädt neu",
+ "Plugin Updates": "Plugin-Updates",
+ "Which channel each plugin gets its updates from:": "Aus welchem Kanal jedes Plugin seine Updates bekommt:",
+ "Standard = the channel set under Updates": "Standard = der Kanal, der unter Updates eingestellt ist",
+ "Standard": "Standard",
+ "Stable only": "Nur Stabil",
+ "No plugin that updates through MXB-UI was found.": "Kein Plugin gefunden, das über MXB-UI aktualisiert wird.",
+ "Plugins offer this with MXBUI_UpdateInfo.": "Plugins bieten das mit MXBUI_UpdateInfo an."
 }
