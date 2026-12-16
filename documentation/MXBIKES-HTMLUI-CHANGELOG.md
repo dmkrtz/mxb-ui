@@ -93,6 +93,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.13 - 2026-12-16 - Preview
+
+- **Plugin window (F8) in the replay**, offline and on a server (before: on the track only).
+- Includes the clean interface of 1.1.12 (Ctrl+Shift+I hides the game's own menus and HUD too).
+
 ### 1.1.12 - 2026-12-16 - Preview
 
 - **Clean interface**: Ctrl+Shift+I now hides the game's own interface as well - main menu, pit box, pause menu, replay bar, the riding HUD (map, messages) - not only MXB-UI's. What other plugins draw into the HUD stays, and so do their status cards (MXB TrackTalk). In the menus keys and clicks are ignored while it is hidden; on the track and in the replay the game's keys work as usual.
