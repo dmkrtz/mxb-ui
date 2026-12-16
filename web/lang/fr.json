@@ -708,7 +708,7 @@
  "htmlui.sub.id_profiles": "Profil de pilote",
  "htmlui.sub.id_bike": "Moto et équipement",
  "htmlui.sub.id_settings": "Graphismes, commandes, son",
- "htmlui.pad_cancel_binding": "Manette : bouton Xbox = annuler",
+ "htmlui.pad_cancel_binding": "Manette : Select + Options = annuler",
  " only test the controls. ": " ne servent qu'à tester les commandes. ",
  "active": "actif",
  "Author": "Auteur",

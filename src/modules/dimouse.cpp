@@ -71,6 +71,10 @@ void padFilter(void* dev, DWORD cb, void* data) {
     if (g_own && g_own(dev)) return;
     BYTE* btn = cb == sizeof(DIJOYSTATE2) ? ((DIJOYSTATE2*)data)->rgbButtons : ((DIJOYSTATE*)data)->rgbButtons;
     bool block = block0;
+    if (bindArmed && !bindBlock) {   // Start / Back (Options / Create) are the cancel combination, never the assignment
+        const bool sonyB = padVid(dev) == 0x054C;
+        btn[sonyB ? 9 : 7] = 0; btn[sonyB ? 8 : 6] = 0;
+    }
     if (bindArmed || bindBlock) {
         const int nb = cb == sizeof(DIJOYSTATE2) ? 128 : 32; bool any = false;
         for (int i = 0; i < nb && !any; i++) any = (btn[i] & 0x80) != 0;
@@ -201,6 +205,7 @@ void padEvents(void* dev, DWORD cbObj, LPDIDEVICEOBJECTDATA rg, LPDWORD inOut) {
         else if ((btn || hat) && block) drop = true;
         else if (hat && nav) drop = true;
         else if (btn && nav && d.dwOfs != menuOfs && d.dwOfs != viewOfs) drop = true;
+        else if (btn && armed && (d.dwOfs == menuOfs || d.dwOfs == viewOfs)) drop = true;   // (cancel combination: never assigned)
         else if ((btn || hat) && armed) {   // the first press is the one that is assigned - everything after it is held back
             if ((btn && (d.dwData & 0x80)) || (hat && LOWORD(d.dwData) != 0xFFFF)) g_bindBlock = true; else drop = true;
         }

@@ -708,7 +708,7 @@
  "htmlui.sub.id_profiles": "Профиль гонщика",
  "htmlui.sub.id_bike": "Мотоцикл и экипировка",
  "htmlui.sub.id_settings": "Графика, управление, звук",
- "htmlui.pad_cancel_binding": "Геймпад: кнопка Xbox = отмена",
+ "htmlui.pad_cancel_binding": "Геймпад: Select + Options = отмена",
  " only test the controls. ": " только проверяют управление. ",
  "active": "активно",
  "Author": "Автор",

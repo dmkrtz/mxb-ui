@@ -708,7 +708,7 @@
  "htmlui.sub.id_profiles": "Ajajaprofiili",
  "htmlui.sub.id_bike": "Pyörä ja varusteet",
  "htmlui.sub.id_settings": "Grafiikka, ohjaus, ääni",
- "htmlui.pad_cancel_binding": "Ohjain: Xbox-painike = peruuta",
+ "htmlui.pad_cancel_binding": "Ohjain: Select + Options = peruuta",
  " only test the controls. ": " vain testaavat ohjausta. ",
  "active": "aktiivinen",
  "Author": "Tekijä",

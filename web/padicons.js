@@ -184,14 +184,14 @@
   var POS = ["id_yes"], OKS = ["id_ok", "id_join", "id_continue", "id_start", "id_done", "id_save"], NEG = ["id_no", "id_cancel", "id_close", "id_back"];
   var EXITQ = /^(exit_confirm|idd_raceexit)$/i;
   function modal() {
-    var tops = Array.prototype.filter.call(document.querySelectorAll("#generic .g-dlg.pop-mode, #generic .g-dlg.own-modal"), function (d) { return d.offsetParent || getComputedStyle(d).position === "fixed"; });
+    var tops = Array.prototype.filter.call(document.querySelectorAll("#generic .g-dlg.pop-mode, #generic .g-dlg.mx-popdlg, #generic .g-dlg.own-modal"), function (d) { return d.offsetParent || getComputedStyle(d).position === "fixed"; });
     var d = tops[tops.length - 1];
     // the exit questions ("Exit MX Bikes?", "Exit from Race?") always count as one, also when the theme draws them in the game's
     // layout: A = Yes, B = No - Start must not answer them (it showed on Yes there)
     if (!d) d = Array.prototype.filter.call(document.querySelectorAll("#generic .g-dlg"), function (e) { return EXITQ.test(e.dataset.name || "") && e.offsetParent; }).pop();
     if (!d) return null;
-    // "Press a key / button" (assign a control): the game takes EVERY input as the new binding - only Esc and the Xbox / PS button
-    // cancel it (the plugin clicks Cancel for the guide button). Its Cancel shows those, never B
+    // "Press a key / button" (assign a control): the game takes EVERY input as the new binding - only Esc and Select + Options (held together)
+    // cancel it (the plugin clicks Cancel for that). Its Cancel shows those, never B
     var wait = /^idd_wait_control$/i.test(d.dataset.name || "");
     var bs = Array.prototype.filter.call(d.querySelectorAll(".g-item.w-button"), function (e) { return e.offsetParent && !e.disabled && !e.classList.contains("disabled"); });
     var pick = function (names) { for (var i = 0; i < names.length; i++) { var b = bs.filter(function (e) { return (e.dataset.item || "").toLowerCase() === names[i]; })[0]; if (b) return b; } return null; };
@@ -230,7 +230,7 @@
       else if (tr) s.style.left = Math.max(0, tr.left - br.left - gap - w) + "px";                        // text on the right / centre: before it
     };
     var md = modal();
-    if (md && md.wait) { if (md.neg) { var sw = put(md.neg, kbd ? key("Esc") : icon("guide"), "pp-btn"); if (sw) onButtonPlace(md.neg, sw); } return; }
+    if (md && md.wait) { if (md.neg) { var sw = put(md.neg, kbd ? key("Esc") : icon("view") + icon("menu"), "pp-btn")   /* Select + Options held together */; if (sw) onButtonPlace(md.neg, sw); } return; }
     if (md) {   // a dialog on top: its own positive / negative buttons (keyboard: Enter / Esc)
       if (md.pos) { var sp = put(md.pos, kbd ? key("Enter") : icon("a"), "pp-btn"); if (sp) onButtonPlace(md.pos, sp); }
       else if (md.ok && !kbd) { var so = put(md.ok, icon("menu"), "pp-btn"); if (so) onButtonPlace(md.ok, so); }
