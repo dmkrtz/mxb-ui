@@ -4,9 +4,10 @@
 // survive a reload.
 #pragma once
 #include <wchar.h>
+#include <stddef.h>
 #include "mxbui_plugin_api.h"
 
-#define MXBUI_HOST_VERSION 1
+#define MXBUI_HOST_VERSION 1   // (stays 1: older cores refuse another number - the loader 6 additions at the end of the table are told by "size")
 
 typedef struct MXBUI_Host {
     int size;                      // sizeof(MXBUI_Host)
@@ -32,7 +33,14 @@ typedef struct MXBUI_Host {
     // the core calls this first thing in every UI frame. Returns 1 if the core was just replaced: the caller (the old
     // core) then only passes the frame on to the game and touches nothing else.
     int (*SafePoint)(void);
+    // ---- loader 6 (a core checks host->size >= sizeof(MXBUI_Host)): the interface switch of the plugin API. The state lives in the loader
+    // (it survives a core reload); SetUiHidden queues the event for every registered plugin. by: "key" or a text of the caller.
+    int (*UiHidden)(void);
+    void (*SetUiHidden)(int hidden, const char* by);
 } MXBUI_Host;
+
+// the table of loader 4 / 5 ends with SafePoint: a core runs with that size, too (without the interface switch in the plugin API)
+#define MXBUI_HOST_SIZE_V1 ((int)(offsetof(MXBUI_Host, SafePoint) + sizeof(int (*)(void))))
 
 // Exports of the core
 typedef int (*MXBUI_CoreStartFn)(const MXBUI_Host* host);   // 0 = running, otherwise passive (signature scan failed ...)

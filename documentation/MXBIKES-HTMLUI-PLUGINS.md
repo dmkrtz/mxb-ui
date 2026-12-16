@@ -7,8 +7,8 @@ and gamepad. You add one header file and describe your settings as JSON; MXB-UI 
 player did.
 
 Naming: the product is **MXB-UI**; in the game it calls itself **MXB-UI** (version badge, update page).
-Interface version 2 (`MXBUI_API_VERSION`; version 1 since MXB-UI 0.9.0, version 2 adds `ShowWindow`); `MXBUI_PLUGIN_INFO` and the version badge
-since 0.9.3.
+Interface version 3 (`MXBUI_API_VERSION`; version 1 since MXB-UI 0.9.0, version 2 adds `ShowWindow`, version 3 (MXB-UI 1.1.11) the
+**interface switch**: hide / show everything MXB-UI draws); `MXBUI_PLUGIN_INFO` and the version badge since 0.9.3.
 
 ![Settings > Plugins with a plugin's settings](img/plugins-all-controls.png)
 
@@ -175,6 +175,10 @@ The example plugin's page as players see it (theme original):
 | `IsShown(h)` | 1 while the page or the floating window shows your plugin - build expensive descriptions only then |
 | `Unregister(h)` | in `Shutdown` |
 | `ShowWindow(h, page)` | API 2 - check `api->version >= 2` first (an older MXB-UI has a shorter table): asks MXB-UI to open its plugin window on your plugin at that page id (`""` = your first page), e.g. a first-start setup page. It opens in the main menu once nothing else is in front (the welcome dialog, an update question); a second request before that replaces the first. Returns 1 if taken. Use it rarely - first start or a setting that must be chosen, never to advertise (MXB TrackTalk asks once, on a new installation) |
+| `GetUiHidden()` | API 3 - check `api->version >= 3` first: 1 while MXB-UI's interface is hidden (the player's key Ctrl+Shift+I, or a plugin). Cheap, any thread - ask every frame if you like - see "The interface switch" |
+| `SetUiHidden(h, hidden)` | API 3: hides (1) / shows (0) the whole interface; `h` = your handle (named in the event) or 0; returns the state afterwards. Nothing (and no event) when it is already so |
+| `ToggleUiHidden(h)` | API 3: toggles it like the player's key; returns the new state |
+| `AddUiListener(fn, user)` / `RemoveUiListener(fn, user)` | API 3: `fn(hidden, by, user)` is called on the game thread whenever the interface is hidden / shown - no `Register` needed; up to 16 listeners; returns 1 if taken |
 | `MXBUI_PLUGIN_INFO(name, version, author)` | macro: name/version for the version badge without `Register()` - see "Version badge" |
 | `MXBUI_DataDir(name, ...)` | `<folder of your .dlo>\<name>_data\` - see "Files and folders" |
 | `MXBUI_UserDir(savePath, name, ...)` | `<save path>\<name>\` (created) - see "Files and folders" |
@@ -323,6 +327,7 @@ Look values up by key (`"id":` can also appear inside a text value, so search fo
 {"type":"step","id":"freeze","dir":1}         stepper, number without slider
 {"type":"press","id":"reset"}                 button, link
 {"type":"bind","id":"key","key":"F5","vk":116}  key binding
+{"type":"ui","hidden":true,"by":"key"}        API 3: the interface was hidden / shown (sent to EVERY registered plugin)
 {"type":"profile","index":1}                  profile chooser
 {"type":"action","id":"reset_page","page":"general"}  footer button
 {"type":"preview","on":true,"page":"radar"}   floating window shows this page (below)
@@ -332,6 +337,47 @@ On `open` MXB-UI sends your last description again by itself; you only need to p
 (`page` + `items` for the page named in `open`/`page`). `open.page` is `""` when you have no pages yet. Order:
 opening the floating window sends `open`, then `preview on`; closing sends `preview off`, then `close`; switching to
 another plugin sends `preview off` + `close` to the old one and `open` + `preview on` to the new one.
+
+## The interface switch (hide MXB-UI)
+
+Some plugins need the game alone: a drone or free camera, a photo mode, a replay editor. MXB-UI has one global switch for that.
+**Hidden** means: MXB-UI draws nothing over the game - no menu, no pause menu, no chat, no status cards of other plugins, no
+floating window, no notices - and every key and click stays with the game. Wherever the game has an interface of its own it
+shows that one (the original menus, the original pause menu) - MXB-UI cannot hide what the game itself draws.
+
+* **The player's key.** **Ctrl+Shift+I** (I for interface) hides and shows it, wherever the player is: menus, track, replay.
+  It is the player's to change: *Settings > Interface > Hide interface key* (any F-key, or Ctrl + a key, also with Alt / Shift;
+  it is refused when it is F10, one of MXB-UI's other keys, or the binding of another plugin on the Plugins page). Stored in the
+  player's `settings.ini` as `ui_key`; the installation's default is `ui_key=` in `htmlui.ini`. The game binds **I** to the instant replay and
+  reads it whatever modifiers are held, so while the chord's modifiers (Ctrl+Shift) are held MXB-UI keeps the chord's key away from the game
+  (a chord without modifiers, e.g. a plain F-key, is not held back).
+* **Your plugin.** `api->GetUiHidden()` tells the state, `api->SetUiHidden(h, 1)` / `(h, 0)` / `api->ToggleUiHidden(h)` set it.
+  The state is **not saved**: every game start begins with the interface shown. Whoever hides it should show it again -
+  the player's key always works as well, so nobody is locked out.
+* **Notification.** Every change - by the key or by a plugin - reaches you in one of three ways, as you like:
+  `AddUiListener(fn, user)` - a callback `fn(hidden, by, user)` on the game thread, **without `Register`** (the right way for a plugin
+  without settings: it gets no entry in the Plugins page); the event `{"type":"ui","hidden":true,"by":"key"}` that every
+  **registered** plugin gets through its callback or `Poll` (ignore event types you do not know); or `GetUiHidden()` once per frame.
+  `by` is `"key"` (the player), the id of the plugin that asked, or `""`.
+
+```c
+static const MXBUI_Api* ui;
+static void OnUi(int hidden, const char* by, void* user) { HudVisible(!hidden); }   // follow the interface (game thread)
+int Startup(char* savePath) {
+    if ((ui = MXBUI_Load()) != NULL && ui->version >= 3) ui->AddUiListener(OnUi, NULL);   // no Register, no settings page
+    return 0;
+}
+void Shutdown(void) { if (ui && ui->version >= 3) ui->RemoveUiListener(OnUi, NULL); }
+void StartFlight(void) { if (ui && ui->version >= 3) ui->SetUiHidden(0, 1); }   // the drone view: the game alone (0 = no handle)
+void EndFlight(void)   { if (ui && ui->version >= 3) ui->SetUiHidden(0, 0); }
+```
+
+Rules: check `api->version >= 3` (an older MXB-UI has a shorter table; `MXBUI_Load()` still returns it for version 2 and up).
+The status cards of plugins that draw through MXB-UI (`MXBUI_PluginHud`, e.g. MXB TrackTalk) are not drawn while the interface is
+hidden, and those plugins are told to draw nothing of their own either - hidden means hidden. A plugin that draws by itself
+(MXBMRP3, your own HUD) is not affected: follow the event or `GetUiHidden()` if it should hide with the interface. Opening
+MXB-UI's floating window (F8) while hidden does nothing. The switch needs the loader of MXB-UI 1.1.11 (it is part of
+the update; it is used from the next game start after the update).
 
 ## Plugin window (live editing while riding, also in the menus)
 

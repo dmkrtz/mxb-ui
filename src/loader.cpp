@@ -70,6 +70,10 @@ static bool Exists(const std::wstring& p) { return GetFileAttributesW(p.c_str())
 struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; std::string win; bool winReq = false; bool winPending = false; std::string langReq; };
 static CRITICAL_SECTION g_extCs; static bool g_extCsInit = false;
 static std::vector<ExtPlugin> g_ext; static int g_extNext = 1, g_extShown = 0; static bool g_extListDirty = false;
+static volatile LONG g_uiHidden = 0;   // API 3: the interface switch (Ctrl+Shift+I / a plugin) - lives here so it survives a core reload
+struct UiListener { MXBUI_UiFn fn; void* user; };
+static std::vector<UiListener> g_uiListeners;                        // (ExtLock) plugins that listen without registering (AddUiListener)
+static std::deque<std::pair<int, std::string>> g_uiChanges;          // (ExtLock) changes not yet reported to the listeners: hidden, by
 struct ExtLock { ExtLock() { EnterCriticalSection(&g_extCs); } ~ExtLock() { LeaveCriticalSection(&g_extCs); } };
 static ExtPlugin* ExtFind(int h) { for (auto& e : g_ext) if (e.h == h) return &e; return nullptr; }
 static std::string ExtText(const char* s, size_t maxLen) {   // printable UTF-8, length limited
@@ -142,7 +146,45 @@ static int ExtShowWindow(int h, const char* page) {
     LogL("plugin settings: \"%s\" asks for the plugin window (page \"%s\")", e->id.c_str(), pg.c_str());
     return 1;
 }
-static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow };
+// API 3: the interface switch. One state (g_uiHidden); a change is queued as an event for EVERY registered plugin (callback or Poll).
+// by: "key" (the player's key, from the core) or the id of the plugin that asked ("" = no handle).
+static int UiSet(int hidden, const std::string& by) {
+    if (!g_extCsInit) return hidden ? 1 : 0;
+    hidden = hidden ? 1 : 0;
+    ExtLock l;
+    if ((g_uiHidden ? 1 : 0) == hidden) return hidden;   // already so: no event
+    InterlockedExchange(&g_uiHidden, hidden);
+    std::string ev = std::string("{\"type\":\"ui\",\"hidden\":") + (hidden ? "true" : "false") + ",\"by\":"; JsonStr(ev, by); ev += "}";
+    for (auto& e : g_ext) if (e.events.size() < 256) e.events.push_back(ev);
+    if (!g_uiListeners.empty() && g_uiChanges.size() < 64) g_uiChanges.push_back({ hidden, by });
+    LogL("interface %s (by %s)", hidden ? "hidden" : "shown", by.empty() ? "-" : by.c_str());
+    return hidden;
+}
+static std::string UiCaller(int h) {
+    if (h <= 0 || !g_extCsInit) return "";
+    ExtLock l; ExtPlugin* e = ExtFind(h); return e ? e->id : std::string();
+}
+static int ExtGetUiHidden(void) { return g_uiHidden ? 1 : 0; }
+static int ExtAddUiListener(MXBUI_UiFn fn, void* user) {
+    if (!g_extCsInit || !fn) return 0;
+    ExtLock l;
+    for (auto& u : g_uiListeners) if (u.fn == fn && u.user == user) return 1;
+    if (g_uiListeners.size() >= 16) return 0;
+    ExtPin((const void*)fn);   // (the module stays loaded, like with SetCallback)
+    g_uiListeners.push_back({ fn, user });
+    return 1;
+}
+static void ExtRemoveUiListener(MXBUI_UiFn fn, void* user) {
+    if (!g_extCsInit) return;
+    ExtLock l;
+    for (size_t i = 0; i < g_uiListeners.size(); i++) if (g_uiListeners[i].fn == fn && g_uiListeners[i].user == user) { g_uiListeners.erase(g_uiListeners.begin() + i); break; }
+    if (g_uiListeners.empty()) g_uiChanges.clear();
+}
+static int ExtSetUiHidden(int h, int hidden) { return UiSet(hidden, UiCaller(h)); }
+static int ExtToggleUiHidden(int h) { return UiSet(g_uiHidden ? 0 : 1, UiCaller(h)); }
+static int HostUiHidden(void) { return g_uiHidden ? 1 : 0; }
+static void HostSetUiHidden(int hidden, const char* by) { UiSet(hidden, by ? std::string(by).substr(0, 32) : std::string()); }
+static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener };
 
 // page -> plugin: "plugin\t<handle>\t<event json>" (the page builds the JSON; only size and target are checked)
 static void HostExtFromPage(const char* msg) {
@@ -194,11 +236,16 @@ static void HostExtFlush(int pageReady, void (*post)(const char*, void*), void (
     // events to plugins with a callback (game thread; outside the lock - the callback may publish)
     struct Call { int h; MXBUI_EventFn fn; void* user; std::string ev; };
     std::vector<Call> calls;
+    struct UiCall { MXBUI_UiFn fn; void* user; int hidden; std::string by; };
+    std::vector<UiCall> uiCalls;
     {
         ExtLock l;
         for (auto& e : g_ext) if (e.fn) for (int k = 0; k < 64 && !e.events.empty(); k++) { calls.push_back({ e.h, e.fn, e.user, e.events.front() }); e.events.pop_front(); }
+        for (auto& ch : g_uiChanges) for (auto& u : g_uiListeners) uiCalls.push_back({ u.fn, u.user, ch.first, ch.second });   // (API 3: the interface switch)
+        g_uiChanges.clear();
     }
     for (auto& c : calls) c.fn(c.h, c.ev.c_str(), c.user);
+    for (auto& c : uiCalls) c.fn(c.hidden, c.by.c_str(), c.user);
     if (!pageReady || !post) return;
     std::vector<std::string> out;
     {
@@ -399,6 +446,7 @@ __declspec(dllexport) int Startup(char* savePath) {
     g_host.SetLogger = SetLogger;
     g_host.ExtFromPage = HostExtFromPage; g_host.ExtPageReady = HostExtPageReady; g_host.ExtFlush = HostExtFlush; g_host.ExtVersions = HostExtVersions;
     g_host.RequestReload = HostRequestReload; g_host.SafePoint = HostSafePoint;
+    g_host.UiHidden = HostUiHidden; g_host.SetUiHidden = HostSetUiHidden;
     CleanRunCopies();
     std::string v;
     std::wstring dir = ChooseCore(v);

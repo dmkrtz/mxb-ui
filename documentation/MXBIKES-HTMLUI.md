@@ -58,7 +58,8 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
     the interface reloads at once. This choice overrides `theme=` in `htmlui.ini` (that is only the installation's default).
   * **Interface:** "MXB-UI language" (Auto or a language pack, see "Languages"), "Menu sounds" (through the game or
     through the browser), "Display ratio" (themes with the fluid layout), "Reload interface", "Classic
-    interface" (like F9).
+    interface" (like F9), and the keys: "Switch interface key" (F9) and "Hide interface key" (Ctrl+Shift+I: hides everything
+    MXB-UI draws - for screenshots, drone or camera plugins; plugins can ask for it too, see PLUGINS.md "The interface switch").
   * **Updates:** installed version, status in colour (green up to date, orange update available, red error) with the
     time of the last check, "Auto check: Off / 1 min / 30 min", "Channel: Stable / Preview", **"Plugin Updates"** (since 1.1.3:
     a window with a list per plugin that updates through MXB-UI - MXB TrackTalk, MXB Runtime Fixes: Standard = the channel above, Stable or Preview; a plugin
@@ -181,6 +182,7 @@ C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\themes\    Themes: <name>\
 ```
 
 `htmlui.ini` (missing keys use the default in brackets): `toggle_key` (F9; F1..F24 or a letter, optionally `Ctrl+`, e.g. `Ctrl+F9`),
+`ui_key` (Ctrl+Shift+I; the key that hides / shows the whole interface - modifiers Ctrl / Alt / Shift in any order, then an F-key, letter or digit),
 `plugins_key` (F8; floating plugin window while riding, `off` = none), `start_html` (1; 0 = classic UI at start),
 `pages` (pages for MXB-UI, `*` = all – for development only; the written file lists menus, loading, pit box, riding, replay,
 gate selection and the multiplayer pages; a missing or empty line = no page, the classic UI everywhere - but the first

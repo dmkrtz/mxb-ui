@@ -83,6 +83,8 @@ struct Config {
     int  toggleVk = VK_F9;
     int  floatVk = VK_F8;   // floating plugin settings window (htmlui.ini plugins_key; "off" = none)
     bool toggleCtrl = false;
+    // the interface switch (hides everything MXB-UI draws; plugin API 3): htmlui.ini ui_key / settings.ini, default Ctrl+Shift+I
+    int  uiVk = 'I'; bool uiCtrl = true, uiShift = true, uiAlt = false;
     bool startHtml = true;
     bool devtools = false;
     bool pluginHuds = true;   // htmlui.ini plugin_huds: other plugins' live status cards (MXB TrackTalk ...) drawn by MXB-UI in the theme (src/pluginhud.h)
@@ -111,7 +113,7 @@ static std::vector<std::string> g_cmds;
 static std::wstring g_lastState;
 static std::string g_lastPage;
 static RECT g_lastRect = {0, 0, 0, 0};
-namespace dimouse { void padBindForce(unsigned bits); void keyMask(int dik); void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
+namespace dimouse { void padBindForce(unsigned bits); void keyMask(int dik); void keyMask2(int dik); void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
 static int  g_frame = 0;
 static int g_liveInputFrame = -100;   // last frame in which a live input display was drawn (state at 60 Hz meanwhile)
 static int  g_gen = 0;
@@ -305,6 +307,26 @@ static bool ParseToggleKey(std::wstring k, int& vk, bool& ctrl) {
     if (k.size() == 1 && iswalnum(k[0])) { vk = towupper(k[0]); return true; }
     return false;
 }
+// a key combination "Ctrl+Shift+I" / "Alt+F5" / "F7": modifiers in any order, then one F-key, letter or digit
+static bool ParseChord(const std::wstring& s, int& vk, bool& ctrl, bool& shift, bool& alt) {
+    ctrl = shift = alt = false; vk = 0;
+    std::wstring rest = s;
+    for (;;) {
+        const size_t plus = rest.find(L'+');
+        if (plus == std::wstring::npos || plus == 0) break;
+        const std::wstring m = rest.substr(0, plus);
+        if (!_wcsicmp(m.c_str(), L"Ctrl")) ctrl = true; else if (!_wcsicmp(m.c_str(), L"Shift")) shift = true; else if (!_wcsicmp(m.c_str(), L"Alt")) alt = true; else return false;
+        rest = rest.substr(plus + 1);
+    }
+    if (rest.size() >= 2 && (rest[0] == L'F' || rest[0] == L'f')) { const int n = _wtoi(rest.c_str() + 1); if (n < 1 || n > 24) return false; vk = VK_F1 + n - 1; return true; }
+    if (rest.size() == 1 && iswalnum(rest[0])) { vk = towupper(rest[0]); return true; }
+    return false;
+}
+static std::wstring ChordName(int vk, bool ctrl, bool shift, bool alt) {
+    std::wstring r = std::wstring(ctrl ? L"Ctrl+" : L"") + (alt ? L"Alt+" : L"") + (shift ? L"Shift+" : L"");
+    if (vk >= VK_F1 && vk <= VK_F24) { wchar_t b[8]; swprintf(b, 8, L"F%d", vk - VK_F1 + 1); r += b; } else r += (wchar_t)vk;
+    return r;
+}
 static void LoadConfig() {
     EnsureIni();
     std::wstring ini = g_iniPath;
@@ -314,6 +336,15 @@ static void LoadConfig() {
     if (!g_userIni.empty()) {   // the player's own choice (Settings > Interface, settings.ini) wins over the installation's htmlui.ini
         GetPrivateProfileStringW(L"htmlui", L"toggle_key", L"", buf, 1024, g_userIni.c_str());
         int vk = 0; bool ctrl = false; if (buf[0] && ParseToggleKey(buf, vk, ctrl)) { g_cfg.toggleVk = vk; g_cfg.toggleCtrl = ctrl; }
+    }
+    {   // the interface switch: installation's htmlui.ini, then the player's settings.ini (Settings > Interface)
+        int vk = 0; bool c = false, s = false, a = false;
+        GetPrivateProfileStringW(L"htmlui", L"ui_key", L"Ctrl+Shift+I", buf, 1024, ini.c_str());
+        if (ParseChord(buf, vk, c, s, a)) { g_cfg.uiVk = vk; g_cfg.uiCtrl = c; g_cfg.uiShift = s; g_cfg.uiAlt = a; }
+        if (!g_userIni.empty()) {
+            GetPrivateProfileStringW(L"htmlui", L"ui_key", L"", buf, 1024, g_userIni.c_str());
+            if (buf[0] && ParseChord(buf, vk, c, s, a)) { g_cfg.uiVk = vk; g_cfg.uiCtrl = c; g_cfg.uiShift = s; g_cfg.uiAlt = a; }
+        }
     }
     GetPrivateProfileStringW(L"htmlui", L"plugins_key", L"F8", buf, 1024, ini.c_str());
     {   // F1..F24 or one letter/digit; anything else (e.g. "off") = no key
@@ -703,7 +734,8 @@ static void ToggleKeyFromPage(const std::string& name) {
     g_tkCapture = false;
     int vk = 0; bool ctrl = false;
     const std::wstring w = U2W(name);
-    const bool ok = ParseToggleKey(w, vk, ctrl) && (ctrl || (vk >= VK_F1 && vk <= VK_F24)) && vk != VK_F10 && !(g_cfg.floatVk && vk == g_cfg.floatVk && !ctrl);
+    const bool ok = ParseToggleKey(w, vk, ctrl) && (ctrl || (vk >= VK_F1 && vk <= VK_F24)) && vk != VK_F10 && !(g_cfg.floatVk && vk == g_cfg.floatVk && !ctrl)
+                    && !(vk == g_cfg.uiVk && (!ctrl || g_cfg.uiCtrl));   // (not the key of the interface switch: this key reacts to its key with any modifiers)
     if (!ok) { Log("toggle key: '%s' refused", name.c_str()); PostJs(L"{\"type\":\"togglekey\",\"ok\":false}"); return; }
     g_cfg.toggleVk = vk; g_cfg.toggleCtrl = ctrl;
     g_keyWasDown = true;   // (the key that was just picked is still held: its press must not switch the interface)
@@ -712,9 +744,31 @@ static void ToggleKeyFromPage(const std::string& name) {
     std::wstring m = L"{\"type\":\"togglekey\",\"ok\":true,\"key\":"; JsonStr(m, name.c_str(), 32); m += L"}";
     PostJs(m.c_str());
 }
+// Settings > Interface > "Hide interface": the key that hides / shows everything MXB-UI draws (plugin API 3). Like the key above, but the
+// modifiers count exactly (Ctrl+Shift+I is not Ctrl+I): an F-key, or Ctrl (+ Alt / Shift) + a key. Not F10, not the other keys of MXB-UI.
+static bool g_ukCapture = false;   // the page waits for the key (see g_tkCapture)
+static bool g_uiKeyWasDown = false;
+static void UiKeyFromPage(const std::string& name) {
+    if (name == "capture") { g_ukCapture = true; g_tkCapture = false; return; }
+    if (name == "cancel") { g_ukCapture = false; return; }
+    g_ukCapture = false;
+    int vk = 0; bool c = false, s = false, a = false;
+    const std::wstring w = U2W(name);
+    const bool ok = ParseChord(w, vk, c, s, a) && (c || (vk >= VK_F1 && vk <= VK_F24)) && vk != VK_F10 && !(g_cfg.floatVk && vk == g_cfg.floatVk)
+                    && !(vk == g_cfg.toggleVk && (!g_cfg.toggleCtrl || c));
+    if (!ok) { Log("interface key: '%s' refused", name.c_str()); PostJs(L"{\"type\":\"uikey\",\"ok\":false}"); return; }
+    g_cfg.uiVk = vk; g_cfg.uiCtrl = c; g_cfg.uiShift = s; g_cfg.uiAlt = a;
+    g_uiKeyWasDown = true;   // (still held: its press must not switch the interface)
+    const std::wstring nm = ChordName(vk, c, s, a);
+    WriteUserSetting(L"ui_key", nm.c_str());
+    Log("interface key: %s", W2U(nm).c_str());
+    std::wstring m = L"{\"type\":\"uikey\",\"ok\":true,\"key\":"; JsonStr(m, W2U(nm).c_str(), 32); m += L"}";
+    PostJs(m.c_str());
+}
 static std::wstring BuildState(const std::string& page) {
     std::wstring s = L"{\"type\":\"state\",\"active\":";
     s += g_active ? L"true" : L"false";
+    s += L",\"uiKey\":"; JsonStr(s, W2U(ChordName(g_cfg.uiVk, g_cfg.uiCtrl, g_cfg.uiShift, g_cfg.uiAlt)).c_str(), 32);
     s += L",\"toggleKey\":";
     {
         wchar_t kb[32];
@@ -826,6 +880,7 @@ static void DoKey(int msg) {
 static void SetMode(bool html);
 static std::wstring FloatMsg(bool open);   // (below)
 static void SetFloat(bool open, const char* why);   // floating plugin settings window (below)
+static bool UiHidden();   // the interface switch (below, plugin API 3)
 
 // Finds an operable item like the original: dialog visible + not blocked, item present/visible/enabled
 static uintptr_t FindActiveItem(int h, const std::string& itemName, const char* why) {
@@ -1205,7 +1260,8 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("plugin\t", 0) == 0) ExtFromPage(s);
         else if (s.rfind("update\t", 0) == 0) UpdateFromPage(s);
             else if (s.rfind("togglekey\t", 0) == 0) ToggleKeyFromPage(s.substr(10));
-            else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1', "page");
+            else if (s.rfind("uikey\t", 0) == 0) UiKeyFromPage(s.substr(6));
+            else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1' && !UiHidden(), "page");
             else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) { const bool had = g_hudRect.right > g_hudRect.left; g_hudRect = { x, y, x + w, y + hh }; if (had != (w > 0)) Log("plugin card: %s (%d,%d %dx%d)", w > 0 ? "shown - the mouse over it belongs to the card" : "gone", x, y, w, hh); } }
             else if (s.rfind("joined\t", 0) == 0) { online::s_joined = s.substr(7); Log("server list: joining the server '%s' (picked in the server browser)", online::s_joined.c_str()); }   // (server names are public)
             else if (s.rfind("frect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) g_floatRect = { x, y, x + w, y + hh }; }
@@ -1334,6 +1390,15 @@ static void ExtFlush() {
 }
 #include "update.h"
 #include "modules/modhost.h"   // optional modules from the old UI (camera, sun, rider ...): src/modules/
+// ---- the interface switch (plugin API 3, src/mxbui_plugin_api.h): "hidden" = MXB-UI draws nothing over the game and takes no key and no
+// click (the game's own UI shows as without the HTML layer). The state lives in the loader (loader 6: it survives a reload of this core and
+// answers the plugins); an older loader has no table for it - the key still works then, the state is kept here.
+static bool g_uiHiddenLocal = false;
+static bool HostHasUi() { return g_hostp && g_hostp->size >= (int)sizeof(MXBUI_Host) && g_hostp->UiHidden && g_hostp->SetUiHidden; }
+static bool UiHidden() { return HostHasUi() ? g_hostp->UiHidden() != 0 : g_uiHiddenLocal; }
+static void UiSetHidden(bool hide, const char* by) { if (HostHasUi()) g_hostp->SetUiHidden(hide ? 1 : 0, by); else g_uiHiddenLocal = hide; }
+// the HTML layer is wanted at all: the mode switch (F9) is on and the interface is not hidden
+static bool HtmlOn() { return g_htmlMode && !UiHidden(); }
 // ---- welcome dialog (web/welcome.js): in the main menu until the player closed it once - a new installation, or a player whose
 // settings.ini has no welcome=0 yet - what MXB-UI is, and the first choices: theme, menu background, Online Services, update
 // channel. The player's settings.ini: welcome=0 once the dialog was closed (missing / 1 = show it); Settings > Interface >
@@ -1467,7 +1532,7 @@ static void ModStart(bool reloaded) {
     modhost::Addresses a = { G.gCam[0] ? (void*)A(G.gCam[0]) : nullptr, G.gCam[1] ? (void*)A(G.gCam[1]) : nullptr,
                              G.gLights ? (void*)A(G.gLights) : nullptr, G.gLightsEnd ? (void*)A(G.gLightsEnd) : nullptr };
     modhost::start(h, a, W2U(dir).c_str(), save.c_str(), reloaded);
-    modhost::nativeUi(!g_htmlMode);   // (started in the classic interface: no menu effects over it)
+    modhost::nativeUi(!HtmlOn());   // (started in the classic interface: no menu effects over it)
     g_modApi = MXBUI_Load();
     if (g_modApi && (g_modH = g_modApi->Register("mxb-ui", "MXB-UI", MXBUI_VERSION, "insane / dmkrtz")) > 0) g_modApi->SetCallback(g_modH, ModEvent, nullptr);
     Log("modules: camera %s, lights %s, settings page %s", a.cam0 && a.cam1 ? "found" : "missing", a.lights ? "found" : "missing", g_modH > 0 ? "registered" : "not available");
@@ -2072,7 +2137,7 @@ static void ChatEscTick() {
 static bool g_pvAnyTrack = false;   // test (pvtest.req): the player view also on an offline track - the test machine has no online server
 static bool PlayerViewTrack() { return g_lastPage.rfind("mtrackm", 0) == 0 || (g_pvAnyTrack && RidePage(g_lastPage)); }
 static bool PlayerViewAllowed() {
-    return g_pageReady && g_htmlMode && !report::g_open && PlayerViewTrack() && modhost::chatValue("pv") != 0 && !AnyVisibleDialog("test_panel") && !g_floatOpen && !g_qcOpen;
+    return g_pageReady && HtmlOn() && !report::g_open && PlayerViewTrack() && modhost::chatValue("pv") != 0 && !AnyVisibleDialog("test_panel") && !g_floatOpen && !g_qcOpen;
 }
 static void PlayerView(bool open) {
     if (open == g_pvOpen) return;
@@ -2441,14 +2506,14 @@ static void PollPad() {
     // window is never in the foreground there (virtual pad via ViGEmBus, test\padtool.exe)
     static const bool anyFocus = g_cfg.devtools || g_cfg.url.find(L"selftest") != std::wstring::npos;
     // quick chat: on a multiplayer track the pad is also read while the layer is off - only to see the hold that opens the menu
-    const bool qcWatch = !g_active && g_htmlMode && g_pageReady && g_lastPage.rfind("mtrackm", 0) == 0 &&
+    const bool qcWatch = !g_active && HtmlOn() && g_pageReady && g_lastPage.rfind("mtrackm", 0) == 0 &&
                          ((g_chatModule && modhost::chatValue("qc") != 0) || (modhost::chatValue("pv") != 0 && modhost::chatValue("pvpad") != 3));
     // after "assign a control": nothing from the pad counts until every button is released - the button that was just assigned
     // (e.g. LB / RB) must not also switch the tab when it is released
     static bool holdAfterBind = false;
     if (NavBlocked()) holdAfterBind = true;
     { const bool wc = AnyVisibleDialog("idd_wait_control"); dimouse::padBindArm(wc); g_xiBindArm = wc; }   // (the game side of the same - dimouse / the game's XInput plugin)
-    const bool polling = (g_active || qcWatch) && g_htmlMode && g_hwnd && (anyFocus || GameFront()) && !NavBlocked();
+    const bool polling = (g_active || qcWatch) && HtmlOn() && g_hwnd && (anyFocus || GameFront()) && !NavBlocked();
     if (!polling) { dimouse::padMask(0); dimouse::padPass(false); dimouse::padBlockView(false); dimouse::padBlockNav(false); g_xiMask = 0; g_xiForce = 0; g_xiBlock = false; g_xiBlockNav = false; }   // (the player view's button is only held back while it is watched)
     if (polling) {
         bool xinUsed = false;
@@ -2506,7 +2571,7 @@ static void PollPad() {
 static void SetMode(bool html) {
     if (g_htmlMode == html) return;
     g_htmlMode = html;
-    modhost::nativeUi(!html);   // (the menu effects of the graphics module would cover the game's own menu)
+    modhost::nativeUi(!(html && !UiHidden()));   // (the menu effects of the graphics module would cover the game's own menu)
     Log("Mode: %s", html ? "HTML" : "classic");
 }
 // Floating plugin settings window: the page shows it ({"type":"float","open":...}); Evaluate() shows the layer.
@@ -2605,15 +2670,31 @@ static bool SteamOverlayOpen() {
     return g_ovMouse() || (g_ovKeys && g_ovKeys());
 }
 
+// the interface switch changed (the player's key, or a plugin through the API): what MXB-UI had open over the game closes
+static void UiHiddenFrame() {
+    static bool was = false;
+    const bool h = UiHidden();
+    if (h == was) return;
+    was = h;
+    modhost::nativeUi(!HtmlOn());
+    if (h) {
+        if (g_floatOpen) SetFloat(false, "uiswitch");
+        if (g_pvOpen) PlayerView(false);
+        g_qcOpen = false; g_qcPill = false; g_tkCapture = g_ukCapture = false;
+    }
+    PostJs(h ? L"{\"type\":\"uihidden\",\"on\":true}" : L"{\"type\":\"uihidden\",\"on\":false}");
+    Log("Interface %s", h ? "hidden (MXB-UI draws nothing, every key stays with the game)" : "shown");
+}
 static void Evaluate() {
+    UiHiddenFrame();
     std::string page = PagePath();
     if (page != g_lastPage) {
         Log("Page: %s", page.c_str()); g_lastPage = page; g_lastState.clear(); g_stateBurst = 10;
         if (g_floatOpen && !RidePage(page)) SetFloat(false, "left the track");   // the floating window belongs to the track
     }
     ApiSelfTest();
-    g_wantSoon = (g_htmlMode && !g_wvFailed && PageSupported(page) && DialogsSupported() && LayoutPlausible()
-             && (!RidePage(page) || RideNeedsHtml())) || (report::g_open && g_htmlMode && !g_wvFailed);   // (the report window: on every page)
+    g_wantSoon = (HtmlOn() && !g_wvFailed && PageSupported(page) && DialogsSupported() && LayoutPlausible()
+             && (!RidePage(page) || RideNeedsHtml())) || (report::g_open && HtmlOn() && !g_wvFailed);   // (the report window: on every page)
     bool want = g_wantSoon && g_pageReady;
     if (!want) g_pendSince = 0;
     else if (!g_active) {
@@ -2642,7 +2723,7 @@ static void Evaluate() {
         }
         Log("HTML layer %s", want ? "ON" : "off");
     }
-    const bool overlay = g_floatOpen && !g_active && g_htmlMode && g_pageReady && !g_wvFailed;
+    const bool overlay = g_floatOpen && !g_active && HtmlOn() && g_pageReady && !g_wvFailed;
     if (overlay != g_overlay) {
         g_overlay = overlay;
         if (overlay) ResumeWebView();
@@ -2745,6 +2826,17 @@ static void PerFrame() {
         if (want != masked) { masked = want; dimouse::keyMask(want); }
         if (g_chatOff && RidePage(g_lastPage) && RideChatEditing() && !g_chatEscClose) { g_chatEscClose = true; Log("chat: line opened although the chat is off - closed"); }
     }
+    {   // the interface switch's chord (Ctrl+Shift+I): the game binds I to the instant replay and reads it (DirectInput) whatever modifiers are held -
+        // while the chord's modifiers are held, its key does not reach the game (the press is ours). A chord without modifiers (a plain F-key) is not held back.
+        static int masked = 0;
+        int want = 0;
+        if (g_cfg.uiCtrl || g_cfg.uiShift || g_cfg.uiAlt) {
+            const bool mods = g_cfg.uiCtrl == ((GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) && g_cfg.uiShift == ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
+                              && g_cfg.uiAlt == ((GetAsyncKeyState(VK_MENU) & 0x8000) != 0);
+            if (mods) want = (int)MapVirtualKeyW((UINT)g_cfg.uiVk, MAPVK_VK_TO_VSC);
+        }
+        if (want != masked) { masked = want; dimouse::keyMask2(want); }
+    }
     PlayerViewEsc();
     PlayerViewPause();
     report::Frame();
@@ -2752,8 +2844,11 @@ static void PerFrame() {
     TrackTalkNotes();
     online::Frame();
     serverlist::Frame();
-    pluginhud::Frame(g_cfg.pluginHuds && g_pageReady && g_htmlMode && !g_wvFailed && RidePage(g_lastPage), g_pageReady && !g_wvFailed && RidePage(g_lastPage), g_pageReady, g_pvOpen || g_floatOpen);
-    g_keysBusy = RidePage(g_lastPage) && (RideChatEditing() || g_pvOpen || g_floatOpen || g_qcOpen || report::g_open);   // (MXBUI_KeysBusy: other plugins ignore their keys meanwhile)
+    {   // (the interface switch: the cards are not drawn, and the plugins are told "draw nothing" (2), not "draw your own" - hidden means hidden)
+        const bool hid = UiHidden();
+        pluginhud::Frame(!hid && g_cfg.pluginHuds && g_pageReady && g_htmlMode && !g_wvFailed && RidePage(g_lastPage), !hid && g_pageReady && !g_wvFailed && RidePage(g_lastPage), g_pageReady, hid || g_pvOpen || g_floatOpen);
+    }
+    g_keysBusy = RidePage(g_lastPage) && !UiHidden() && (RideChatEditing() || g_pvOpen || g_floatOpen || g_qcOpen || report::g_open);   // (MXBUI_KeysBusy: other plugins ignore their keys meanwhile)
     mxbmods::Frame(g_pageReady);   // (MXB-Mods widget: answers + the module switch to the page)
     if (modsweb::Frame(g_active && g_lastPage.rfind("home/", 0) == 0)) { g_htmlHover = true; modhost::input(true); }   // (browser open: the game's menu takes no input, no idle showcase - it hid the toolbar)
     if (TestMode() && (g_frame % 30) == 11 && g_lastPage.rfind("home/", 0) == 0) {   // test only: modsweb.req = an address for the MXB-Mods browser (the test tools' clicks reach only the game window)
@@ -2804,7 +2899,7 @@ static void PerFrame() {
         if (GetFileAttributesW(req.c_str()) != INVALID_FILE_ATTRIBUTES) { DeleteFileW(req.c_str()); Log("reload.req -> reloading the core"); g_hostp->RequestReload(nullptr); }
     }
 
-    if (g_tkCapture) {   // Settings > Interface: "Switch interface key" waits - the first key pressed goes to the page (Esc = cancel)
+    if (g_tkCapture || g_ukCapture) {   // Settings > Interface: "Switch interface key" / "Hide interface" waits - the first key pressed goes to the page (Esc = cancel)
         static bool was[256];
         std::string hit; bool esc = false;
         for (int k = 8; k < 256 && hit.empty() && !esc; k++) {
@@ -2817,23 +2912,31 @@ static void PerFrame() {
             else continue;
             hit = std::string((GetAsyncKeyState(VK_CONTROL) & 0x8000) ? "Ctrl+" : "") + ((GetAsyncKeyState(VK_MENU) & 0x8000) ? "Alt+" : "") + ((GetAsyncKeyState(VK_SHIFT) & 0x8000) ? "Shift+" : "") + nm;
         }
-        if (esc) { g_tkCapture = false; PostJs(L"{\"type\":\"togglekey\",\"cancel\":true}"); }
+        const wchar_t* ty = g_ukCapture ? L"uikey" : L"togglekey";
+        if (esc) { g_tkCapture = g_ukCapture = false; PostJs((std::wstring(L"{\"type\":\"") + ty + L"\",\"cancel\":true}").c_str()); }
         else if (!hit.empty()) {
-            g_tkCapture = false;
-            std::wstring m = L"{\"type\":\"togglekey\",\"captured\":"; JsonStr(m, hit.c_str(), 32); m += L"}"; PostJs(m.c_str());
+            g_tkCapture = g_ukCapture = false;
+            std::wstring m = std::wstring(L"{\"type\":\"") + ty + L"\",\"captured\":"; JsonStr(m, hit.c_str(), 32); m += L"}"; PostJs(m.c_str());
         }
-        g_keyWasDown = true;   // (the press that picked the key must not switch the interface when the capture ends)
+        g_keyWasDown = true; g_uiKeyWasDown = true;   // (the press that picked the key must not switch the interface when the capture ends)
     }
     // Toggle key (only when the game is in the foreground)
     bool down = (GetAsyncKeyState(g_cfg.toggleVk) & 0x8000) != 0;
     if (g_cfg.toggleCtrl) down = down && (GetAsyncKeyState(VK_CONTROL) & 0x8000);
     if (down && !g_keyWasDown && GameFront()) SetMode(!g_htmlMode);
     g_keyWasDown = down;
+    {   // the interface switch (Ctrl+Shift+I): hides / shows everything MXB-UI draws - the state lives in the loader (plugins ask for it, too)
+        const bool d = (GetAsyncKeyState(g_cfg.uiVk) & 0x8000) != 0
+            && g_cfg.uiCtrl == ((GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) && g_cfg.uiShift == ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
+            && g_cfg.uiAlt == ((GetAsyncKeyState(VK_MENU) & 0x8000) != 0);
+        if (d && !g_uiKeyWasDown && GameFront()) UiSetHidden(!UiHidden(), "key");
+        g_uiKeyWasDown = d;
+    }
     {   // floating plugin settings window
         static bool fWas = false;
         const bool f = g_cfg.floatVk && (GetAsyncKeyState(g_cfg.floatVk) & 0x8000) != 0;
         // on the track (riding, pause menu) and in the replay (offline and on a server): in the menus the settings are under Settings > Plugins
-        if (f && !fWas && GameFront() && g_pageReady && (RidePage(g_lastPage) || ReplayPage(g_lastPage) || g_floatOpen || modhost::wantsFloat())) SetFloat(!g_floatOpen, "key");
+        if (f && !fWas && GameFront() && g_pageReady && !UiHidden() && (RidePage(g_lastPage) || ReplayPage(g_lastPage) || g_floatOpen || modhost::wantsFloat())) SetFloat(!g_floatOpen, "key");
         fWas = f;
     }
 
@@ -2855,7 +2958,10 @@ static void PerFrame() {
         }
         std::wstring freq = g_dataDir + L"float.req";   // test: open/close the floating window like its key ("1"/"0")
         FILE* ff = _wfopen(freq.c_str(), L"rb");
-        if (ff) { char m[4] = {}; fread(m, 1, 1, ff); fclose(ff); DeleteFileW(freq.c_str()); SetFloat(m[0] == '1', "float.req"); }
+        if (ff) { char m[4] = {}; fread(m, 1, 1, ff); fclose(ff); DeleteFileW(freq.c_str()); SetFloat(m[0] == '1' && !UiHidden(), "float.req"); }
+        std::wstring ureq = g_dataDir + L"ui.req";   // test: the interface switch like its key ("1" hide, "0" show, "t" toggle)
+        FILE* uf = _wfopen(ureq.c_str(), L"rb");
+        if (uf) { char m[4] = {}; fread(m, 1, 1, uf); fclose(uf); DeleteFileW(ureq.c_str()); UiSetHidden(m[0] == 't' ? !UiHidden() : m[0] == '1', "test"); }
     }
 
     // Test: "size.req" (content "1920x1080") resizes the game window's client area, also beyond the screen size -
@@ -3400,7 +3506,7 @@ static int HookUiDrawImpl() {
     }
     if (!g_active) {
         // send state ahead of time so the HTML is fully rendered when it is shown
-        if (g_pageReady && g_htmlMode && PageSupported(g_lastPage)) PushState();
+        if (g_pageReady && HtmlOn() && PageSupported(g_lastPage)) PushState();
         static const bool testMode = g_cfg.devtools || g_cfg.url.find(L"selftest") != std::wstring::npos;
         std::vector<RawCmd> raw;
         if (testMode && (g_frame % 30) == 17 && G.fnApi) {   // api.req "cmd a b c" (standalone numbering): call the game API once
@@ -3429,7 +3535,7 @@ static int HookUiDrawImpl() {
         // for one frame)
         // (at most 1.5 s in a row: if the layer does not come, the game's own menu shows after all)
         static ULONGLONG hideSince = 0; bool hid = false;
-        if (RidePage(g_lastPage) && (g_pendSince || (g_htmlMode && g_pageReady && !g_wvFailed && PageSupported(g_lastPage) && DialogsSupported()))
+        if (RidePage(g_lastPage) && (g_pendSince || (HtmlOn() && g_pageReady && !g_wvFailed && PageSupported(g_lastPage) && DialogsSupported()))
             && (!hideSince || GetTickCount64() - hideSince < 1500)) {
             const int n = StackCount();
             for (int i = 0; i < n && nh < 8; i++) {
@@ -3449,7 +3555,7 @@ static int HookUiDrawImpl() {
         // frames that takes (about 100 ms, longer at a low frame rate) the line showed in the game's look and was then replaced by ours.
         // (Same 1.5 s limit as above: if the layer does not come, the game's own lines show after all - a chat line is never lost.)
         uintptr_t chatHid[4]; int nc = 0, pollIdx = -1;
-        if (g_chatModule && RidePage(g_lastPage) && g_htmlMode && g_pageReady && !g_wvFailed && PageSupported(g_lastPage)) {
+        if (g_chatModule && RidePage(g_lastPage) && HtmlOn() && g_pageReady && !g_wvFailed && PageSupported(g_lastPage)) {
             // something to hold back: a chat line with text, or a poll box. g_chatHoldSince: since when (0 = nothing, or the layer came)
             const ULONGLONG now = GetTickCount64();
             const bool hold = !g_chatHoldSince || now - g_chatHoldSince < 1500;
@@ -4008,7 +4114,7 @@ __declspec(dllexport) const char* MXBUICore_Version() { return MXBUI_VERSION; }
 
 // 0 = running; otherwise passive (dedicated server, signature scan failed) - the game runs normally either way
 __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
-    if (!host || host->size < (int)sizeof(MXBUI_Host) || host->version != MXBUI_HOST_VERSION) return -1;
+    if (!host || host->size < MXBUI_HOST_SIZE_V1 || host->version != MXBUI_HOST_VERSION) return -1;   // (an older loader has a shorter table: no interface switch of the plugin API then)
     g_hostp = host;
     const char* savePath = host->savePath;
     online::SetSavePath(savePath);

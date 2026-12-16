@@ -930,5 +930,7 @@
  "Alt and Shift are not used here": "Alt und Umschalt werden hier nicht verwendet",
  "F10 belongs to Windows": "F10 gehört zu Windows",
  "Used by": "Belegt von",
- "This key cannot be used": "Diese Taste kann nicht verwendet werden"
+ "This key cannot be used": "Diese Taste kann nicht verwendet werden",
+ "Hide interface key": "Taste zum Ausblenden der Oberfläche",
+ "Hides everything MXB-UI draws, e.g. for screenshots or plugins that want the game alone. Click, then press a key: an F-key, or Ctrl + key (Alt / Shift too). Esc cancels": "Blendet alles aus, was MXB-UI zeichnet, z. B. für Screenshots oder Plugins, die das Spiel allein zeigen wollen. Klicken, dann eine Taste drücken: eine F-Taste oder Strg + Taste (auch mit Alt / Umschalt). Esc bricht ab"
 }
