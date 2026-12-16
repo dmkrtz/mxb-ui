@@ -93,12 +93,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### Unreleased
-#### New
-- **The key that switches between MXB-UI and the classic interface can be chosen** (Settings > Interface > "Switch interface key"; was fixed to F9, which other plugins use too): click the button, press the new key - any F-key, or Ctrl + a key; Esc cancels. Refused: F8 (the plugin window), F10 (Windows) and a key that another plugin shows as its own binding in Settings > Plugins. The choice is kept in the player's `settings.ini` (`toggle_key`) and wins over `toggle_key` in `htmlui.ini` (default F9). The welcome dialog names the chosen key.
-
 ### 1.1.7 - 2026-12-16 - Preview
 
+- **The key that switches between MXB-UI and the classic interface can be chosen** (Settings > Interface > "Switch interface key"; was fixed to F9, which other plugins use too): click the button, press the new key - any F-key, or Ctrl + a key; Esc cancels. Refused: F8 (the plugin window), F10 (Windows) and a key that another plugin shows as its own binding in Settings > Plugins. The choice is kept in the player's `settings.ini` (`toggle_key`) and wins over `toggle_key` in `htmlui.ini` (default F9). The welcome dialog names the chosen key.
 - **Assigning controls**: Select and Start (Share / Options) can be assigned again - they count when released; only both held together cancel, shown as "icon + icon" on Cancel.
 - **Leaving Settings** (main menu, garage, pause menu, replay): Options / Done saves and closes without a question; Back / B / Esc with changes asks "Unsaved changes" - Save / Discard / Back; without changes it simply closes. In an open pop-up B / Esc / Options only close the pop-up.
 
