@@ -39,6 +39,13 @@ static std::string Channel() {
     wchar_t b[32]; GetPrivateProfileStringW(L"htmlui", L"update_channel", L"stable", b, 32, g_userIni.c_str());
     return W2U(b) == "preview" ? "preview" : "stable";
 }
+// per plugin (Settings > Interface > Plugin Updates): settings.ini update_channel_<id> = stable | preview; missing = the global channel
+static std::string PlugChannelSet(const std::string& id) {
+    if (g_userIni.empty()) return "";
+    wchar_t b[32]; GetPrivateProfileStringW(L"htmlui", U2W("update_channel_" + id).c_str(), L"", b, 32, g_userIni.c_str());
+    const std::string v = W2U(b); return v == "preview" || v == "stable" ? v : "";
+}
+static std::string PlugChannel(const std::string& id) { const std::string v = PlugChannelSet(id); return v.empty() ? Channel() : v; }
 static std::wstring UpdateUrl() {
     std::wstring u = g_cfg.updateUrl;
     if (Channel() != "preview") return u;
@@ -459,9 +466,9 @@ static void CheckPlugins() {
     { static bool loaded = false; if (!loaded) { loaded = true; PlugDoneLoad(); } }
     std::vector<PlugSrc> list = ScanPlugins();
     { const std::string sig = PlugSig(list); Lock l; checkedSig = sig; }
-    const bool pre = Channel() == "preview";
     const std::wstring bust = L"?t=" + std::to_wstring(GetTickCount64());
     for (auto& p : list) {
+        const bool pre = PlugChannel(p.id) == "preview";   // (the player's choice for this plugin, else the global channel)
         p.url = pre && !p.preview.empty() ? p.preview : p.stable;
         std::vector<unsigned char> j, s; std::string err;
         if (!HttpGet(U2W(p.url) + bust, j, 1 << 20, false, err) || !HttpGet(U2W(p.url) + L".sig" + bust, s, 4096, false, err)) {
@@ -684,7 +691,7 @@ static void Post() {
     const std::string key = OfferKey();
     bool prompt = !key.empty() && s != "downloading" && s != "installing" && s != "ready" && key != Skipped() && key != W2U(later);
     std::string pl = "[";
-    { Lock l; for (auto& p : plugs) { if (pl.size() > 1) pl += ","; pl += "{\"id\":" + js(p.id) + ",\"name\":" + js(p.name) + ",\"current\":" + js(p.version) + ",\"version\":" + js(p.offer) + ",\"notes\":" + js(p.notes) + ",\"status\":" + js(p.status) + ",\"restart\":" + (p.json.find("\"restart\":true") != std::string::npos ? "true" : "false") + "}"; } }
+    { Lock l; for (auto& p : plugs) { if (pl.size() > 1) pl += ","; pl += "{\"id\":" + js(p.id) + ",\"name\":" + js(p.name) + ",\"current\":" + js(p.version) + ",\"version\":" + js(p.offer) + ",\"notes\":" + js(p.notes) + ",\"status\":" + js(p.status) + ",\"restart\":" + (p.json.find("\"restart\":true") != std::string::npos ? "true" : "false") + ",\"channel\":" + js(PlugChannel(p.id)) + ",\"set\":" + js(PlugChannelSet(p.id)) + ",\"hasPreview\":" + (p.preview.empty() ? "false" : "true") + "}"; } }
     pl += "]";
     std::string m = "{\"type\":\"update\",\"state\":" + js(s) + ",\"current\":" + js(MXBUI_VERSION) + ",\"version\":" + js(v) +
                     ",\"notes\":" + js(n) + ",\"error\":" + js(e) + ",\"progress\":" + std::to_string(pr) + ",\"mode\":" + js(mode) + ",\"interval\":" + std::to_string(IntervalMin()) + ",\"channel\":" + js(Channel()) +
@@ -711,6 +718,17 @@ static void FromPage(const std::string& s) {   // "update\t<check|install|later|
         WriteUserSetting(L"update_channel", val == "preview" ? L"preview" : L"stable");
         { Lock l; offerVersion.clear(); offerNotes.clear(); offerJson.clear(); offerSig.clear(); for (auto& q : plugs) q.offer.clear(); }
         Log("update: channel %s", Channel().c_str());
+        silent = false; Run(false);
+    }
+    else if (a == "plugchannel") {   // "<plugin id>\t<stable|preview|default>": this plugin's own channel (Settings > Interface > Plugin Updates)
+        if (Busy()) { Post(); return; }
+        const size_t t2 = val.find('\t'); if (t2 == std::string::npos) { Post(); return; }
+        const std::string id = val.substr(0, t2), ch = val.substr(t2 + 1);
+        bool known = false; { Lock l; for (auto& q : plugs) if (q.id == id) known = true; }
+        if (!known || (ch != "stable" && ch != "preview" && ch != "default")) { Post(); return; }   // (only a plugin found at the last check; the id is then a safe name)
+        WriteUserSetting(U2W("update_channel_" + id).c_str(), ch == "default" ? L"" : U2W(ch).c_str());
+        { Lock l; for (auto& q : plugs) if (q.id == id) { q.offer.clear(); q.notes.clear(); q.json.clear(); q.sig.clear(); } }
+        Log("update: %s channel %s", id.c_str(), ch == "default" ? ("default (" + Channel() + ")").c_str() : ch.c_str());
         silent = false; Run(false);
     }
     else if (a == "state") Post();
