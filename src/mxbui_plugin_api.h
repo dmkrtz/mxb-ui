@@ -193,6 +193,11 @@ typedef struct MXBUI_PluginInfo {
                        "\"files\":[\"myplugin.dlo\",\"myplugin_data\"]}");
    id [a-z0-9_-]{1,32}; version x.y.z (the running version); stable / preview: https; preview optional (then Stable for
    both channels); key: required for every plugin but MXB-UI's own (empty = signed with MXB-UI's key).
+   The first key MXB-UI sees for an id is pinned (the player's settings.ini, [htmlui] update_key_<id>): a later .dlo naming
+   another key is refused ("signing key changed - update blocked") - keep your key. "hotFiles" (optional, up to 16): names from
+   "files" (or "folder/name" inside one of them) that your plugin takes over itself while the game runs: replacing such a loaded
+   .dlo asks for no restart (other files and loaded .dlo: as before) - add  \"hotFiles\":[\"myplugin.dlo\"]  and do the reload
+   in MXBUI_UpdateApplied. Key pair and update.json + .sig: tools\Sign-PluginUpdate.ps1.
    The update description (update.json) - flat JSON, signed: update.json.sig next to it = base64 of the 64-byte ECDSA P-256 /
    SHA-256 signature (r then s) over the exact bytes of update.json:
      {"version":"1.2.1","file":"myplugin-1.2.1.zip","sha256":"<hex of the ZIP>","size":123456,"notes":"What changed",

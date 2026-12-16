@@ -182,12 +182,41 @@ The example plugin's page as players see it (theme original):
 | `MXBUI_PLUGIN_INFO(name, version, author)` | macro: name/version for the version badge without `Register()` - see "Version badge" |
 | `MXBUI_DataDir(name, ...)` | `<folder of your .dlo>\<name>_data\` - see "Files and folders" |
 | `MXBUI_UserDir(savePath, name, ...)` | `<save path>\<name>\` (created) - see "Files and folders" |
-| `MXBUI_UPDATE_INFO(json)` | macro: exports `MXBUI_UpdateInfo` so MXB-UI's update window checks and installs your plugin's signed updates (your own ECDSA P-256 key; only the files you list); optional export `MXBUI_UpdateApplied(version)`. Format in `mxbui_plugin_api.h`, details in the Technical Reference, section 15. Give a `preview` address to offer a Preview channel: the player picks Stable or Preview for all plugins (Settings > Interface > Updates) or for yours alone (Plugin Updates, MXB-UI 1.1.3); without one your plugin shows "Stable only" |
+| `MXBUI_UPDATE_INFO(json)` | macro: exports `MXBUI_UpdateInfo` so MXB-UI's update window checks and installs your plugin's signed updates (your own ECDSA P-256 key; only the files you list); optional export `MXBUI_UpdateApplied(version)`; optional `hotFiles`; the first key is pinned per id. Step by step: "Updates through MXB-UI" below. Format in `mxbui_plugin_api.h`, details in the Technical Reference, section 15. Give a `preview` address to offer a Preview channel: the player picks Stable or Preview for all plugins (Settings > Interface > Updates) or for yours alone (Plugin Updates, MXB-UI 1.1.3); without one your plugin shows "Stable only" |
 
 All functions may be called from any thread (they lock internally); your callback always runs on the game thread.
 MXB-UI can replace its own core while the game runs (updates); your handle, callback and last description stay
 valid - the page asks for nothing new, you do not notice it. A module that set a callback stays loaded until the
 game exits (protection against being unloaded with a callback registered).
+
+## Updates through MXB-UI (step by step)
+
+Your plugin can be updated from MXB-UI's update window (one window for MXB-UI and every plugin; the player ticks what to install).
+You need no MXB-UI release for it: the plugin describes its own update source.
+
+1. **Key pair (once).** `tools\Sign-PluginUpdate.ps1 -NewKey myplugin-signing.key` creates an ECDSA P-256 key pair: the private
+   key lies in the file (keep it secret, not in a repository), the script prints the 128 hex digits of the public key.
+2. **Export.** Add to your plugin (C/C++, `mxbui_plugin_api.h`):
+   ```c
+   MXBUI_UPDATE_INFO("{\"id\":\"myplugin\",\"name\":\"My Plugin\",\"version\":\"1.2.0\","
+                     "\"stable\":\"https://github.com/me/myplugin/releases/download/updates/myplugin-update.json\","
+                     "\"key\":\"<128 hex digits>\","
+                     "\"files\":[\"myplugin.dlo\",\"myplugin_data\"],\"hotFiles\":[\"myplugin_data/core.dll\"]}");
+   ```
+   `id` `[a-z0-9_-]{1,32}` (the id of `Register`), `version` the running x.y.z (keep it equal to your build), `stable` (and optional
+   `preview`, a second channel the player can choose) https addresses of your `update.json`, `key` required, `files` the names in
+   the plugins folder the ZIP may write (a name, or a folder with everything in it; max. 16), `hotFiles` optional (see below).
+3. **Release.** ZIP with the entries of `files` at its top level (`myplugin.dlo`, `myplugin_data\...`), then
+   `tools\Sign-PluginUpdate.ps1 -Zip myplugin-1.2.1.zip -Version 1.2.1 -Key myplugin-signing.key -Notes "Fixed X`nNew Y" -Name myplugin-update`
+   writes `myplugin-update.json` (+ `.sig`). Upload ZIP, json and sig together (a GitHub release is fine); the ZIP is loaded
+   from the folder of the json. MXB-UI checks the signature, the SHA-256 and the size, and writes only names from `files`.
+4. **Restart or not.** A loaded `.dlo` is moved aside and the new one is used from the next game start (the player is told);
+   `"restart":true` in the json also asks for it. Files in `hotFiles` that your plugin reloads itself: a replaced `.dlo` listed there
+   asks for no restart; do the reload in the optional export `int MXBUI_UpdateApplied(const char* version)` (0 = taken over,
+   1 = restart needed). Files in folders are always replaced in place (a loaded one is moved aside); `hotFiles` only decides
+   whether a loaded `.dlo` needs the restart.
+5. **Key pinning.** MXB-UI keeps the first `key` it sees for your id (settings.ini `update_key_<id>`). A different key later is
+   refused ("signing key changed - update blocked"), so keep your private key. A deliberate change: the player deletes that line.
 
 ## Adding it to an existing plugin (step by step)
 

@@ -334,7 +334,7 @@ static bool Install(const std::string& json, const std::string& sig, std::string
 // point; a file the game has loaded is moved aside (<name>.old) and the new one is used from the next game start. Afterwards it
 // calls the plugin's optional export MXBUI_UpdateApplied(version) (e.g. MXB TrackTalk takes its new core at once).
 struct PlugSrc {
-    std::string id, name, version, stable, preview; std::vector<unsigned char> key; std::vector<std::wstring> files; std::wstring module;
+    std::string id, name, version, stable, preview; std::vector<unsigned char> key; std::vector<std::wstring> files, hot; std::wstring module;
     std::string offer, notes, json, sig, url, status;
 };
 static std::vector<PlugSrc> plugs;          // (Lock) the plugins found at the last check
@@ -393,6 +393,23 @@ static bool ParsePlugin(const std::string& j, const std::wstring& module, PlugSr
         p.files.push_back(f); q = j.find('"', r + 1);
     }
     if (p.files.empty() || p.files.size() > 16) { why = "files"; return false; }
+    // "hotFiles" (optional): files of "files" (or inside one of its folders, "folder/name") that the plugin takes over itself while
+    // the game runs - replacing a loaded one then does not ask for a restart. Anything not in "files" is refused (never trusted).
+    a = j.find("\"hotFiles\":["); e = a == std::string::npos ? a : j.find(']', a);
+    if (a != std::string::npos) {
+        if (e == std::string::npos) { why = "hotFiles"; return false; }
+        for (size_t q = j.find('"', a + 12); q != std::string::npos && q < e; ) {
+            size_t r = j.find('"', q + 1); if (r == std::string::npos || r > e) break;
+            std::wstring f = U2W(j.substr(q + 1, r - q - 1));
+            const size_t sl = f.find(L'/'); const std::wstring top = f.substr(0, sl);
+            bool own = false; for (auto& x : p.files) if (!_wcsicmp(x.c_str(), top.c_str())) own = true;
+            bool good = own && PlugName(top);
+            for (size_t i = sl; good && i != std::wstring::npos; ) { size_t n = f.find(L'/', i + 1); good = PlugName(f.substr(i + 1, n == std::wstring::npos ? n : n - i - 1)); i = n; }
+            if (!good) { why = "hotFiles"; return false; }
+            p.hot.push_back(f); q = j.find('"', r + 1);
+            if (p.hot.size() > 16) { why = "hotFiles"; return false; }
+        }
+    }
     return true;
 }
 // every loaded module that exports MXBUI_UpdateInfo (a 0-terminated UTF-8 JSON text); one entry per id, the highest version
@@ -462,6 +479,18 @@ static bool PluginsChanged() {   // (game thread, only while no check runs)
     std::string was; { Lock l; was = checkedSig; }
     return PlugSig(ScanPlugins()) != was;
 }
+// Key pinning: the first key a plugin id shows is kept (settings.ini [htmlui] update_key_<id> = hex). A replaced .dlo that names
+// another key (and so another update source) is refused instead of redirecting the updates unnoticed. A deliberate key change:
+// the player (or the plugin's page) removes that line. Plugins that use MXB-UI's own key (no "key") are not pinned.
+static bool PinKey(const PlugSrc& p) {
+    if (g_userIni.empty()) return true;
+    const std::wstring name = U2W("update_key_" + p.id);
+    const std::string now = upd::Hex(p.key.data(), p.key.size());
+    wchar_t b[256]; GetPrivateProfileStringW(L"htmlui", name.c_str(), L"", b, 256, g_userIni.c_str());
+    const std::string pinned = W2U(b);
+    if (pinned.empty()) { WritePrivateProfileStringW(L"htmlui", name.c_str(), U2W(now).c_str(), g_userIni.c_str()); return true; }
+    return pinned == now;
+}
 static void CheckPlugins() {
     { static bool loaded = false; if (!loaded) { loaded = true; PlugDoneLoad(); } }
     std::vector<PlugSrc> list = ScanPlugins();
@@ -470,6 +499,11 @@ static void CheckPlugins() {
     for (auto& p : list) {
         const bool pre = PlugChannel(p.id) == "preview";   // (the player's choice for this plugin, else the global channel)
         p.url = pre && !p.preview.empty() ? p.preview : p.stable;
+        if (!p.key.empty() && !PinKey(p)) {   // a plugin with its own key: that key is pinned on first sight, a different one is refused
+            p.status = "signing key changed - update blocked";
+            Log("update: %s - its signing key is not the one seen first (settings.ini update_key_%s) - update blocked", p.id.c_str(), p.id.c_str());
+            continue;
+        }
         std::vector<unsigned char> j, s; std::string err;
         if (!HttpGet(U2W(p.url) + bust, j, 1 << 20, false, err) || !HttpGet(U2W(p.url) + L".sig" + bust, s, 4096, false, err)) {
             p.status = err.find("404") != std::string::npos ? "no " + std::string(pre ? "Preview" : "Stable") + " release" : "not reachable";
@@ -541,7 +575,8 @@ static bool InstallPlugin(const PlugSrc& p, std::string& err, bool& restart) {
                 if (GetFileAttributesW(to.c_str()) != INVALID_FILE_ATTRIBUTES) DeleteOld(to, 0);
                 if (!CopyTree(dir + n, to, 0)) { ok = false; err = "could not replace " + W2U(n); continue; }
                 copied++;
-                if (dlo && GetModuleHandleW(n.c_str())) restart = true;   // (a loaded plugin: the new file from the next game start)
+                bool hot = false; for (auto& h : p.hot) if (!_wcsicmp(h.c_str(), n.c_str())) hot = true;
+                if (dlo && !hot && GetModuleHandleW(n.c_str())) restart = true;   // (a loaded plugin: the new file from the next game start)
             } while (FindNextFileW(hf, &fd));
             FindClose(hf);
         }
