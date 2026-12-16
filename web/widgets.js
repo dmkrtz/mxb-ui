@@ -921,6 +921,25 @@
     if (!imgCache[b]) { var im = new Image(); im.onload = function () { im._ok = true; redrawAll(); }; im.src = "img/ui/" + b + ".png"; imgCache[b] = im; }
     return imgCache[b]._ok ? imgCache[b] : null;
   }
+  // the game's own sprites by handle (an image cell of a list: the replay's team.tga / status icon): the plugin reads each picture from the
+  // game once and sends it as RGBA (sprites.h); until it has come the cell stays empty
+  var gameSprites = {};
+  window.MXBSprite = {
+    set: function (m) {
+      try {
+        var raw = atob(m.d), n = m.w * m.ht * 4;
+        if (!(m.w > 0 && m.ht > 0) || raw.length !== n) return;
+        var cv = document.createElement("canvas"); cv.width = m.w; cv.height = m.ht;
+        var cx = cv.getContext("2d"), id = cx.createImageData(m.w, m.ht);
+        // (glGetTexImage gives the rows bottom-up: the game draws the sprite with the texture's v flipped)
+        var rowB = m.w * 4;
+        for (var yy = 0; yy < m.ht; yy++) { var src = (m.ht - 1 - yy) * rowB, dst = yy * rowB; for (var xx = 0; xx < rowB; xx++) id.data[dst + xx] = raw.charCodeAt(src + xx); }
+        cx.putImageData(id, 0, 0);
+        gameSprites[m.h] = cv; redrawAll();
+      } catch (e) {}
+    },
+    get: function (h) { return gameSprites[h] || null; }
+  };
   var lists = [];
   function redrawAll() { lists.forEach(function (l) { if (l.isConnected && l._it) drawList(l); }); }
   // size of a list changed (window, fullscreen) -> redraw
@@ -1228,7 +1247,12 @@
       // the server browser: riders with MXB TrackTalk on this server (pluginhud.js voicecounts) - a microphone + number at the end of the name
       var vcN = i0vc(d, row);
       row.c.forEach(function (c, i) {
-        if (!colW[i] || (it.cols[i].type & 1)) return;   // image columns: sprite handles (not rendered yet)
+        if (!colW[i]) return;
+        if (it.cols[i].type & 1) {   // image column: the cell holds the game's sprite handle - its picture fills the cell like the game's (sprites.h)
+          var sp = c.k ? gameSprites[c.k] : null;
+          if (sp) g.drawImage(sp, colX[i], y, colW[i], rowH);
+          return;
+        }
         var color = rc || (C.cellTheme && (!c.k || c.k === it.c1) ? C.text : argb(c.k, C.text)), avail = colW[i] - px - fs * 0.35;   // small gap to the next column
         if (i === 0 && vcN > 0) { var vw = voiceBadge(g, it.font, vcN, colX[0] + colW[0] - fs * 0.35, y + py, fs, false); avail -= vw + fs * 0.3; voiceBadge(g, it.font, vcN, colX[0] + colW[0] - fs * 0.35, y + py, fs, true); }
         // a symbol in front of the text in its own colour (c.pre = {t, k}: favorites.js, the star of a server) - clickable (it.onPreClick)

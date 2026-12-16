@@ -35,6 +35,7 @@ struct GameLayout {
     uint32_t fnUiSndLoad = 0;     // optional: UI sample by name -> index (loads it from ui.pkz if needed, FUN_1401f9160(int* idx, const char* name))
     uint32_t fnUiSndPlay = 0;     // optional: play UI sample index with the game's UI volume (FUN_1401f9380(int idx))
     uint32_t gCam[2] = {0, 0};    // optional: menu camera sets (profile.ini [ui] home_camera* / home_camera2*): 5 floats dist, anglex, angley, shiftx, shifty
+    uint32_t gSpriteMgr = 0, fnSpriteFind = 0;   // optional: the game's sprite table (global) and its lookup FUN_14015c220(table, handle) -> sprite object (+0x108 frames, +0x128 -> frames of 0x10: +8 GL texture)
     uint32_t gLights = 0, gLightsEnd = 0;   // optional: light table (entries 0x3c: +0 on, +4 type (0 = directional), +0x18 dir[3], +0x24 colour[3]); the sun = first directional one
     // Structure offsets (read from the code)
     uint32_t menuDialogs = 0;     // MenuFile -> Dialog*[] (0x108)
@@ -256,6 +257,10 @@ inline bool Resolve(uintptr_t base, GameLayout& g) {
     // Lights (FUN_14023fc10 averages the directional lights): LEA RDX,[table+0x18] / LEA R8,[table end]
     a = one("lights", "F3 44 0F 10 15 ?? ?? ?? ?? F3 0F 10 64 24 28 48 8D 15 ?? ?? ?? ?? 4C 8D 05 ?? ?? ?? ?? 0F 28 FE");
     if (a) { g.gLights = Rel(base, a + 15, 3, 7) - 0x18; g.gLightsEnd = Rel(base, a + 22, 3, 7); }
+    // Sprites by handle (an image cell of a list holds the game's sprite handle): the start of the sprite draw FUN_14023d200 -
+    // MOV EDX,ECX / MOV RCX,[sprite table] ... CALL lookup
+    a = one("sprite_draw", "8B D1 48 8B 0D ?? ?? ?? ?? 44 0F 29 40 C8 0F 28 F2 0F 28 F9 44 0F 28 C3 E8 ?? ?? ?? ?? 48 8B D8 48 85 C0 75 08 8D 43 01 E9 ?? ?? ?? ?? 48 89 BC 24 F0 00 00 00 48 8B B8 28 01 00 00");
+    if (a) { g.gSpriteMgr = Rel(base, a + 2, 3, 7); g.fnSpriteFind = Rel(base, a + 24, 1, 5); }
     a = one("key_callback", "89 05 ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? F3 0F 11 05 ?? ?? ?? ?? 48 85 C0 74 ?? 4C 8D 0D");
     if (a) g.gKeyCallback = Rel(base, a + 6, 3, 7);
 
