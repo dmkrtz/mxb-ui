@@ -2962,6 +2962,9 @@ static void PerFrame() {
         std::wstring ureq = g_dataDir + L"ui.req";   // test: the interface switch like its key ("1" hide, "0" show, "t" toggle)
         FILE* uf = _wfopen(ureq.c_str(), L"rb");
         if (uf) { char m[4] = {}; fread(m, 1, 1, uf); fclose(uf); DeleteFileW(ureq.c_str()); UiSetHidden(m[0] == 't' ? !UiHidden() : m[0] == '1', "test"); }
+        std::wstring preq = g_dataDir + L"post.req";   // test: the file's text (one JSON message, UTF-8) goes to the page as it is - e.g. a made-up update offer
+        FILE* pf = _wfopen(preq.c_str(), L"rb");
+        if (pf) { std::string t(16384, ' '); t.resize(fread(&t[0], 1, t.size(), pf)); fclose(pf); DeleteFileW(preq.c_str()); const std::wstring w = U2W(t); if (g_pageReady && !w.empty()) PostJs(w.c_str()); Log("post.req -> page (%d chars)", (int)w.size()); }
     }
 
     // Test: "size.req" (content "1920x1080") resizes the game window's client area, also beyond the screen size -
