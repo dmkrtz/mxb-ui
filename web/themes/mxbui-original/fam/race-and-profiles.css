@@ -25,3 +25,5 @@
 /* the row with "Reset Track" (and "Admin") sits at the panel's bottom like in the original - in a taller window (3:2, 16:10) it
    stayed under the last line and floated in the middle of the panel */
 .mxl-panel.mxl-race-panel > .mxl-race-ln:has(> [item="ID_RESETTRACK" i]) { margin-top: auto !important; }
+/* The track picture (idd_track_image) is drawn by the game at stage coordinates: the panel around it starts at the 16:9 stage's edge (in 21:9 / 5:4 too), the rest of the page uses the whole window */
+.mxl-body.mxl-race-body.mxl-race-left { width: calc(630 * var(--u) + var(--mx-sl)); padding-left: calc(var(--mx-pad-x) + var(--mx-sl)); padding-top: calc(100 * var(--u) + var(--mx-st)); align-content: start; grid-template-rows: calc(670 * var(--u)); }
