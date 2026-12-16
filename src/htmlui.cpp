@@ -605,6 +605,8 @@ static bool OnlineConsentPending() {
 #include "mxbmods.h"      // module "MXB-Mods": the mods widget of the main menu (mxb-mods.com)
 // the free 3D views: main menu > Viewer and pit box > Photo (pit/photo, idd_photo - built like the viewer): Space hides / shows the game's
 // interface, the mouse turns the camera
+// the replay: "replay" offline, "chat/replay" on a server (the multiplayer pages carry the chat layer in front) - the same keys either way
+static bool ReplayPage(const std::string& p) { return p == "replay" || p == "chat/replay"; }
 static bool ViewerPage(const std::string& p) { return p == "home/viewer" || p == "pit/photo" || p == "chat/pit/photo"; }
 static bool g_chatModule = false;
 // Chat switched off on this server (the game's line "Chat Disabled" seen - betterchat.js): the chat key opens nothing but our note, and
@@ -3136,7 +3138,7 @@ static int HookUiInputImpl(int dt) {
     Evaluate(); MARK("evaluate 2");   // a click may change the page -> decide again immediately
     // replay: the game's own keys (Space hide / show the interface, Tab rating, Ctrl+Tab telemetry, Num 0-9 / . / the playback, 1-4 and 0 the
     // camera / rider range - "?" in the replay) reach the game with the mouse over the page as well, not only over the free area (issue 16)
-    const bool replayKeys = g_active && g_lastPage == "replay" && !g_pageKbd && AnyVisibleDialog("idd_replay") && ReplayGameKeyDown();
+    const bool replayKeys = g_active && ReplayPage(g_lastPage) && !g_pageKbd && AnyVisibleDialog("idd_replay") && ReplayGameKeyDown();
     bool hybrid = g_active && G.gKeyCallback && G.gPointerOff && (!g_htmlHover || g_nativeCapture || replayKeys);
     if (g_active && hybrid != g_hybridLogged) { g_hybridLogged = hybrid; Log("Mouse %s", hybrid ? "over free area -> game (idd_home/camera) gets input" : "over HTML -> HTML only"); }
     if (hybrid) {
@@ -3150,7 +3152,7 @@ static int HookUiInputImpl(int dt) {
         // viewer: the game reads its keys itself - only Space ("hide / show interface") may reach it; while Esc / Enter /
         // Backspace / an arrow is down the keys stay off (Esc went back AND opened the game's "Exit?")
         auto down = [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
-        const bool replayPage = g_lastPage == "replay";
+        const bool replayPage = ReplayPage(g_lastPage);
         const bool navKey = down(VK_ESCAPE) || down(VK_RETURN) || down(VK_BACK) || (!replayPage && down(VK_TAB)) || down(VK_UP) || down(VK_DOWN) || down(VK_LEFT) || down(VK_RIGHT);
         if (!(ViewerPage(g_lastPage) || replayPage) || navKey) *keys = 0;
         GAME(((FnUiInput)A(G.fnUiInput))(dt));
