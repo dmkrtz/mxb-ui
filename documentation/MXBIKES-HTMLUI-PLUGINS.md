@@ -376,8 +376,8 @@ void EndFlight(void)   { if (ui && ui->version >= 3) ui->SetUiHidden(0, 0); }
 
 Rules: check `api->version >= 3` (an older MXB-UI has a shorter table; `MXBUI_Load()` still returns it for version 2 and up).
 The status cards of plugins that draw through MXB-UI (`MXBUI_PluginHud`, e.g. MXB TrackTalk) stay, like every plugin's own HUD
-(MXBMRP3, your own drawing): follow the event or `GetUiHidden()` if your HUD should hide with the interface (a drone view usually does). Opening
-MXB-UI's floating window (F8) while hidden does nothing. The switch needs the loader of MXB-UI 1.1.11 (it is part of
+(MXBMRP3, your own drawing): follow the event or `GetUiHidden()` if your HUD should hide with the interface (a drone view usually does). MXB-UI's
+floating plugin window (F8) still opens while the interface is hidden. The switch needs the loader of MXB-UI 1.1.11 (it is part of
 the update; it is used from the next game start after the update).
 
 ## Plugin window (live editing while riding, also in the menus)
