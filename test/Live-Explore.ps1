@@ -164,7 +164,7 @@ try {
             Start-Sleep 2
             $inf = & (Join-Path $t 'Run-InSession.ps1') -Exe (Join-Path $t 'wintool.exe') -Arguments 'info mxbikes.exe' -TimeoutSec 20
             $cw = 528; $ch = 297; if ("$inf" -match 'client=(\d+)x(\d+)') { $cw = [int]$Matches[1]; $ch = [int]$Matches[2] }
-            $dx = [int]($cw * 0.5); $dy = [int]($ch * 189 / 297)
+            $sh = [Math]::Min($ch, $cw * 9 / 16); $dx = [int]($cw * 0.5); $dy = [int](($ch - $sh) / 2 + $sh * 189 / 297)   # (the login page is the 16:9 stage, centred: taller windows (5:4) have bars above and below)
             Tool "move mxbikes.exe $dx $dy"; Tool "click mxbikes.exe $dx $dy"; "  Standalone login -> Demo (client ${cw}x$ch, click $dx $dy)"
         }
     }
