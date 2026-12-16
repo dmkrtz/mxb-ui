@@ -2455,7 +2455,13 @@ static void QuickChatTrigger(DWORD bits) {
     const ULONGLONG now = GetTickCount64();
     if ((bits & 0xFFFF) == want) {
         if (!since) since = now;
-        else if (!fired && now - since >= (ULONGLONG)modhost::chatValue("qchold")) {
+        // D-pad down while the bike moves backwards: not quick chat - neither the "Opening quick chat ..." bar nor the menu (this press only)
+        if (!fired && modhost::chatValue("qcbtn") == 1 && online::OwnMovedBackwards(1000)) {
+            fired = true; showPill(false, 0);
+            if (now - since >= (ULONGLONG)modhost::chatValue("qchold")) Log("quick chat not opened: the bike moves backwards");
+            return;
+        }
+        if (since != now && !fired && now - since >= (ULONGLONG)modhost::chatValue("qchold")) {
             fired = true;
             // D-pad down held while the bike moves backwards (many riders have forward / back walking on up / down): that is movement, not quick chat.
             // Only this press is dropped (fired stays set); a new press when standing still opens as usual.

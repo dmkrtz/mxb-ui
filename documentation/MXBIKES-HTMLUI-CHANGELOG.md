@@ -93,6 +93,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.17 - 2026-12-17 - Preview
+
+- **Settings > Interface**: the "Waiting for key ..." window of the two interface keys was not shown (the Settings page hid every window that was not its own) - it is now, with Cancel / Esc.
+- **Quick chat**: while the bike moves backwards the "Opening quick chat ..." bar no longer appears (before, only the menu was held back).
+
 ### 1.1.16 - 2026-12-16 - Preview
 
 - **Heading dead zone** (new module, Features > "Heading dead zone", off by default): Settings > Input > Advanced gets a **Heading** entry in the control list, with its own Dead zone, Linearity and Smooth press / release. For Heading on a stick axis (e.g. the right stick left / right while leaning forward / back on the same stick): the plugin filters that axis before the game reads it (XInput pads and DirectInput controllers; a dead zone with the full deflection still reachable). The axis is read from the profile (controls.txt), nothing is hard-coded; Heading on a key or button stays as it is, and when another control uses the same axis (e.g. Lean) nothing is filtered (the Features page says so). The game's own entries and values are not touched. With the module off the page looks exactly as before.
