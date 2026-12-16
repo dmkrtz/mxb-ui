@@ -135,14 +135,15 @@
   // same). Every action that goes to the game on the settings page counts as a change (also key binding, calibration ...), except
   // tabs, Back / Done and the answer itself; without any, the question is answered "Yes" (nothing to discard) by itself.
   var optEdited = false, optPage = "", optAutoAt = 0;
+  function isSettingsPage(p) { return /(^|\/)settings$/.test(p || ""); }   // home/settings, pit/settings, background/settings, replay/background/settings
   function optNote(dlg, item) {
-    if (!state || state.page !== "home/settings") return;
+    if (!state || !isSettingsPage(state.page)) return;
     if (/^id_(back|done|yes|no|ok|cancel)$/i.test(item)) return;
     var it = itemOf(dlg, item); if (it && it.type === 2) return;   // (a tab)
     optEdited = true;
   }
   function optConfirm(st) {
-    if (st.page !== optPage) { optPage = st.page; if (st.page === "home/settings") optEdited = false; }
+    if (st.page !== optPage) { optPage = st.page; if (isSettingsPage(st.page)) optEdited = false; }
     if (optEdited || Date.now() - optAutoAt < 1500) return;
     var c = (st.dialogs || []).filter(function (d) { return d.visible && /^idd_options_confirm$/i.test(d.name || ""); })[0];
     if (c && itemOf(c, "id_yes")) { optAutoAt = Date.now(); send("log\tsettings: nothing changed - \"Discard Changes?\" answered by itself"); click(c, "id_yes"); }
