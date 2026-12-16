@@ -34,6 +34,7 @@
 #include <atomic>
 #include "WebView2.h"
 #include <MinHook.h>
+#include "prof.h"
 #include "offsets.h"
 #include "mxbui_plugin_api.h"
 #include "version.h"
@@ -144,7 +145,7 @@ static inline uintptr_t A(uint32_t rva) { return g_base + rva; }
 // ---- Performance measurement (htmlui.ini perf=1, or the test url ?selftest): every 10 s one log line with what the
 // plugin costs per frame - its own time in the two hooks WITHOUT the time spent in the game's original functions
 // (those run with or without the plugin), the state builds and the messages to the page.
-static bool g_perf = false;
+static bool g_perf = false, g_prof = false;
 static double g_qpfInv = 0;
 static double NowUs() { LARGE_INTEGER c; QueryPerformanceCounter(&c); return (double)c.QuadPart * g_qpfInv; }
 struct PerfAcc { double sum = 0, max = 0; unsigned n = 0; void add(double us) { sum += us; if (us > max) max = us; n++; } };
@@ -328,6 +329,7 @@ static void LoadConfig() {
     g_cfg.slowCpu   = GetPrivateProfileIntW(L"htmlui", L"slowcpu", 0, ini.c_str());
     { LARGE_INTEGER f; QueryPerformanceFrequency(&f); g_qpfInv = 1e6 / (double)f.QuadPart; }
     g_perf = GetPrivateProfileIntW(L"htmlui", L"perf", 0, ini.c_str()) != 0;
+    g_prof = GetPrivateProfileIntW(L"htmlui", L"prof", 0, ini.c_str()) != 0;   // (a measuring tool: src/prof.h)
     GetPrivateProfileStringW(L"htmlui", L"pages", L"", buf, 1024, ini.c_str());
     std::string p = W2U(buf), cur;
     {   // the pages this version handles in addition to the ones listed (an htmlui.ini of an older version; "*" = everything anyway).
@@ -1420,8 +1422,10 @@ static void MaybeFinalShot() {
 }
 // perf: the frame end's own time (modules + the layer into the picture) and the time between two frames (the real frame rate)
 static PerfAcc g_pfSwap, g_pfLayer; static std::vector<float> g_pfGaps; static double g_pfLastSwap = 0;
+static const char* ProfTag() { static char b[96]; snprintf(b, sizeof b, "%s %s", g_lastPage.c_str(), g_active ? "HTML" : "classic"); return b; }
 static void OnSwap(HDC dc) {
     if (g_inSwap++ != 0 || g_stopped) return;   // (wglSwapBuffers calls SwapBuffers: once per frame)
+    if (g_prof) { static bool started = false; if (!started) { started = true; prof::Start(Log, ProfTag); } }
     const double t0 = g_perf ? NowUs() : 0;
     modhost::swapFrame();
     sprites::Flush();
@@ -2828,8 +2832,8 @@ static void PerFrame() {
     {   // floating plugin settings window
         static bool fWas = false;
         const bool f = g_cfg.floatVk && (GetAsyncKeyState(g_cfg.floatVk) & 0x8000) != 0;
-        // only on the track (riding, pause menu): in the menus the settings are under Settings > Plugins
-        if (f && !fWas && GameFront() && g_pageReady && (RidePage(g_lastPage) || g_floatOpen || modhost::wantsFloat())) SetFloat(!g_floatOpen, "key");
+        // on the track (riding, pause menu) and in the replay (offline and on a server): in the menus the settings are under Settings > Plugins
+        if (f && !fWas && GameFront() && g_pageReady && (RidePage(g_lastPage) || ReplayPage(g_lastPage) || g_floatOpen || modhost::wantsFloat())) SetFloat(!g_floatOpen, "key");
         fWas = f;
     }
 
