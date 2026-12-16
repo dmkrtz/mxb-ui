@@ -393,7 +393,7 @@
       }
     }
     var gen = document.getElementById("generic"); if (!gen) return;
-    var keep = ["idd_home", "idd_options", window.MXBMenusDialog.PROMPT, window.MXBMenusDialog.CREDITS].concat(PAGES.map(function (p) { return p.name.toLowerCase(); }));
+    var keep = ["idd_home", "idd_options", window.MXBMenusDialog.PROMPT, window.MXBMenusDialog.PLUGUP, window.MXBMenusDialog.CREDITS].concat(PAGES.map(function (p) { return p.name.toLowerCase(); }));
     Array.prototype.forEach.call(gen.querySelectorAll(".g-dlg"), function (d) {
       var n = (d.dataset.name || "").toLowerCase();
       // (popups stay: "Report a problem" opened by the page's button, a notice of the plugin - the report window
