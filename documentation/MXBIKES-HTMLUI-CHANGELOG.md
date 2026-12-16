@@ -93,6 +93,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.1.15 - 2026-12-16 - Preview
+
+- **Update window**: "Install now" did nothing when the only update on offer was another plugin's (e.g. MXB FPV Drone) - it was "not ticked" and the button had nothing to install. A single update is installed whatever plugin it is; the click is written to the log.
+- **Replay standings** (MXB-UI themes): the team picture and the status icon (P / chequered flag) sit on the row's background like the other cells, the status icon without its own translucent box.
+
 ### 1.1.14 - 2026-12-16 - Preview
 
 - **Clean interface**: the plugin window (F8) also opens while the interface is hidden. A chat line in the replay (on a server) no longer brings pieces of the interface back: only the main menu's and the pit box's 3D views are drawn while hidden, every other page (also with the chat layer) draws nothing.
