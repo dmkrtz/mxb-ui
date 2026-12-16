@@ -1,6 +1,6 @@
 # Builds MXB-UI with MXB TrackTalk (voice/) and MXB Runtime Fixes (fixes/), their three setups and MXB-UI's ZIP on GitHub's Windows runners.
 # Started by hand on a version tag (v*), it also publishes the build as a pre-release of this repository: only the plugin ZIP
-# (+ checksums). Setup and SDK are part of Stable releases only.
+# Setup, SDK and checksums are part of Stable releases only.
 # The build is reproducible: the same source gives byte-identical files (no link time stamps, no machine paths,
 # a fixed image base) - SHA256SUMS.txt lists every file, so a release can be compared with this build.
 # Everything it uses is pinned: the actions by commit, the toolchain by version and checksum.
@@ -129,8 +129,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # A pre-release carries only the plugin ZIP (to install by hand) and the checksums - no setup, no SDK.
+          # A pre-release carries only the plugin ZIP (to install by hand) - no setup, no SDK, no checksums.
           # Setups and the SDK belong to the Stable release (tools\Publish-Site.ps1).
           $tag = $env:GITHUB_REF_NAME
-          $notes = "Pre-release built by GitHub Actions from $tag ($env:GITHUB_SHA): only the plugin ZIP, to install by hand. The setups and the SDK are part of the Stable release. SHA256SUMS.txt lists every program file, SHA256SUMS-release.txt the ZIP; build provenance can be checked with 'gh attestation verify <file> --repo $env:GITHUB_REPOSITORY'."
-          gh release create "ci-$tag" dist\release\mxb-htmlui-latest.zip dist\release\SHA256SUMS-release.txt dist\SHA256SUMS.txt --title "MXB-UI $tag (Preview)" --notes $notes --prerelease --target $env:GITHUB_SHA
+          $notes = "Pre-release built by GitHub Actions from $tag ($env:GITHUB_SHA): only the plugin ZIP, to install by hand. The setups and the SDK are part of the Stable release. Build provenance can be checked with 'gh attestation verify <file> --repo $env:GITHUB_REPOSITORY'."
+          gh release create "ci-$tag" dist\release\mxb-htmlui-latest.zip --title "MXB-UI $tag (Preview)" --notes $notes --prerelease --target $env:GITHUB_SHA
