@@ -1474,14 +1474,15 @@
     if (!r || !nativeRects.length) { el.style.clipPath = ""; return; }
     var w = r[1] - r[0], h = r[3] - r[2];
     if (w <= 0 || h <= 0) return;
-    var pts = ["0% 0%", "100% 0%", "100% 100%", "0% 100%", "0% 0%"], any = false;
+    // the outer ring reaches far beyond the dialog box: a clip-path also cuts at its box, and the dialog box is the 16:9 stage - a page wider than that (21:9) lost everything outside it
+    var O = "-1000% -1000%", pts = [O, "1100% -1000%", "1100% 1100%", "-1000% 1100%", O], any = false;
     nativeRects.forEach(function (n) {
       var x1 = Math.max(0, (n[0] - r[0]) / w), x2 = Math.min(1, (n[1] - r[0]) / w);
       var y1 = Math.max(0, (n[2] - r[2]) / h), y2 = Math.min(1, (n[3] - r[2]) / h);
       if (x2 <= x1 || y2 <= y1) return;
       any = true;
       var P = function (x, y) { return (x * 100).toFixed(3) + "% " + (y * 100).toFixed(3) + "%"; };
-      pts.push(P(x1, y1), P(x1, y2), P(x2, y2), P(x2, y1), P(x1, y1), "0% 0%");
+      pts.push(P(x1, y1), P(x1, y2), P(x2, y2), P(x2, y1), P(x1, y1), O);
     });
     el.style.clipPath = any ? "polygon(evenodd, " + pts.join(", ") + ")" : "";
   }
