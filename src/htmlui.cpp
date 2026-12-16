@@ -110,7 +110,7 @@ static std::vector<std::string> g_cmds;
 static std::wstring g_lastState;
 static std::string g_lastPage;
 static RECT g_lastRect = {0, 0, 0, 0};
-namespace dimouse { void keyMask(int dik); void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
+namespace dimouse { void padBindForce(unsigned bits); void keyMask(int dik); void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
 static int  g_frame = 0;
 static int g_liveInputFrame = -100;   // last frame in which a live input display was drawn (state at 60 Hz meanwhile)
 static int  g_gen = 0;
@@ -1941,21 +1941,22 @@ static void PostPad(DWORD bits, bool beat = false) {
     PostJs(b);
 }
 #include "dipad.h"   // PlayStation and other controllers without XInput (DirectInput)
-// "assign a control" (idd_wait_control): every button becomes the binding, so the cancel is a COMBINATION of the two middle buttons
-// (Select + Options / View + Menu / Create + Options) held together. Start / Back are held back from the game while the dialog waits
-// (dimouse / GameXInputGetState), so neither can be assigned by accident. (The Xbox / PS button did not work: Steam / Windows take it.)
+// "assign a control" (idd_wait_control): every button becomes the binding. Select / Start (Back / Menu, Create / Options) can be assigned
+// too, but only when they are RELEASED again (held back from the game while held; a short pulse is given to the game then) - so that
+// both held together can be the cancel (Select + Options, like in other games). The game never sees the single press while held.
+static std::atomic<unsigned> g_xiBindForce{0};   // 0x10 / 0x20: the pulse for the game (GameXInputGetState and dimouse)
 static void ComboCancel() {
     if (g_frame & 1) return;
-    static bool was = false;
+    static bool was = false, swallow = false; static unsigned lastSingle = 0, pulse = 0; static ULONGLONG pulseUntil = 0;
     const int h = VisibleDialogHandle("idd_wait_control");
-    bool combo = false;
-    if (h) {
-        DWORD bits = 0;
-        for (DWORD i = 0; g_xget && i < 4; i++) { XPadState st = {}; if (g_xget(i, &st) == ERROR_SUCCESS) bits |= st.buttons; }
-        bits |= dipad::Poll(g_hwnd);
-        combo = (bits & 0x30) == 0x30;
-    }
-    if (combo && !was && h) { Log("pad: Select + Options held - assign a control cancelled"); DoClick(h, "ID_CANCEL"); }
+    const ULONGLONG now = GetTickCount64();
+    if (!h) { was = swallow = false; lastSingle = pulse = 0; g_xiBindForce = 0; dimouse::padBindForce(0); return; }
+    DWORD bits = 0;
+    for (DWORD i = 0; g_xget && i < 4; i++) { XPadState st = {}; if (g_xget(i, &st) == ERROR_SUCCESS) bits |= st.buttons; }
+    bits |= dipad::Poll(g_hwnd);
+    const unsigned b = bits & 0x30;
+    const bool combo = b == 0x30;
+    if (combo && !was) { Log("pad: Select + Options held - assign a control cancelled"); DoClick(h, "ID_CANCEL"); swallow = true; lastSingle = 0; }
     was = combo;
 }
 // The game waits for a key/button to assign (or calibrates axes): navigation must not take any input then
@@ -1983,6 +1984,13 @@ static void ChatWithPrefix(const std::string& prefix) {
     g_dmKey = modhost::chatKeyDik();   // the player's own chat key (Settings > Controls), read when needed
     if (g_dmKey <= 0) { Log("player view: the chat is not on a keyboard key (Settings > Controls) - not opened"); return; }
     g_dmPrefix = prefix; g_dmAt = GetTickCount64(); g_dmStage = 0; Log("player view: private message - opening the chat (key %d)", g_dmKey);
+    if (!b) swallow = false;
+    if (!swallow) {
+        if (b == 0x10 || b == 0x20) lastSingle = b;
+        else if (!b && lastSingle) { pulse = lastSingle; pulseUntil = now + 150; lastSingle = 0; Log("pad: %s released alone - assigned", pulse == 0x10 ? "Options" : "Select"); }
+    }
+    const unsigned f = (now < pulseUntil) ? pulse : 0u;
+    g_xiBindForce = f; dimouse::padBindForce(f);
 }
 static void ChatPrefixTick() {
     if (g_dmPrefix.empty()) return;
@@ -2061,7 +2069,7 @@ static DWORD WINAPI GameXInputGetState(DWORD i, XPadState* st) {
     if (g_xiDiag) { static WORD last[4]; static int n = 0; if (i < 4 && last[i] != st->buttons) { last[i] = st->buttons; if (++n <= 60) Log("game controller plugin reads pad %lu buttons %04x (mask %x)", (unsigned long)i, st->buttons, (unsigned)g_xiMask); } }
     if (g_xiBindBlock) { if (!(st->buttons & 0x0FFF & ~0x0400)) g_xiBindBlock = false; else st->buttons = 0; return r; }   // after the assignment: held back until everything is released (the same button would open the dialog again / switch the tab)
     if (g_xiBindArm) {   // the first press is the one that is assigned; Start / Back stay away (they are the cancel combination)
-        st->buttons &= (WORD)~0x0030;
+        st->buttons &= (WORD)~0x0030; st->buttons |= (WORD)(g_xiBindForce & 0x30);
         if (st->buttons & 0x0FFF & ~0x0400) g_xiBindBlock = true;
         return r;
     }

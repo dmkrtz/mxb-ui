@@ -38,6 +38,7 @@ std::atomic<bool> g_padBlockNav{false};
 // "assign a control" (Settings > Input): the first press is the game's (it assigns it), after that nothing until every button is
 // released - else the game's menu took the same button again (B: "discard changes?", L1 / R1: another tab)
 std::atomic<bool> g_bindArmed{false}, g_bindBlock{false};
+std::atomic<unsigned> g_bindForce{0}, g_bindTap{0};   // g_bindTap: the buffered-event reader gets the press + release itself, once   // Select / Start released alone while "assign a control" waits: a short pulse for the game (0x10 menu, 0x20 view)
 bool (*g_own)(void*) = nullptr;   // the plugin's own devices (dipad.h) always see the real state
 std::mutex g_vidMx;
 std::unordered_map<void*, int> g_padVid;   // device -> USB vendor id (-1: not known)
@@ -74,6 +75,8 @@ void padFilter(void* dev, DWORD cb, void* data) {
     if (bindArmed && !bindBlock) {   // Start / Back (Options / Create) are the cancel combination, never the assignment
         const bool sonyB = padVid(dev) == 0x054C;
         btn[sonyB ? 9 : 7] = 0; btn[sonyB ? 8 : 6] = 0;
+        if (g_bindForce & 0x10) btn[sonyB ? 9 : 7] = 0x80;
+        if (g_bindForce & 0x20) btn[sonyB ? 8 : 6] = 0x80;
     }
     if (bindArmed || bindBlock) {
         const int nb = cb == sizeof(DIJOYSTATE2) ? 128 : 32; bool any = false;
@@ -185,7 +188,7 @@ bool isPad(void* dev) {
     }
     std::lock_guard<std::mutex> lk(mx); pads[dev] = p; return p;
 }
-void padEvents(void* dev, DWORD cbObj, LPDIDEVICEOBJECTDATA rg, LPDWORD inOut) {
+void padEvents(void* dev, DWORD cbObj, LPDIDEVICEOBJECTDATA rg, LPDWORD inOut, DWORD cap) {
     const unsigned mask = g_padPass ? 0u : (unsigned)g_padMask;
     const bool block = g_padBlock, armed = g_bindArmed, nav = g_padBlockNav;
     if (!(mask || block || armed || g_bindBlock || nav) || (g_own && g_own(dev)) || !isPad(dev)) return;
@@ -214,10 +217,25 @@ void padEvents(void* dev, DWORD cbObj, LPDIDEVICEOBJECTDATA rg, LPDWORD inOut) {
         if (out != i) memmove((char*)rg + (size_t)out * cbObj, e, cbObj);
         out++;
     }
+    if (armed && !g_bindBlock) {   // Select / Start released alone: the game gets the press + release now (the real ones were held back)
+        const unsigned tap = g_bindTap.exchange(0);
+        for (int k = 0; k < 2; k++) {
+            const unsigned bit = k ? 0x20u : 0x10u;
+            if (!(tap & bit) || out + 2 > cap) continue;
+            const DWORD ofs = k ? viewOfs : menuOfs;
+            for (int down = 1; down >= 0; down--) {
+                char* e = (char*)rg + (size_t)out * cbObj; memset(e, 0, cbObj);
+                DWORD* w = (DWORD*)e; w[0] = ofs; w[1] = down ? 0x80 : 0; w[2] = GetTickCount(); w[3] = 0;
+                out++;
+            }
+            g_bindBlock = true;   // (the assignment: everything after it is held back until released - like a real press)
+        }
+    }
     *inOut = out;
 }
 
 HRESULT buffered(DataFn orig, void* dev, DWORD cbObj, LPDIDEVICEOBJECTDATA rg, LPDWORD inOut, DWORD flags) {
+    const DWORD cap = inOut ? *inOut : 0;
     const HRESULT r = orig(dev, cbObj, rg, inOut, flags);
     if (SUCCEEDED(r) && inOut && rg && *inOut) noteFormat(dev, 100000 + cbObj, "events (100000 + object size)");
     if (SUCCEEDED(r) && inOut && rg && *inOut && !(flags & DIGDD_PEEK) && g_keyBlock && !isMouse(dev) && !isPad(dev)) { *inOut = 0; return r; }   // (no key at all)
@@ -241,7 +259,7 @@ HRESULT buffered(DataFn orig, void* dev, DWORD cbObj, LPDIDEVICEOBJECTDATA rg, L
         }
         *inOut = out;
     }
-    if (SUCCEEDED(r) && inOut && rg && !(flags & DIGDD_PEEK) && *inOut && !isMouse(dev)) { padEvents(dev, cbObj, rg, inOut); return r; }
+    if (SUCCEEDED(r) && inOut && rg && !(flags & DIGDD_PEEK) && (*inOut || g_bindTap.load()) && !isMouse(dev)) { padEvents(dev, cbObj, rg, inOut, cap); return r; }
     if (SUCCEEDED(r) && inOut && !(flags & DIGDD_PEEK) && rg && captured(dev)) {
         for (DWORD i = 0; i < *inOut; ++i) {
             const DIDEVICEOBJECTDATA& e = *(const DIDEVICEOBJECTDATA*)((const char*)rg + (size_t)i * cbObj);
@@ -356,6 +374,7 @@ void keyMask(int dik) { g_keyMask = dik; }
 void padPass(bool on) { g_padPass = on; }
 std::atomic<bool> g_blockOsk{false}, g_blockView{false};
 void padBindArm(bool on) { g_bindArmed = on; }
+void padBindForce(unsigned bits) { if (bits && !g_bindForce) g_bindTap = bits; if (!bits) g_bindTap = 0; g_bindForce = bits; }
 void padBlock(bool on) { g_blockOsk = on; g_padBlock = g_blockOsk || g_blockView; }       // on-screen keyboard
 void padBlockView(bool on) { g_blockView = on; g_padBlock = g_blockOsk || g_blockView; }  // player view (TAB) open
 void padBlockNav(bool on) { g_padBlockNav = on; }   // quick chat / pause menu on the track: our menu takes the D-pad and the face buttons
