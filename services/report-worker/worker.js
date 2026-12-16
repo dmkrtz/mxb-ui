@@ -117,13 +117,47 @@ function body(id, cats, r, shotUrl) {
   ].join("\n");
 }
 
-async function github(env, method, path, data) {
+// GitHub App login: the issues are written as "<app name>[bot]". Secrets APP_ID, APP_PRIVATE_KEY (PEM), INSTALLATION_ID.
+// Without them the old GITHUB_TOKEN is used. The installation token (1 hour) is kept in the KV store, a little shorter.
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function appJwt(env) {
+  // GitHub gives a PKCS#1 key ("BEGIN RSA PRIVATE KEY"); WebCrypto wants PKCS#8 - wrap it (accepts PKCS#8 as it is, too)
+  const pem = String(env.APP_PRIVATE_KEY).replace(/\\n/g, "\n");
+  let der = Uint8Array.from(atob(pem.replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
+  if (/BEGIN RSA PRIVATE KEY/.test(pem)) {
+    const len = (n) => (n < 128 ? [n] : n < 256 ? [0x81, n] : [0x82, n >> 8, n & 255]);
+    const algo = [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
+    const oct = [0x04, ...len(der.length)];
+    const inner = [0x02, 0x01, 0x00, ...algo, ...oct];
+    const total = inner.length + der.length;
+    der = Uint8Array.from([0x30, ...len(total), ...inner, ...der]);
+  }
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const now = Math.floor(Date.now() / 1000), enc = new TextEncoder();
+  const head = b64u(enc.encode(JSON.stringify({ alg: "RS256", typ: "JWT" }))) + "." +
+    b64u(enc.encode(JSON.stringify({ iat: now - 60, exp: now + 540, iss: String(env.APP_ID) })));
+  return head + "." + b64u(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(head)));
+}
+async function githubToken(env, fresh) {
+  if (!env.APP_ID || !env.APP_PRIVATE_KEY || !env.INSTALLATION_ID) return env.GITHUB_TOKEN;
+  if (!fresh) { const t = await env.RATE.get("app-token"); if (t) return t; }
+  const res = await fetch("https://api.github.com/app/installations/" + env.INSTALLATION_ID + "/access_tokens", {
+    method: "POST",
+    headers: { authorization: "Bearer " + await appJwt(env), accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "mxb-ui-report-worker" },
+  });
+  if (!res.ok) throw new Error("github app " + res.status);
+  const token = (await res.json()).token;
+  await env.RATE.put("app-token", token, { expirationTtl: 3000 });
+  return token;
+}
+async function github(env, method, path, data, retry = true) {
   const res = await fetch("https://api.github.com/repos/" + env.REPO + path, {
     method,
-    headers: { authorization: "Bearer " + env.GITHUB_TOKEN, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28",
+    headers: { authorization: "Bearer " + await githubToken(env, !retry), accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28",
       "user-agent": "mxb-ui-report-worker", "content-type": "application/json" },
     body: JSON.stringify(data),
   });
+  if (res.status === 401 && retry && env.APP_ID) return github(env, method, path, data, false);   // the cached token ran out early
   if (!res.ok) throw new Error("github " + res.status);
   return res.json();
 }

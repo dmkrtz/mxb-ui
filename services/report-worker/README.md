@@ -17,7 +17,11 @@ comments. The plugin anonymises the report before it is sent; the service stores
 ```
 npm install -g wrangler            # Cloudflare's CLI
 wrangler kv namespace create mxb-ui-reports-rate   # -> put the id into wrangler.toml
-wrangler secret put GITHUB_TOKEN   # a fine-grained token: this repository only, "Issues: Read and write"
+# the issues are written by a GitHub App ("mxb-ui-reports[bot]"): app with only "Issues: Read and write", installed on this repository only
+wrangler secret put APP_ID
+wrangler secret put INSTALLATION_ID
+wrangler secret put APP_PRIVATE_KEY   # the .pem of the app (paste the whole file)
+# fallback without an app (issues then appear as the token's owner): wrangler secret put GITHUB_TOKEN
 wrangler deploy                    # route reports.mxb-mods.com/* (proxied DNS record + cache bypass rule for the name)
 ```
 
