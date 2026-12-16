@@ -5,7 +5,7 @@
  *   {"type":"players","open":true|false}
  *   {"type":"players","data":true,"track":"..","session":n,"sessionState":n,"sessionLaps":n,"list":[{num,pos,best,last,laps,penalty,state,pit,name,bike}]}
  *   {"type":"players","line":[x,y,...],"sf":m,"len":m}      the track's centerline (meters), start / finish along it, its length
- *   {"type":"players","pos":[[num, trackPos 0..1 (S/F relative), crashed], ...]}   about 10 per second
+ *   {"type":"players","pos":[[num, trackPos 0..1 (S/F relative), crashed], ...]}   4 per second
  * Nothing is drawn while it is closed: the map is built once per track and only the dots move (attributes, no re-layout).
  * The map follows MXBMRP3's track map (Thomas, github.com/thomas4f/mxbmrp3): centerline from the segments, positions S/F-relative.
  * Keys: Up / Down choose a rider (he is highlighted on the map), Enter / @ opens the game's chat with "@#<number> " in front, Esc / Tab close.

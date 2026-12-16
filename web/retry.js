@@ -9,7 +9,7 @@
   "use strict";
   var send = function () {}, rerender = function () {};
   var NAME = "idd_mxbui_retry", HANDLE = 0x7f00a00d, WAIT_MS = 2000, STEP_MS = 25000;
-  var server = null;      // {name, track, item: "id_join" | "ID_SPECTATE"} - the last server joined from the list
+  var server = null;      // {name, sig, ping, item: "id_join" | "ID_SPECTATE"} - the last server joined from the list
   var syncSince = 0;      // since when "Syncing..." / "Waiting..." shows
   var run = null, shownLogged = false;         // a retry in progress: {step, at, refreshed}
   // While a retry runs, the connection window stays on the screen as "Reconnecting ..." (a copy of the game's window, drawn by the theme
@@ -23,12 +23,38 @@
   function txt(c) { return c ? String(c.t || "").trim() : ""; }
   function rowOf(list) { return list && list.rows && list.sel >= 0 ? list.rows.filter(function (r) { return r.i === list.sel; })[0] || list.rows[list.sel] : null; }
   function lastState() { return root.MXB_STATE ? root.MXB_STATE() : null; }
+  // A server is found again by more than its name: several servers can carry the same name ("unnamedSession" - 1.1.1 joined another one
+  // of that name). Remembered: the columns that do not change while it runs - track, class, length, the most riders, D / P / W - and the
+  // ping as the tie-breaker. Columns by their header (the order of the game's list), else the game's order.
+  var SIG = ["track_server", "category_server", "length_server", "d_server", "p_server", "w_server"], FALLBACK = { name_server: 0, d_server: 1, p_server: 2,
+    competitors: 3, track_server: 4, category_server: 5, length_server: 6, w_server: 8, ping_server: 10 };
+  function col(list, head) {
+    var cs = list && list.cols || [];
+    for (var k = 0; k < cs.length; k++) if (String(cs[k].head || "").toLowerCase() === head) return k;
+    return head in FALLBACK ? FALLBACK[head] : -1;
+  }
+  function cell(list, r, head) { var k = col(list, head); return k >= 0 && r.c && r.c[k] ? txt(r.c[k]) : ""; }
+  function maxRiders(list, r) { var m = /\/\s*(\d+)/.exec(cell(list, r, "competitors")); return m ? m[1] : ""; }
+  function sigOf(list, r) { return SIG.map(function (h) { return cell(list, r, h); }).concat([maxRiders(list, r)]); }
+  function pingOf(list, r) { var v = parseInt(cell(list, r, "ping_server"), 10); return isNaN(v) ? -1 : v; }
+  // the row of the remembered server: same name, then the most equal columns, then the nearest ping
+  function findRow(list) {
+    var best = null, bestScore = -1, bestPing = 1e9;
+    list.rows.forEach(function (r) {
+      if (!r.c || cell(list, r, "name_server") !== server.name) return;
+      var sg = sigOf(list, r), score = 0;
+      for (var k = 0; k < sg.length; k++) if (server.sig && sg[k] === server.sig[k]) score++;
+      var pg = pingOf(list, r), dp = server.ping >= 0 && pg >= 0 ? Math.abs(pg - server.ping) : 1e8;
+      if (score > bestScore || (score === bestScore && dp < bestPing)) { best = r; bestScore = score; bestPing = dp; }
+    });
+    return best;
+  }
   function click(st, item0) {   // (remembered: the selected row of the list when Join / Spectate is pressed in the server browser)
     if (!/^(id_join|id_spectate)$/i.test(item0)) return;
     var w = vis(st, "idd_multi_world") || vis(st, "idd_multi_lan"), list = item(w, "id_sessionlist"), r = rowOf(list);
     if (!r || !r.c) return;
-    if (!server || server.name !== txt(r.c[0])) pw = null;
-    server = { name: txt(r.c[0]), track: txt(r.c[1]), item: item0.toLowerCase() === "id_spectate" ? "ID_SPECTATE" : "id_join", tab: w.name };
+    if (!server || server.name !== cell(list, r, "name_server") || String(server.sig) !== String(sigOf(list, r))) pw = null;
+    server = { name: cell(list, r, "name_server"), sig: sigOf(list, r), ping: pingOf(list, r), item: item0.toLowerCase() === "id_spectate" ? "ID_SPECTATE" : "id_join", tab: w.name };
     send("log\tretry: remembered the server to join (" + server.item + ")");
     send("joined\t" + server.name);   // (Online Services: the server's address by its name in the list - the event's own name differs)
   }
@@ -55,8 +81,7 @@
         if (w && !run.refreshed && Date.now() - run.at > 2500) { run.refreshed = true; send("click\t" + w.h + "\tid_refreshlist"); }
         return;
       }
-      var hit = list.rows.filter(function (r) { return r.c && txt(r.c[0]) === server.name && (!server.track || txt(r.c[1]) === server.track); })[0] ||
-                list.rows.filter(function (r) { return r.c && txt(r.c[0]) === server.name; })[0];
+      var hit = findRow(list);
       if (!hit) {
         if (!run.refreshed && Date.now() - run.at > 2500) { run.refreshed = true; send("click\t" + w.h + "\tid_refreshlist"); }
         return;

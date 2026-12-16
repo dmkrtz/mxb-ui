@@ -4,11 +4,13 @@ MXB-UI replaces the complete MX Bikes menu interface with a web page in the orig
 many features the game lacks. Its setup offers **MXB TrackTalk** (proximity voice chat, off until you switch it on) and **MXB Runtime Fixes** (faster
 loading, crash fixes) as options - plugins of their own with their own downloads; the ZIP holds MXB-UI only. Standalone and Steam version.
 
-### What is new in 1.1.1
+### What is new in 1.1.2 (with the preview 1.1.1)
 - **Much higher frame rate while MXB-UI shows something** (menus, pit, pause menu, chat, player view): the interface no longer makes the game wait for the graphics card in every frame. Measured on an AMD Radeon 760M: pit 77 -> 170 fps. Riding with nothing of MXB-UI on the screen was not affected.
+- **Player view (Tab)**: its track map moves 4 times a second instead of 10 - the open view now costs about 3 fps instead of about 10 (measured on servers with 11 and 21 riders).
 - **Settings from the pause menu** (Esc > Settings while riding, in practice or offline) now use MXB-UI's themed Settings pages like the main menu - 1.1.0 left that page in the game's old look. An existing `htmlui.ini` gets the page added once.
+- **Retry when joining hangs** no longer joins another server that has the same name.
 - **SDK download**: the example plugin in `mxb-ui-sdk.zip` is now built by the release workflow from its source.
-- MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 are unchanged (the licence texts in the setups name their own releases as official). Players on 1.1.0 get 1.1.1 through the game's update window.
+- MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 are unchanged (the licence texts in the setups name their own releases as official). Players on 1.1.0 get 1.1.2 through the game's update window.
 
 ### Install, update, remove
 - **Install - two ways:**

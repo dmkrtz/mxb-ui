@@ -80,8 +80,15 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### 1.1.1 - 2026-12-16 - Stable
-Fixes for 1.1.0, built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 (their program files unchanged; the licence texts in this release's setups now also name each plugin's own repository releases and own signed update as official releases).
+### 1.1.2 - 2026-12-16 - Stable
+The Stable release after 1.1.0 - it also brings everything from the preview 1.1.1 (below). Built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 (program files unchanged).
+
+#### Fixed
+- **Retry when joining hangs** joined another server of the same name (e.g. one of several "unnamedSession" servers, which was in qualifying). Retry now finds the server again by its track, class, length, rider limit and the D / P / W columns as well, and by the nearest ping when two still look the same.
+- **Player view (Tab) costs less**: the riders' places on its track map move 4 times a second instead of 10, and the list changes on the same beat - each change of the interface is copied into the game's picture. Measured with an AMD Radeon 760M: before, the open view cost about 10 fps (a server with 21 riders); now about 3 fps (a server with 11 riders).
+
+### 1.1.1 - 2026-12-16 - Preview
+Fixes for 1.1.0 (Preview channel only; Stable got them with 1.1.2), built by GitHub Actions from the tag with build provenance; it ships MXB TrackTalk 1.0.27 and MXB Runtime Fixes 1.0.10 (their program files unchanged; the licence texts in this release's setups now also name each plugin's own repository releases and own signed update as official releases).
 
 #### Fixed
 - **Frame rate while MXB-UI shows something** (menus, pit, pause menu, chat, player view, cards on the track): drawing the interface into the game's picture locked a texture shared between Direct3D and OpenGL in every frame, and each lock made the game wait for the graphics card. Now it is locked only when the interface's picture changed. Measured on an AMD Radeon 760M (integrated, 1600 x 900 window): in the pit 77 -> 170 fps, the cost per frame 8.7 ms -> 0.02 ms (main menu 2.5 ms -> 0.02 ms); riding with nothing of MXB-UI on the screen was not affected (168 fps before and after). The way through memory (`in_frame_gpu=0`) had no such lock. Thanks to thomas4f for the hint.

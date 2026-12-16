@@ -115,7 +115,9 @@ static void Send(bool open, bool force) {
         snprintf(t, sizeof t, "],\"sf\":%.1f,\"len\":%.1f}", g_sf, g_len); j += t;   // (once per track / open)
         PostJs(U2W(j).c_str()); g_lineDirty = false;
     }
-    if ((g_listDirty && now - g_lastList >= 250) || force) {
+    // (the list goes with the places, on the same tick: one change of the page instead of two)
+    const bool tick = now - g_lastPos >= 250;
+    if ((g_listDirty && tick) || force) {
         std::wstring j = L"{\"type\":\"players\",\"data\":" + std::wstring(g_have ? L"true" : L"false") + L",\"track\":"; JsonStr(j, g_track.c_str(), 100);
         wchar_t t[160]; swprintf(t, 160, L",\"session\":%d,\"sessionState\":%d,\"sessionLaps\":%d,\"list\":[", g_session, g_sessionState, g_sessionLaps); j += t;
         bool first = true;
@@ -129,7 +131,9 @@ static void Send(bool open, bool force) {
         if (force || j != sentList) { PostJs(j.c_str()); sentList = j; }
         g_listDirty = false; g_lastList = now;
     }
-    if (now - g_lastPos >= 100) {
+    // the riders' places on the map: 4 a second (was 10 - every change of the page costs a copy into the game's picture, measured
+    // about 5 ms each on a Radeon 760M; the open view cost 10 fps on a server with 21 riders)
+    if (tick) {
         std::string j = "{\"type\":\"players\",\"pos\":[";
         char t[112]; bool first = true;
         for (auto& r : g_riders) if (r.second.tpos >= 0) {
