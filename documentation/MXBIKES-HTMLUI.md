@@ -387,7 +387,7 @@ only introduces the riders of a server to each other. **Since TrackTalk 1.0.28**
   rate limits.
 * **Sound:** it is end-to-end encrypted (WebRTC, DTLS-SRTP), from rider to rider.
 * **Your IP address:**
-  * **TrackTalk 1.0.28 and newer (Stable since MXB-UI 1.1.3):** the sound goes **through a relay** (Cloudflare Realtime TURN, mxb-mods.com's own relay as the fallback), which only forwards
+  * **TrackTalk 1.0.28 and newer (Stable since MXB-UI 1.1.3):** the sound goes **through a relay** (Cloudflare Realtime TURN, mxb-mods.com's own relay offered as a second route), which only forwards
     the encrypted packets and cannot hear them. The other riders see only the relay's address, **not yours**. The relay's operator sees your IP address, as any server you connect to does.
     "Direct connections (peer to peer)" (TrackTalk settings > General > Connection, off by default) allows a direct link as well - a little less delay, but then
     the riders you talk to can see your IP address in the connection data (never in the game).

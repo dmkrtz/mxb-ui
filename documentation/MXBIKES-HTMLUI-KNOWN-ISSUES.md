@@ -1,6 +1,6 @@
 # Known issues and untested setups
 
-*What we know does not work yet, and the setups nobody has tested - with what you can do. MXB-UI 1.1.0 was tested on three PCs: a desktop with an NVIDIA RTX 5070 (3440 x 1440, 21:9), a Surface laptop (Windows on ARM, Qualcomm graphics, 3:2) and a server PC (1920 x 1080). Everything below is outside that.*
+*What we know does not work yet, and the setups nobody has tested - with what you can do. MXB-UI 1.1.0 was tested on three PCs (1.1.1 to 1.1.3 again on the server PC): a desktop with an NVIDIA RTX 5070 (3440 x 1440, 21:9), a Surface laptop (Windows on ARM, Qualcomm graphics, 3:2) and a server PC (1920 x 1080). Everything below is outside that.*
 
 If something here happens to you, a report helps a lot: **Alt+Shift+F** in the game (the report window - it anonymises the log before sending), or an issue on <https://github.com/dmkrtz/mxb-ui/issues> with the file `%LOCALAPPDATA%\MXBikesHtmlUI\htmlui.log`.
 
@@ -17,7 +17,7 @@ If something here happens to you, a report helps a lot: **Alt+Shift+F** in the g
 
 ## Known limitations
 
-- **MXB TrackTalk goes through a relay** (since 1.0.28, Cloudflare Realtime TURN, mxb-mods.com's own relay as the fallback), so riders behind strict networks - some mobile routers, company or university networks, "symmetric NAT" - can hear each other. The relay's allowance is limited: if the voice service offers no relay, a rider who has "Direct connections" off cannot connect (the log says so); with "Direct connections" on a direct link is tried as well. TrackTalk 1.0.27 and older connected the riders only directly (peer to peer) and could fail behind such networks - update TrackTalk in MXB-UI's update window.
+- **MXB TrackTalk goes through a relay** (since 1.0.28, Cloudflare Realtime TURN, mxb-mods.com's own relay offered as a second route), so riders behind strict networks - some mobile routers, company or university networks, "symmetric NAT" - can hear each other. The relay's allowance is limited: if the voice service offers no relay, a rider who has "Direct connections" off cannot connect (the log says so); with "Direct connections" on a direct link is tried as well. TrackTalk 1.0.27 and older connected the riders only directly (peer to peer) and could fail behind such networks - update TrackTalk in MXB-UI's update window.
 - **Antivirus heuristics**: on VirusTotal one of 73 engines flags each setup, two flagged the 1.1.0 core DLL (the 1.1.3 core: one, Microsoft's machine-learning verdict) and one MXB Runtime Fixes (heuristic and machine-learning verdicts, Microsoft's cloud model among them) - no known-malware signature; MXB-UI writes the game graphics from your own files and hooks the game. A security program on your PC could react the same way: if Windows Security holds `mxbui_core.dll` back, the menus stay the game's own - in Windows Security > Protection history you can see it and allow it. The reason and the results are in [Privacy & Safety](safety.html).
 - **Windows SmartScreen** may say "unknown publisher" for the installer: the files are not code-signed (More info > Run anyway, or use the ZIP).
 - **Online Services on a server in your own network** (LAN) may show "waiting for a multiplayer server": the service knows servers by their public address. On servers on the internet this does not happen.
