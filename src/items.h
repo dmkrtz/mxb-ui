@@ -169,6 +169,9 @@ inline bool Supported(int type) { return type >= 1 && type <= 12 && typeState[ty
 // ------------------------------------------------------------------ State
 static const int MAX_LIST_ROWS = 3000;
 
+// the sprite handles of the image cells seen in lists (a cell of a column with type bit 0 holds the game's sprite handle): the plugin reads
+// their pictures from the game at the frame end (sprites.h) and sends them to the page once
+inline std::vector<int>& SpriteWants() { static std::vector<int> v; return v; }
 inline void ListJson(std::wstring& s, uintptr_t L) {
     int count = rd<int>(L + 8), cols = rd<int>(L + 0x20);
     if (count < 0 || count > 100000) count = 0;
@@ -218,6 +221,7 @@ inline void ListJson(std::wstring& s, uintptr_t L) {
             for (int c = 0; c < cols && cell + 8 <= end; c++) {
                 const char* t = (const char*)(cell + 8);
                 swprintf(b, 48, L"%ls{\"k\":%u,\"v\":%d,\"t\":", c ? L"," : L"", rd<unsigned>(cell), rd<int>(cell + 4));
+                if ((rd<int>(L + 0x74 + 4 * c) & 1) && rd<unsigned>(cell) > 0 && rd<unsigned>(cell) < 100000 && SpriteWants().size() < 512) SpriteWants().push_back((int)rd<unsigned>(cell));
                 s += b;
                 JsonStr(s, t, 256);
                 s += L"}";

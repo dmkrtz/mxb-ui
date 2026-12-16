@@ -549,6 +549,7 @@ static void RaceEntries(std::vector<std::pair<int, std::string>>& out);
 #include "betterchat.h"
 #include "racedata.h"
 #include "gameassets.h"   // the game's graphics, fonts and texts for the pages: made from the player's ui.pkz
+#include "sprites.h"      // the game's sprites by handle (the picture of a list's image cell), sent to the page
 #include "reportshot.h"   // "Report a problem": the screenshot of the game (option)
 #include "report.h"   // "Report a problem" (Alt+Shift+F)
 #include "crash.h"    // crash reports: where it crashed (when MXB-UI / TrackTalk took part) -> a report at the next start
@@ -1189,7 +1190,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             if (s == "ready" && TestMode() && DeleteFileW((g_dataDir + L"slowstart.req").c_str())) {   // test: a very slow PC
                 g_fakeReadyAt = GetTickCount64() + 4000; Log("test: page ready delayed by 4 s (slowstart.req)");
             }
-            else if (s == "ready") { g_pageReady = true; g_lastState.clear(); g_strKey = 1; Log("HTML page ready"); PostThemes(); ExtPageReady(); pluginhud::PageReady(); UpdatePageReady(); WelcomePost(); modhost::pageReady(); ModFlushPending(); betterchat::PageReloaded(); g_pvOpen = false; if (g_floatOpen) PostJs(FloatMsg(true).c_str()); }
+            else if (s == "ready") { sprites::Forget(); g_pageReady = true; g_lastState.clear(); g_strKey = 1; Log("HTML page ready"); PostThemes(); ExtPageReady(); pluginhud::PageReady(); UpdatePageReady(); WelcomePost(); modhost::pageReady(); ModFlushPending(); betterchat::PageReloaded(); g_pvOpen = false; if (g_floatOpen) PostJs(FloatMsg(true).c_str()); }
             else if (s.rfind("theme\t", 0) == 0) SetTheme(U2W(s.substr(6)));
             else if (s.rfind("modal\t", 0) == 0) { g_ownModal = s.substr(6); if (g_ownModal.size() > 60) g_ownModal.resize(60); }   // one of our popups on top (update, notice, welcome ...) or none
             else if (s == "themes") { SyncThemes("theme list"); PostThemes(); }
@@ -1423,6 +1424,7 @@ static void OnSwap(HDC dc) {
     if (g_inSwap++ != 0 || g_stopped) return;   // (wglSwapBuffers calls SwapBuffers: once per frame)
     const double t0 = g_perf ? NowUs() : 0;
     modhost::swapFrame();
+    sprites::Flush();
     const double tl = g_perf ? NowUs() : 0;
     inframe::Draw(dc);
     if (g_perf) g_pfLayer.add(NowUs() - tl);
