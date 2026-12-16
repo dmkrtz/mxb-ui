@@ -1869,6 +1869,9 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             if (g_qcOpen && w == 'X') { PostJs(L"{\"type\":\"key\",\"vk\":88}"); return 0; }
             // viewer: Space belongs to the game ("hide / show interface" - the mouse turns the camera only then)
             if (w == VK_SPACE && ViewerPage(g_lastPage)) break;
+            // replay: Space hides / shows the replay HUD, Tab the rating, Ctrl+Tab the telemetry (the game's own keys, "?" in the replay) - the page
+            // used them to move its focus / press the focused button instead (issue 16); not while a text field of the page has the keyboard
+            if ((w == VK_SPACE || w == VK_TAB) && !g_pageKbd && AnyVisibleDialog("idd_replay")) break;
             // navigation keys (nav.js): arrows, Enter/Space, Esc/Backspace, Tab, PageUp/PageDown (tabs)
             // Ctrl+Shift / Ctrl+Alt + key: the camera / sun keys (taken above when a module is on) - never navigation
             if ((GetKeyState(VK_CONTROL) & 0x8000) && ((GetKeyState(VK_SHIFT) & 0x8000) || (GetKeyState(VK_MENU) & 0x8000))) break;
@@ -1948,6 +1951,13 @@ static void PostPad(DWORD bits, bool beat = false) {
 }
 #include "dipad.h"   // PlayStation and other controllers without XInput (DirectInput)
 // The game waits for a key/button to assign (or calibrates axes): navigation must not take any input then
+static bool ReplayGameKeyDown() {   // a key the replay of the game itself uses (see the "?" of the replay)
+    auto k = [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
+    if (k(VK_SPACE) || k(VK_TAB) || k(VK_DIVIDE) || k(VK_DECIMAL)) return true;
+    for (int v = VK_NUMPAD0; v <= VK_NUMPAD9; v++) if (k(v)) return true;
+    for (int v = '0'; v <= '4'; v++) if (k(v)) return true;
+    return false;
+}
 static bool NavBlocked() { return AnyVisibleDialog("idd_wait_control") || AnyVisibleDialog("idd_calibration"); }
 // quick chat: holding the chosen D-pad direction (alone) for the chosen time on a multiplayer track opens the menu
 // Private message from the player view (keyboard): the game's own chat line opens with "@#<number> " in front (the game's private message, PiBoSo: "@#7 Hello"). The game opens its chat
@@ -3054,7 +3064,10 @@ static int HookUiInputImpl(int dt) {
         MARK("commands");
     }
     Evaluate(); MARK("evaluate 2");   // a click may change the page -> decide again immediately
-    bool hybrid = g_active && G.gKeyCallback && G.gPointerOff && (!g_htmlHover || g_nativeCapture);
+    // replay: the game's own keys (Space hide / show the interface, Tab rating, Ctrl+Tab telemetry, Num 0-9 / . / the playback, 1-4 and 0 the
+    // camera / rider range - "?" in the replay) reach the game with the mouse over the page as well, not only over the free area (issue 16)
+    const bool replayKeys = g_active && g_lastPage == "replay" && !g_pageKbd && AnyVisibleDialog("idd_replay") && ReplayGameKeyDown();
+    bool hybrid = g_active && G.gKeyCallback && G.gPointerOff && (!g_htmlHover || g_nativeCapture || replayKeys);
     if (g_active && hybrid != g_hybridLogged) { g_hybridLogged = hybrid; Log("Mouse %s", hybrid ? "over free area -> game (idd_home/camera) gets input" : "over HTML -> HTML only"); }
     if (hybrid) {
         // Hybrid mode: mouse in the free area -> native input for the dialogs that are NOT replaced
@@ -3067,8 +3080,9 @@ static int HookUiInputImpl(int dt) {
         // viewer: the game reads its keys itself - only Space ("hide / show interface") may reach it; while Esc / Enter /
         // Backspace / an arrow is down the keys stay off (Esc went back AND opened the game's "Exit?")
         auto down = [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
-        const bool navKey = down(VK_ESCAPE) || down(VK_RETURN) || down(VK_BACK) || down(VK_TAB) || down(VK_UP) || down(VK_DOWN) || down(VK_LEFT) || down(VK_RIGHT);
-        if (!ViewerPage(g_lastPage) || navKey) *keys = 0;
+        const bool replayPage = g_lastPage == "replay";
+        const bool navKey = down(VK_ESCAPE) || down(VK_RETURN) || down(VK_BACK) || (!replayPage && down(VK_TAB)) || down(VK_UP) || down(VK_DOWN) || down(VK_LEFT) || down(VK_RIGHT);
+        if (!(ViewerPage(g_lastPage) || replayPage) || navKey) *keys = 0;
         GAME(((FnUiInput)A(G.fnUiInput))(dt));
         *keys = oldKeys;
         RestoreHtmlItems(hs);

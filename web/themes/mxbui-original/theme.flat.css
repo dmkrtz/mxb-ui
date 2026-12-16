@@ -685,6 +685,7 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 .mxl-screen .mxl-rm-telebox { right: calc(10 * var(--u)); bottom: calc(160 * var(--u)); width: calc(150 * var(--u)); height: calc(110 * var(--u)); padding: calc(10 * var(--u));
   display: grid; grid-template-columns: calc(60 * var(--u)) 1fr calc(20 * var(--u)); grid-template-rows: calc(30 * var(--u)) calc(20 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)); }
 .mxl-screen .mxl-rm-name { right: calc(10 * var(--u)); bottom: calc(130 * var(--u)); width: calc(270 * var(--u)); height: calc(20 * var(--u)); }
+.mxl-screen .mxl-rm-replaytop { right: 0; top: 0; width: calc(520 * var(--u)); height: calc(130 * var(--u)); padding: calc(10 * var(--u)) 0 0; display: grid; grid-template-columns: calc(30 * var(--u)) calc(180 * var(--u)) calc(260 * var(--u)) calc(40 * var(--u)) calc(10 * var(--u)); grid-template-rows: repeat(4, calc(20 * var(--u))); row-gap: calc(10 * var(--u)); }
 .mxl-screen .mxl-rm-topright { right: 0; top: 0; width: calc(500 * var(--u)); height: calc(130 * var(--u)); padding: calc(10 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
 .mxl-screen .mxl-rm-bottom { left: 0; right: 0; bottom: 0; height: calc(120 * var(--u)); padding-top: calc(10 * var(--u)); display: flex; flex-direction: column; }
 .mxl-screen .mxl-rm-bottom > .mxl-rm-pad { padding-inline: calc(10 * var(--u)); }
