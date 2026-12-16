@@ -252,6 +252,7 @@
     if (window.MXBMenus) window.MXBMenus.inject(st);   // our tabs "Menus" / "Plugins" as items of the settings dialog
     if (window.MXBFavorites) window.MXBFavorites.inject(st);   // server browser: the star column and the tab "Favorites"
     if (window.MXBServers) window.MXBServers.inject(st);   // server browser: the tab "History", the filter bar, order and groups
+    if (window.MXBHeading) window.MXBHeading.inject(st);   // Settings > Input: "Heading" in the Advanced list (module Heading dead zone, heading.js)
     if (window.MXBChat && window.MXBChat.scan) window.MXBChat.scan(st);   // chat switched off on this server? (betterchat.js -> plugin)
     document.getElementById("main-menu").hidden = true;
     var generic = [];
