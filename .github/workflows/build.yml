@@ -133,4 +133,8 @@ jobs:
           # Setups and the SDK belong to the Stable release (tools\Publish-Site.ps1).
           $tag = $env:GITHUB_REF_NAME
           $notes = "Pre-release built by GitHub Actions from $tag ($env:GITHUB_SHA): only the plugin ZIP, to install by hand. The setups and the SDK are part of the Stable release. Build provenance can be checked with 'gh attestation verify <file> --repo $env:GITHUB_REPOSITORY'."
-          gh release create "ci-$tag" dist\release\mxb-htmlui-latest.zip --title "MXB-UI $tag (Preview)" --notes $notes --prerelease --target $env:GITHUB_SHA
+          # the playable plugin (mxb_htmlui.dlo + data), named with its version
+          $ver = $tag.TrimStart('v')
+          $zip = "dist\release\mxb-htmlui-preview-$ver.zip"
+          Copy-Item dist\release\mxb-htmlui-latest.zip $zip
+          gh release create "ci-$tag" $zip --title "MXB-UI $tag (Preview)" --notes $notes --prerelease --target $env:GITHUB_SHA
