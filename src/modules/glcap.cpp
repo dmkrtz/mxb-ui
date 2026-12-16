@@ -32,7 +32,17 @@ std::atomic<int> g_state{0};  // 0 idle, 1 armed (wait for swap), 2 capturing
 FILE* g_out = nullptr;
 long g_lines = 0;
 const long kMaxLines = 400000;
-thread_local int t_inside = 0;  // our own GL calls (overlay) are not logged
+// our own GL calls (overlay) are not logged. A thread_local costs here: MinGW emulates it (__emutls_get_address -> pthread_getspecific with
+// a lock) and every hooked GL call of the game asked it. So: a plain counter says whether ANY thread is inside; only then the thread's own
+// count is looked at (the game's calls come when nobody is inside - almost always - and read one plain int).
+std::atomic<int> g_insideAny{0};
+thread_local int t_insideTls = 0;
+struct InsideVar {
+    operator int() const { return g_insideAny.load(std::memory_order_relaxed) ? t_insideTls : 0; }
+    InsideVar& operator++() { ++t_insideTls; g_insideAny.fetch_add(1, std::memory_order_relaxed); return *this; }
+    InsideVar& operator--() { --t_insideTls; g_insideAny.fetch_sub(1, std::memory_order_relaxed); return *this; }
+} t_inside;
+unsigned long long g_nCalls = 0;   // (hooked GL calls of the game, for the sampling profile - src/prof.h; read from another thread: a rough number is enough)
 
 std::mutex g_texMx;
 std::unordered_map<unsigned, std::pair<int, int>> g_texSize;
@@ -123,7 +133,7 @@ GLuint g_floorTexSeen = 0, g_domeTexSeen = 0, g_domeBuf = 0;   // (the backdrop 
 // it - the floor too) follow our colour; the game's own are kept and come back.
 float g_gameClear[4] = {0.5f, 0.5f, 0.5f, 1}, g_gameFog[4] = {0.5f, 0.5f, 0.5f, 1};
 bool g_gameFogKnown = false;
-void APIENTRY h_glClearColor(GLclampf r, GLclampf g, GLclampf b, GLclampf a) {
+void APIENTRY h_glClearColor(GLclampf r, GLclampf g, GLclampf b, GLclampf a) { ++g_nCalls;
     LOG("ClearColor %.3f %.3f %.3f %.3f (ours %d)", r, g, b, a, (int)g_bgApplied);
     if (!t_inside) {
         g_gameClear[0] = r; g_gameClear[1] = g; g_gameClear[2] = b; g_gameClear[3] = a;
@@ -131,7 +141,7 @@ void APIENTRY h_glClearColor(GLclampf r, GLclampf g, GLclampf b, GLclampf a) {
     }
     o_glClearColor(r, g, b, a);
 }
-void APIENTRY h_glFogfv(GLenum p, const GLfloat* v) {
+void APIENTRY h_glFogfv(GLenum p, const GLfloat* v) { ++g_nCalls;
     LOG("Fogfv 0x%x %.3f %.3f %.3f %.3f (ours %d)", p, v ? v[0] : 0, v ? v[1] : 0, v ? v[2] : 0, v ? v[3] : 0, (int)g_bgApplied);
     if (!t_inside && p == GL_FOG_COLOR && v) {
         memcpy(g_gameFog, v, sizeof g_gameFog);
@@ -820,7 +830,7 @@ void forgetTexture(GLuint tex) {
     if (o_glFogfv && g_gameFogKnown) o_glFogfv(GL_FOG_COLOR, g_gameFog);
     logf("glcap: backdrop texture %u invalidated (generation %llu)", tex, (unsigned long long)g_backdropGeneration);
 }
-void APIENTRY h_glDeleteTextures(GLsizei n, const GLuint* ids) {
+void APIENTRY h_glDeleteTextures(GLsizei n, const GLuint* ids) { ++g_nCalls;
     if (!t_inside && ids) for (GLsizei i = 0; i < n; ++i) {
         forgetTexture(ids[i]);
         for (GLuint& bound : g_unitTex) if (bound == ids[i]) bound = 0;
@@ -828,7 +838,7 @@ void APIENTRY h_glDeleteTextures(GLsizei n, const GLuint* ids) {
     }
     o_glDeleteTextures(n, ids);
 }
-void APIENTRY h_glBindTexture(GLenum t, GLuint id) {
+void APIENTRY h_glBindTexture(GLenum t, GLuint id) { ++g_nCalls;
     if (t == GL_TEXTURE_2D && t_inside == 0) { g_bound2D = id; if (g_activeUnit >= 0 && g_activeUnit < 8) g_unitTex[g_activeUnit] = id; }
     (void)g_awaitFloor;   // (the floor texture is found at the draws now, see skipDraw)
     int w = 0, h = 0;
@@ -845,7 +855,7 @@ void APIENTRY h_glBindTexture(GLenum t, GLuint id) {
         }
     }
 }
-void APIENTRY h_glTexImage2D(GLenum t, GLint lvl, GLint ifmt, GLsizei w, GLsizei h, GLint b, GLenum f, GLenum ty, const void* p) {
+void APIENTRY h_glTexImage2D(GLenum t, GLint lvl, GLint ifmt, GLsizei w, GLsizei h, GLint b, GLenum f, GLenum ty, const void* p) { ++g_nCalls;
     if (t == GL_TEXTURE_2D && lvl == 0 && t_inside == 0) {
         GLint bound = 0;
         glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
@@ -857,8 +867,8 @@ void APIENTRY h_glTexImage2D(GLenum t, GLint lvl, GLint ifmt, GLsizei w, GLsizei
     LOG("TexImage2D lvl%d %dx%d fmt=0x%x", lvl, w, h, f);
     o_glTexImage2D(t, lvl, ifmt, w, h, b, f, ty, p);
 }
-void APIENTRY h_glBegin(GLenum m) { if (!t_inside) { graphics::beforeImmediate();g_mode = m; g_nv = 0; } LOG("Begin 0x%x", m); o_glBegin(m); }
-void APIENTRY h_glEnd() {
+void APIENTRY h_glBegin(GLenum m) { if (!t_inside) { ++g_nCalls; graphics::beforeImmediate();g_mode = m; g_nv = 0; } LOG("Begin 0x%x", m); o_glBegin(m); }
+void APIENTRY h_glEnd() { ++g_nCalls;
     LOG("End");
     o_glEnd();
     if (t_inside || g_mode != GL_QUADS || g_nv != 4 || !g_tex2D || !g_bound2D) return;
@@ -875,34 +885,34 @@ void APIENTRY h_glEnd() {
     }
     nativetext::onGlyphQuad(g_bound2D, g_sizeW, g_sizeH, g_uv, g_xy);
 }
-void APIENTRY h_glVertex2f(GLfloat x, GLfloat y) { vtx(x, y); LOG("V2f %.5f %.5f", x, y); o_glVertex2f(x, y); }
-void APIENTRY h_glVertex2i(GLint x, GLint y) { LOG("V2i %d %d", x, y); o_glVertex2i(x, y); }
-void APIENTRY h_glVertex3f(GLfloat x, GLfloat y, GLfloat z) { vtx(x, y); LOG("V3f %.5f %.5f %.5f", x, y, z); o_glVertex3f(x, y, z); }
-void APIENTRY h_glVertex2fv(const GLfloat* v) { vtx(v[0], v[1]); LOG("V2fv %.5f %.5f", v[0], v[1]); o_glVertex2fv(v); }
-void APIENTRY h_glVertex3fv(const GLfloat* v) { vtx(v[0], v[1]); LOG("V3fv %.5f %.5f %.5f", v[0], v[1], v[2]); o_glVertex3fv(v); }
-void APIENTRY h_glTexCoord2f(GLfloat s, GLfloat t) { if (!t_inside) { g_lastUv[0] = s; g_lastUv[1] = t; } LOG("T2f %.5f %.5f", s, t); o_glTexCoord2f(s, t); }
-void APIENTRY h_glTexCoord2fv(const GLfloat* v) { if (!t_inside) { g_lastUv[0] = v[0]; g_lastUv[1] = v[1]; } LOG("T2fv %.5f %.5f", v[0], v[1]); o_glTexCoord2fv(v); }
-void APIENTRY h_glColor4ub(GLubyte r, GLubyte g, GLubyte b, GLubyte a) { LOG("C4ub %u %u %u %u", r, g, b, a); o_glColor4ub(r, g, b, a); }
-void APIENTRY h_glColor4f(GLfloat r, GLfloat g, GLfloat b, GLfloat a) { LOG("C4f %.3f %.3f %.3f %.3f", r, g, b, a); o_glColor4f(r, g, b, a); }
-void APIENTRY h_glColor4fv(const GLfloat* v) { LOG("C4fv %.3f %.3f %.3f %.3f", v[0], v[1], v[2], v[3]); o_glColor4fv(v); }
-void APIENTRY h_glDrawArrays(GLenum m, GLint first, GLsizei n) {
+void APIENTRY h_glVertex2f(GLfloat x, GLfloat y) { ++g_nCalls; vtx(x, y); LOG("V2f %.5f %.5f", x, y); o_glVertex2f(x, y); }
+void APIENTRY h_glVertex2i(GLint x, GLint y) { ++g_nCalls; LOG("V2i %d %d", x, y); o_glVertex2i(x, y); }
+void APIENTRY h_glVertex3f(GLfloat x, GLfloat y, GLfloat z) { ++g_nCalls; vtx(x, y); LOG("V3f %.5f %.5f %.5f", x, y, z); o_glVertex3f(x, y, z); }
+void APIENTRY h_glVertex2fv(const GLfloat* v) { ++g_nCalls; vtx(v[0], v[1]); LOG("V2fv %.5f %.5f", v[0], v[1]); o_glVertex2fv(v); }
+void APIENTRY h_glVertex3fv(const GLfloat* v) { ++g_nCalls; vtx(v[0], v[1]); LOG("V3fv %.5f %.5f %.5f", v[0], v[1], v[2]); o_glVertex3fv(v); }
+void APIENTRY h_glTexCoord2f(GLfloat s, GLfloat t) { if (!t_inside) { ++g_nCalls; g_lastUv[0] = s; g_lastUv[1] = t; } LOG("T2f %.5f %.5f", s, t); o_glTexCoord2f(s, t); }
+void APIENTRY h_glTexCoord2fv(const GLfloat* v) { if (!t_inside) { ++g_nCalls; g_lastUv[0] = v[0]; g_lastUv[1] = v[1]; } LOG("T2fv %.5f %.5f", v[0], v[1]); o_glTexCoord2fv(v); }
+void APIENTRY h_glColor4ub(GLubyte r, GLubyte g, GLubyte b, GLubyte a) { ++g_nCalls; LOG("C4ub %u %u %u %u", r, g, b, a); o_glColor4ub(r, g, b, a); }
+void APIENTRY h_glColor4f(GLfloat r, GLfloat g, GLfloat b, GLfloat a) { ++g_nCalls; LOG("C4f %.3f %.3f %.3f %.3f", r, g, b, a); o_glColor4f(r, g, b, a); }
+void APIENTRY h_glColor4fv(const GLfloat* v) { ++g_nCalls; LOG("C4fv %.3f %.3f %.3f %.3f", v[0], v[1], v[2], v[3]); o_glColor4fv(v); }
+void APIENTRY h_glDrawArrays(GLenum m, GLint first, GLsizei n) { ++g_nCalls;
     if(!t_inside&&g_persp&&g_vpW==g_fullW&&g_vpH==g_fullH)graphics::observe();
     LOG("DrawArrays 0x%x first=%d n=%d tex=%u", m, first, n, g_bound2D);
     if (!t_inside && n > 0 && skipDraw((GLuint)first, (GLuint)(first + n - 1), n, nullptr)) return;
     o_glDrawArrays(m, first, n);
     if(!t_inside&&graphics::needsSubjectMask()){int group=graphicsDrawGroup();if(group>=0)graphics::objectDraw(group,[=]{o_glDrawArrays(m,first,n);});}
 }
-void APIENTRY h_glDrawElements(GLenum m, GLsizei n, GLenum t, const void* i) {
+void APIENTRY h_glDrawElements(GLenum m, GLsizei n, GLenum t, const void* i) { ++g_nCalls;
     if(!t_inside&&g_persp&&g_vpW==g_fullW&&g_vpH==g_fullH)graphics::observe();
     LOG("DrawElements 0x%x n=%d type=0x%x idx=%p tex=%u", m, n, t, i, g_bound2D);
     if (!t_inside && n > 0 && skipDraw(0, 0, n, i)) return;
     o_glDrawElements(m, n, t, i);
     if(!t_inside&&graphics::needsSubjectMask()){int group=graphicsDrawGroup();if(group>=0)graphics::objectDraw(group,[=]{o_glDrawElements(m,n,t,i);});}
 }
-void APIENTRY h_glVertexPointer(GLint s, GLenum t, GLsizei st, const void* p) { LOG("VertexPointer size=%d type=0x%x stride=%d ptr=%p", s, t, st, p); o_glVertexPointer(s, t, st, p); }
-void APIENTRY h_glTexCoordPointer(GLint s, GLenum t, GLsizei st, const void* p) { LOG("TexCoordPointer size=%d type=0x%x stride=%d ptr=%p", s, t, st, p); o_glTexCoordPointer(s, t, st, p); }
-void APIENTRY h_glColorPointer(GLint s, GLenum t, GLsizei st, const void* p) { LOG("ColorPointer size=%d type=0x%x stride=%d ptr=%p", s, t, st, p); o_glColorPointer(s, t, st, p); }
-void APIENTRY h_glOrtho(GLdouble l, GLdouble r, GLdouble b, GLdouble t, GLdouble n, GLdouble f) {
+void APIENTRY h_glVertexPointer(GLint s, GLenum t, GLsizei st, const void* p) { ++g_nCalls; LOG("VertexPointer size=%d type=0x%x stride=%d ptr=%p", s, t, st, p); o_glVertexPointer(s, t, st, p); }
+void APIENTRY h_glTexCoordPointer(GLint s, GLenum t, GLsizei st, const void* p) { ++g_nCalls; LOG("TexCoordPointer size=%d type=0x%x stride=%d ptr=%p", s, t, st, p); o_glTexCoordPointer(s, t, st, p); }
+void APIENTRY h_glColorPointer(GLint s, GLenum t, GLsizei st, const void* p) { ++g_nCalls; LOG("ColorPointer size=%d type=0x%x stride=%d ptr=%p", s, t, st, p); o_glColorPointer(s, t, st, p); }
+void APIENTRY h_glOrtho(GLdouble l, GLdouble r, GLdouble b, GLdouble t, GLdouble n, GLdouble f) { ++g_nCalls;
     if(!t_inside&&g_matMode==GL_PROJECTION&&g_vpW==g_fullW&&g_vpH==g_fullH)graphics::finish();
     if (!t_inside && g_matMode == GL_PROJECTION) g_persp = false;
     LOG("Ortho %.2f %.2f %.2f %.2f %.2f %.2f", l, r, b, t, n, f); o_glOrtho(l, r, b, t, n, f);
@@ -939,7 +949,7 @@ inline float segDist(const float* p, const float* a, const float* b) {
 bool g_passFirstValid = false;   // (the current pass' first 3D object, see classifyModelview)
 void (*g_classify)(const GLfloat* m) = nullptr;   // = classifyModelview (defined further down)
 bool g_curRiderPart = false;   // the current modelview (main pass) is a rider part (see classifyModelview)
-void APIENTRY h_glLoadMatrixf(const GLfloat* m) {
+void APIENTRY h_glLoadMatrixf(const GLfloat* m) { ++g_nCalls;
     if(!t_inside&&g_matMode==GL_PROJECTION&&!isPerspective(m)&&g_vpW==g_fullW&&g_vpH==g_fullH)graphics::finish();
     LOG("LoadMatrixf %.3f %.3f %.3f %.3f | %.3f %.3f %.3f | m11=%.3f mode=0x%x", m[0], m[5], m[10], m[15], m[12], m[13], m[14], m[11], g_matMode);
     if (!t_inside && g_matMode == GL_PROJECTION) g_persp = isPerspective(m);
@@ -983,26 +993,26 @@ void APIENTRY h_glLoadMatrixf(const GLfloat* m) {
     }
     o_glLoadMatrixf(m);
 }
-void APIENTRY h_glLoadMatrixd(const GLdouble* m) {
+void APIENTRY h_glLoadMatrixd(const GLdouble* m) { ++g_nCalls;
     if(!t_inside&&g_matMode==GL_PROJECTION&&!isPerspective(m)&&g_vpW==g_fullW&&g_vpH==g_fullH)graphics::finish();
     LOG("LoadMatrixd %.3f %.3f %.3f %.3f | m11=%.3f mode=0x%x", m[0], m[5], m[10], m[15], m[11], g_matMode);
     if (!t_inside && g_matMode == GL_PROJECTION) g_persp = isPerspective(m);
     if (shifting() && isPerspective(m)) { GLdouble o[16]; shiftMatrix(m, o); o_glLoadMatrixd(o); return; }
     o_glLoadMatrixd(m);
 }
-void APIENTRY h_glMultMatrixf(const GLfloat* m) {
+void APIENTRY h_glMultMatrixf(const GLfloat* m) { ++g_nCalls;
     LOG("MultMatrixf %.3f %.3f %.3f %.3f | m11=%.3f mode=0x%x", m[0], m[5], m[10], m[15], m[11], g_matMode);
     if (!t_inside && g_matMode == GL_PROJECTION && isPerspective(m)) g_persp = true;
     if (shifting() && isPerspective(m)) { GLfloat o[16]; shiftMatrix(m, o); o_glMultMatrixf(o); return; }
     o_glMultMatrixf(m);
 }
-void APIENTRY h_glMultMatrixd(const GLdouble* m) {
+void APIENTRY h_glMultMatrixd(const GLdouble* m) { ++g_nCalls;
     LOG("MultMatrixd %.3f %.3f %.3f %.3f | m11=%.3f mode=0x%x", m[0], m[5], m[10], m[15], m[11], g_matMode);
     if (!t_inside && g_matMode == GL_PROJECTION && isPerspective(m)) g_persp = true;
     if (shifting() && isPerspective(m)) { GLdouble o[16]; shiftMatrix(m, o); o_glMultMatrixd(o); return; }
     o_glMultMatrixd(m);
 }
-void APIENTRY h_glFrustum(GLdouble l, GLdouble r, GLdouble b, GLdouble t, GLdouble n, GLdouble f) {
+void APIENTRY h_glFrustum(GLdouble l, GLdouble r, GLdouble b, GLdouble t, GLdouble n, GLdouble f) { ++g_nCalls;
     LOG("Frustum %.4f %.4f %.4f %.4f %.3f %.1f mode=0x%x", l, r, b, t, n, f, g_matMode);
     if (!t_inside && g_matMode == GL_PROJECTION) {
         g_persp = true;
@@ -1031,38 +1041,38 @@ void APIENTRY h_glFrustum(GLdouble l, GLdouble r, GLdouble b, GLdouble t, GLdoub
     }
     o_glFrustum(l, r, b, t, n, f);
 }
-void APIENTRY h_glMatrixMode(GLenum m) { if (!t_inside) g_matMode = m; LOG("MatrixMode 0x%x", m); o_glMatrixMode(m); }
+void APIENTRY h_glMatrixMode(GLenum m) { ++g_nCalls; if (!t_inside) g_matMode = m; LOG("MatrixMode 0x%x", m); o_glMatrixMode(m); }
 void (*g_frameStart)() = nullptr;   // called once per frame before the game draws (first viewport)
 bool g_frameBegun = false;
-void APIENTRY h_glViewport(GLint x, GLint y, GLsizei w, GLsizei h) {
+void APIENTRY h_glViewport(GLint x, GLint y, GLsizei w, GLsizei h) { ++g_nCalls;
     if (!t_inside) g_passFirstValid = false;   // a new pass: its first object is its anchor
     if (!t_inside && !g_frameBegun) { g_frameBegun = true; updateDrawableSize(); if (auto f = g_frameStart) f(); }
     if (!t_inside) { g_vpW = w; g_vpH = h; }
     LOG("Viewport %d %d %d %d", x, y, w, h); o_glViewport(x, y, w, h);
 }
-void APIENTRY h_glClear(GLbitfield m) {
+void APIENTRY h_glClear(GLbitfield m) { ++g_nCalls;
     LOG("Clear 0x%x", m);
     if (!t_inside && m == GL_DEPTH_BUFFER_BIT && g_vpW == g_fullW && g_vpH == g_fullH) { g_awaitFloor = true; g_drawsAfterClear = 0; }
     o_glClear(m);
     if (!t_inside && (m & GL_COLOR_BUFFER_BIT) && g_useX && g_vpW == g_fullW && g_vpH == g_fullH) drawBackdrop();
 }
-void APIENTRY h_glLoadIdentity() {
+void APIENTRY h_glLoadIdentity() { ++g_nCalls;
     if (!t_inside && g_matMode == GL_MODELVIEW) { g_mvAltered = false; g_rcvScaled = false; }
     LOG("LoadIdentity mode=0x%x", g_matMode); o_glLoadIdentity();
 }
-void APIENTRY h_glPushMatrix() {
+void APIENTRY h_glPushMatrix() { ++g_nCalls;
     if (!t_inside && g_matMode == GL_MODELVIEW && g_mvDepth < 64) g_mvStack[g_mvDepth++] = g_mvAltered;
     LOG("PushMatrix mode=0x%x", g_matMode); o_glPushMatrix();
 }
-void APIENTRY h_glPopMatrix() {
+void APIENTRY h_glPopMatrix() { ++g_nCalls;
     if (!t_inside && g_matMode == GL_MODELVIEW && g_mvDepth > 0) { g_mvAltered = g_mvStack[--g_mvDepth]; g_rcvScaled = false; }
     LOG("PopMatrix mode=0x%x", g_matMode); o_glPopMatrix();
 }
-void APIENTRY h_glTexGeni(GLenum c, GLenum p, GLint v) { LOG("TexGeni 0x%x 0x%x 0x%x", c, p, v); o_glTexGeni(c, p, v); }
+void APIENTRY h_glTexGeni(GLenum c, GLenum p, GLint v) { ++g_nCalls; LOG("TexGeni 0x%x 0x%x 0x%x", c, p, v); o_glTexGeni(c, p, v); }
 // Eye-linear texgen (the game's projected shadows): planes given in the
 // game's eye space are moved into ours:  p' = p * X^-1.
 inline bool fixEye() { return g_useX && !t_inside && g_persp && !g_mvAltered; }
-void APIENTRY h_glTexGenfv(GLenum c, GLenum p, const GLfloat* v) {
+void APIENTRY h_glTexGenfv(GLenum c, GLenum p, const GLfloat* v) { ++g_nCalls;
     LOG("TexGenfv 0x%x 0x%x %.4f %.4f %.4f %.4f altered=%d", c, p, v[0], v[1], v[2], v[3], (int)g_mvAltered);
     const float k = g_rcvScale;
     if (p == GL_OBJECT_PLANE && k != 1.f && !t_inside && g_persp && g_matMode == GL_MODELVIEW) {
@@ -1083,7 +1093,7 @@ void APIENTRY h_glTexGenfv(GLenum c, GLenum p, const GLfloat* v) {
     }
     o_glTexGenfv(c, p, v);
 }
-void APIENTRY h_glTexGendv(GLenum c, GLenum p, const GLdouble* v) {
+void APIENTRY h_glTexGendv(GLenum c, GLenum p, const GLdouble* v) { ++g_nCalls;
     LOG("TexGendv 0x%x 0x%x %.4f %.4f %.4f %.4f altered=%d", c, p, v[0], v[1], v[2], v[3], (int)g_mvAltered);
     if (p == GL_EYE_PLANE && fixEye()) {
         GLdouble o[4];
@@ -1093,7 +1103,7 @@ void APIENTRY h_glTexGendv(GLenum c, GLenum p, const GLdouble* v) {
     o_glTexGendv(c, p, v);
 }
 // Light positions / directions given in the game's eye space: q' = X * q.
-void APIENTRY h_glLightfv(GLenum l, GLenum p, const GLfloat* v) {
+void APIENTRY h_glLightfv(GLenum l, GLenum p, const GLfloat* v) { ++g_nCalls;
     if (p == GL_POSITION || p == GL_SPOT_DIRECTION || p == GL_DIFFUSE || p == GL_AMBIENT) {
         // where the game keeps it: the vector's address and the calling code (exe offsets)
         const auto exe = (const char*)GetModuleHandleA(nullptr);
@@ -1116,10 +1126,10 @@ void APIENTRY h_glLightfv(GLenum l, GLenum p, const GLfloat* v) {
     }
     o_glLightfv(l, p, v);
 }
-void APIENTRY h_glCallList(GLuint l) { LOG("CallList %u", l); o_glCallList(l); }
-void APIENTRY h_glEnable(GLenum c) { if (c == GL_TEXTURE_2D && !t_inside) g_tex2D = true; LOG("Enable 0x%x", c); o_glEnable(c); }
-void APIENTRY h_glDisable(GLenum c) { if (c == GL_TEXTURE_2D && !t_inside) g_tex2D = false; LOG("Disable 0x%x", c); o_glDisable(c); }
-void APIENTRY h_glBlendFunc(GLenum s, GLenum d) { LOG("BlendFunc 0x%x 0x%x", s, d); o_glBlendFunc(s, d); }
+void APIENTRY h_glCallList(GLuint l) { ++g_nCalls; LOG("CallList %u", l); o_glCallList(l); }
+void APIENTRY h_glEnable(GLenum c) { ++g_nCalls; if (c == GL_TEXTURE_2D && !t_inside) g_tex2D = true; LOG("Enable 0x%x", c); o_glEnable(c); }
+void APIENTRY h_glDisable(GLenum c) { ++g_nCalls; if (c == GL_TEXTURE_2D && !t_inside) g_tex2D = false; LOG("Disable 0x%x", c); o_glDisable(c); }
+void APIENTRY h_glBlendFunc(GLenum s, GLenum d) { ++g_nCalls; LOG("BlendFunc 0x%x 0x%x", s, d); o_glBlendFunc(s, d); }
 
 template <class T>
 int hook(HMODULE gl, const char* name, T detour, T* orig) {
@@ -1766,6 +1776,7 @@ void setHideAnimated(bool on) {
 }
 bool menu3dSeen() { return g_floorTexSeen != 0; }
 bool extHooked() { return g_extHookedN > 0; }
+unsigned long long calls() { return g_nCalls; }
 bool backdropReady() { std::lock_guard<std::mutex> lk(g_bgMx); return !g_bgWant || g_bgApplied; }
 bool riderBoxKnown() { return g_riderBoxValid; }
 void setRoll(float deg) { g_rollDeg = deg; }

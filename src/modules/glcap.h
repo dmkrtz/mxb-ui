@@ -39,6 +39,7 @@ bool menu3dSeen();
 // The GL driver's extension functions are hooked (buffers, range draws). Not on Windows on ARM (OpenGLOn12): there the
 // scene recognition (backdrop, floor, rider box) and everything built on it - intro swing, menu colour, hidden rider - is off.
 bool extHooked();
+unsigned long long calls();   // hooked GL calls of the game so far (sampling profile)
 // Windows on ARM (x64 emulation) or Microsoft's OpenGLOn12 mapping layer: the driver's functions must not be hooked - known
 // from the start (before the first frame), e.g. so that the start curtain is not even shown there.
 bool driverHooksBlocked();

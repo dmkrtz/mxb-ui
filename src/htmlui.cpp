@@ -111,8 +111,10 @@ static std::vector<std::string> g_cmds;
 static std::wstring g_lastState;
 static std::string g_lastPage;
 static RECT g_lastRect = {0, 0, 0, 0};
-namespace dimouse { void padBindForce(unsigned bits); void keyMask(int dik); void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
+namespace glcap { unsigned long long calls(); }
+namespace dimouse { unsigned long long calls(); void padBindForce(unsigned bits); void keyMask(int dik); void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
 static int  g_frame = 0;
+static unsigned long long g_nKeyState = 0;   // (calls of the key state hooks - sampling profile)
 static int g_liveInputFrame = -100;   // last frame in which a live input display was drawn (state at 60 Hz meanwhile)
 static int  g_gen = 0;
 static uintptr_t g_strKey = 1;     // key of the last string table sent
@@ -1422,10 +1424,16 @@ static void MaybeFinalShot() {
 }
 // perf: the frame end's own time (modules + the layer into the picture) and the time between two frames (the real frame rate)
 static PerfAcc g_pfSwap, g_pfLayer; static std::vector<float> g_pfGaps; static double g_pfLastSwap = 0;
+static void ProfStats() {   // (at the start of every block of the sampling profile: how often the game called what since the last one)
+    static unsigned long long gl = 0, di = 0, ks = 0, fr = 0; static ULONGLONG t = 0;
+    const unsigned long long g2 = glcap::calls(), d2 = dimouse::calls(), k2 = g_nKeyState, f2 = (unsigned long long)g_frame; const ULONGLONG now = GetTickCount64();
+    if (t) { const double s = (now - t) / 1000.0; Log("prof: per second: %.0f frames, %.0f hooked GL calls (%.0f a frame), %.0f DirectInput reads, %.0f key state calls", (f2 - fr) / s, (g2 - gl) / s, f2 > fr ? double(g2 - gl) / (f2 - fr) : 0.0, (d2 - di) / s, (k2 - ks) / s); }
+    gl = g2; di = d2; ks = k2; fr = f2; t = now;
+}
 static const char* ProfTag() { static char b[96]; snprintf(b, sizeof b, "%s %s", g_lastPage.c_str(), g_active ? "HTML" : "classic"); return b; }
 static void OnSwap(HDC dc) {
     if (g_inSwap++ != 0 || g_stopped) return;   // (wglSwapBuffers calls SwapBuffers: once per frame)
-    if (g_prof) { static bool started = false; if (!started) { started = true; prof::Start(Log, ProfTag); } }
+    if (g_prof) { static bool started = false; if (!started) { started = true; prof::Start(Log, ProfTag, ProfStats); } }
     const double t0 = g_perf ? NowUs() : 0;
     modhost::swapFrame();
     sprites::Flush();
@@ -2286,6 +2294,7 @@ typedef SHORT (WINAPI* FnKeyState)(int);
 static FnKeyState g_gaksOrig = nullptr, g_gksOrig = nullptr;
 static bool FromGame(void* ret) { return g_base && (uintptr_t)ret >= g_base && (uintptr_t)ret < g_base + 0x4000000; }
 static SHORT KeyStateFilter(SHORT v, int vk, void* ret, const char* fn) {
+    ++g_nKeyState;
     if (vk != VK_ESCAPE || !FromGame(ret) || !RidePage(g_lastPage)) return v;
     const bool hold = !g_escInject && (g_escOurs || g_chatEscMask);
     if (v & 0x8000) { static int n = 0; if (++n <= 20) Log("game asks %s(Esc): down, %s", fn, hold ? "held back" : "passed"); }
