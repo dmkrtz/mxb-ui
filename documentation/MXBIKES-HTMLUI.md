@@ -2,7 +2,7 @@
 
 *The MX Bikes UI total overhaul mod*
 
-*New here? The [Features](features.html) page shows everything MXB-UI 1.1.1 brings, with pictures. This guide explains how to use it, its files and settings.*
+*New here? The [Features](features.html) page shows everything MXB-UI 1.1.2 brings, with pictures. This guide explains how to use it, its files and settings.*
 
 Replaces the entire menu UI in **both the standalone and the Steam version** (all pages under `home/*`: main menu, settings,
 testing, bike selection, profiles, best times, server browser ...) with an HTML/CSS/JS interface in the **original look**
@@ -86,7 +86,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   pads (buttons in the usual order A B X Y LB RB View Start, D-pad, left stick; no LT/RT).
   The game itself reads controllers through DirectInput anyway - for riding, bind them in Settings > Input as usual.
 * **Version badge** (Ctrl+V in the game, bottom right): in the HTML menus it replaces the game's version text with the
-  game version, the plugins and MXB-UI, e.g. `beta21g - MXBMRP3 1.36.1.1 - MXB-UI 1.1.1` - bottom right, growing to the
+  game version, the plugins and MXB-UI, e.g. `beta21g - MXBMRP3 1.36.1.1 - MXB-UI 1.1.2` - bottom right, growing to the
   left and, when long, upwards in further lines; line height, colour and font of the bottom bar. Like the original it
   lies under all other elements (readable in the main menu). Not changeable by themes or the editor. While riding the
   game's own badge (game version only) shows as usual.

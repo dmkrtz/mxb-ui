@@ -60,7 +60,7 @@ int g_contentW = 0, g_contentH = 0;    // the part of the texture that holds the
 bool g_have = false;                   // a picture arrived
 ULONGLONG g_frames = 0;
 // perf: time in the interop lock and in drawing the picture (summed; read and reset by Times)
-double g_tLock = 0, g_tQuad = 0, g_tTake = 0; unsigned g_tN = 0;
+double g_tLock = 0, g_tUnlock = 0, g_tQuad = 0, g_tTake = 0; unsigned g_tN = 0, g_tCopies = 0;
 double Us() { static double inv = 0; LARGE_INTEGER c; if (!inv) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); inv = 1e6 / (double)f.QuadPart; } QueryPerformanceCounter(&c); return (double)c.QuadPart * inv; }
 
 // GL
@@ -77,6 +77,7 @@ ID3D11Texture2D* g_shared = nullptr;   // interop: our texture GL reads (the cap
 GLuint g_own = 0; bool g_ownValid = false; bool g_dirty = false;
 int g_copyWay = 0;   // 0 = glCopyImageSubData, 1 = blit between two framebuffers (AMD refuses the copy from the interop texture: GL 0x502)
 GLuint g_fbo[2] = {0, 0};
+
 ID3D11Texture2D* g_staging = nullptr;  // memory path
 
 const IID kIID_DxgiAccess = {0xa9b3d012, 0x3df2, 0x4ee3, {0xb8, 0xd1, 0x86, 0x95, 0xf4, 0x57, 0xd3, 0xc1}};
@@ -301,7 +302,10 @@ void TakeFrame() {
         if (EnsureTexture((int)d.Width, (int)d.Height)) {
             g_contentW = cs.Width > 0 && cs.Width <= (int)d.Width ? cs.Width : (int)d.Width;
             g_contentH = cs.Height > 0 && cs.Height <= (int)d.Height ? cs.Height : (int)d.Height;
-            if (g_interop) { g_ctx->CopyResource(g_shared, tex); g_ctx->Flush(); g_have = true; g_dirty = true; }
+            if (g_interop) {
+                g_ctx->CopyResource(g_shared, tex);
+                g_ctx->Flush(); g_have = true; g_dirty = true;
+            }
             else {
                 g_ctx->CopyResource(g_staging, tex);
                 D3D11_MAPPED_SUBRESOURCE m;
@@ -477,7 +481,9 @@ void Draw(HDC dc) {
     // a row and the layer goes through memory from then on - nothing at all was drawn before (an invisible interface)
     g_tN++;
     GLuint pic = g_tex; bool unlock = false;
-    if (g_interop && (!g_own || g_dirty)) {   // (with g_own: only when a new picture arrived)
+    // (with g_own: only when a new picture arrived. Each copy still costs the lock and the unlock - measured on a Radeon 760M about
+    // 1 + 4 ms, the unlock waits for the frame's queued OpenGL work; waiting for the Direct3D copy first did not change that)
+    if (g_interop && (!g_own || g_dirty)) {
         const double tb = Us();
         const BOOL locked = gl.dxLock(g_ioDev, 1, &g_ioObj);
         g_tLock += Us() - tb;
@@ -494,7 +500,7 @@ void Draw(HDC dc) {
                 }
                 const double tu = Us();
                 gl.dxUnlock(g_ioDev, 1, &g_ioObj);
-                g_tLock += Us() - tu;
+                g_tUnlock += Us() - tu; g_tCopies++;
                 if (e != GL_NO_ERROR) {   // (a driver that cannot copy between these textures: the lock every frame, as before)
                     LOG("in-frame: copying the picture failed (GL 0x%x) - locked every frame from now on", e);
                     glDeleteTextures(1, &g_own); g_own = 0; g_ownValid = false;
@@ -510,7 +516,10 @@ void Draw(HDC dc) {
     if (unlock) gl.dxUnlock(g_ioDev, 1, &g_ioObj);
     g_tQuad += Us() - tq;
 }
-void Times(double& take, double& lock, double& quad, unsigned& n) { take = g_tTake; lock = g_tLock; quad = g_tQuad; n = g_tN; g_tTake = g_tLock = g_tQuad = 0; g_tN = 0; }
+void Times(double& take, double& lock, double& unlock, double& quad, unsigned& n, unsigned& copies) {
+    take = g_tTake; lock = g_tLock; unlock = g_tUnlock; quad = g_tQuad; n = g_tN; copies = g_tCopies;
+    g_tTake = g_tLock = g_tUnlock = g_tQuad = 0; g_tN = g_tCopies = 0;
+}
 
 void ForceMemory(bool on) { g_forceMemory = on; }
 

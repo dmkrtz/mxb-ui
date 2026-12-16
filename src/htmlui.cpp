@@ -3517,9 +3517,9 @@ static void PerfReport() {
             g_pfSwap.n ? g_pfSwap.sum / g_pfSwap.n : 0.0, g_pfSwap.max, g_pfLayer.n ? g_pfLayer.sum / g_pfLayer.n : 0.0, g_pfLayer.max,
             avgGap > 0 ? 1e6 / avgGap : 0.0, p99 > 0 ? 1e6 / p99 : 0.0,
             (cap - capLast) / sec, inframe::Active() ? (inframe::OnGpu() ? "graphics card" : "memory") : "off");
-        double tt = 0, tlk = 0, tq = 0; unsigned tn = 0; inframe::Times(tt, tlk, tq, tn);
-        Log("perf: layer detail | taking pictures %.1f us/frame | drawn in %u frames: lock avg %.1f us, draw+unlock avg %.1f us",
-            g_pfLayer.n ? tt / g_pfLayer.n : 0.0, tn, tn ? tlk / tn : 0.0, tn ? tq / tn : 0.0);
+        double tt = 0, tlk = 0, tul = 0, tq = 0; unsigned tn = 0, tc = 0; inframe::Times(tt, tlk, tul, tq, tn, tc);
+        Log("perf: layer detail | taking pictures %.1f us/frame | drawn in %u frames, draw avg %.1f us | %u copies: lock avg %.1f us, unlock avg %.1f us",
+            g_pfLayer.n ? tt / g_pfLayer.n : 0.0, tn, tn ? tq / tn : 0.0, tc, tc ? tlk / tc : 0.0, tc ? tul / tc : 0.0);
         capLast = cap; g_pfSwap = PerfAcc(); g_pfLayer = PerfAcc(); g_pfGaps.clear();
     }
     g_pfFrame = PerfAcc(); g_pfState = PerfAcc(); g_pfPosts = 0; g_pfBytes = 0;
