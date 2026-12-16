@@ -178,7 +178,7 @@ Further findings from the real game:
 * Simulated window messages do not move the camera (DirectInput reads the device directly). Camera rotation can therefore only be tested with a real mouse.
 
 ### Logo
-`ui/logo_ui.tga` (512x128, 32 bit, RLE type 10, origin bottom left) from `ui.pkz`; converted with the other graphics into `plugins\mxb-ui_data\web\img\` (the package brings them converted; `Install-HtmlUi.ps1 -FromGame` / `Deploy.ps1` convert from the installation's own `ui.pkz`).
+`ui/logo_ui.tga` (512x128, 32 bit, RLE type 10, origin bottom left) from `ui.pkz`; converted with the other graphics into `plugins\mxb_htmlui_data\web\img\` (the package brings them converted; `Install-HtmlUi.ps1 -FromGame` / `Deploy.ps1` convert from the installation's own `ui.pkz`).
 
 ## 9. All item types (complete reference)
 

@@ -11,7 +11,7 @@
     3. release v<version> with mxb-htmlui-latest.zip, mxb-ui-sdk.zip and SHA256SUMS.txt (replaced if it exists)
     4. the update channel: the pre-release "updates" with update.json / update-preview.json (+ .sig) and the update ZIPs
        they name - also in every repository of -AlsoUpdates (installations of older versions still check there)
-  Two update channels (Settings > Menus > Updates > Channel): Stable reads update.json, Preview update-preview.json - both
+  Two update channels (Settings > Interface > Updates > Channel): Stable reads update.json, Preview update-preview.json - both
   in the release "updates". New versions go to Preview first; Stable only gets a version when it is released or promoted.
 .EXAMPLE
   .\package\Build-Package.ps1 -Channel preview ; .\tools\Publish-Site.ps1 -Preview

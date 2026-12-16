@@ -61,7 +61,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
     interface" (like F9).
   * **Updates:** installed version, status in colour (green up to date, orange update available, red error) with the
     time of the last check, "Auto check: Off / 1 min / 30 min", "Channel: Stable / Preview", **"Plugin Updates"** (since 1.1.3:
-    a window with a list per plugin that updates through MXB-UI - MXB TrackTalk, MXB Runtime Fixes: Default = the channel above, Stable or Preview; a plugin
+    a window with a list per plugin that updates through MXB-UI - MXB TrackTalk, MXB Runtime Fixes: Standard = the channel above, Stable or Preview; a plugin
     without a Preview of its own shows "Stable only"), "Check now", and
     "Install <version>" while an update is offered (see below). Why two channels: players who want only tested releases
     should not get every small update; Preview gets each new version first.
@@ -373,16 +373,16 @@ only introduces the riders of a server to each other. **Since TrackTalk 1.0.28**
 
 **TrackTalk privacy:**
 
-* **What is sent, and when:** only while TrackTalk is on and you ride on a multiplayer server.
+* **What is sent, and when:** only while TrackTalk is on and you are on a multiplayer server (in the pits and when spectating you stay in the room, muted).
   * To servers.mxb-mods.com (TrackTalk's own request, with or without Online Services): a random install id, the plugin
     version, your Steam ID, rider name and race number, the server's name and address and the track, to get the room.
   * To voice.mxb-mods.com: your race number and rider name, and a short status when it changes (at most once a second, else
     every 10 s): TrackTalk version, name, microphone on/off, sending yes/no, mode, range, noise filter, number of working
-    links and their quality (delay, loss, relayed or direct).
+    links and their quality (delay, loss, relayed or direct), whether direct connections are allowed, and the amounts that went through your relay since the last status (bytes, link seconds - only added to monthly and daily totals).
   * Never sent: your position, your PC, the chat, and never any sound.
 * **Who sees it:** the operator of the voice service has a password-protected status page. It shows which riders (Steam ID,
   name, number) are in which server's room, and their status. This is for debugging only; there is no way to listen in.
-* **Storage:** the voice service keeps all of it only in memory. It is gone when you leave the server or the service
+* **Storage:** the voice service keeps all of it only in memory (except anonymous monthly and daily relay usage sums: numbers only, no rider, room or address). It is gone when you leave the server or the service
   restarts, and its debug log keeps only the last 300 events (join / leave / link state). IP addresses are used only for
   rate limits.
 * **Sound:** it is end-to-end encrypted (WebRTC, DTLS-SRTP), from rider to rider.
