@@ -3,8 +3,8 @@
 // (web/modsweb.js, own dialog idd_mxbui_browser drawn in the theme). The page leaves the browser's area empty, so the HTML layer's
 // visual (topmost, see CompDone) shows the browser through it; mouse and keyboard go to the child window directly.
 //   - Profile: an environment of its own (data folder %LOCALAPPDATA%\MXBikesHtmlUI\WebView2-mods - a windowed controller in the
-//     HTML layer's environment fails with 0x8007139f) - logins and cookies of mxb-mods.com stay (the site's own login, e.g. a
-//     code by mail).
+//     HTML layer's environment fails with 0x8007139f) - logins and cookies of mxb-mods.com stay (the site's own login, which stays
+//     in this window).
 //   - Navigation: only https://mxb-mods.com (+ subdomains) and the file hosts the download buttons lead to (MediaFire, Google
 //     Drive, MEGA, Dropbox, OneDrive, GitHub - their download pages open here, their sign-in pages do not); every other link, Discord /
 //     Google / Steam sign-in pages too, opens in the default browser. Pop-ups load in the same view when allowed, else they are dropped (the file hosts' ads).
