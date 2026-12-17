@@ -13,7 +13,7 @@ loading, crash fixes) as options - plugins of their own with their own downloads
 - **Replay**: Space, Tab and F8 work in the replay on a server too; the standings show the bike's team picture and the rider's status (P in the pit, chequered flag), also in the MXB-UI themes.
 - **Heading dead zone** (module, off by default): Settings > Input > Advanced gets a Heading entry with dead zone, linearity and smoothing. It changes the value of the axis you bound before the game reads it - also online.
 - **Quick chat** stays closed, and shows no bar, while the bike rolls backwards (walking it back with the D-pad).
-- **Updates**: "Install now" installs a single plugin update of any plugin; files an update left as `.old` are deleted at the start; a plugin that updates through MXB-UI is signed with its own key, which MXB-UI remembers per plugin and refuses when it changes (`tools\Sign-PluginUpdate.ps1`, PLUGINS.md).
+- **Updates**: "Install now" installs a single plugin update of any plugin; files an update left as `.old` (`mxb_*.dlo.old`, `mxb_*.dll.old` and `WebView2Loader.dll.old` in the plugins folder) are deleted at the start; a plugin that updates through MXB-UI is signed with its own key, which MXB-UI remembers per plugin and refuses when it changes (`tools\Sign-PluginUpdate.ps1`, PLUGINS.md).
 - **MXB TrackTalk 1.0.29 comes with this release** (the setup installs it): only a log of the voice service's close code was added to 1.0.28. MXB Runtime Fixes 1.0.10 is unchanged.
 - Chat notes of a plugin (TrackTalk: connecting / connected / lost / off) replace each other and follow the game's language; fewer calls on the game's render thread.
 

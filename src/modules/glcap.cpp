@@ -822,7 +822,7 @@ GLuint g_unitTex[kUnits] = {};   // the 2D texture bound per texture unit (kept 
 int g_activeUnit = 0;
 // The state our own code needs and the game sets through hooked calls: kept here, so the render path asks the driver for nothing (every
 // glGet* makes the driver finish all queued work - with "threaded optimisation" on, the game's thread waits for the driver thread each time:
-// glActiveTexture's old query alone took ~60 % of the game thread). Read from GL once (g_stateKnown) and compared every 120 frames.
+// glActiveTexture's old query alone took ~60 % of the game thread). Read from GL once (g_stateKnown) and compared every 600 frames.
 GLuint g_boundArray = 0, g_boundElem = 0;   // (the array / element buffer bound - noted by the buffer hooks)
 GLuint g_curProg = 0, g_drawFbo = 0, g_vao = 0, g_sampler0 = 0;
 bool g_stateKnown = false;
