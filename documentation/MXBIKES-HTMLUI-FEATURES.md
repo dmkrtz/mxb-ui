@@ -1,6 +1,6 @@
 # Features
 
-*Everything MXB-UI brings (state: 1.1.3, Stable), in one tour - with MXB TrackTalk and MXB Runtime Fixes, two plugins of their own that work with it (own downloads; MXB-UI's setup offers them as options). Pictures: the theme mxbui-original at 1920 x 1080 (the server list shows sample data).*
+*Everything MXB-UI brings (state: 1.2.0, Stable), in one tour - with MXB TrackTalk and MXB Runtime Fixes, two plugins of their own that work with it (own downloads; MXB-UI's setup offers them as options). Pictures: the theme mxbui-original at 1920 x 1080 (the server list shows sample data).*
 
 MXB-UI replaces the complete menu interface of MX Bikes - every page, every popup, the pit box, the riding HUD's chat and the replay - with a web page drawn into the game's own picture. It looks like the game, works with mouse, keyboard and controller, and adds what the game lacks. **F9** switches to the game's own menus and back at any time.
 
@@ -33,6 +33,7 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 - **Xbox / XInput pads, DualShock 4, DualSense** and generic DirectInput pads; button prompts in the controller's own symbols (Auto, Xbox or PlayStation).
 - D-pad / arrows move a focus ring, A / Enter press, B / Esc go back, LB / RB switch tabs, Start is the page's main action. Sliders, arrow fields and dropdowns change only after A (green ring), so passing over them changes nothing.
 - **On-screen keyboard** for every text field (QWERTY / QWERTZ, symbols), **Y** searches an open dropdown list.
+- **Heading dead zone** (module, off by default): Settings > Input > Advanced gets a "Heading" entry with dead zone, linearity and smoothing for the heading axis (a stick that moves a little when you lean back and forth).
 - **Settings > Input** shows stick, trigger, bumper and button icons also for pads the game has no profile for.
 - In the menus an action by A, B, Esc or Backspace happens on release - a question opened by a press is never answered by the same press.
 
@@ -62,7 +63,7 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 - **Private messages**: lines starting with `@` in their own colour, with the addressed rider as a tag.
 - **Chat switched off on the server** (recognised in every game language): the chat key and quick chat say "Chat is disabled on this server." once, and the pit's chat field is greyed out - no typing into nothing.
 
-**Quick chat** - chat from the couch: hold a D-pad direction on a multiplayer track and a small menu opens with four groups (Racing, Props, Reactions, Sorry), each with four messages you choose; X pages through the game's auto chat messages, Y types with the on-screen keyboard. Three designs; optionally also with the arrow keys.
+**Quick chat** - chat from the couch: hold a D-pad direction on a multiplayer track and a small menu opens with four groups (Racing, Props, Reactions, Sorry), each with four messages you choose; X pages through the game's auto chat messages, Y types with the on-screen keyboard. Three designs; optionally also with the arrow keys. Held down while the bike rolls backwards (walking it back with the D-pad) it stays closed and shows no bar.
 
 ![Quick chat](img/features/quick-chat.jpg)
 
@@ -98,6 +99,8 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 - **Settings > Plugins**: other plugins describe their settings as JSON and get a native settings page in the game's menus - drawn with the game's controls in your theme, with profiles, live values and key bindings. MXBMRP3 is supported. For authors: the [Plugin API](plugins.html).
 - **Plugin cards**: live status cards of other plugins (MXB TrackTalk's card) drawn in your theme while riding.
 - **One update window for all plugins**: MXB-UI, MXB TrackTalk, MXB Runtime Fixes and any plugin with the update interface, each with a tick - Install selected, Later, Skip.
+- **Clean interface** (Ctrl+Shift+I, the key can be changed under Settings > Interface): hides everything MXB-UI draws and, in the main menu, pit box, pause menu, replay and while riding, the game's own interface too - for clean pictures and drone flights. A plugin can hide and show it as well (plugin interface 3).
+- **Signed updates for other authors' plugins**: a plugin names its own signing key; MXB-UI remembers the first key per plugin and blocks a different one. `tools\Sign-PluginUpdate.ps1` makes the key pair and the signed update description.
 - **Version badge** (Ctrl+V): the game version, every plugin and MXB-UI at the bottom right.
 
 ## Install, update, help
