@@ -1915,6 +1915,7 @@
     el.classList.add("mx-fresh"); freshRoots.push(el);
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove("mx-fresh"); }); });
   }
+  function unplacedHidden() { return getComputedStyle(document.documentElement).getPropertyValue("--unplaced").trim() === "hide"; }
   function renderDialog(dlg, container, ctx, z) {
     // own texts (own dialogs, own items in the game's dialogs) in the interface language (i18n.js)
     if (window.MXB && window.MXB.localizeDialog) window.MXB.localizeDialog(dlg);
@@ -1947,6 +1948,7 @@
         (D.hosts[n] = D.hosts[n] || []).push(h);
         h._fixed = h.style.getPropertyValue("--x") !== "";   // position from the template, otherwise from the game
       });
+      D.flowTpl = !!D.root.querySelector(".mxl-screen");   // a page of the fluid themes (mxbui-*): items without a placeholder are "unplaced" (see below)
       D.flowHost = D.root.querySelector("[item][mx-flow]");   // own pages in CSS flow: the element the page is laid out in (own-flow switch, see flowLayout)
     }
     // own page + theme switch --own-flow + a template element marked mx-flow: the items without a placeholder are laid out by CSS flow
@@ -1975,6 +1977,7 @@
       return l;
     };
     var uiScale = flowItem ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ui-scale")) || 1) : 1;
+    var hideUnplaced = D.flowTpl && unplacedHidden();
     D.root.style.zIndex = z;
     D.root.classList.toggle("blocked", !!dlg.blocked);
     D.root.classList.toggle("mx-popup", !!dlg.popup);   // own popups (popup.js): one hook for themes
@@ -2025,7 +2028,11 @@
         if (it.clipTop || it.clipBottom) { var fch = (it.rect[3] - it.rect[2]) * 900; el.style.clipPath = "inset(" + ((it.clipTop || 0) / fch * 100).toFixed(3) + "% 0 " + ((it.clipBottom || 0) / fch * 100).toFixed(3) + "% 0)"; }
         else if (el.style.clipPath) el.style.clipPath = "";
       } else {
-        el.hidden = !!it.hidden;
+        // a game item the page's template has no placeholder for (drawn at its old place by its rect): marked for themes / the checks; a theme with
+        // --unplaced: hide does not draw it (controls and texts only - backgrounds, dims and the game's own 3D view are not "unplaced items")
+        var unplaced = !!(D.flowTpl && !flowItem && !host && !it.native && it.type !== T.DARKBOX && it.type !== T.BITMAP);
+        el.classList.toggle("mx-unplaced", unplaced);
+        el.hidden = !!it.hidden || (unplaced && hideUnplaced);
         if (flowItem && !host && inScroll(it)) placeIn(el, it.rect, scrollArea); else place(el, it.rect);   // (a row: its share of the laid-out area, see rowsLayer)
         el.style.zIndex = idx;
         if (!it.clipTop && !it.clipBottom && el._clipTop) el.style.clipPath = "";   // (no longer cut: see the clip after holes() below)
@@ -2350,7 +2357,7 @@
       var row = D.rowEls[ri] || (D.rowEls[ri] = document.createElement("div")); ri++;
       row.className = "pop-row"; ensureAt(slot, row, n0 + i);
       if ((r.label || r.fields[0]).section) row.classList.add("pop-section");
-      if (!r.label && r.fields.every(function (f) { return f.type === T.CHECKBOX; })) row.classList.add("pop-checks");   // (a row of check boxes)
+      if (!r.label && r.fields.every(function (f) { return f.type === T.CHECKBOX || f.type === T.RADIO; })) row.classList.add("pop-checks");   // (a row of check boxes / radio buttons)
       var k = 0, rowH = 0;
       if (r.label) {
         var lel = put(r.label, row, k++); lel.classList.add("pop-item", "pop-label");

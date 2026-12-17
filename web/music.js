@@ -160,11 +160,13 @@
     vol: '<svg viewBox="0 0 32 32"><path d="M6 13h5l6-5v16l-6-5H6z"/><path class="w" d="M20.5 12.5a5 5 0 0 1 0 7M23.5 9.5a9 9 0 0 1 0 13"/></svg>',
     mute: '<svg viewBox="0 0 32 32"><path d="M6 13h5l6-5v16l-6-5H6z"/><path class="w" d="M21 12l7 8M28 12l-7 8"/></svg>',
     note: '<svg viewBox="0 0 32 32"><path d="M12.5 10 23.5 8v11.6a2.8 2.8 0 1 1-1.7-2.6V11.6l-7.6 1.5v8.5a2.8 2.8 0 1 1-1.7-2.6z"/></svg>',
+    bell: '<svg viewBox="0 0 32 32"><path d="M16 5a1.8 1.8 0 0 1 1.8 1.8v.6c3.3.8 5.2 3.6 5.2 7.1v4l2.2 3.4v1.2H6.8v-1.2L9 18.5v-4c0-3.5 1.9-6.3 5.2-7.1v-.6A1.8 1.8 0 0 1 16 5zM13 25.5h6a3 3 0 0 1-6 0z"/></svg>',
     gear: '<svg viewBox="0 0 32 32"><path fill-rule="evenodd" d="M14 6h4l.5 2.6 1.7.7 2.2-1.5 2.8 2.8-1.5 2.2.7 1.7 2.6.5v4l-2.6.5-.7 1.7 1.5 2.2-2.8 2.8-2.2-1.5-1.7.7L18 26h-4l-.5-2.6-1.7-.7-2.2 1.5-2.8-2.8 1.5-2.2-.7-1.7L5 18v-4l2.6-.5.7-1.7-1.5-2.2 2.8-2.8 2.2 1.5 1.7-.7zM16 12.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z"/></svg>'
   };
   var bar = null;
   function barAct(a) {
     if (a === "gear") { if (root.MXBPlugins && root.MXBPlugins.isFloating()) root.MXBPlugins.closeFloat(); else if (root.MXBPlugins && root.MXBPlugins.openFor) root.MXBPlugins.openFor("mxb-ui", "scene"); return; }
+    if (a === "bell") { if (root.MXBMyReports) root.MXBMyReports.open(); return; }   // "My Reports": the replies to the player's reports (myreports.js)
     if (a === "note") { send("music\t" + JSON.stringify({ cmd: "toggle" })); return; }
     if (a === "mute") { setVol(+vol > 0 ? 0 : (muted || 10), +vol > 0 ? vol : null); return; }
     onAct("mxn_" + a, "press");
@@ -179,6 +181,7 @@
       '<div class="mb-vol" mx-act mx-step><input type="range" min="0" max="100" step="1" tabindex="-1"></div>' +
       '<button class="mb-btn mb-mute" mx-act data-a="mute"></button></div>' +
       '<button class="mb-tile mb-note" mx-act data-a="note">' + ICON.note + '</button>' +
+      '<button class="mb-tile mb-bell" mx-act data-a="bell">' + ICON.bell + '<b class="mb-badge"></b></button>' +
       '<button class="mb-tile mb-gear" mx-act data-a="gear">' + ICON.gear + '</button>';
     bar.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-a]"); if (b) barAct(b.getAttribute("data-a")); });
     var range = bar.querySelector(".mb-vol input");
@@ -200,6 +203,9 @@
     b.querySelector(".mb-gear").classList.toggle("on", !!(root.MXBPlugins && root.MXBPlugins.isFloating()));
     b.querySelector(".mb-gear").title = tr("MXB-UI: scene, music, chat ... (F8)");
     b.querySelector(".mb-note").title = tr("Play music");
+    var bell = b.querySelector(".mb-bell"), newN = root.MXBMyReports ? root.MXBMyReports.unread() : 0;   // the bell: replies to my reports (unread number)
+    bell.classList.toggle("has-new", newN > 0); bell.querySelector(".mb-badge").textContent = newN > 9 ? "9+" : newN ? String(newN) : "";
+    bell.title = tr("My Reports") + (newN ? " (" + newN + " " + tr("new") + ")" : "");
     if (song) {
       var c = b.querySelector(".mb-cover"), art = song.cover || "";
       if (c._art !== art) { c._art = art; c.style.backgroundImage = art ? 'url("' + String(art).replace(/"/g, "%22") + '")' : ""; c.classList.toggle("img", !!art); }

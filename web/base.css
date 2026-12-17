@@ -946,6 +946,11 @@ body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { dis
   border-radius: var(--bar-tile-round, var(--m-round, calc(var(--u) * 6))); box-shadow: var(--m-shadow, none); }
 #mx-bar .mb-tile svg { width: 62%; height: 62%; fill: currentColor; }
 #mx-bar .mb-tile:hover, #mx-bar .mb-tile.nav-focus { background: var(--bar-tile-hover, #2a2a2a); border-color: var(--bar-tile-border-hover, #b4b4b4); }
+#mx-bar .mb-bell { position: relative; }
+#mx-bar .mb-badge { position: absolute; top: calc(var(--u) * -5); right: calc(var(--u) * -5); min-width: calc(var(--u) * 16); height: calc(var(--u) * 16); box-sizing: border-box;
+  padding: 0 calc(var(--u) * 4); border-radius: 99px; display: grid; place-items: center; background: var(--bar-accent-down, #f02828); color: #fff;
+  font: 700 calc(var(--u) * 11) / 1 Arial, Helvetica, sans-serif; pointer-events: none; }
+#mx-bar .mb-bell:not(.has-new) .mb-badge { display: none; }
 #mx-bar .mb-tile.on, #mx-bar .mb-tile:active { background: var(--bar-accent-down, #f02828); border-color: var(--bar-accent-down, #f02828); color: #fff; }
 
 /* plugin window (plugins-dialog.js): Undock / Close as two icon buttons in the title row - drawn in the theme's title colour, no surface */

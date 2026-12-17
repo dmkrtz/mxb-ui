@@ -11,7 +11,11 @@
  *     inputs: [{ name, label, value, password, maxlen, rows, heading, newlines }],   // newlines: Enter = line break (rows > 1)   // form rows: label + input field (optional); rows > 1: a
  *                                                           // multi-line field; no label: the full width; heading: a line above it
  *   "heading" starts a section: a left-aligned line with more space above it (theme: --modal-section-gap)
- *     options: [{ name, text, checked, disabled }],          // check boxes below the input fields, one per row (optional; e.g. "Send a screenshot")
+ *     options: [{ name, text, checked, disabled, heading }],          // check boxes below the input fields, one per row (optional; e.g. "Send a screenshot");
+ *                                                           // heading: a section line above it
+ *     tabs: { heading, items: [{ name, text, checked }] },   // a row of radio buttons right under the text lines - the choices of a view ("Mine | All"),
+ *                                                           // like the check boxes in the theme's look (optional; action "select")
+ *     (an input with late: true comes after the options - e.g. a field that belongs to the check box above it)
  *     memo: { name, text, rows },                           // a read-only text box with its own scroll bar (optional; e.g. a log)
  *     buttons: [{ name, text, disabled }],                  // 1 = centred, 2-3 = button bar (left / centre / right)
  *     width, minWidth, maxWidth, minHeight                  // own size for this call (template pixels; optional)
@@ -24,7 +28,7 @@
  */
 (function (root) {
   "use strict";
-  var T = { BUTTON: 1, CHECKBOX: 5, EDIT: 7, PULL: 9, TEXT: 10, BITMAP: 11, DARKBOX: 12 };
+  var T = { BUTTON: 1, CHECKBOX: 5, RADIO: 6, EDIT: 7, PULL: 9, TEXT: 10, BITMAP: 11, DARKBOX: 12 };
   var R = function (x, y, w, h) { return [x / 1600, (x + w) / 1600, y / 900, (y + h) / 900]; };
   var FONT = { fs: 0.02222, font: "main.fnt" };
   function base(o) { return Object.assign({ hidden: 0, disabled: 0 }, FONT, o); }
@@ -37,14 +41,16 @@
     var checks = o.checks && o.checks.items ? o.checks.items.slice(0, 24) : [], cols = Math.max(1, Math.min(4, (o.checks && o.checks.cols) || 3));
     var checkRows = Math.ceil(checks.length / cols);
     var options = (o.options || []).slice(0, 4);
-    var heads = (o.checks && o.checks.heading ? 1 : 0) + inputs.filter(function (f) { return f.heading; }).length + selects.filter(function (f) { return f.heading; }).length;
+    var tabs = o.tabs && o.tabs.items ? o.tabs.items.slice(0, 4) : [];
+    var heads = (o.checks && o.checks.heading ? 1 : 0) + inputs.filter(function (f) { return f.heading; }).length + selects.filter(function (f) { return f.heading; }).length +
+                options.filter(function (f) { return f.heading; }).length + (tabs.length && o.tabs.heading ? 1 : 0);
     var imgH = o.image && o.image.url ? (o.image.h || 180) + 10 : 0;
     var inputExtra = inputs.reduce(function (a, f) { return a + (Math.max(1, Math.min(8, f.rows || 1)) - 1) * 20; }, 0);
     var heading = function (name, t) {   // a section heading: left-aligned, starts a section
       items.push(base({ type: T.TEXT, name: name, text: clean(t, 120), color: 0xFF000000, back: 0, align: 0, px: 0, py: 0, section: 1, rect: R(X + 10, y, W - 20, 20) }));
       y += 25;
     };
-    var X = 500, W = 600, H = Math.max(200, 40 + (lines.length + inputs.length + selects.length + checkRows + heads + options.length) * 25 + inputExtra + (memoRows ? memoH + 10 : 0) + imgH + 60), Y = Math.round(450 - H / 2);
+    var X = 500, W = 600, H = Math.max(200, 40 + (lines.length + inputs.length + selects.length + checkRows + heads + options.length + (tabs.length ? 1 : 0)) * 25 + inputExtra + (memoRows ? memoH + 10 : 0) + imgH + 60), Y = Math.round(450 - H / 2);
     var items = [
       base({ type: T.DARKBOX, name: "mx_pop_dim", color: 0x7F000000, rect: R(0, 0, 1600, 900) }),
       base({ type: T.BITMAP, name: "mx_pop_box", sprite: "dialog600x200.tga", rect: R(X, Y, W, H) })
@@ -55,6 +61,16 @@
       items.push(base({ type: T.TEXT, name: "mx_pop_line" + (i + 1), text: l, color: 0xFF282828, back: 0, align: 2, px: 0, py: 0, rect: R(X + 10, y, W - 20, 20) }));
       y += 25;
     });
+    if (tabs.length) {   // the choices of a view: radio buttons in one row (the game's check box sprites; the row is laid out like the check rows)
+      if (o.tabs.heading) heading("mx_pop_tabs_head", o.tabs.heading);
+      var tw = Math.floor((W - 20) / tabs.length);
+      tabs.forEach(function (c, i) {
+        items.push(base({ type: T.RADIO, name: c.name || "mx_pop_tab" + i, checked: c.checked ? 1 : 0, text: clean(c.text, 60),
+          s1: "check1.tga", s2: "check2.tga", spx: 0, spy: 0, ssx: 0.0125, ssy: 0.02222, color: 0xFF3C3C3C, align: 0, px: 0.01562, py: 0,
+          disabled: c.disabled ? 1 : 0, rect: R(X + 10 + i * tw, y, tw - 10, 20) }));
+      });
+      y += 25;
+    }
     if (checks.length && o.checks.heading) heading("mx_pop_checks_head", o.checks.heading);
     checks.forEach(function (c, i) {   // the game's check box (like "Preload" in Settings > Input 2): box left, text right
       var cw = Math.floor((W - 20) / cols), cx = X + 10 + (i % cols) * cw, cy = y + Math.floor(i / cols) * 25;
@@ -74,7 +90,7 @@
         text: sel >= 0 ? en[sel] : String(f.placeholder || ""), entries: en, disabled: f.disabled ? 1 : 0, rect: R(x, y, w, 20) }));
       y += 25;
     });
-    inputs.forEach(function (f, i) {   // like the game's password / profile rows: label left, field right
+    var addInput = function (f, i) {   // like the game's password / profile rows: label left, field right
       var nm = f.name || "mx_pop_input" + i, rows = Math.max(1, Math.min(8, f.rows || 1)), fh = rows > 1 ? rows * 20 + 4 : 22;
       if (f.heading) heading(nm + "_head", f.heading);
       if (f.label) items.push(base({ type: T.TEXT, name: nm + "_label", text: clean(f.label, 60), color: 0xFF282828, back: 0, align: 0, px: 0, py: 0, rect: R(X + 10, y, 190, 20) }));
@@ -82,13 +98,16 @@
         maxlen: (f.maxlen || 64) + 2, multiline: rows > 1 ? 1 : 0, newlines: rows > 1 && f.newlines ? 1 : 0, c1: 0xFF000000, c2: 0xFF000000, back: 0xFFFFFFFF, align: 0, px: 0.003, py: 0,
         rect: R(X + (f.label ? 210 : 10), y, f.label ? W - 220 : W - 20, fh) }));
       y += fh + 3;
-    });
+    };
+    inputs.forEach(function (f, i) { if (!f.late) addInput(f, i); });
     options.forEach(function (c, i) {   // the game's check box, the full width
+      if (c.heading) heading((c.name || "mx_pop_option" + i) + "_head", c.heading);
       items.push(base({ type: T.CHECKBOX, name: c.name || "mx_pop_option" + i, checked: c.checked ? 1 : 0, text: clean(c.text, 120),
         s1: "check1.tga", s2: "check2.tga", spx: 0, spy: 0, ssx: 0.0125, ssy: 0.02222, color: 0xFF3C3C3C, align: 0, px: 0.01562, py: 0,
         disabled: c.disabled ? 1 : 0, rect: R(X + 10, y + 2, W - 20, 20) }));
       y += 25;
     });
+    inputs.forEach(function (f, i) { if (f.late) addInput(f, i); });
     if (imgH) {   // a picture (an own image file, not a game sprite - widgets.js bitmap "url")
       var iw = Math.min(W - 20, o.image.w || 320), ih = o.image.h || 180;
       items.push(base({ type: T.BITMAP, name: o.image.name || "mx_pop_image", url: o.image.url, rect: R(X + Math.round((W - iw) / 2), y + 5, iw, ih) }));

@@ -92,6 +92,8 @@ try {
     $notes = "MXB-UI $ver. Install: close MX Bikes, unpack mxb-htmlui-latest.zip and copy the **plugins** folder into your MX Bikes folder (next to mxbikes.exe); updates then come through the game.`n`nWhat's new: https://$owner.github.io/$name/changelog.html"
     $notesFile = Join-Path $Root 'documentation\RELEASE-NOTES.md'   # the release text of a Stable release (written for it; {VERSION} is replaced)
     if (Test-Path -LiteralPath $notesFile) { $notes = ([IO.File]::ReadAllText($notesFile, [Text.Encoding]::UTF8)).Replace('{VERSION}', $ver) }
+    # the release text names the reported problems it fixes ("Fixed issues: #12, #15" / "none"): the workflow fixed-issues.yml comments and closes them
+    & (Join-Path $root 'tools\Check-FixedIssues.ps1') -Text $notes -Verify -Repo $Repo | Out-Null
     $tags = @(& $gh release list --repo $Repo --limit 200 --json tagName --jq '.[].tagName')
     if ($tags -contains $tag) { & $gh release upload $tag --repo $Repo --clobber @assets }
     else {

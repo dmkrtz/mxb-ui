@@ -1,10 +1,13 @@
 // Local test of worker.js (node test.mjs): GitHub and the KV store are mocked - nothing leaves this PC.
 import worker from "./worker.js";
 const kv = new Map(), calls = [];
+const READ_LIMIT_TRIES = 125;
 const RATE = { get: async (k, o) => { const v = kv.get(k) ?? null; return v && o && o.type === "arrayBuffer" ? v.buffer : v; }, put: async (k, v) => { kv.set(k, v); } };
 const env = { ENABLED: "1", REPO: "dmkrtz/mxb-ui", GITHUB_TOKEN: "test", RATE };
 let issueNo = 0;
+const reads = {};   // GET path (after /repos/dmkrtz/mxb-ui) -> the answer of the mocked GitHub
 globalThis.fetch = async (url, init) => {
+  if (init.method === "GET") { calls.push({ url, get: true }); const k = url.replace("https://api.github.com/repos/dmkrtz/mxb-ui", ""); return { ok: k in reads, status: k in reads ? 200 : 404, json: async () => reads[k] }; }
   calls.push({ url, body: JSON.parse(init.body) });
   return { ok: true, json: async () => (url.endsWith("/issues") ? { number: ++issueNo } : {}) };
 };
@@ -45,6 +48,74 @@ r = await post({ ...good, log: "", screenshot: "A".repeat(2200000) }, "5.5.5.5")
 r = await post({ ...good, log: "z".repeat(470000), screenshot: Buffer.alloc(900000, 0xff).fill(0xd8, 1, 2).toString("base64") }, "4.4.4.4");
 ok(r.status === 200, "a 470 KB log + a 900 KB screenshot -> ok (the screenshot has its own limit)");
 env.ENABLED = "0"; r = await post(good); ok(r.status === 503, "switched off -> 503");
+// ---- contact (private) and the mailbox
+{
+  env.ENABLED = "1"; env.ADMIN_TOKEN = "admin-token-for-the-test-1234";
+  calls.length = 0;
+  const inbox = "ab".repeat(32);
+  const contact = { name: "Rider One\nline", guid: "FF0110000ABCDEF", discord: "rider#1234" };
+  r = await post({ ...good, log: "", inbox, contact }, "3.3.3.3"); j = await r.json();
+  ok(r.status === 200 && j.ok && typeof j.issue === "number", "report with contact + inbox -> ok, issue " + j.issue);
+  const everything = JSON.stringify(calls.map((c) => c.body));
+  ok(!/Rider One|FF0110000ABCDEF|rider#1234/.test(everything), "the contact is in no issue text, title or comment");
+  ok(/Contact left:\*\* yes/.test(calls[0].body.body), "the issue says only: contact left: yes");
+  const stored = JSON.parse(kv.get("contact:" + j.issue));
+  ok(stored.name === "Rider One line" && stored.guid === "FF0110000ABCDEF" && stored.discord === "rider#1234", "contact kept in the KV store (one line)");
+  ok(![...kv.keys()].some((k) => k.includes(inbox)) && [...kv.keys()].some((k) => /^box:[0-9a-f]{64}$/.test(k)), "only the hash of the mailbox key is stored");
+  r = await post({ ...good, log: "", inbox: "short" }, "3.3.3.4"); j = await r.json();
+  ok(r.status === 200 && ![...kv.keys()].some((k) => k.includes("short")), "a bad mailbox key is ignored (the report still goes through)");
+  r = await post({ ...good, log: "" }, "3.3.3.5"); await r.json();
+  ok(!/Contact left/.test(calls.at(-1).body?.body || calls.filter((c) => c.body && c.body.title).at(-1).body.body), "no contact -> no line in the issue");
+  // GET contact/<n>
+  const getContact = (n, auth) => worker.fetch(new Request("https://reports.example/contact/" + n, { headers: auth ? { authorization: auth } : {} }), env);
+  const n1 = Object.keys(Object.fromEntries([...kv.entries()].filter(([k]) => k.startsWith("contact:")))).map((k) => +k.slice(8))[0];
+  r = await getContact(n1); ok(r.status === 401, "contact without a token -> 401");
+  r = await getContact(n1, "Bearer wrong"); ok(r.status === 401, "contact with a wrong token -> 401");
+  r = await getContact(n1, "Bearer " + env.ADMIN_TOKEN); j = await r.json();
+  ok(r.status === 200 && j.contact.discord === "rider#1234", "contact with the admin token -> the contact");
+  r = await getContact(99999, "Bearer " + env.ADMIN_TOKEN); ok(r.status === 404, "no contact for this issue -> 404");
+  const noAdmin = { ...env, ADMIN_TOKEN: undefined };
+  r = await worker.fetch(new Request("https://reports.example/contact/" + n1, { headers: { authorization: "Bearer x" } }), noAdmin); ok(r.status === 404, "no ADMIN_TOKEN set -> the route does not exist");
+  // POST mine
+  const mineOf = (key, ip = "2.2.2.2") => worker.fetch(new Request("https://reports.example/mine", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": ip }, body: JSON.stringify({ key }) }), env);
+  const owner = (id, text) => ({ id, body: text, created_at: "2026-12-18T10:00:00Z", author_association: "OWNER", user: { login: "dmkrtz", type: "User" } });
+  const stranger = { id: 7, body: "me too", created_at: "2026-12-18T09:00:00Z", author_association: "NONE", user: { login: "someone", type: "User" } };
+  const detail = { id: 8, body: "<!-- mxbui:detail -->\n<details><summary>Log</summary>\n\n```\nx\n```\n\n</details>", created_at: "x", author_association: "NONE", user: { login: "mxb-ui-reports[bot]", type: "Bot" } };
+  const oldDetail = { id: 9, body: "<details><summary>Game state (5 characters)</summary>\n\n```json\n{}\n```\n\n</details>", created_at: "x", author_association: "NONE", user: { login: "mxb-ui-reports[bot]", type: "Bot" } };
+  const fixedBot = { id: 12, body: "Fixed in v1.2.15 (Preview)", created_at: "2026-12-18T12:00:00Z", author_association: "NONE", user: { login: "github-actions[bot]", type: "Bot" } };
+  const myNo = JSON.parse([...kv.entries()].find(([k]) => k.startsWith("box:"))[1])[0];
+  reads["/issues/" + myNo] = { number: myNo, title: "[Report] Controls / gamepad: Pad does nothing", state: "open", created_at: "2026-12-17T10:00:00Z", comments: 5, body: "secret body is never sent" };
+  reads["/issues/" + myNo + "/comments?per_page=100"] = [detail, oldDetail, stranger, owner(10, "Thanks - found the cause.\n<!-- hidden -->"), fixedBot];
+  r = await mineOf(inbox); j = await r.json();
+  ok(r.status === 200 && j.ok && j.reports.length === 1 && j.reports[0].number === myNo, "POST mine -> my report");
+  ok(j.reports[0].title === "Controls / gamepad: Pad does nothing" && j.reports[0].state === "open", "title without [Report], state open");
+  ok(j.reports[0].replies.map((x) => x.id).join() === "10,12", "replies: only owner / bot comments, no state / log detail comments, no strangers (" + j.reports[0].replies.map((x) => x.id) + ")");
+  ok(j.reports[0].fixed_in === "1.2.15 (Preview)", "fixed in: " + j.reports[0].fixed_in);
+  ok(!/hidden|secret body/.test(JSON.stringify(j)), "no HTML comments, no issue body in the answer");
+  reads["/issues/" + myNo + "/comments?per_page=100"] = [{ ...fixedBot, id: 20 }, { ...fixedBot, id: 21, body: "Fixed in v1.2.16" }];
+  kv.delete("mine:" + await (async () => { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(inbox)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join(""); })());
+  r = await mineOf(inbox, "2.2.2.9"); j = await r.json(); ok(j.reports[0].fixed_in === "1.2.16", "a Stable 'Fixed in' wins over the Preview one: " + j.reports[0].fixed_in);
+  r = await mineOf("00".repeat(32)); j = await r.json(); ok(r.status === 200 && j.reports.length === 0, "an unknown key -> an empty list");
+  r = await mineOf("nope"); ok(r.status === 400, "a bad key -> 400");
+  const before = calls.length; await mineOf(inbox); ok(calls.length === before, "the answer is reused for a while (no new GitHub calls)");
+  for (let i = 0; i < READ_LIMIT_TRIES; i++) r = await mineOf("11".repeat(32), "1.1.1.1");
+  ok(r.status === 429, "too many reads from one sender -> 429");
+  // GET public
+  reads["/issues?labels=report&state=all&sort=created&direction=desc&per_page=25"] = [
+    { number: myNo, title: "[Report] Sound: crackles", state: "closed", created_at: "x", comments: 2 },
+    { number: 98, title: "a pull request", state: "open", created_at: "x", comments: 0, pull_request: {} }];
+  reads["/issues/" + myNo + "/comments?per_page=100"] = [detail, fixedBot];
+  r = await worker.fetch(new Request("https://reports.example/public"), env); j = await r.json();
+  ok(r.status === 200 && j.reports.length === 1 && j.reports[0].state === "closed" && j.reports[0].fixed_in === "1.2.15 (Preview)", "GET public -> the report issues (no pull requests), closed, fixed in");
+  ok(!/@|contact|discord/i.test(JSON.stringify(j)), "nothing private in the public list");
+  // the old/new compatibility: the client must cope with every kind of answer - here: GitHub down
+  reads["/issues?labels=report&state=all&sort=created&direction=desc&per_page=25"] = undefined; delete reads["/issues?labels=report&state=all&sort=created&direction=desc&per_page=25"]; kv.delete("public");
+  r = await worker.fetch(new Request("https://reports.example/public"), env); j = await r.json(); ok(r.status === 502 && j.ok === false, "GitHub down -> 502 {ok:false}");
+  r = await worker.fetch(new Request("https://reports.example/shot/../x.jpg"), env); ok(r.status === 404, "other GET paths -> 404");
+  const wide = await worker.fetch(new Request("https://reports.example/mine", { method: "POST", headers: { "cf-connecting-ip": "5.4.3.2" }, body: JSON.stringify({ key: "ab".repeat(32) }) }), env);
+  ok(/^[\x00-\x7f]*$/.test(await wide.text()), "answers are ASCII only");
+  env.ENABLED = "0";
+}
 // GitHub App login: the token is fetched with a signed JWT, cached, and used for the issue
 {
   const { privateKey } = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);

@@ -67,6 +67,7 @@
     else if (item === "mx_osk_layout" && action === "pick" && window.MXBOsk) { window.MXBOsk.setLayout(["auto", "en", "de"][+value] || "auto"); request(); }
     else if (item === "mx_credits") { creditsOpen = true; request(); }   // "Credits & licenses": a window of its own
     else if (item === "mx_welcome" && action === "click") sendFn("welcome\trestart");   // the welcome dialog once more (shown in the main menu)
+    else if (item === "mx_myreports") sendFn("report\topen\tmine");   // "My Reports": the replies to the player's reports (myreports.js, in the report window)
     else if (item === "mx_report") sendFn("report\topen");   // "Report a problem" (report.js; the plugin opens the window)
     else if (item === "mx_upd_plugins") { plugUpOpen = true; request(); }
     else if (item === "mx_upd_check") sendFn("update\tcheck");

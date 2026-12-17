@@ -10,7 +10,23 @@ comments. The plugin anonymises the report before it is sent; the service stores
 | Screenshot | kept in the KV store for a year (`shot:<id>`), shown in the issue from `GET <worker URL>shot/<id>.jpg` |
 | Categories | display, input, sound, chat, players, menu, crash, performance, other |
 | Spam limit | 6 reports per sender and hour, 300 a day in total (a hash of the address with a salt of the day, KV) |
-| Answer | `200 {ok:true, id}`, else `{ok:false, error}` with 400 / 405 / 413 / 429 / 502 / 503 |
+| Answer | `200 {ok:true, id, issue}`, else `{ok:false, error}` with 400 / 405 / 413 / 429 / 502 / 503 |
+
+## Contact and mailbox (MXB-UI 1.2.15)
+
+Issues are public, so nothing private goes into them.
+
+| Endpoint | What |
+|---|---|
+| report field `contact` `{name, guid, discord}` | optional, ticked / typed by the player in the report window. **Never** written into the issue (only the line "Contact left: yes"); kept in the KV store (`contact:<issue>`, one year). |
+| `GET /contact/<issue>` | the contact of a report. Needs `Authorization: Bearer <ADMIN_TOKEN>` (secret `ADMIN_TOKEN`, at least 16 characters, compared in constant time); without the secret the route does not exist (404). |
+| report field `inbox` | 64 hex characters, made once by the plugin. Only its SHA-256 is kept (`box:<hash>` -> issue numbers, at most 300). |
+| `POST /mine {key}` | the player's own reports (the last 15): number, title, open / closed, `fixed_in`, replies. Reused for 2 minutes. |
+| `GET /public` | the 25 newest report issues in the same shape. Reused for 5 minutes. |
+
+A *reply* is a comment of the owner, a collaborator or a bot - not the worker's own state / log comments (they start with
+`<!-- mxbui:detail -->`). `fixed_in` comes from a reply "Fixed in v1.2.15" (written by the release action,
+`.github/workflows/fixed-issues.yml`). Reads are limited to 120 per sender and hour. Answers are ASCII-only JSON.
 
 ## Setup
 
@@ -22,6 +38,7 @@ wrangler secret put APP_ID
 wrangler secret put INSTALLATION_ID
 wrangler secret put APP_PRIVATE_KEY   # the .pem of the app (paste the whole file)
 # fallback without an app (issues then appear as the token's owner): wrangler secret put GITHUB_TOKEN
+wrangler secret put ADMIN_TOKEN       # (optional) to read the contacts left by players: GET /contact/<issue>
 wrangler deploy                    # route reports.mxb-mods.com/* (proxied DNS record + cache bypass rule for the name)
 ```
 
@@ -31,4 +48,4 @@ wrangler deploy                    # route reports.mxb-mods.com/* (proxied DNS r
 ## Test
 
 `node test.mjs` – runs the worker with GitHub and KV mocked (valid report, wrong category, size, spam limit, no IP stored,
-mentions neutralised, GitHub's size limits).
+mentions neutralised, GitHub's size limits, contact never in the issue, admin token, mailbox hash, replies filter, public list).

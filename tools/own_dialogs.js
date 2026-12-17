@@ -164,7 +164,7 @@ if (i > 0) {
     const MD = require(path.join(web, "menus-dialog.js")), REP = require(path.join(web, "report.js"));
     const ver = (() => { try { return fs.readFileSync(path.join(root, "dist", "plugins", "mxb_htmlui_data", "version.txt"), "utf8").trim(); } catch (e) { return "1.0.0"; } })();
     const next = ver.replace(/(\d+)$/, (n) => String(+n + 1));
-    const own = [[MD.prompt({ version: next, current: ver, notes: "Update channels Stable / Preview; clearer Menus page." })]];
+    const own = [[MD.prompt({ version: next, current: ver, notes: "Update channels Stable / Preview; clearer Menus page. | Fixed issues: #142, #150" })]];
     {   // the welcome dialog of a new installation (welcome.js) - built with a sample state
       const WEL = require(path.join(web, "welcome.js"));
       WEL.msg({ type: "welcome", show: true, customBg: false, bg: 0, channel: "stable", version: ver });
@@ -176,6 +176,16 @@ if (i > 0) {
     own.push(REP.dialogs());
     REP.msg({ preview: "MXB-UI problem report (sample)\nversion: " + ver + "\nwhere: Main menu\ncategories: menu\n\n--- log (anonymized) ---\n12:00:00.000 core " + ver + " started\n12:00:01.000 page home/main_menu\n..." });
     own.push(REP.dialogs());
+    {   // "My Reports" (myreports.js: the replies to the player's reports) - sample data
+      const MR = require(path.join(web, "myreports.js"));
+      const sampleList = { ok: true, reports: [
+        { number: 142, title: "Controls / gamepad: Pad does nothing in Settings", state: "closed", created: "2026-12-10T10:00:00Z", fixed_in: ver,
+          replies: [{ id: 200, by: "dmkrtz", at: "2026-12-11T09:00:00Z", text: "Thanks - found the cause: the pad was blocked while the Menus page was open." }, { id: 300, by: "github-actions[bot]", at: "2026-12-17T21:00:00Z", text: "Fixed in v" + ver }] },
+        { number: 150, title: "Display / graphics: Menu is cut off at 21:9", state: "open", created: "2026-12-15T10:00:00Z", fixed_in: "", replies: [] }] };
+      MR.msg({ cfg: { on: true, has: true, seen: 250 } });
+      MR.msg({ kind: "mine", ok: true, data: sampleList }); MR.msg({ kind: "public", ok: true, data: sampleList });
+      own.push(MR.dialogs({ close() {}, newReport() {} }));
+    }
     own.forEach((add) => {
       const st = JSON.parse(fs.readFileSync(path.join(dir, mainP.file), "utf8"));
       st.dialogs = st.dialogs.filter((d) => d.name !== SB.NAME);

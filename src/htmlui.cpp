@@ -210,7 +210,8 @@ static bool WriteUserSetting(const wchar_t* key, const wchar_t* value) {
 }
 static std::wstring g_reportUrlCfg;   // htmlui.ini report_url ("Report a problem", report.h)
 static void TrackTalkNotes();
-static void ReportOpen(bool open); static void ReportMessage(const std::string& m); static void ReportOpenStep(); static void ReportShotStep(); static void RestartGame();
+static void ReportsMessage(const std::string& m); static void ReportMailboxStep();
+static void ReportOpen(bool open, bool inboxOnly = false); static void ReportMessage(const std::string& m); static void ReportOpenStep(); static void ReportShotStep(); static void RestartGame();
 static void PostJs(const wchar_t* json); static void PostThemes(); static void SetTheme(const std::wstring& name);   // "Menus" page (below)
 static void SyncThemes(const char* why);   // (update.h: the player's themes of the installation into an update's folder)
 static void ExtPageReady(); static void ExtFromPage(const std::string& s);   // other plugins' settings (below)
@@ -1293,7 +1294,8 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s == "kbd\t0") { g_pageKbd = false; if (g_hwnd) SetFocus(g_hwnd); }
             else if (s == "qchat\tclose") g_qcOpen = false;
             else if (s == "players\tclose") PlayerView(false);
-            else if (s.rfind("report\t", 0) == 0) ReportMessage(s.substr(7));   // "Report a problem" window (report.js)
+            else if (s.rfind("report\t", 0) == 0) ReportMessage(s.substr(7));
+            else if (s.rfind("reports\t", 0) == 0) ReportsMessage(s.substr(8));   // "My Reports" (myreports.js): the mailbox   // "Report a problem" window (report.js)
             else if (s.rfind("players\tdm\t", 0) == 0) {   // (from the pause menu: back to the track first, then the chat line)
                 PlayerView(false);
                 if (g_pvPause) { const int ph = VisibleDialogHandle("test_panel"); if (ph) DoClick(ph, "ID_CONTINUE"); }
@@ -2878,7 +2880,7 @@ static void PerFrame() {
     PlayerViewEsc();
     PlayerViewPause();
     report::Frame();
-    ReportShotStep(); ReportOpenStep();
+    ReportShotStep(); ReportOpenStep(); ReportMailboxStep();
     TrackTalkNotes();
     online::Frame();
     serverlist::Frame();
@@ -3925,19 +3927,103 @@ static std::string ReportWhere(std::string& dialogs) {
     }
     return g_lastPage + (top.empty() ? "" : " (" + top + ")");
 }
-static bool g_reportOpening = false; static ULONGLONG g_reportOpenAt = 0;
+// ---- "My Reports" (web/myreports.js): the mailbox - the replies to the player's own reports. Settings (settings.ini [htmlui]):
+// report_mailbox 1/0 (default 1: the key goes with every report and the plugin asks for replies), report_inbox <64 hex> (made at the
+// first report), report_seen <highest comment id the player has seen>, report_contact 1/0 + report_discord (the contact block of the
+// report window). Nothing here runs on the game thread except reading / writing these few values; the service is asked in report.h's thread.
+static std::string g_mbKey; static bool g_mbOn = true, g_mbCfgSent = false, g_mbWantMine = false, g_mbWantPublic = false, g_mbPolled = false;
+static ULONGLONG g_mbReadyAt = 0, g_mbNextAt = 0, g_mbLastAsk = 0;
+static std::wstring UserStr(const wchar_t* key, const wchar_t* def) {
+    wchar_t v[512] = {}; if (!g_userIni.empty()) GetPrivateProfileStringW(L"htmlui", key, def, v, 512, g_userIni.c_str()); else wcscpy_s(v, def);
+    return v;
+}
+static bool UserOn(const wchar_t* key, bool def) { return GetPrivateProfileIntW(L"htmlui", key, def ? 1 : 0, g_userIni.empty() ? L"" : g_userIni.c_str()) != 0; }
+// the key of this PC (64 hex characters); made at the first report (create), empty when the mailbox is switched off
+static std::string ReportBoxKey(bool create) {
+    if (!g_mbCfgSent) g_mbOn = UserOn(L"report_mailbox", true);   // (a crash report at the start comes before the page's settings: the player's choice counts from the first moment)
+    if (!g_mbOn) return "";
+    if (g_mbKey.empty()) {
+        const std::string k = W2U(UserStr(L"report_inbox", L""));
+        bool hex = k.size() == 64; for (char c : k) if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) hex = false;
+        if (hex) g_mbKey = k;
+        else if (create) { const std::string n = report::NewKey(); if (n.size() == 64 && WriteUserSetting(L"report_inbox", U2W(n).c_str())) { g_mbKey = n; Log("reports: mailbox key made"); } }
+    }
+    return g_mbKey;
+}
+// the name and the GUID that go along when the player ticks "send my name and GUID" (the Steam name, else the game profile; the GUID
+// "FF" + SteamID64 in hex - standalone has none)
+static std::string ReportOwnName() {
+    if (betterchat::Steam()) {
+        typedef const char* (__cdecl* FnMyName)(void*);
+        auto own = (FnMyName)GetProcAddress(GetModuleHandleW(L"steam_api64.dll"), "SteamAPI_ISteamFriends_GetPersonaName");
+        const char* pn = own ? own(betterchat::s_friends) : nullptr;
+        if (pn && *pn) return pn;
+    }
+    if (!g_userIni.empty()) {
+        const std::wstring ui = g_userIni.substr(0, g_userIni.find_last_of(L"\\/")), save = ui.substr(0, ui.find_last_of(L"\\/"));
+        wchar_t prof[128] = {}; GetPrivateProfileStringW(L"profile", L"lastprofile", L"", prof, 128, (save + L"\\global.ini").c_str());
+        if (prof[0]) return W2U(prof);
+    }
+    return "";
+}
+static std::string ReportOwnGuid() { char t[40] = ""; if (betterchat::g_ownSid) snprintf(t, sizeof t, "FF%016llX", (unsigned long long)betterchat::g_ownSid); return t; }
+static void MailboxCfg() {   // to the page: the settings of the mailbox
+    std::wstring seen = UserStr(L"report_seen", L"0"); for (auto& c : seen) if (c < L'0' || c > L'9') c = L'0';
+    if (seen.size() > 15) seen = L"0";
+    PostJs((L"{\"type\":\"reports\",\"cfg\":{\"on\":" + std::wstring(g_mbOn ? L"true" : L"false") + L",\"has\":" + (ReportBoxKey(false).empty() ? L"false" : L"true") + L",\"seen\":" + seen + L"}}").c_str());
+}
+static void ReportMailboxStep() {
+    if (!g_pageReady) { g_mbReadyAt = 0; g_mbCfgSent = false; return; }
+    const ULONGLONG now = GetTickCount64();
+    if (!g_mbCfgSent) {   // a little after the page is ready: the settings to the page, the first look at the replies
+        if (!g_mbReadyAt) g_mbReadyAt = now;
+        if (now - g_mbReadyAt < 3000) return;
+        g_mbCfgSent = true; g_mbOn = UserOn(L"report_mailbox", true); MailboxCfg();
+        if (g_mbOn && !ReportBoxKey(false).empty()) g_mbNextAt = now + 12000;
+    }
+    if (report::s_sentOk.exchange(false) && g_mbOn) { g_mbWantMine = true; g_mbNextAt = 0; report::s_mbLastOpen = true; }   // (a report was just sent: it appears in "My Reports")
+    if (g_mbNextAt && now >= g_mbNextAt) {   // every 30 minutes, but only while a report is open (nothing to wait for otherwise)
+        g_mbNextAt = now + 30 * 60 * 1000;
+        if (g_mbOn && (!g_mbPolled || report::s_mbLastOpen)) g_mbWantMine = true;
+    }
+    if (!(g_mbWantMine || g_mbWantPublic) || report::s_mbState != 0 || now - g_mbLastAsk < 1500) return;
+    std::wstring url = g_reportUrlCfg; if (!url.empty() && url.back() != L'/') url += L'/';
+    if (g_mbWantMine) {
+        const std::string key = g_mbOn ? ReportBoxKey(false) : "";
+        if (key.empty()) { g_mbWantMine = false; PostJs(L"{\"type\":\"reports\",\"kind\":\"mine\",\"ok\":true,\"status\":200,\"data\":{\"ok\":true,\"reports\":[]}}"); return; }   // (no key: nothing sent, nothing to ask)
+        if (report::MbStart(false, url, key)) { g_mbWantMine = false; g_mbPolled = true; g_mbLastAsk = now; }
+    } else if (report::MbStart(true, url, "")) { g_mbWantPublic = false; g_mbLastAsk = now; }
+}
+// from myreports.js: "mine" | "public" (read now) | "seen\t<comment id>" | "enable\t0|1"
+static void ReportsMessage(const std::string& m) {
+    if (m == "mine") { if (!g_mbCfgSent) g_mbOn = UserOn(L"report_mailbox", true); g_mbWantMine = true; return; }
+    if (m == "public") { g_mbWantPublic = true; return; }
+    if (m.rfind("seen\t", 0) == 0) {
+        const std::string v = m.substr(5); bool ok = !v.empty() && v.size() <= 15; for (char c : v) if (c < '0' || c > '9') ok = false;
+        if (ok) WriteUserSetting(L"report_seen", U2W(v).c_str());
+        return;
+    }
+    if (m.rfind("enable\t", 0) == 0) {
+        g_mbOn = m.size() > 7 && m[7] == '1';
+        WriteUserSetting(L"report_mailbox", g_mbOn ? L"1" : L"0");
+        Log("reports: mailbox %s", g_mbOn ? "on" : "off");
+        if (g_mbOn && !ReportBoxKey(false).empty()) g_mbWantMine = true;
+        MailboxCfg();
+    }
+}
+static bool g_reportOpening = false, g_reportInbox = false; static ULONGLONG g_reportOpenAt = 0;   // (g_reportInbox: only the "My Reports" view - no screenshot of the game)
 // the report window opens once the screenshot no longer needs the screen as it is (the game image and the HTML layer taken)
 static bool g_reportShotSaid = false;   // the page knows the picture is there
 static std::string g_reportShotWhere;
 static void ReportOpenStep() {
     // (a picture that was finished only after the window opened - the HTML layer's capture can take a while: offered then)
-    if (!g_reportOpening && report::g_open && !g_reportShotSaid && reportshot::Ready()) {
+    if (!g_reportOpening && report::g_open && !g_reportInbox && !g_reportShotSaid && reportshot::Ready()) {
         g_reportShotSaid = true;
         PostJs(L"{\"type\":\"report\",\"shot\":true}");
         Log("report: screenshot ready after the window opened");
     }
     if (!g_reportOpening || !report::g_open) return;
-    const int st = reportshot::s_stage;
+    const int st = g_reportInbox ? 0 : (int)reportshot::s_stage;
     if (st >= 1 && st <= 3 && GetTickCount64() - g_reportOpenAt < 3000) return;
     g_reportOpening = false;
     g_reportShotSaid = st >= 4 && st <= 5;
@@ -3945,19 +4031,25 @@ static void ReportOpenStep() {
     g_reportShotWhere = where;   // (where the player was when the screenshot was taken: the report is sent later, perhaps from another page)
     std::wstring j = L"{\"type\":\"report\",\"open\":true,\"where\":"; JsonStr(j, where.c_str(), 200); j += L",\"url\":";
     JsonStr(j, W2U(report::g_url).c_str(), 300);
-    j += st >= 4 && st <= 5 ? L",\"shot\":true}" : L",\"shot\":false}";
+    j += st >= 4 && st <= 5 ? L",\"shot\":true" : L",\"shot\":false";
+    if (g_reportInbox) j += L",\"view\":\"mine\"";
+    j += L",\"contact\":{\"on\":" + std::wstring(UserOn(L"report_contact", false) ? L"true" : L"false") + L",\"name\":"; JsonStr(j, ReportOwnName().c_str(), 80);
+    j += L",\"guid\":"; JsonStr(j, ReportOwnGuid().c_str(), 40); j += L",\"discord\":"; JsonStr(j, W2U(UserStr(L"report_discord", L"")).c_str(), 80);
+    j += L"},\"mailbox\":" + std::wstring(g_mbOn ? L"true" : L"false") + L"}";
     PostJs(j.c_str());
     g_stateBurst = 10;
     Log("report window opened (%s, screenshot %s, stage %d)", where.c_str(), st >= 4 && st <= 5 ? "taken" : "not available", st);
 }
-static void ReportOpen(bool open) {
+static void ReportOpen(bool open, bool inboxOnly) {
     report::g_url = g_reportUrlCfg;
     if (open == report::g_open) return;
     report::g_open = open;
+    g_reportInbox = open && inboxOnly;
     if (open) {
-        // first the screenshot of the game as it is now (reportshot.h) - the window opens once the picture is taken (at most 1.5 s)
-        if (reportshot::s_stage != 4) reportshot::Request();
-        glcap::requestDiag();   // (the log then holds the window / Dirtworks state of this very moment)
+        // first the screenshot of the game as it is now (reportshot.h) - the window opens once the picture is taken (at most 1.5 s);
+        // the "My Reports" view (the bell) needs none
+        if (!inboxOnly && reportshot::s_stage != 4) reportshot::Request();
+        if (!inboxOnly) glcap::requestDiag();   // (the log then holds the window / Dirtworks state of this very moment)
         g_reportOpening = true; g_reportOpenAt = GetTickCount64();
         ReportOpenStep();
     } else {
@@ -3974,6 +4066,7 @@ static void ReportFill(report::Job* j) {
     j->page = ReportWhere(j->dialogs);
     j->game = g_gameVersion; j->theme = W2U(g_theme); j->url = report::g_url; j->logFile = report::g_logFile;
     j->edition = GetModuleHandleW(L"steam_api64.dll") ? "steam" : "standalone";
+    j->inbox = ReportBoxKey(true);   // (the mailbox key goes with every report, also a crash report - empty when the player switched the mailbox off)
     {   // Windows version (RtlGetVersion: the real one)
         typedef LONG (WINAPI* FnRtlGetVersion)(OSVERSIONINFOW*);
         auto rgv = (FnRtlGetVersion)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlGetVersion");
@@ -4001,19 +4094,32 @@ static void ReportFill(report::Job* j) {
         std::sort(j->names.begin(), j->names.end(), [](const std::string& x, const std::string& y) { return x.size() > y.size(); });
     }
 }
-// from report.js: "close" | "open" | "preview\t<category>\t<screenshot 0/1>\t<text>" | "send\t<category>\t<screenshot 0/1>\t<text>"
+// from report.js: "close" | "open" | "preview\t<category>\t<screenshot 0/1>\t<contact 0/1>\t<discord>\t<text>" | "send\t..." (the same)
 static void ReportMessage(const std::string& m) {
     if (m == "close") { ReportOpen(false); return; }
     if (m == "open") { ReportOpen(true); return; }   // (the button on the settings page "Menus")
+    if (m == "open	mine") { ReportOpen(true, true); return; }   // (the bell of the main menu: the replies to my reports)
     const bool send = m.rfind("send\t", 0) == 0;
     if (!send && m.rfind("preview\t", 0) != 0) return;
-    const size_t a = m.find('\t'), b = m.find('\t', a + 1);
+    // the fields are separated by tabs; the text (last) may hold more of them
+    std::string f[5]; size_t at = 0;
+    for (int k = 0; k < 5; k++) { const size_t t = k < 4 ? m.find('\t', at) : std::string::npos; f[k] = m.substr(at, t == std::string::npos ? std::string::npos : t - at); if (t == std::string::npos) { at = m.size(); for (int q = k + 1; q < 5; q++) f[q].clear(); break; } at = t + 1; }
+    // f[0] send|preview, f[1] categories, f[2] screenshot, f[3] contact flag, f[4] discord + "\t" + text
+    const size_t td = f[4].find('\t');
+    std::string discord = td == std::string::npos ? f[4] : f[4].substr(0, td);
+    std::string text = td == std::string::npos ? std::string() : f[4].substr(td + 1);
     auto* j = new report::Job();
     j->send = send;
-    j->category = m.substr(a + 1, b == std::string::npos ? std::string::npos : b - a - 1);
-    const size_t c = b == std::string::npos ? std::string::npos : m.find('\t', b + 1);
-    const bool withShot = c != std::string::npos && m.compare(b + 1, c - b - 1, "1") == 0;
-    j->text = c == std::string::npos ? "" : m.substr(c + 1, 4000);
+    j->category = f[1];
+    const bool withShot = f[2] == "1", withContact = f[3] == "1";
+    j->text = text.substr(0, 4000);
+    {   // the private contact (nothing of it in the log): the name + GUID when ticked, the Discord name when typed
+        for (auto& c : discord) if (c == '\r' || c == '\n') c = ' ';
+        if (discord.size() > 64) discord.resize(64);
+        j->contactDiscord = discord;
+        if (withContact) { j->contactName = ReportOwnName(); j->contactGuid = ReportOwnGuid(); }
+        WriteUserSetting(L"report_contact", withContact ? L"1" : L"0"); WriteUserSetting(L"report_discord", U2W(discord).c_str());
+    }
     if (withShot && reportshot::Ready()) { j->screenshot = reportshot::s_jpeg; j->shotW = reportshot::s_w; j->shotH = reportshot::s_h; }
     const std::string shotWhere = g_reportShotWhere;
     if (!j->screenshot.empty() && TestMode()) {   // (tests: the picture as a file in the data folder)

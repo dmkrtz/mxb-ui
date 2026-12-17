@@ -7,7 +7,11 @@
  *   "What is sent"      on top of it: the anonymized report as it leaves the PC (read-only box with its own scroll bar), Close
  * The plugin builds and sends the report (src/report.h); this page only shows the dialogs.
  * Plugin messages: {type:"report", open:true|false, where} | {type:"report", preview:"..."} | {type:"report", sent:bool, id, error}
- * To the plugin: "report\topen" | "report\tclose" | "report\tpreview\t<categories>\t<shot 0/1>\t<text>" | "report\tsend\t<categories>\t<shot 0/1>\t<text>"
+ * To the plugin: "report\topen" | "report\topen\tmine" (only the "My Reports" view: no screenshot) | "report\tclose" |
+ *   "report\tpreview\t<categories>\t<shot 0/1>\t<contact 0/1>\t<discord>\t<text>" | "report\tsend\t<same>"
+ * (contact: the player ticked "send my name and GUID" - the plugin adds them as a private field, never in the public issue; discord: the Discord
+ * name typed in the contact block; both stay in settings.ini)
+ * The window has a second view, "My Reports" (myreports.js: the replies to the player's reports); the bell in the main menu opens it directly.
  * (shot: the option "Send a screenshot of the game" - the plugin took the picture just before this window opened, {shot:true})
  * (categories: comma-separated, e.g. "input,menu").
  */
@@ -20,6 +24,7 @@
     ["crash", "Crash / freeze"], ["performance", "Slow / stutters"], ["other", "Something else"]
   ];
   var open = false, where = "", chosen = {}, text = "", busy = false, sent = false, status = "", preview = null, canShot = false, withShot = false;
+  var view = "new", contact = { on: false, name: "", guid: "", discord: "" }, mailbox = true;   // view: "new" (the report) | "mine" (My Reports)
 
   function post(m) { if (root.chrome && root.chrome.webview) root.chrome.webview.postMessage(m); else console.log("-> game:", m); }
   // Alt+Shift+F while the page has the keyboard (a text field): the plugin sees the key only while the game has it
@@ -31,18 +36,36 @@
   function cats() { return CATS.filter(function (c) { return chosen[c[0]]; }).map(function (c) { return c[0]; }).join(","); }
   function setItem(d, name, props) { d.items.forEach(function (it) { if (it.name === name) Object.assign(it, props); }); }
 
+  function mr() { return root.MXBMyReports || null; }
+  function setView(v) { view = v; if (mr()) mr().setShown(open && view === "mine"); redraw(); }
+  // what the contact option says it sends (only what this PC knows: the Steam / game profile name, the GUID of a Steam player)
+  function contactText() {
+    var nm = contact.name.length > 22 ? contact.name.slice(0, 21) + "..." : contact.name;   // (a long name must not push the text out of the box)
+    var w = [nm, contact.guid].filter(Boolean).join(", ");
+    return w ? "Send my name and GUID (" + w + ")" : "Send my name and GUID: not available on this PC";
+  }
   // the dialogs for this render (app.js adds them to the page's own dialogs)
   function dialogs() {
     if (!open) return [];
+    if (view === "mine" && mr()) return mr().dialogs({ close: function () { post("report\tclose"); },
+      newReport: function () { post("report\tclose"); post("report\topen"); } });   // (closed and opened again: the screenshot of the game is taken first)
+    var unread = mr() ? mr().unread() : 0;
     var d = root.MXBPopup.build({
       name: NAME, handle: HANDLE, title: "Report a problem", width: 760,
       text: ["Where: " + (where || "?"),
-             status || "Names, Steam IDs, IP addresses and your Windows user are removed before sending. Reports are listed publicly without names - write nothing private."],
+             status || "Names, Steam IDs, IP addresses and your Windows user are removed before sending. Reports are listed publicly without names - write nothing private. A contact you leave below stays private."],
+      // the two views of the window: this report, or the replies to the reports sent before
+      tabs: mr() ? { items: [{ name: "mx_rep_tab_new", text: "New report", checked: true },
+                                                         { name: "mx_rep_tab_mine", text: "My reports" + (unread ? " (" + unread + " new)" : ""), checked: false }] } : null,
       checks: { heading: "What kind of problem? (one or more)", cols: 3, items: CATS.map(function (c) { return { name: "mx_rep_c_" + c[0], text: c[1], checked: !!chosen[c[0]] }; }) },
-      inputs: [{ name: "mx_rep_text", heading: "What happened? (optional)", value: text, maxlen: 4000, rows: 4, newlines: true }],   // (Enter = new line)
       // the game as it was before this window opened (names on it stay - so off unless the player ticks it)
-      options: [{ name: "mx_rep_shot", text: canShot ? "Send a screenshot of the game (as it was before this window - names on it stay visible)" : "Screenshot of the game: not available here",
-                  checked: canShot && withShot, disabled: !canShot }],
+      options: [{ name: "mx_rep_shot", text: canShot ? "Send a screenshot of the game (names on it stay visible)" : "Screenshot of the game: not available here",
+                  checked: canShot && withShot, disabled: !canShot },
+                // the private way to reach the player: not in the public issue, only for the developers (the service keeps it apart)
+                { name: "mx_rep_contact", heading: "Contact (optional) - private, only the developers see it", text: contactText(),
+                  checked: !!(contact.on && (contact.name || contact.guid)), disabled: !(contact.name || contact.guid) }],
+      inputs: [{ name: "mx_rep_text", heading: "What happened? (optional)", value: text, maxlen: 4000, rows: 4, newlines: true },   // (Enter = new line)
+               { name: "mx_rep_discord", label: "Discord name", value: contact.discord, maxlen: 64, late: true }],
       buttons: [{ name: "mx_rep_show", text: "Show what is sent" }, { name: "id_ok", text: sent ? "Sent" : "Send" }, { name: "id_cancel", text: sent ? "Close" : "Cancel" }]   // (sent: nothing to cancel any more)
     });
     var none = !cats();
@@ -68,18 +91,27 @@
       sent = false; status = ""; redraw(); return true;
     }
     if (n === "mx_rep_shot") { if (canShot) withShot = action === "set" ? +value === 1 : !withShot; sent = false; status = ""; redraw(); return true; }
+    if (n === "mx_rep_tab_mine") { setView("mine"); return true; }
+    if (n === "mx_rep_tab_new") return true;
+    if (n === "mx_rep_contact") { if (contact.name || contact.guid) contact.on = action === "set" ? +value === 1 : !contact.on; sent = false; status = ""; redraw(); return true; }
+    if (n === "mx_rep_discord") { if (action !== "cancel") contact.discord = String(value == null ? "" : value).replace(/[\t\r\n]+/g, " ").slice(0, 64); return true; }   // (typing: no redraw)
     if (n === "mx_rep_text") { if (action !== "cancel") text = String(value == null ? "" : value).slice(0, 4000); return true; }   // (kept as typed; cleaned when sent)   // (typing: no redraw - the field keeps its focus)
     if (action !== "click" && action !== "select") return true;
-    if (n === "mx_rep_show" && cats() && !busy) { busy = true; status = "Preparing ..."; redraw(); post("report\tpreview\t" + cats() + "\t" + (canShot && withShot ? 1 : 0) + "\t" + clean(text)); }
-    else if (n === "id_ok" && cats() && !busy && !sent) { busy = true; status = "Sending ..."; redraw(); post("report\tsend\t" + cats() + "\t" + (canShot && withShot ? 1 : 0) + "\t" + clean(text)); }
+    if (n === "mx_rep_show" && cats() && !busy) { busy = true; status = "Preparing ..."; redraw(); post("report\tpreview\t" + cats() + "\t" + (canShot && withShot ? 1 : 0) + "\t" + (contact.on ? 1 : 0) + "\t" + contact.discord + "\t" + clean(text)); }
+    else if (n === "id_ok" && cats() && !busy && !sent) { busy = true; status = "Sending ..."; redraw(); post("report\tsend\t" + cats() + "\t" + (canShot && withShot ? 1 : 0) + "\t" + (contact.on ? 1 : 0) + "\t" + contact.discord + "\t" + clean(text)); }
     else if (n === "id_cancel") post("report\tclose");
     else if (n === "id_close") { preview = null; redraw(); }
     return true;
   }
 
   function msg(m) {
-    if (m.open === true) { open = true; where = m.where || ""; chosen = {}; text = ""; busy = false; sent = false; status = ""; preview = null; canShot = !!m.shot; withShot = false; redraw(); return; }
-    if (m.open === false) { open = false; preview = null; redraw(); return; }
+    if (m.open === true) {
+      open = true; where = m.where || ""; chosen = {}; text = ""; busy = false; sent = false; status = ""; preview = null; canShot = !!m.shot; withShot = false;
+      if (m.contact) contact = { on: !!m.contact.on, name: m.contact.name || "", guid: m.contact.guid || "", discord: m.contact.discord || "" };
+      mailbox = m.mailbox !== false;
+      view = "new"; setView(m.view === "mine" ? "mine" : "new"); return;
+    }
+    if (m.open === false) { open = false; preview = null; view = "new"; if (mr()) mr().setShown(false); redraw(); return; }
     if (m.shot === true && m.open === undefined) { if (open) { canShot = true; redraw(); } return; }   // (the picture was finished after the window opened)
     if (m.preview !== undefined) { busy = false; status = ""; preview = String(m.preview); redraw(); return; }
     if (m.sent !== undefined) {
