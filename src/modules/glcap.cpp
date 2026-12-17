@@ -527,6 +527,25 @@ static void windowDiag(HWND window) {
          haveMode ? (unsigned long)dm.dmPelsWidth : 0ul, haveMode ? (unsigned long)dm.dmPelsHeight : 0ul, haveMode ? (unsigned long)dm.dmDisplayFrequency : 0ul,
          haveReg ? (unsigned long)reg.dmPelsWidth : 0ul, haveReg ? (unsigned long)reg.dmPelsHeight : 0ul, bigW, bigH, bigHz, mi.rcMonitor.left, mi.rcMonitor.top,
          (haveMode && haveReg && (dm.dmPelsWidth != reg.dmPelsWidth || dm.dmPelsHeight != reg.dmPelsHeight)) ? " - the game changed the display mode (a fullscreen game's mode, not the desktop's)" : "");
+    {   // what Windows applies to the game's exe (compatibility mode, "disable fullscreen optimisations", the DPI override, run as administrator - people set them
+        // hoping for a faster game), the foreground window and the mouse pointer
+        wchar_t exe[MAX_PATH] = L""; GetModuleFileNameW(nullptr, exe, MAX_PATH);
+        std::string flags;
+        for (HKEY root : { HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE }) {
+            wchar_t val[512] = L""; DWORD n = sizeof val - 2, type = 0; HKEY k = nullptr;
+            if (RegOpenKeyExW(root, L"Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers", 0, KEY_READ, &k) == ERROR_SUCCESS) {
+                if (RegQueryValueExW(k, exe, nullptr, &type, (LPBYTE)val, &n) == ERROR_SUCCESS && type == REG_SZ && *val) {
+                    char u[1024]; WideCharToMultiByte(CP_UTF8, 0, val, -1, u, sizeof u, nullptr, nullptr); flags += std::string(flags.empty() ? "" : "; ") + (root == HKEY_CURRENT_USER ? "user: " : "all users: ") + u;
+                }
+                RegCloseKey(k);
+            }
+        }
+        wchar_t cl[256] = L""; if (!GetEnvironmentVariableW(L"MXBUI_COMPAT_LAYER", cl, 256)) GetEnvironmentVariableW(L"__COMPAT_LAYER", cl, 256);
+        char cu[512] = ""; if (*cl) WideCharToMultiByte(CP_UTF8, 0, cl, -1, cu, sizeof cu, nullptr, nullptr);
+        CURSORINFO ci{}; ci.cbSize = sizeof ci; const bool haveCi = GetCursorInfo(&ci) != 0;
+        logf("glcap: exe flags [%s] in effect [%s] | foreground window %s | mouse pointer flags %lu", flags.empty() ? "none" : flags.c_str(), *cu ? cu : "none",
+             GetForegroundWindow() == window ? "is the game" : "is another program's", haveCi ? (unsigned long)ci.flags : 99ul);
+    }
     const LONG_PTR st = GetWindowLongPtrW(window, GWL_STYLE);
     logf("glcap: window rect %ld,%ld-%ld,%ld client %ldx%ld style 0x%llx %s%s | monitor %ldx%ld work %ldx%ld | screen mode %lux%lu | window DPI %u awareness %d | the game's main viewport %dx%d",
          wr.left, wr.top, wr.right, wr.bottom, cr.right, cr.bottom, (unsigned long long)st, (st & WS_CAPTION) ? "captioned" : "no caption", IsZoomed(window) ? " maximised" : "",

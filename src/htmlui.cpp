@@ -88,6 +88,7 @@ struct Config {
     bool startHtml = true;
     bool devtools = false;
     bool pluginHuds = true;   // htmlui.ini plugin_huds: other plugins' live status cards (MXB TrackTalk ...) drawn by MXB-UI in the theme (src/pluginhud.h)
+    int hwPointer = 1;     // htmlui.ini hw_pointer: 1 = the theme's pointer is shown as Windows' mouse pointer (HwCursorFromPage), 0 = the page draws it (a driver / mode where the hardware pointer stays invisible)
     int inFrame = 1;       // htmlui.ini in_frame: 1 = the layer drawn into the game's frame (src/inframe.cpp), 0 = composed over the game window
     int slowCpu = 0;   // test: htmlui.ini slowcpu=N - the HTML runs N times slower (DevTools CPU throttling), like on a slow PC
     std::vector<std::string> pages;   // page paths on which HTML takes over ("*" = all)
@@ -356,6 +357,7 @@ static void LoadConfig() {
     }
     g_cfg.startHtml = GetPrivateProfileIntW(L"htmlui", L"start_html", 1, ini.c_str()) != 0;
     g_cfg.pluginHuds = GetPrivateProfileIntW(L"htmlui", L"plugin_huds", 1, ini.c_str()) != 0;
+    g_cfg.hwPointer = GetPrivateProfileIntW(L"htmlui", L"hw_pointer", 1, ini.c_str());
     g_cfg.inFrame = GetPrivateProfileIntW(L"htmlui", L"in_frame", 1, ini.c_str());
     inframe::ForceMemory(GetPrivateProfileIntW(L"htmlui", L"in_frame_gpu", 1, ini.c_str()) == 0);   // (0: the picture always through memory - a driver whose graphics card path shows nothing)
     g_cfg.devtools  = GetPrivateProfileIntW(L"htmlui", L"devtools", 0, ini.c_str()) != 0;
@@ -1035,6 +1037,7 @@ static void HwCursorApply() {
 static void HwCursorFromPage(const std::string& s) {
     auto p = Split(s, '\t');
     if (p.size() >= 3 && p[1] == "show") { g_hwShow = p[2] == "1"; HwCursorApply(); return; }
+    if (!g_cfg.hwPointer) return;   // (hw_pointer=0: no hardware pointer, the page keeps drawing its own)
     if (p.size() < 7 || p[1] != "img") return;
     const int w = atoi(p[2].c_str()), h = atoi(p[3].c_str()), hx = atoi(p[4].c_str()), hy = atoi(p[5].c_str());
     if (w < 1 || h < 1 || w > 256 || h > 256) return;
