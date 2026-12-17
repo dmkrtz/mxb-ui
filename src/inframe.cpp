@@ -384,6 +384,13 @@ void Quad(HWND wnd, GLuint pic) {
         if (gl.bindBuffer) glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &ab);
         if (gl.bindVertexArray) glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
     }
+    // A replacement OpenGL (Dirtworks RTX: draws the 3D scene smaller for DLSS and scales it up) follows the state by the calls it sees;
+    // glPopAttrib puts the viewport back without a glViewport call, so it kept ours (the whole window) or the scene's - the picture then
+    // showed at the scene's size in the bottom left. With such a replacement the viewport, scissor box and draw buffer are set back by
+    // explicit calls as well (the queries cost a little, only there).
+    const bool explicitBack = glcap::replacedGl();
+    GLint oldVp[4] = {0, 0, 0, 0}, oldSc[4] = {0, 0, 0, 0}, oldDb = GL_BACK; GLboolean oldScOn = GL_FALSE;
+    if (explicitBack) { glGetIntegerv(GL_VIEWPORT, oldVp); glGetIntegerv(GL_SCISSOR_BOX, oldSc); glGetIntegerv(GL_DRAW_BUFFER, &oldDb); oldScOn = glIsEnabled(GL_SCISSOR_TEST); }
     glPushAttrib(GL_ALL_ATTRIB_BITS);
     if (fb && gl.bindFramebuffer) gl.bindFramebuffer(GL_FRAMEBUFFER, 0);
     if (samp) gl.bindSampler(0, 0);
@@ -416,6 +423,10 @@ void Quad(HWND wnd, GLuint pic) {
     if (vao) gl.bindVertexArray((GLuint)vao);
     gl.useProgram((GLuint)prog);
     if (fb && gl.bindFramebuffer) gl.bindFramebuffer(GL_FRAMEBUFFER, (GLuint)fb);
+    if (explicitBack) {   // (after the framebuffer is back: the draw buffer belongs to it)
+        glDrawBuffer((GLenum)oldDb); glViewport(oldVp[0], oldVp[1], oldVp[2], oldVp[3]); glScissor(oldSc[0], oldSc[1], oldSc[2], oldSc[3]);
+        if (oldScOn) glEnable(GL_SCISSOR_TEST); else glDisable(GL_SCISSOR_TEST);
+    }
     gl.activeTexture((GLenum)act);
 }
 }  // namespace
