@@ -93,14 +93,16 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### Next version (not released)
+### 1.2.3 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged. The new loader (7) comes with the update: restart the game once. Everything of the previews 1.2.1 (faster rendering) and 1.2.2 is in it.
+
 #### Added
 - **Lists: text size and row height by theme.** The CSS variables `--list-font-scale` and `--list-row-scale` (factors from 0.5 to 3, e.g. `1.3`, on `:root`) make the text and the rows (header bar included) of the game's lists - server browser, best laps, replays, lap times - larger or smaller. Without them nothing changes (the original themes stay as they are).
-### 1.2.2 - 2026-12-17 - Preview
-MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged. The new loader (7) comes with the update: restart the game once.
-#### Added
 - **Plugin API 4: the replay camera.** `GetReplayCamera()` and `SetReplayCamera(camera)` read and set the replay's camera directly (the number of the camera dropdown's entry; `MXBUI_REPLAYCAM_LAST` = Free-Roam) - offline and online replay, also with the replay interface hidden, in every language - for drone and camera plugins that need Free-Roam when they start and the old camera back when they end. Needs the new loader (7).
 - **MXB-Mods widget (main menu):** a theme can set the number of cards with the CSS variable `--mods-cards` (1 to 8); without it the width of the page area decides as before. When the feed has fewer mods than slots, the empty cards are no longer drawn.
+
+### 1.2.2 - 2026-12-17 - Preview
+Replaced by 1.2.3 (its replay camera functions were rebuilt on the game's own camera number).
 
 ### 1.2.1 - 2026-12-17 - Preview
 Faster rendering on the game's render thread (Preview channel only). MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged.
