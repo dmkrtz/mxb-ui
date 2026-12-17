@@ -287,6 +287,7 @@ std::atomic<int> g_prepState{0};   // 0 none, 1 being worked out, 2 ready
 void applyBackdropColour() {
     if (!o_glBindTexture || !o_glClearColor || !o_glFogfv) return;   // (GL hooks not in place yet)
     std::lock_guard<std::mutex> lk(g_bgMx);
+    if (!g_bgWant && !g_bgApplied) return;   // (no own colour wanted and none put on: nothing to do - the textures are looked up when it is switched on)
     // the textures, as seen drawn (sizes asked from GL: also right after a core swap)
     auto adopt = [](Recolour& r, GLuint seen, bool square) {
         int w = 0, h = 0;
@@ -814,6 +815,9 @@ GLuint g_boundArray = 0, g_boundElem = 0;   // (the array / element buffer bound
 GLuint g_curProg = 0, g_drawFbo = 0, g_vao = 0, g_sampler0 = 0;
 bool g_stateKnown = false;
 unsigned long long g_swapFrame = 0;
+// on the track (an event): the menu background (dome / floor textures, its colour, the sampled backdrop) and the rider in the menu are of no use -
+// none of that is looked at then (it asked for the texture sizes at every draw). Set by the scene module (setInEvent).
+std::atomic<bool> g_inEventGl{false};
 unsigned long long g_projAskedFrame = 0;   // frame in which the debug view last asked for the projection (it is only read back then)
 std::unordered_map<unsigned, unsigned long long> g_texMiss;   // texture -> frame in which its size could not be read (guarded by g_texMx)
 // A texture name is not an asset identity. Loading a track destroys menu
@@ -1590,7 +1594,7 @@ bool skipDraw(GLuint s, GLuint e, GLsizei n, const void* i) {
     // the backdrop: the dome (16 x 2048 texture) and the floor (a large square texture) are
     // one model - the floor is the large square texture drawn from the dome's vertex buffer
     // (the order of the draws changes with the view; the bike's parts use other buffers)
-    if (g_persp && g_vpW == g_fullW && g_unitTex[0] && g_boundArray) {
+    if (!g_inEventGl && g_persp && g_vpW == g_fullW && g_unitTex[0] && g_boundArray) {   // (the menu background: not on the track)
         int w = 0, h = 0;
         if (textureSize(g_unitTex[0], w, h)) {
             if (w == 16 && h == 2048) {
@@ -1834,6 +1838,7 @@ void setHideAnimated(bool on) {
 }
 bool menu3dSeen() { return g_floorTexSeen != 0; }
 bool extHooked() { return g_extHookedN > 0; }
+void setInEvent(bool on) { g_inEventGl = on; }
 bool trackedState(TrackedState& s) {   // false: not known (yet) - the caller asks the driver
     if (!g_stateKnown || !g_stateHooksOk) return false;
     s.prog = (int)g_curProg; s.activeTexture = 0x84C0 + g_activeUnit; s.drawFbo = (int)g_drawFbo; s.sampler0 = (int)g_sampler0;
@@ -1911,7 +1916,7 @@ void onSwap() {
     applyBackdropColour();
     if (g_wrapRestore && g_rcvScale == 1.f) { ++t_inside; restoreWraps(); --t_inside; g_wrapRestore = false; }
     // the game's own picture (no camera of ours): learn the backdrop colours
-    if (!g_takeover && g_gameNowValid && --g_bgCountdown <= 0) { g_bgCountdown = 60; sampleBackdrop(); }
+    if (!g_inEventGl && !g_takeover && g_gameNowValid && --g_bgCountdown <= 0) { g_bgCountdown = 60; sampleBackdrop(); }
     camFrame();
     // Note: called from inside our SwapBuffers hook, before our own drawing.
     if (g_state == 2) {
