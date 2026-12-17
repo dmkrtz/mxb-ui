@@ -585,6 +585,7 @@ static void windowDiag(HWND window) {
 // smaller for DLSS and shows the picture through Vulkan) changes what the hooks of this module see and where the picture ends up. Written once per window change:
 // that such a file is there, and - from the mod's own log - the lines that tell the picture sizes it works with (no names, no ids).
 static std::atomic<bool> g_diagNow{false};
+static std::atomic<bool> g_replacedGl{false};   // the game runs on a replacement opengl32.dll beside it (Dirtworks RTX ...)
 static void proxyDiag(bool recent = false) {   // recent: the last lines of the mod log whatever they say (a report: what it did just now)
     wchar_t exe[MAX_PATH] = L""; GetModuleFileNameW(nullptr, exe, MAX_PATH);
     std::wstring dir = exe; dir = dir.substr(0, dir.find_last_of(L"\\/") + 1);
@@ -593,6 +594,7 @@ static void proxyDiag(bool recent = false) {   // recent: the last lines of the 
     LARGE_INTEGER sz{}; GetFileSizeEx(h, &sz); CloseHandle(h);
     HMODULE gl = GetModuleHandleW(L"opengl32.dll"); wchar_t path[MAX_PATH] = L""; if (gl) GetModuleFileNameW(gl, path, MAX_PATH);
     const bool beside = gl && _wcsnicmp(path, dir.c_str(), dir.size()) == 0;
+    g_replacedGl = beside;
     logf("glcap: an opengl32.dll lies beside the game (%lld KB), the game loaded %s one", (long long)(sz.QuadPart / 1024), beside ? "THAT (a replacement of the game's OpenGL)" : "Windows'");
     if (!beside) return;
     HANDLE lg = CreateFileW((dir + L"dirtworks-rtx\\dirtworks-rtx.log").c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
@@ -1301,6 +1303,7 @@ bool install(const std::string& file) {
 }
 
 void requestDiag() { g_diagNow = true; }
+bool replacedGl() { return g_replacedGl; }
 void arm() { int idle = 0; if (g_state.compare_exchange_strong(idle, 1)) logf("glcap: armed"); }
 
 void setMenuBackground(bool on, float r, float g, float b, bool noDirt) {

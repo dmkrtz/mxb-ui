@@ -93,6 +93,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.14 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
+#### Fixed
+- **With Dirtworks RTX the picture could shrink to the bottom-left corner in menus over the track (pit, chat) (#21-#26, #29, #31).** MXB-UI draws its layer with its own viewport and set the game's back with `glPopAttrib`, which a replacement OpenGL does not see (Dirtworks reported "frame tracking had drifted from the real OpenGL state"); it then kept a wrong picture size. With a replacement opengl32.dll the viewport, scissor box and draw buffer are now also set back by explicit calls. Not tested with Dirtworks here (no RTX card on the test PC).
+
 ### 1.2.13 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 
