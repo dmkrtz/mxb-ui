@@ -2919,6 +2919,21 @@ static void PerFrame() {
         nextReq = GetTickCount64() + 1000;   // reload.req: load the core again (development: after Deploy, without a game restart)
         std::wstring req = g_dataDir + L"reload.req";
         if (GetFileAttributesW(req.c_str()) != INVALID_FILE_ATTRIBUTES) { DeleteFileW(req.c_str()); Log("reload.req -> reloading the core"); g_hostp->RequestReload(nullptr); }
+
+        if (TestMode()) {   // camera.req (test): the replay camera through the plugin API as a plugin sees it ("get" / "list" / "select:<entry>"); the answer goes to the log
+            std::wstring cr = g_dataDir + L"camera.req"; char cmd[200] = {};
+            HANDLE hf = CreateFileW(cr.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+            if (hf != INVALID_HANDLE_VALUE) { DWORD n = 0; ReadFile(hf, cmd, sizeof cmd - 1, &n, nullptr); CloseHandle(hf); DeleteFileW(cr.c_str()); cmd[n] = 0; for (char* p = cmd; *p; p++) if (*p == '\r' || *p == '\n') *p = 0;
+                typedef const MXBUI_Api* (*GetApiFn)(int);
+                GetApiFn ga = (GetApiFn)(void*)GetProcAddress(GetModuleHandleA("mxb_htmlui.dlo"), "MXBUI_GetApi");
+                const MXBUI_Api* api = ga ? ga(MXBUI_API_VERSION) : nullptr; char out[2048];
+                if (!api || api->version < 4) Log("camera.req: no plugin API 4 (%d)", api ? api->version : 0);
+                else if (!strcmp(cmd, "get")) { int r = api->GetReplayCamera(out, sizeof out); Log("camera.req: get -> %d \"%s\"", r, out); }
+                else if (!strcmp(cmd, "list")) { int r = api->GetReplayCameras(out, sizeof out); for (char* p = out; *p; p++) if (*p == '\n') *p = '|'; Log("camera.req: list -> %d [%s]", r, out); }
+                else if (!strcmp(cmd, "hide") || !strcmp(cmd, "show")) { int r = api->SetUiHidden(0, !strcmp(cmd, "hide") ? 1 : 0); Log("camera.req: %s -> hidden %d", cmd, r); }
+                else if (!strncmp(cmd, "select:", 7)) { int r = api->SelectReplayCamera(cmd + 7); Log("camera.req: select \"%s\" -> %d", cmd + 7, r); }
+            }
+        }
     }
 
     if (g_tkCapture || g_ukCapture) {   // Settings > Interface: "Switch interface key" / "Hide interface" waits - the first key pressed goes to the page (Esc = cancel)
@@ -4241,6 +4256,52 @@ __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
 }
 
 // race data from the loader (loader 4+): stored only - it becomes JSON only while the player view is open
+// The replay camera of the plugin API (version 4): the dropdown "id_change_camera" of the replay dialog (idd_replay), also while the replay interface is hidden
+// (Space / Ctrl+Shift+I - the dialog is still in the dialog stack then). op 0: pick the entry with this text (case-insensitive, ends trimmed) -> 1 / 0;
+// op 1: the picked entry's text into out -> its length, 0 = none / no replay dialog; op 2: all entries into out, one per line -> their number.
+// Called on the game thread (the loader forwards the calls of the plugins). Texts go in and out as UTF-8 (the game's are Windows-1252).
+__declspec(dllexport) int MXBUICore_ReplayCamera(int op, const char* name, char* out, int size) {
+    if (g_stopped || !g_hostp) return 0;
+    if (out && size > 0) out[0] = 0;
+    int h = 0;
+    for (int i = 0, n = StackCount(); i < n && !h; i++) { StackEntry e = StackAt(i); uintptr_t dd = DlgPtr(e.handle); if (dd && _stricmp((const char*)(dd + 8), "idd_replay") == 0) h = e.handle; }
+    uintptr_t d = h ? DlgPtr(h) : 0;
+    if (!d) return 0;
+    uintptr_t it = 0; int ih = 0;
+    for (int k = 0; k < 100; k++) {
+        uintptr_t c = rd<uintptr_t>(d + 0x40 + 8 * k);
+        if (c && rd<int>(c + 0x38) == off::IT_PULL && _stricmp((const char*)(c + 4), "id_change_camera") == 0) { it = c; ih = h | (k + 1); break; }
+    }
+    uintptr_t sub = it ? rd<uintptr_t>(it + 0x88) : 0;
+    if (!sub) return 0;
+    int count = rd<int>(sub + 0x4C8);
+    uintptr_t buf = rd<uintptr_t>(sub + 0x4E0), offs = rd<uintptr_t>(sub + 0x4F0);
+    if (count <= 0 || count > 1000 || !items::Readable(buf) || !items::Readable(offs)) return 0;
+    auto entry = [&](int i) { const char* p = (const char*)(buf + rd<int>(offs + 4 * i) + 4); return std::string(p, strnlen(p, 256)); };
+    if (op == 1 || op == 2) {
+        if (!out || size <= 0) return 0;
+        std::string s; int r = 0;
+        if (op == 1) { int sel = rd<int>(sub + 0x4D0) - 1; if (sel < 0 || sel >= count) return 0; s = entry(sel); }
+        else { for (int i = 0; i < count; i++) { if (i) s += '\n'; s += entry(i); } r = count; }
+        int n = MultiByteToWideChar(1252, 0, s.c_str(), (int)s.size(), nullptr, 0);
+        std::wstring w(n, 0); if (n) MultiByteToWideChar(1252, 0, s.c_str(), (int)s.size(), &w[0], n);
+        strncpy_s(out, size, W2U(w).c_str(), _TRUNCATE);
+        return op == 1 ? (int)strlen(out) : r;
+    }
+    if (op != 0 || !name || !*name) return 0;
+    auto trim = [](std::string s) { size_t a = s.find_first_not_of(" \t"), b = s.find_last_not_of(" \t"); return a == std::string::npos ? std::string() : s.substr(a, b - a + 1); };
+    const std::string want = trim(items::ToAnsi(name));
+    for (int i = 0; i < count; i++) {
+        const std::string e = trim(entry(i));
+        if (_stricmp(e.c_str(), want.c_str()) == 0) {
+            const bool ok = items::Act(it, ih, "pick", std::to_string(i));
+            Log("replay camera: \"%s\" -> entry %d (%s)", e.c_str(), i, ok ? "picked" : "failed");
+            return ok ? 1 : 0;
+        }
+    }
+    Log("replay camera: \"%s\" not in the list (%d entries)", want.c_str(), count);
+    return 0;
+}
 __declspec(dllexport) void MXBUICore_Game(int id, const void* a, int an, const void* b, int bn, int c) {
     if (g_stopped) return;
     racedata::Game(id, a, an, b, bn, c);
