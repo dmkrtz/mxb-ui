@@ -581,6 +581,30 @@ static void windowDiag(HWND window) {
     GLint vp[4] = {0, 0, 0, 0}, md[2] = {0, 0}; glGetIntegerv(GL_VIEWPORT, vp); glGetIntegerv(GL_MAX_VIEWPORT_DIMS, md);
     logf("glcap: OpenGL: current viewport %d,%d %dx%d (max %dx%d), renderer %s", vp[0], vp[1], vp[2], vp[3], md[0], md[1], (const char*)glGetString(GL_RENDERER));
 }
+// A graphics mod that replaces the game's OpenGL (a proxy opengl32.dll beside mxbikes.exe, e.g. Dirtworks RTX: it draws the game into its own buffer, may draw it
+// smaller for DLSS and shows the picture through Vulkan) changes what the hooks of this module see and where the picture ends up. Written once per window change:
+// that such a file is there, and - from the mod's own log - the lines that tell the picture sizes it works with (no names, no ids).
+static void proxyDiag() {
+    wchar_t exe[MAX_PATH] = L""; GetModuleFileNameW(nullptr, exe, MAX_PATH);
+    std::wstring dir = exe; dir = dir.substr(0, dir.find_last_of(L"\\/") + 1);
+    HANDLE h = CreateFileW((dir + L"opengl32.dll").c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return;
+    LARGE_INTEGER sz{}; GetFileSizeEx(h, &sz); CloseHandle(h);
+    HMODULE gl = GetModuleHandleW(L"opengl32.dll"); wchar_t path[MAX_PATH] = L""; if (gl) GetModuleFileNameW(gl, path, MAX_PATH);
+    const bool beside = gl && _wcsnicmp(path, dir.c_str(), dir.size()) == 0;
+    logf("glcap: an opengl32.dll lies beside the game (%lld KB), the game loaded %s one", (long long)(sz.QuadPart / 1024), beside ? "THAT (a replacement of the game's OpenGL)" : "Windows'");
+    if (!beside) return;
+    HANDLE lg = CreateFileW((dir + L"dirtworks-rtx\\dirtworks-rtx.log").c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (lg == INVALID_HANDLE_VALUE) return;
+    LARGE_INTEGER ls{}; GetFileSizeEx(lg, &ls); const LONGLONG take = ls.QuadPart > 60000 ? 60000 : ls.QuadPart;
+    LARGE_INTEGER pos; pos.QuadPart = ls.QuadPart - take; SetFilePointerEx(lg, pos, nullptr, FILE_BEGIN);
+    std::string buf((size_t)take, ' '); DWORD got = 0; ReadFile(lg, &buf[0], (DWORD)take, &got, nullptr); CloseHandle(lg); buf.resize(got);
+    static const char* keys[] = { "window size", "picture buffer", "scene pass", "DLSS", "Dirtworks 0.", "render context", "present", "Vulkan card", "swapchain", "dashboard", "HDR:" };
+    std::vector<std::string> lines; size_t a = 0;
+    while (a < buf.size()) { size_t e = buf.find('\n', a); if (e == std::string::npos) e = buf.size(); std::string ln = buf.substr(a, e - a); a = e + 1;
+        for (const char* k : keys) if (ln.find("PC:") == std::string::npos && ln.find(k) != std::string::npos) { lines.push_back(ln.substr(0, 220)); break; } }
+    for (size_t i = lines.size() > 10 ? lines.size() - 10 : 0; i < lines.size(); i++) logf("glcap: Dirtworks log: %s", lines[i].c_str());
+}
 void updateDrawableSize() {
     RECT rc{};
     const HWND window = WindowFromDC(wglGetCurrentDC());
@@ -588,6 +612,7 @@ void updateDrawableSize() {
         if (g_fullW != rc.right || g_fullH != rc.bottom) {
             logf("glcap: drawable size %dx%d -> %ldx%ld", g_fullW, g_fullH, rc.right, rc.bottom);
             windowDiag(window);
+            proxyDiag();
         }
         g_fullW = rc.right; g_fullH = rc.bottom;
     }
