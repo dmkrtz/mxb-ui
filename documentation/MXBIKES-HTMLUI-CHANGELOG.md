@@ -93,7 +93,8 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### Next version (not released)
+### 1.2.2 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged. The new loader (7) comes with the update: restart the game once.
 #### Added
 - **Plugin API 4: the replay camera.** `SelectReplayCamera(name)`, `GetReplayCamera(buf, size)` and `GetReplayCameras(buf, size)` pick, read and list the entries of the replay's camera dropdown (offline and online replay, also with the interface hidden through the interface switch) - for drone and camera plugins that need e.g. "Free Roam" when they start and the old camera back when they end. Needs the new loader (7).
 - **MXB-Mods widget (main menu):** a theme can set the number of cards with the CSS variable `--mods-cards` (1 to 8); without it the width of the page area decides as before. When the feed has fewer mods than slots, the empty cards are no longer drawn.
