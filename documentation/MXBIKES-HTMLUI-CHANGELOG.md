@@ -93,6 +93,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.8 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
+#### Added
+- The report's log says when the game loads a replacement OpenGL (an `opengl32.dll` beside `mxbikes.exe`, e.g. Dirtworks RTX, which draws the game into its own buffer, may draw it smaller for DLSS and shows it through Vulkan) and, for Dirtworks, the picture sizes from its own log (window size, picture buffer, scene pass, DLSS).
+
 ### 1.2.7 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 
