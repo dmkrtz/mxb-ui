@@ -514,7 +514,9 @@ at all (CURSOR_SUPPRESSED).
 the game's tables (c1 0xFF505050 text, c2 0xFF283CF0 selected = red, c3 black under the mouse, back 0xFFDCDCDC,
 header 0xFFB4B4B4 / black) plus this table's own values. The theme then decides for all tables (`--list-*` on
 `.w-list`) or for single ones (`.w-list[data-item=...]`, `.g-dlg[data-name=...] .w-list`); `--list-sel-bold: 1`
-draws the selected row bold (off by default). `tools/own_dialogs.js` loads `table.js` / `popup.js` first.
+draws the selected row bold (off by default); `--list-font-scale` and `--list-row-scale` (factors, 0.5 to 3, e.g. `1.3`, on `:root` or `body`)
+scale the text and the row height (header bar included) of the game's lists, without them lists look as before. The MXB-Mods widget of the
+main menu takes its number of cards from `--mods-cards` (1 to 8; without it the width of the page area decides) and draws no empty cards. `tools/own_dialogs.js` loads `table.js` / `popup.js` first.
 
 **Rows that cannot be chosen.** A list row with `skip: true` (group headings on the Plugins page) is stepped over by
 the keyboard/gamepad (`nav.js` listStep); at the list's end the focus leaves the list as usual.
