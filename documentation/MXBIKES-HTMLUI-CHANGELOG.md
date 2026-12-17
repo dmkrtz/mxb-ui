@@ -93,6 +93,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.11 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
+#### Changed
+- **Reports say where the screenshot was taken.** The screenshot is taken when the report window opens (it shows the game's own picture plus MXB-UI's layer, as before the window opened); the report is sent later, and its "Page" field is the page at sending time. When the two differ, the report now says `(screenshot taken at: <page>)`. Note: with a replacement OpenGL such as Dirtworks RTX the screenshot is the game's picture at full size, not what the player sees in the window, so it cannot show a shrunken picture.
+
 ### 1.2.10 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 
