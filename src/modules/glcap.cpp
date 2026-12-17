@@ -519,6 +519,14 @@ static void windowDiag(HWND window) {
     typedef UINT (WINAPI* FnDpiW)(HWND); typedef int (WINAPI* FnAwC)(HANDLE); typedef HANDLE (WINAPI* FnCtx)(HWND);
     HMODULE u = GetModuleHandleW(L"user32.dll");
     FnDpiW dpiW = (FnDpiW)GetProcAddress(u, "GetDpiForWindow"); FnCtx ctx = (FnCtx)GetProcAddress(u, "GetWindowDpiAwarenessContext"); FnAwC aw = (FnAwC)GetProcAddress(u, "GetAwarenessFromDpiAwarenessContext");
+    // the display's own modes: the desktop's saved mode, the largest the screen offers and whether the current one is a fullscreen game's leftover
+    DEVMODEW reg{}; reg.dmSize = sizeof reg; const bool haveReg = EnumDisplaySettingsW(nullptr, ENUM_REGISTRY_SETTINGS, &reg) != 0;
+    unsigned long bigW = 0, bigH = 0, bigHz = 0;
+    for (DWORD i = 0; i < 400; i++) { DEVMODEW m{}; m.dmSize = sizeof m; if (!EnumDisplaySettingsW(nullptr, i, &m)) break; if ((unsigned long long)m.dmPelsWidth * m.dmPelsHeight >= (unsigned long long)bigW * bigH) { bigW = m.dmPelsWidth; bigH = m.dmPelsHeight; bigHz = m.dmDisplayFrequency; } }
+    logf("glcap: display: current mode %lux%lu @%luHz, desktop's saved mode %lux%lu, largest mode %lux%lu @%luHz, monitor at %ld,%ld%s",
+         haveMode ? (unsigned long)dm.dmPelsWidth : 0ul, haveMode ? (unsigned long)dm.dmPelsHeight : 0ul, haveMode ? (unsigned long)dm.dmDisplayFrequency : 0ul,
+         haveReg ? (unsigned long)reg.dmPelsWidth : 0ul, haveReg ? (unsigned long)reg.dmPelsHeight : 0ul, bigW, bigH, bigHz, mi.rcMonitor.left, mi.rcMonitor.top,
+         (haveMode && haveReg && (dm.dmPelsWidth != reg.dmPelsWidth || dm.dmPelsHeight != reg.dmPelsHeight)) ? " - the game changed the display mode (a fullscreen game's mode, not the desktop's)" : "");
     const LONG_PTR st = GetWindowLongPtrW(window, GWL_STYLE);
     logf("glcap: window rect %ld,%ld-%ld,%ld client %ldx%ld style 0x%llx %s%s | monitor %ldx%ld work %ldx%ld | screen mode %lux%lu | window DPI %u awareness %d | the game's main viewport %dx%d",
          wr.left, wr.top, wr.right, wr.bottom, cr.right, cr.bottom, (unsigned long long)st, (st & WS_CAPTION) ? "captioned" : "no caption", IsZoomed(window) ? " maximised" : "",
