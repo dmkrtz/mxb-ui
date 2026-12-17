@@ -506,6 +506,7 @@ LARGE_INTEGER g_lastSwap{};
 // the colour clear is followed by a gradient sampled from the game's own
 // picture (right edge, read back now and then while the game's view is up).
 int g_vpW = 0, g_vpH = 0;             // current viewport
+int g_vpX = 0, g_vpY = 0;             // ... its origin (diagnosis: a viewport that is left over smaller than the window draws the picture small in the bottom left corner)
 int g_vpMaxW = 0, g_vpMaxH = 0;       // the main viewport the game set in the frame that was drawn last (diagnosis only; see h_glViewport)
 int g_vpFrameW = 0, g_vpFrameH = 0;   // ... in the frame being drawn
 int g_vpSet[8][2] = {}, g_vpSetN = 0;  // the different viewport sizes of the frame being drawn (diagnosis only)
@@ -1147,7 +1148,7 @@ bool g_frameBegun = false;
 void APIENTRY h_glViewport(GLint x, GLint y, GLsizei w, GLsizei h) { ++g_nCalls;
     if (!t_inside) g_passFirstValid = false;   // a new pass: its first object is its anchor
     if (!t_inside && !g_frameBegun) { g_frameBegun = true; updateDrawableSize(); if (auto f = g_frameStart) f(); }
-    if (!t_inside) { g_vpW = w; g_vpH = h; if (w >= 1000 && h >= 500 && (long long)w * h > (long long)g_vpFrameW * g_vpFrameH && !(w == 2 * h) && !(w == h)) { g_vpFrameW = w; g_vpFrameH = h; }   // (square / 2:1 sizes are the shadow and mirror maps)
+    if (!t_inside) { g_vpX = x; g_vpY = y; g_vpW = w; g_vpH = h; if (w >= 1000 && h >= 500 && (long long)w * h > (long long)g_vpFrameW * g_vpFrameH && !(w == 2 * h) && !(w == h)) { g_vpFrameW = w; g_vpFrameH = h; }   // (square / 2:1 sizes are the shadow and mirror maps)
         bool known = false; for (int i = 0; i < g_vpSetN; i++) if (g_vpSet[i][0] == w && g_vpSet[i][1] == h) known = true;
         if (!known && g_vpSetN < 8) { g_vpSet[g_vpSetN][0] = w; g_vpSet[g_vpSetN][1] = h; ++g_vpSetN; } }
     LOG("Viewport %d %d %d %d", x, y, w, h); o_glViewport(x, y, w, h);
@@ -2005,6 +2006,16 @@ void onSwap() {
                 ++lines; std::string all; for (int i = 0; i < g_vpSetN; i++) all += (i ? ", " : "") + std::to_string(g_vpSet[i][0]) + "x" + std::to_string(g_vpSet[i][1]);
                 logf("glcap: the game's main viewport is %dx%d, the window's client area %dx%d (viewports in the frame: %s)", g_vpMaxW, g_vpMaxH, g_fullW, g_fullH, all.c_str());
                 if (const HWND w = WindowFromDC(wglGetCurrentDC())) windowDiag(w);
+            }
+        }
+        // the viewport the game left behind at the end of the frame (the picture is drawn into it): smaller than the window = small picture in the bottom left
+        static int endX = -1, endY = -1, endW = -1, endH = -1, endLines = 0;
+        if (g_fullW > 0 && g_swapFrame > 5 && (g_vpX != endX || g_vpY != endY || g_vpW != endW || g_vpH != endH)) {
+            endX = g_vpX; endY = g_vpY; endW = g_vpW; endH = g_vpH;
+            if ((endX != 0 || endY != 0 || endW != g_fullW || endH != g_fullH) && endLines < 40) {
+                ++endLines;
+                GLint sc[4] = {0, 0, 0, 0}; glGetIntegerv(GL_SCISSOR_BOX, sc);
+                logf("glcap: at the end of the frame the game's viewport is %d,%d %dx%d (window %dx%d), scissor %d,%d %dx%d %s, last pass of the frame", endX, endY, endW, endH, g_fullW, g_fullH, sc[0], sc[1], sc[2], sc[3], glIsEnabled(GL_SCISSOR_TEST) ? "on" : "off");
             }
         }
         g_vpSetN = 0;
