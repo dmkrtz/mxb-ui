@@ -224,11 +224,19 @@
   // the question: one window for all updates, a tick per plugin (sel: id -> false when the player unticked it)
   function prompt(u, sel) {   // a popup like the game's (popup.js): same look as "Exit?" / errors in every theme
     var o = offers(u), one = o.length === 1, ui = o.some(function (x) { return x.id === "mxb-ui"; });
-    var notes = [];
+    var notes = [], fixed = [];
     // (each line in the interface language where it is a known text - e.g. the plugins' "<name> - see its changelog")
-    o.forEach(function (x) { var l = noteList(x.notes); if (l.length) notes.push((one ? "" : x.name + " " + x.version + ":\n") + l.map(function (n) { return "- " + tr(n); }).join("\n")); });
+    // the line "Fixed issues: #12, #15" of the notes is not a bullet: it is the list of reported problems this update solves (shown below)
+    o.forEach(function (x) {
+      var l = noteList(x.notes).filter(function (n) { var m = /^Fixed issues:\s*(.*)$/i.exec(n); if (m) (m[1].match(/#\d+/g) || []).forEach(function (k) { if (fixed.indexOf(k) < 0) fixed.push(k); }); return !m; });
+      if (l.length) notes.push((one ? "" : x.name + " " + x.version + ":\n") + l.map(function (n) { return "- " + tr(n); }).join("\n"));
+    });
     var lines = one ? [tr(o[0].name) + " " + o[0].version + " " + tr("is available") + " (" + tr("installed:") + " " + (o[0].current || "?") + ")"]
                     : [tr("Choose what to update:")];
+    if (fixed.length) {   // which reported problems it fixes - the player's own reports are marked
+      var own = root.MXBMyReports && root.MXBMyReports.numbers ? root.MXBMyReports.numbers() : [];
+      lines.push(tr("Fixed issues:") + " " + fixed.map(function (k) { return own.indexOf(+k.slice(1)) >= 0 ? k + " (" + tr("your report") + ")" : k; }).join(", "));
+    }
     var rs = o.filter(function (x) { return x.restart; });
     lines.push(rs.length ? tr("The game must be restarted for:") + " " + rs.map(function (x) { return x.name; }).join(", ")
                          : ui ? tr("MXB-UI is installed and reloaded without restarting the game") : tr("A plugin the game has loaded is used from the next game start"));
@@ -256,6 +264,7 @@
     // Theme (full width): the list left, preview + details + Apply right
     var lw = Math.round(W * 0.55), ix = L + lw + 20, iw = W - lw - 20;
     // Interface | Controller (two columns), Updates (full width), Credits & licenses | Report a problem (the last row)
+    var bq = Math.floor((W - 30) / 4);   // the last row: four buttons of equal width
     var midY = y + 280, updY = midY + (o.ratio ? 270 : 235) + 40, botY = bot - 38, half = Math.floor((W - 20) / 2);
     return {
       h: HANDLE, name: NAME, visible: 1, modal: 0, blocked: 0, own: true,
@@ -265,9 +274,10 @@
         heading("mx_theme_head", "Theme", L, y, W),
         themeList(o, L, y + 30, lw)
       ].concat(themeInfo(o, ix, y + 30, iw), iface(o, L, midY, half), controller(o.osk, L + half + 20, midY, W - half - 20), updates(o.update, L, updY, W), [
-        Object.assign(button("mx_credits", "Credits & licenses", L, botY, 280), { align: 2 }),
-        Object.assign(button("mx_welcome", "Welcome dialog", L + Math.round((W - 280) / 2), botY, 280), { align: 2, tooltip: "Shows the welcome dialog again in the main menu" }),
-        Object.assign(button("mx_report", "Report a problem", L + W - 280, botY, 280), { align: 2 })   // (also Alt+Shift+F everywhere - report.js)
+        Object.assign(button("mx_credits", "Credits & licenses", L, botY, bq), { align: 2 }),
+        Object.assign(button("mx_welcome", "Welcome dialog", L + (bq + 10), botY, bq), { align: 2, tooltip: "Shows the welcome dialog again in the main menu" }),
+        Object.assign(button("mx_myreports", "My Reports", L + 2 * (bq + 10), botY, bq), { align: 2, tooltip: "The replies to your reports (also the bell in the main menu)" }),
+        Object.assign(button("mx_report", "Report a problem", L + 3 * (bq + 10), botY, bq), { align: 2 })   // (also Alt+Shift+F everywhere - report.js)
       ])
     };
   }

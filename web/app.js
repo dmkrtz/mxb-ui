@@ -652,6 +652,7 @@
         else if (window.MXBModules && window.MXBModules.msg(m)) {}   // optional modules: curtain, vignette, showcase (modules.js)
         else if (m.type === "welcome" && window.MXBWelcome) window.MXBWelcome.msg(m);   // welcome dialog (welcome.js)
         else if (m.type === "report" && window.MXBReport) window.MXBReport.msg(m);   // "Report a problem" window (report.js)
+        else if (m.type === "reports" && window.MXBMyReports) window.MXBMyReports.msg(m);   // "My Reports": the replies to the player's reports (myreports.js)
         else if (m.type === "sprite" && window.MXBSprite) window.MXBSprite.set(m);   // a game sprite for a list's image cells (sprites.h)
         else if (m.type === "key") onKey(m.vk);
         else if (m.type === "togglekey" && window.MXBMenus) window.MXBMenus.toggleKeyMsg(m);   // the key that switches the interface (Settings > Interface)

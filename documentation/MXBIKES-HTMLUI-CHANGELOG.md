@@ -93,6 +93,18 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.15 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
+#### New
+- **Reports work both ways: a bell in the main menu and "My Reports".** The bell sits in the settings bar between the music and the gear and shows how many answers to your reports you have not read yet. It opens **My Reports**, built like every other window of your theme, with two choices: *My reports* (every report you sent from this PC: number, title, open / closed, "Fixed in", and the replies of the developers) and *All reports* (the public list). Opening it marks everything as read. It can also be opened from Settings > Interface (button *My Reports*) and from the report window (*My reports*). A tick box switches the background look-up off.
+  The plugin asks the report service in a thread of its own: at the start, then every 30 minutes while a report of yours is open. The mailbox is a random key made on your PC with your first report; the service keeps only its hash, nothing that names you. Needs the updated report service; an older service just shows an empty list.
+- **Leave a contact, privately.** The report window has a block *Contact (optional)*: a tick box *Send my name and GUID so you can reach me* and a *Discord name* field (both are remembered). They go as a field of their own, are **never** part of the public issue (it only says "Contact left: yes"), and *Show what is sent* lists them under "Private contact". Off unless you tick / type it.
+- **Release notes name the reports they fix**: "Fixed issues: #12, #15". The update window lists them and marks your own reports; when a release is published, a workflow comments "Fixed in v1.2.15" on them (a Stable release also closes them), which is what *My Reports* shows.
+
+#### Changed
+- The pop-up parts (`popup.js`) got `tabs` (a row of radio buttons for the views of a window), a `heading` for an option and `late` inputs - used by My Reports and the contact block; every theme draws them with the check box look of its pop-ups.
+
 ### 1.2.14 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 

@@ -180,6 +180,13 @@ In HTML mode:
   (https only; default `https://reports.mxb-mods.com/`). Anonymized in the plugin before the preview and the
   sending: Windows user / computer / profile name, own Steam name, riders' names, Steam IDs, MX Bikes GUIDs, IP addresses
   (four numbers starting with 10+ or with a port - versions like `1.36.1.1` stay). Each report becomes an issue of the MXB-UI repository (label `report`).
+  Since 1.2.15 two fields go beside the report: `contact` `{name, guid, discord}` (only what the player ticked / typed; not anonymised, never in the
+  issue - the worker keeps it under `contact:<issue>`, read with `GET /contact/<issue>` and the secret `ADMIN_TOKEN`) and `inbox` (a random 64-hex
+  mailbox key in settings.ini `report_inbox`; the worker keeps its SHA-256). The plugin (`report.h`, thread `MbWorker`) reads the replies:
+  `POST <report_url>mine {key}` at the start and every 30 minutes while a report is open, `GET <report_url>public` when "My Reports" opens, and
+  hands the answers to the page (`{"type":"reports",...}`, `web/myreports.js`). settings.ini: `report_mailbox` (1/0), `report_seen` (highest
+  comment id read - the bell's number), `report_contact`, `report_discord`. Release notes carry "Fixed issues: #12, #15"
+  (`tools/Check-FixedIssues.ps1`; `.github/workflows/fixed-issues.yml` comments "Fixed in v..." on a published release).
 * MXB Runtime Fixes (`fixes\`, its own repository and plugin `mxb_fixes.dlo`, shipped and updated with MXB-UI like TrackTalk): faster loading and the crash fixes of mxbfix, every fix found by a pattern of the game's bytes and only where the slow / faulty code is there exactly once. Its settings come through the plugin settings interface (Settings > Plugins > MXB Runtime Fixes). The crash fixes lived in MXB-UI (`src/gamefixes.h`, page "Game fixes") until 1.0.21.
 * Crash reports (`src/crash.h`, `web/crashprompt.js`): an unhandled-exception filter (kept in front of the game's / other plugins' filters,
   chained to them) writes `crash-pending.txt` in the data folder: exception code, the crashing address and up to 32 stack frames as

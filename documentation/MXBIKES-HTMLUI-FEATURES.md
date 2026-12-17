@@ -112,7 +112,7 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 - **Signed updates** inside the game, Stable or Preview channel: nothing is installed without the author's signature and your click; "Restart MX Bikes" when a plugin needs it. MXB-UI, MXB TrackTalk and MXB Runtime Fixes update in one window, each with its own signed channel. **Plugin Updates** (Settings > Interface > Updates, since 1.1.3) lets you choose the channel for each plugin: Standard, Stable or Preview.
 - **Stable and Preview:** Stable releases carry the ZIP, the installer and the SDK; a Preview is a pre-release with the plugin ZIP only and reaches the players on the Preview channel through the game's update window.
 - **Your settings in a file** (`Documents\PiBoSo\MX Bikes\mxb-ui\store`): favourites, history, filters, language, keyboard, ratio - a backup that survives a reinstall.
-- **Report a problem** (Alt+Shift+F): tick what went wrong, write a line, see exactly what is sent (anonymised), optionally a screenshot. After a crash in which MXB-UI or TrackTalk took part, it offers an anonymous crash report.
+- **Report a problem** (Alt+Shift+F): tick what went wrong, write a line, see exactly what is sent (anonymised), optionally a screenshot. After a crash in which MXB-UI or TrackTalk took part, it offers an anonymous crash report. A private **contact** (your name and GUID, a Discord name) can be left in the same window - it never appears in the public issue. The answers come back to you: the **bell** in the main menu shows new replies, **My Reports** lists your reports with their status, "Fixed in" and the developers' replies, plus all public reports.
 
 ![Report a problem](img/features/report.jpg)
 

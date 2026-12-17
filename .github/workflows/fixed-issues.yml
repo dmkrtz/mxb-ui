@@ -1,0 +1,41 @@
+# When a release is published, the reported problems it names ("Fixed issues: #12, #15" in the release text) get the comment
+# "Fixed in v<version>" - the game shows it to the player under My Reports (services/report-worker). A Stable release also closes
+# them; a Preview ("Fixed in v1.2.15 (Preview)") only comments, the issue closes when the fix reaches Stable.
+# The release text is passed as an environment variable (never into the script text).
+name: Fixed issues
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  fixed:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
+      PRE: ${{ github.event.release.prerelease }}
+      BODY: ${{ github.event.release.body }}
+    steps:
+      - name: Comment and close
+        run: |
+          # the version: "v1.2.15" / "preview-v1.2.15" -> 1.2.15 (anything else: no comment)
+          ver=$(printf '%s' "$TAG" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+          [ -n "$ver" ] || { echo "no version in tag '$TAG' - nothing to do"; exit 0; }
+          line=$(printf '%s\n' "$BODY" | grep -iE 'Fixed issues:' | head -1 || true)
+          nums=$(printf '%s' "$line" | sed -E 's/^.*[Ff]ixed issues://' | grep -oE '#[0-9]{1,9}' | tr -d '#' | sort -un | head -50)
+          [ -n "$nums" ] || { echo "no fixed issues named"; exit 0; }
+          if [ "$PRE" = "true" ]; then text="Fixed in v$ver (Preview)"; else text="Fixed in v$ver"; fi
+          for n in $nums; do
+            # only issues of this repository, and not twice for the same version (a re-run)
+            if ! gh issue view "$n" --repo "$REPO" --json number >/dev/null 2>&1; then echo "#$n: not an issue - skipped"; continue; fi
+            if gh issue view "$n" --repo "$REPO" --json comments --jq '.comments[].body' | grep -qxF "$text"; then echo "#$n: already commented"; else
+              gh issue comment "$n" --repo "$REPO" --body "$text" && echo "#$n: $text"
+            fi
+            if [ "$PRE" != "true" ]; then gh issue close "$n" --repo "$REPO" --reason completed >/dev/null 2>&1 || true; fi
+          done

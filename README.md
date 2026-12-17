@@ -59,7 +59,7 @@ and the [Technical Reference](https://dmkrtz.github.io/mxb-ui/developer.html) (a
 | Update check (`update_url` in `htmlui.ini`) | Signed update description; nothing is installed without a valid signature. `off` disables it. |
 | `servers.mxb-mods.com` | Online Services (optional, can be switched off): live server list, player presence. |
 | `mxb-mods.com` API | MXB-Mods widget (trending / popular / new mods). |
-| Problem reports (`report_url`) | When the player sends a report (anonymised, with a preview) - and crash reports: by default after a question, optionally automatically (Features > Crash reports). |
+| Problem reports (`report_url`) | When the player sends a report (anonymised, with a preview; an optional private contact) - and crash reports: by default after a question, optionally automatically (Features > Crash reports). "My Reports" (the bell) asks the same service for the replies: at the start, then every 30 minutes while a report is open; can be switched off. |
 | MXB-Mods browser | A second WebView2 window on `mxb-mods.com` and file hosts, only after a click. |
 | YouTube / Spotify (Music module) | Only when the player plays a YouTube link or signs in to Spotify with their own client id. |
 | MXB TrackTalk | Off until switched on: room request to `servers.mxb-mods.com`, signalling at `voice.mxb-mods.com`, STUN (only if you allow direct connections), the voice relay (Cloudflare Realtime TURN, mxb-mods.com's own relay as a second route; TrackTalk 1.0.28+ - direct peer to peer with the riders of the room only if you allow it; 1.0.27 and older always connected directly). |

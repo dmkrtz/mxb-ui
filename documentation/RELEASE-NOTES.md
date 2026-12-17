@@ -4,6 +4,8 @@ MXB-UI replaces the complete MX Bikes menu interface with a web page in the orig
 many features the game lacks. Its setup offers **MXB TrackTalk** (proximity voice chat, off until you switch it on) and **MXB Runtime Fixes** (faster
 loading, crash fixes) as options - plugins of their own with their own downloads; the ZIP holds MXB-UI only. Standalone and Steam version.
 
+Fixed issues: none
+
 ### What is new in 1.2.4 (with the previews 1.2.1 to 1.2.3)
 - **Faster rendering**: MXB-UI no longer makes the graphics driver wait in the render path (the bound texture, texture sizes, the overlay and the projection matrix are noted instead of asked), and the menu background colouring and the smart camera only work in the menu scenes - not on the track.
 - **Themes**: the number of MXB-Mods cards in the main menu (`--mods-cards`) and the text size and row height of the game's lists (`--list-font-scale`, `--list-row-scale`) can be set by a theme; empty MXB-Mods cards are no longer drawn.

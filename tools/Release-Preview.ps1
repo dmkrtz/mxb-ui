@@ -6,7 +6,9 @@
   tools\verify). Needs: the version in src\version.h raised, the work committed (the release names the commit), gh logged in.
   Stable is never touched (update.json stays); TrackTalk / Runtime Fixes descriptions are not uploaded.
 .EXAMPLE
-  .\tools\Release-Preview.ps1 -Notes "MXB-UI 1.2.8: what changed in one or two sentences (shown in the game's update window)" -Body "Longer text for the GitHub release."
+  .\tools\Release-Preview.ps1 -Notes "MXB-UI 1.2.8: what changed in one or two sentences (shown in the game's update window) | Fixed issues: #12, #15" -Body "Longer text for the GitHub release."
+  The notes must name the reported problems they fix: "Fixed issues: #12, #15" (or "Fixed issues: none"). The update window lists them, and
+  when the release is published .github/workflows/fixed-issues.yml comments "Fixed in v<version> (Preview)" on them (tools\Check-FixedIssues.ps1).
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Notes, [string]$Body = '', [switch]$NoBuild, [switch]$NoPush, [string]$Repo = 'dmkrtz/mxb-ui')
@@ -17,6 +19,7 @@ Set-Location $root
 $t0 = Get-Date
 $ver = ([regex]::Match((Get-Content -Raw (Join-Path $root 'src\version.h')), '#define MXBUI_VERSION "([^"]+)"')).Groups[1].Value
 if (-not $ver) { throw 'version not found in src\version.h' }
+$fixedLine = & (Join-Path $PSScriptRoot 'Check-FixedIssues.ps1') -Text $Notes -Verify -Repo $Repo   # (throws when the line is missing / wrong)
 $dirty = @(git status --porcelain -- src web documentation package tools | Where-Object { $_ -notmatch '^\?\?' })
 if ($dirty.Count) { throw "uncommitted changes in the tracked folders - commit first:`n$($dirty -join "`n")" }
 $exist = @(gh release list --repo $Repo --limit 100 --json tagName --jq '.[].tagName')
@@ -33,6 +36,7 @@ $sha = (git rev-parse HEAD).Trim()
 $zip = Join-Path $out "mxb-htmlui-preview-$ver.zip"; Copy-Item (Join-Path $out 'mxb-htmlui-latest.zip') $zip -Force
 $h = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 $text = if ($Body) { $Body } else { $Notes }
+if ($text -notmatch '(?i)Fixed issues:') { $text += "`n`n$fixedLine" }   # (the release text carries it: the workflow reads it from there)
 $notesFile = Join-Path $out 'notes.txt'
 @"
 $text
