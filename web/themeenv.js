@@ -23,7 +23,7 @@
  */
 (function (root) {
   "use strict";
-  var doc = root.document, de = doc.documentElement, last = "";
+  var doc = root.document, de = doc.documentElement, last = "", fitFor = null;
   var ROLE = [["w-button", "button"], ["w-tab", "tab"], ["w-spin", "spin"], ["w-check", "check"], ["w-edit", "edit"], ["w-list", "list"], ["w-pull", "pull"],
     ["w-image", "image"], ["w-monitor", "monitor"], ["w-dark", "dim"], ["w-scroll", "scroll"], ["w-bitmap", "bitmap"], ["w-text", "text"], ["w-unknown", "unknown"]];
   var STATE = ["on", "off", "active", "nav-focus", "drag", "empty", "native", "stepped", "vertical", "has-back"];   // (class -> state token; "nav-focus" is written "focus")
@@ -54,7 +54,7 @@
   function token(n) { return getComputedStyle(de).getPropertyValue(n).trim(); }
   function stamp(scope) {
     env();
-    put(de, "data-content-fit", token("--content-fit") === "on" ? "on" : "");   // theme switch --content-fit: on -> html[data-content-fit="on"]
+    if (doc.readyState === "complete" && fitFor !== root.MXB_THEME) { fitFor = root.MXB_THEME; put(de, "data-content-fit", token("--content-fit") === "on" ? "on" : ""); }   // theme switch --content-fit: on -> html[data-content-fit="on"]; read once per theme, after all CSS is loaded (a style read on every render changed single pixels of the original themes)
     var all = (scope || doc).querySelectorAll('[class*="w-"]'), i, j, el, st;
     for (i = 0; i < all.length; i++) {
       el = all[i]; var r = roleOf(el); if (!r) continue;
