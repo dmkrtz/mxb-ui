@@ -623,7 +623,7 @@ void track(bool on) {
     logf("music: %s (pause outside the menus: %s)", on ? "left the menus" : "back in the menus", g_edge ? "Edge" : get("source", "local").c_str());
     cmd("track", std::string(",\"on\":") + (on ? "true" : "false"));
     if (g_edge) ytCmd(on ? "pause" : "resumefade");
-    if (get("source", "local") == "spotify" && g_spotifyOurs) spotifyCmd("PUT", on ? "/me/player/pause" : "/me/player/play");   // (never someone's music on another device)
+    if (get("source", "local") == "spotify" && g_spotifyOurs) { if (on) spotifyCmd("PUT", "/me/player/pause"); else life::spawn([] { spotify::resume(); }); }   // (never someone's music on another device)
 }
 // The game exits (window closed / Exit > Yes): everything fades out; what Spotify played before the game is put back
 // (only if the game had Spotify), the hidden Edge windows end. Blocks a moment (the old UI did it in its Shutdown).
@@ -819,7 +819,7 @@ bool event(const std::string& type, const std::string& id, double v, double dir,
         if (src == "spotify") {
             bool playing; { std::lock_guard<std::recursive_mutex> lk(g_mx); playing = g_playing; }
             if (playing) spotifyCmd("PUT", "/me/player/pause");
-            else if (g_spotifyOurs || spotify::webPlayerRunning()) spotifyCmd("PUT", "/me/player/play");
+            else if (g_spotifyOurs || spotify::webPlayerRunning()) life::spawn([] { spotify::resume(); });
             else spotifyStart(get("spotify", ""), "", false, false);
         }
         else if (g_edge) { bool playing; { std::lock_guard<std::recursive_mutex> lk(g_mx); playing = g_playing; } ytCmd(playing ? "pause" : "resume"); }   // (pause / play at once - only the start fades in)

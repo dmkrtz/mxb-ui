@@ -607,6 +607,23 @@ void stopWebPlayer() {
 
 bool webPlayerRunning() { std::lock_guard<std::mutex> lk(g_mx); return playerRunning(); }
 
+// Continue after a pause. A plain "play" without a device failed once the web player had been paused for a moment
+// (Spotify drops it as the active device: 404 "no active device"), so pause worked but play did not.
+static std::string pickDevice(const std::string& preferName);
+bool resume() {
+    std::string dev; { std::lock_guard<std::mutex> lk(g_mx); dev = g_webDevice; }
+    std::string ans;
+    int st = api("PUT", dev.empty() ? "/me/player/play" : "/me/player/play?device_id=" + dev, "", ans);
+    if (st >= 200 && st < 300) return true;
+    logf("spotify: resume answered %d - transferring playback", st);
+    if (dev.empty()) dev = pickDevice("");
+    if (dev.empty()) return false;
+    ans.clear();
+    st = api("PUT", "/me/player", "{\"device_ids\":[\"" + dev + "\"],\"play\":true}", ans);
+    if (st < 200 || st >= 300) logf("spotify: resume by transfer answered %d", st);
+    return st >= 200 && st < 300;
+}
+
 std::string statusJson() {
     std::lock_guard<std::mutex> lk(g_mx);
     auto esc = [](const std::string& s) { std::string o; for (char c : s) { if (c == '"' || c == '\\') o += '\\'; if ((unsigned char)c >= 32) o += c; } return o; };
