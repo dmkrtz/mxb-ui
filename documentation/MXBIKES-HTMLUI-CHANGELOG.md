@@ -93,6 +93,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.6 - 2026-12-17 - Preview
+The display line of 1.2.5's report diagnostic got the screen's own modes: the saved desktop mode, the largest mode the screen offers, the monitor's position, and a note when a fullscreen game has changed the display mode. MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
 ### 1.2.5 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 
