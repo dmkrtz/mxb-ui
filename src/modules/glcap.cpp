@@ -506,13 +506,33 @@ LARGE_INTEGER g_lastSwap{};
 // the colour clear is followed by a gradient sampled from the game's own
 // picture (right edge, read back now and then while the game's view is up).
 int g_vpW = 0, g_vpH = 0;             // current viewport
+int g_vpMaxW = 0, g_vpMaxH = 0;       // the main viewport the game set in the frame that was drawn last (diagnosis only; see h_glViewport)
+int g_vpFrameW = 0, g_vpFrameH = 0;   // ... in the frame being drawn
+int g_vpSet[8][2] = {}, g_vpSetN = 0;  // the different viewport sizes of the frame being drawn (diagnosis only)
 int g_fullW = 0, g_fullH = 0;         // CURRENT drawable size, not the largest past viewport
+// What a report needs to tell why the game's picture is small or misplaced (the window, the screen, the scaling, the game's own viewport): written
+// whenever the drawable size changes and when the game's largest viewport differs from the window's client area (see diagFrame).
+static void windowDiag(HWND window) {
+    RECT wr{}, cr{}; GetWindowRect(window, &wr); GetClientRect(window, &cr);
+    HMONITOR mon = MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST); MONITORINFO mi{}; mi.cbSize = sizeof mi; GetMonitorInfoW(mon, &mi);
+    DEVMODEW dm{}; dm.dmSize = sizeof dm; const bool haveMode = EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &dm) != 0;
+    typedef UINT (WINAPI* FnDpiW)(HWND); typedef int (WINAPI* FnAwC)(HANDLE); typedef HANDLE (WINAPI* FnCtx)(HWND);
+    HMODULE u = GetModuleHandleW(L"user32.dll");
+    FnDpiW dpiW = (FnDpiW)GetProcAddress(u, "GetDpiForWindow"); FnCtx ctx = (FnCtx)GetProcAddress(u, "GetWindowDpiAwarenessContext"); FnAwC aw = (FnAwC)GetProcAddress(u, "GetAwarenessFromDpiAwarenessContext");
+    const LONG_PTR st = GetWindowLongPtrW(window, GWL_STYLE);
+    logf("glcap: window rect %ld,%ld-%ld,%ld client %ldx%ld style 0x%llx %s%s | monitor %ldx%ld work %ldx%ld | screen mode %lux%lu | window DPI %u awareness %d | the game's main viewport %dx%d",
+         wr.left, wr.top, wr.right, wr.bottom, cr.right, cr.bottom, (unsigned long long)st, (st & WS_CAPTION) ? "captioned" : "no caption", IsZoomed(window) ? " maximised" : "",
+         mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top, mi.rcWork.right - mi.rcWork.left, mi.rcWork.bottom - mi.rcWork.top,
+         haveMode ? (unsigned long)dm.dmPelsWidth : 0ul, haveMode ? (unsigned long)dm.dmPelsHeight : 0ul, dpiW ? dpiW(window) : 0u, (ctx && aw) ? aw(ctx(window)) : -1, g_vpMaxW, g_vpMaxH);
+}
 void updateDrawableSize() {
     RECT rc{};
     const HWND window = WindowFromDC(wglGetCurrentDC());
     if (window && GetClientRect(window, &rc) && rc.right > 0 && rc.bottom > 0) {
-        if (g_fullW != rc.right || g_fullH != rc.bottom)
+        if (g_fullW != rc.right || g_fullH != rc.bottom) {
             logf("glcap: drawable size %dx%d -> %ldx%ld", g_fullW, g_fullH, rc.right, rc.bottom);
+            windowDiag(window);
+        }
         g_fullW = rc.right; g_fullH = rc.bottom;
     }
 }
@@ -1072,7 +1092,9 @@ bool g_frameBegun = false;
 void APIENTRY h_glViewport(GLint x, GLint y, GLsizei w, GLsizei h) { ++g_nCalls;
     if (!t_inside) g_passFirstValid = false;   // a new pass: its first object is its anchor
     if (!t_inside && !g_frameBegun) { g_frameBegun = true; updateDrawableSize(); if (auto f = g_frameStart) f(); }
-    if (!t_inside) { g_vpW = w; g_vpH = h; }
+    if (!t_inside) { g_vpW = w; g_vpH = h; if (w >= 1000 && h >= 500 && (long long)w * h > (long long)g_vpFrameW * g_vpFrameH && !(w == 2 * h) && !(w == h)) { g_vpFrameW = w; g_vpFrameH = h; }   // (square / 2:1 sizes are the shadow and mirror maps)
+        bool known = false; for (int i = 0; i < g_vpSetN; i++) if (g_vpSet[i][0] == w && g_vpSet[i][1] == h) known = true;
+        if (!known && g_vpSetN < 8) { g_vpSet[g_vpSetN][0] = w; g_vpSet[g_vpSetN][1] = h; ++g_vpSetN; } }
     LOG("Viewport %d %d %d %d", x, y, w, h); o_glViewport(x, y, w, h);
 }
 void APIENTRY h_glClear(GLbitfield m) { ++g_nCalls;
@@ -1919,6 +1941,19 @@ void onSwap() {
     doDump();
     doListProgram();
     ++g_frames; ++g_frameNo; ++g_swapFrame;
+    {   // diagnosis: the game's largest viewport of this frame against the window - a difference is written once per change (at most 12 times)
+        static int lastW = -1, lastH = -1, lines = 0;
+        g_vpMaxW = g_vpFrameW; g_vpMaxH = g_vpFrameH; g_vpFrameW = g_vpFrameH = 0;
+        if (g_vpMaxW > 0 && g_fullW > 0 && (g_vpMaxW != lastW || g_vpMaxH != lastH) && g_swapFrame > 5) {
+            lastW = g_vpMaxW; lastH = g_vpMaxH;
+            if ((g_vpMaxW != g_fullW || g_vpMaxH != g_fullH) && lines < 12) {
+                ++lines; std::string all; for (int i = 0; i < g_vpSetN; i++) all += (i ? ", " : "") + std::to_string(g_vpSet[i][0]) + "x" + std::to_string(g_vpSet[i][1]);
+                logf("glcap: the game's main viewport is %dx%d, the window's client area %dx%d (viewports in the frame: %s)", g_vpMaxW, g_vpMaxH, g_fullW, g_fullH, all.c_str());
+                if (const HWND w = WindowFromDC(wglGetCurrentDC())) windowDiag(w);
+            }
+        }
+        g_vpSetN = 0;
+    }
     g_quadsWanted = nativetext::wantsQuads();
     if (!g_stateKnown || g_swapFrame % 600 == 0) syncState();
     endFramePasses();
