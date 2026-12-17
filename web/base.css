@@ -1,3 +1,4 @@
+@layer mxl.engine, mxl.theme, mxl.user;   /* cascade layers for themes (see themeenv.js); unlayered rules win over layered ones */
 /* MXB-UI - MECHANICS (layout, sizes, mouse behaviour).
  *
  * NO colors, radii or fonts here. The look is the job of a theme: themes/<name>.css

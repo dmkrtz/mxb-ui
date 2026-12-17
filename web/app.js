@@ -309,6 +309,7 @@
     // (checked once the page is complete, at the frame: the visibility check needs the layout - read in the middle of the render it
     // forced an extra layout of the whole page, a large part of the render time on slow PCs)
     checkInteractive();
+    if (window.MXBThemeEnv) window.MXBThemeEnv.stamp();   // data-role / data-state / data-slot + runtime variables (themeenv.js)
     if (window.MXBTextFit) window.MXBTextFit.run();   // (themes with --text-fit: on - labels fit their fields)
     // preview/editor only: the game shows its 3D scene (rider + bike) behind the home pages - show a photo of it instead
     if (preview) document.body.classList.toggle("home-bg", visibleDialogs(st).some(function (d) { return /^idd_home$/i.test(d.name); }));
