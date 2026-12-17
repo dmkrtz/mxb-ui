@@ -1,0 +1,11 @@
+{
+  "name": "mxb-ui-themes",
+  "private": true,
+  "description": "Developer scripts for the MXB-UI themes (not shipped). playwright-core is needed once: npm i playwright-core (the scripts use Microsoft Edge, no browser download).",
+  "scripts": {
+    "theme:build": "python tools/theme_index.py",
+    "theme:preview": "python tools/theme_index.py && node tools/theme-shots.js",
+    "theme:check": "python tools/theme_index.py && node tools/theme-shots.js mxbui-original _dev/shots/check/mxbui-original --check && node tools/theme-shots.js mxbui-dark _dev/shots/check/mxbui-dark --check",
+    "theme:diff": "node tools/theme-diff.js"
+  }
+}

@@ -1131,6 +1131,8 @@
              // lists show them only by the text colour - for the replay's standings that is no change at all)
              selBack: v("--list-sel-back"), hoverBack: v("--list-hover-back"),
              groupBack: v("--list-group-back"), groupText: v("--list-group-text"),
+             // --list-zebra: a fill on every second row; --list-line: a 1 px line under every row (none by default - the game's lists have neither)
+             zebra: v("--list-zebra"), line: v("--list-line"),
              // cells in the table's normal text colour (the game's c1, dark grey) take the theme's text colour: --list-cell-text: theme
              // (dark themes - else Best Laps / the pit tables were dark grey on dark); cells in another colour keep theirs
              cellTheme: v("--list-cell-text") === "theme" };
@@ -1252,6 +1254,7 @@
       // bold for the selected row (theme switch --list-sel-bold: 1; off by default - hard on the eyes): the bitmap font
       // has no bold, so the text is drawn a second time slightly shifted
       var bx = isSel && C.selBold ? Math.max(1, fs * 0.05) : 0;
+      if (C.zebra && k % 2) { g.fillStyle = C.zebra; g.fillRect(0, y, rowsW, rowH); }
       if (it.selectable && (isSel ? C.selBack : k === d._hover ? C.hoverBack : "")) { g.fillStyle = isSel ? C.selBack : C.hoverBack; g.fillRect(0, y, rowsW, rowH); }
       var put = function (t, x, yy, color, mw) {
         window.MXBFont.draw(g, it.font, t, x, yy, fs, color, 0, mw);
@@ -1290,6 +1293,7 @@
           put(f.text, sx, y + py, color, avail + fs * 0.3);
         }
       });
+      if (C.line) { g.fillStyle = C.line; g.fillRect(0, y + rowH - 1, rowsW, 1); }
     }
     g.restore();
     if (it.fit) g.restore();

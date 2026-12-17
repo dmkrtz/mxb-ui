@@ -284,6 +284,61 @@ does not set the switch - it stays exactly like the game.
 | `--frame-width` | element | length | frame width used for the focus look of buttons (default 0) |
 | `--slider-input` | `.w-slider` | *(empty)* = original, `value` | `value`: the text showing the slider's value becomes an input (number only, unit fixed), two-way with the slider (see above) |
 
+## Design engine: runtime values, attributes, switches
+
+What the engine hands to a theme (all in `web/themeenv.js`; `original` and `original-html` ignore it - they stay exactly like the game).
+Everything works for every window shape: a theme reacts to the shape, it never assumes 16:9.
+
+**Runtime values** (CSS variables on `:root`, unitless numbers):
+
+| Variable | Meaning |
+|---|---|
+| `--u` | 1 pixel of the 1600 x 900 template (scaled with the window; `base.css`) |
+| `--win-w`, `--win-h`, `--win-ratio` | the window in pixels, width / height |
+| `--stage-w`, `--stage-h`, `--stage-ratio` | the page area (the window, narrowed by *Display ratio* in fluid themes) |
+| `--mx-w`, `--ui-scale` | width of the page area as a CSS length; UI scale factor (`ratio.js`) |
+
+**Attributes** (select them in CSS):
+
+| Attribute | On | Values |
+|---|---|---|
+| `data-shape` | `<html>` | `narrow` (< 1.4: 4:3, 5:4), `standard` (< 1.7: 16:10), `wide` (< 2.1: 16:9), `ultrawide` (>= 2.1: 21:9, 32:9) |
+| `data-orient` | `<html>` | `landscape`, `portrait` |
+| `data-role` | every game item | `button tab spin slider progress check edit list pull text heading bitmap panel image monitor dim scroll unknown` (`heading` = text with its own back) |
+| `data-state` | every game item | space-separated: `on off active focus drag empty native stepped vertical has-back` - use `[data-state~="off"]` |
+| `data-slot` | `.mxl-head` / `.mxl-body` / `.mxl-foot` | `head` `body` `foot` - the three regions of a page of the fluid themes |
+| `data-content-fit` | `<html>` | `on` while the theme sets `--content-fit: on` |
+| `.mx-unplaced` (class) | game item | the page's template has no placeholder for it (drawn at its old place unless `--unplaced: hide`) |
+
+```css
+html[data-shape="ultrawide"] .mxl-panel { max-width: calc(1400 * var(--u)); margin-inline: auto; }
+[data-role="button"][data-state~="off"] { opacity: .5; }
+[data-slot="foot"] { background: var(--dk-panel); }
+```
+
+**Cascade layers.** `base.css` declares `@layer mxl.engine, mxl.theme, mxl.user;`. A rule inside a layer loses to every rule outside
+one (all the older CSS), so layers are for soft defaults that a user's or a derived theme's plain rules can override without `!important`.
+
+**Theme switches** (set on `:root` in `theme.css`; the engine reads them after every render):
+
+| Switch | Values | Effect |
+|---|---|---|
+| `--text-fit` | `on` | labels fit their fields: the field grows where there is room, else the font shrinks to 75 % (`textfit.js`) |
+| `--content-fit` | `on` | panels without a growing list / table take the height of their content (`html[data-content-fit="on"]`) instead of filling the body |
+| `--unplaced` | `hide` | game items without a placeholder (class `mx-unplaced`) are not drawn; backgrounds, dims, native views stay |
+| `--list-zebra` | colour | fill on every second row of the canvas lists |
+| `--list-line` | colour | 1 px line under every row of the canvas lists |
+
+Together with the existing list tokens (`--list-back`, `--list-head-back`, `--list-text`, `--list-text-selected`, `--list-text-hover`, `--list-sel-back`,
+`--list-hover-back`, `--list-group-back`, `--list-font-scale`, `--list-row-scale` ... see "Tables (lists)").
+A bar (`.mxl-head`, `.mxl-foot`) that holds no game item is not drawn in `mxbui-original` / `mxbui-dark` (its dark fallback band would sit there empty).
+
+**Tools** (developers, `npm i playwright-core` once; Edge is used):
+`npm run theme:preview -- <theme> <outDir>` renders every recorded state as PNG; `npm run theme:check` also measures the two mxbui themes
+(items without placeholder, bars without content, clipped texts, items outside the window) and fails on findings;
+`node tools/theme-diff.js <baseDir> <newDir>` compares two folders pixel by pixel - the themes `original` and `original-html` must stay at 0 differing images.
+`theme.flat.css` is generated (`npm run theme:build`, also run by the two scripts above): rebuild it after every change to a theme's CSS.
+
 ## Unit `--u`
 
 `1 --u` = **1 pixel of the original template (1600 × 900)**. At Full HD that is 1.2 px, at 4K 2.4 px. Everything scales along.

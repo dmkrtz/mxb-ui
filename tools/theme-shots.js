@@ -1,6 +1,8 @@
 // Renders every recorded state of the HTML UI in one theme as a PNG (Edge headless via playwright-core) - the basis of theme:preview / theme:check
 // and of the pixel comparison that keeps the original themes exactly as they are (tools/theme-diff.js).
-//   node tools/theme-shots.js <theme> <outDir> [--states <dir>] [--only <text>] [--size 1920x1080]
+//   node tools/theme-shots.js <theme> <outDir> [--states <dir>] [--only <text>] [--size 1920x1080] [--check]
+// --check: also measures every state (items without a placeholder, bars without content, clipped texts, items outside the window), prints the findings
+// and exits 1 when there are any (npm run theme:check). Only mxbui-* themes are expected to pass; the original themes keep the game's own quirks.
 // The states are the editor's recordings (<siteRoot>/editor/states, made by tools/Build-Editor.ps1). playwright-core: `npm i playwright-core`
 // (needs Microsoft Edge, which Windows has; no browser download).
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -11,6 +13,7 @@ if (!theme || !outDir) { console.error("usage: node tools/theme-shots.js <theme>
 const web = path.join(__dirname, "..", "web");
 const settings = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", "local.settings.json"), "utf8")); } catch (e) { return {}; } })();
 const statesDir = opt("--states", path.join(settings.siteRoot || "C:/HomeServer/Tools/mxb-ui-release", "editor", "states"));
+const check = args.includes("--check");
 const only = opt("--only", ""), [W, H] = opt("--size", "1920x1080").split("x").map(Number);
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ttf": "font/ttf", ".otf": "font/otf", ".woff2": "font/woff2", ".tga": "image/x-tga" };
 const srv = http.createServer((q, r) => {
@@ -26,7 +29,7 @@ const srv = http.createServer((q, r) => {
   const edge = [process.env["ProgramFiles(x86)"] + "/Microsoft/Edge/Application/msedge.exe", process.env.ProgramFiles + "/Microsoft/Edge/Application/msedge.exe"].find(p => p && fs.existsSync(p));
   const b = await chromium.launch({ executablePath: edge, args: ["--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none", "--disable-gpu"] });
   const pg = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-  let n = 0;
+  let n = 0, issues = 0;
   for (const f of files) {
     await pg.goto(`http://localhost:${port}/index.html?theme=${theme}&clean&state=/states/${f}`);
     await pg.waitForTimeout(700);
@@ -34,7 +37,23 @@ const srv = http.createServer((q, r) => {
     await pg.waitForTimeout(150);
     await pg.screenshot({ path: path.join(outDir, f.replace(".json", ".png")) });
     n++;
+    if (check) {
+      const m = await pg.evaluate(() => {
+        const q = x => [...document.querySelectorAll(x)], shown = e => e.offsetParent !== null || getComputedStyle(e).position === "fixed";
+        const name = e => e.dataset.item || e.getAttribute("item") || e.className;
+        const W = innerWidth, H = innerHeight;
+        return {
+          unplaced: q(".mx-unplaced").filter(e => !e.hidden && shown(e)).map(name),
+          emptyBars: q(".mxl-head,.mxl-foot").filter(b => !b.querySelector("[item].bound:not([hidden])") && getComputedStyle(b).backgroundColor !== "rgba(0, 0, 0, 0)").map(b => b.className),
+          clipped: q(".g-item.w-text,.g-item.w-button,.g-item.w-tab").filter(e => shown(e) && e.scrollWidth > e.clientWidth + 2).map(name),
+          outside: q(".g-item").filter(e => { if (!shown(e)) return false; const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -2 || r.top < -2 || r.right > W + 2 || r.bottom > H + 2); }).map(name),
+        };
+      });
+      const bad = Object.entries(m).filter(([, v]) => v.length);
+      if (bad.length) { issues++; console.log(f.replace(".json", "") + ": " + bad.map(([k, v]) => k + " " + v.length + " (" + [...new Set(v)].slice(0, 4).join(", ") + ")").join("; ")); }
+    }
   }
   await b.close(); srv.close();
-  console.log(`${n} states of ${theme} -> ${outDir}`);
+  console.log(`${n} states of ${theme} -> ${outDir}` + (check ? `, ${issues} with findings` : ""));
+  if (check && issues) process.exitCode = 1;
 })();
