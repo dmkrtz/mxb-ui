@@ -322,6 +322,7 @@ static void updateMenuBackground() {
 static void sceneEvent(bool on) {
     musicOnTrack(on);
     g_inEvent = on;
+    glcap::setInEvent(on);
     if(on){g_walkDesired=false;g_hideRider=false;g_riderParked=false;skeleton::clearBonePose();publishRiderState();}
     updateMenuBackground();
     if (!on) applyScene(0);   // back in the menus: our sun again
