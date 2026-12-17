@@ -29,13 +29,22 @@ const srv = http.createServer((q, r) => {
   const edge = [process.env["ProgramFiles(x86)"] + "/Microsoft/Edge/Application/msedge.exe", process.env.ProgramFiles + "/Microsoft/Edge/Application/msedge.exe"].find(p => p && fs.existsSync(p));
   const b = await chromium.launch({ executablePath: edge, args: ["--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none", "--disable-gpu"] });
   const pg = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  // same pixels every run: clock, performance.now and Math.random are fixed (pages with a time / a random pick differed between two runs)
+  await pg.addInitScript(() => { const T = 1.7e12, D = Date; window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(T); } static now() { return T; } }; performance.now = () => 1000; let s = 1; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const st = document.createElement("style"); st.textContent = "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}"; document.documentElement.appendChild(st); });
   let n = 0, issues = 0;
   for (const f of files) {
     await pg.goto(`http://localhost:${port}/index.html?theme=${theme}&clean&state=/states/${f}`);
     await pg.waitForTimeout(700);
+    await pg.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))); });
+    await pg.waitForLoadState("networkidle").catch(() => {});
+    await pg.waitForTimeout(500);
     await pg.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
     await pg.waitForTimeout(150);
-    await pg.screenshot({ path: path.join(outDir, f.replace(".json", ".png")) });
+    // pages with late content (lists loaded by fetch, icons): shoot until two shots in a row are identical
+    let shot = await pg.screenshot();
+    for (let k = 0; k < 8; k++) { await pg.waitForTimeout(250); const again = await pg.screenshot(); if (again.equals(shot)) break; shot = again; }
+    fs.writeFileSync(path.join(outDir, f.replace(".json", ".png")), shot);
     n++;
     if (check) {
       const m = await pg.evaluate(() => {
