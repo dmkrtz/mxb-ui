@@ -187,7 +187,7 @@ C:\Program Files\MX Bikes\plugins\mxb_htmlui_data\web\themes\    Themes: <name>\
 `pages` (pages for MXB-UI, `*` = all – for development only; the written file lists menus, loading, pit box, riding, replay,
 gate selection and the multiplayer pages; a missing or empty line = no page, the classic UI everywhere - but the first
 start of a new MXB-UI version adds every default page that is missing from the line, once),
-`devtools` (0; 1 = right-click "Inspect", F12), `perf` (0; timing measurements in the log), `url` (an old host `mxbui.local` is changed to `mxbui.example`),
+`devtools` (0; 1 = right-click "Inspect", F12), `perf` (0; timing measurements in the log), `prof` (0; 1 = a sampling profile of the game's render thread in the log, for finding slow spots), `url` (an old host `mxbui.local` is changed to `mxbui.example`),
 `theme` (installation default, folder `web\themes\<name>\`; empty and nothing chosen in the game = `mxbui-original`, saved
 once as the player's choice; the choice in Settings > Interface overrides it),
 `update_url` (signed update description, default `https://github.com/dmkrtz/mxb-ui/releases/download/updates/update.json`, `off` = no update checks; the
