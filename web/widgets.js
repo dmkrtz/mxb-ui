@@ -1122,6 +1122,8 @@
              hover: v("--list-text-hover"), head: v("--list-head-text"), headHover: v("--list-head-text-hover"),
              // (selBold: the selected row bold - only if the theme wants it, --list-sel-bold: 1)
              selBold: v("--list-sel-bold") === "1",
+             // --list-font-scale / --list-row-scale: factors for the text size and the row height (header included) - 1.3 for bigger lists (a theme's choice; without them as before)
+             fontScale: Math.min(3, Math.max(0.5, parseFloat(v("--list-font-scale")) || 1)), rowScale: Math.min(3, Math.max(0.5, parseFloat(v("--list-row-scale")) || 1)),
              // the game's image cells (the replay's team picture / status) sit on no row background (their column has the "gap" bit);
              // --list-sprite-back: 1 puts the row's background behind them like behind the text cells (the MXB-UI themes)
              spriteBack: v("--list-sprite-back") === "1",
@@ -1164,7 +1166,8 @@
     g.clearRect(0, 0, W0, H0);
     // If all rows fit, the scrollbar gets .inactive - the original then hides it completely and the
     // list uses the full width (theme: .scrollbar.inactive { display: none }). Set before measuring.
-    var headH0 = it.sortbar ? (it.sortbarH || 0.03) * sh : 0, rowH0 = (it.rowH || 0.022) * sh;
+    var rs0 = (d._css && d._css.rowScale) || 1;   // (the theme's --list-row-scale)
+    var headH0 = it.sortbar ? (it.sortbarH || 0.03) * sh * rs0 : 0, rowH0 = (it.rowH || 0.022) * sh * rs0;
     d._sb.classList.toggle("inactive", it.rows.length <= Math.max(1, Math.floor((H0 - headH0) / rowH0)));
     // row area next to the scrollbar (right: up to it, left: from it); everything after that is drawn relative to x0
     var sbOn = d._sb.style.display !== "none" && d._sb.offsetWidth > 0, sbLeft = d.getAttribute("data-scrollbar") === "left";
@@ -1173,7 +1176,8 @@
     g.setTransform(dpr, 0, 0, dpr, x0 * dpr, 0);
     if (!d._css && d.isConnected) d._css = listCss(d);   // (update ran while the list was not on the page)
     var C = d._css || {};   // colors from the theme (--list-*), read in update()
-    var headH = it.sortbar ? (it.sortbarH || 0.03) * sh : 0, rowH = (it.rowH || 0.022) * sh;
+    var rowScale = C.rowScale || 1, fontScale = C.fontScale || 1;   // (a theme's --list-row-scale / --list-font-scale; without them 1)
+    var headH = it.sortbar ? (it.sortbarH || 0.03) * sh * rowScale : 0, rowH = (it.rowH || 0.022) * sh * rowScale;
     var vis = Math.max(1, Math.floor((H0 - headH) / rowH)), maxTop = Math.max(0, it.rows.length - vis);
     // the selection changed (keyboard/gamepad in edit mode, or the game): keep the selected row in view
     if (d._seenSel !== it.sel) {
@@ -1203,7 +1207,7 @@
     // header row
     if (it.sortbar) {
       g.fillStyle = C.headBack || "rgb(180,180,180)"; g.fillRect(-x0, 0, W0, headH);
-      var hs = it.hs || {}, hfs = (hs.fs || 0.02) * sh;
+      var hs = it.hs || {}, hfs = (hs.fs || 0.02) * sh * fontScale;
       it.cols.forEach(function (c, i) {
         var col = i === d._hhover ? (C.headHover || "#000") : (C.head || "#000");
         var label = c.label !== undefined ? c.label : window.MXB.t(c.head, "");   // own lists (plugin pages) bring their header text
@@ -1228,7 +1232,7 @@
       });
     }
     // rows
-    var fs = (it.fs || 0.02) * sh, px = (it.px || 0) * sw, py = (it.py || 0) * sh;
+    var fs = (it.fs || 0.02) * sh * fontScale, px = (it.px || 0) * sw, py = (it.py || 0) * sh * fontScale + (rowH - (it.rowH || 0.022) * sh) / 2;   // (text placement scales with the font and moves down by half the extra row height)
     g.save(); g.beginPath(); g.rect(0, headH, rowsW, H0 - headH); g.clip();
     d._marquee = false;
     for (var k = d._top; k < Math.min(it.rows.length, d._top + vis + 1); k++) {
