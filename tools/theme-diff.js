@@ -2,12 +2,12 @@
 // Exit code 1 when any image differs. Uses playwright-core's page canvas (no extra packages): PNGs are decoded in Edge.
 const fs = require("fs"), path = require("path");
 let chromium; try { chromium = require("playwright-core").chromium; } catch (e) { chromium = require(path.join(process.env.MXBUI_PW || "C:/tmp/pwtest/node_modules", "playwright-core")).chromium; }
-const args = process.argv.slice(2), A = args[0], B = args[1], i = args.indexOf("--out"), out = i >= 0 ? args[i + 1] : "";
+const args = process.argv.slice(2), A = args[0], B = args[1], i = args.indexOf("--out"), out = i >= 0 ? args[i + 1] : "", j = args.indexOf("--ignore"), ignore = j >= 0 ? args[j + 1].split(",") : [];
 if (!A || !B) { console.error("usage: node tools/theme-diff.js <baseDir> <newDir> [--out <diffDir>]"); process.exit(2); }
 (async () => {
   const edge = [process.env["ProgramFiles(x86)"] + "/Microsoft/Edge/Application/msedge.exe", process.env.ProgramFiles + "/Microsoft/Edge/Application/msedge.exe"].find(p => p && fs.existsSync(p));
   const b = await chromium.launch({ executablePath: edge }); const pg = await b.newPage();
-  const files = fs.readdirSync(A).filter(f => f.endsWith(".png")).sort();
+  const files = fs.readdirSync(A).filter(f => f.endsWith(".png") && !ignore.some(x => f.includes(x))).sort();   // --ignore <part,part>: pages with late async content (the MXB-UI Settings page 138: theme preview + pad icons load at random)
   let bad = 0, missing = 0;
   if (out) fs.mkdirSync(out, { recursive: true });
   for (const f of files) {
