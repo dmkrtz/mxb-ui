@@ -98,7 +98,7 @@ MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stay
 
 #### Fixed
 - **Connecting Spotify works again.** The sign-in link was cut off at `&st` when opened in the browser, so the `state` value never reached Spotify and the return failed MXB-UI's state check. Web links are now handed whole to the Windows shell (`rundll32 url.dll,FileProtocolHandler`, still outside the game's process tree). The state check is unchanged. Thanks to Aidyn for the find.
-- **Spotify continues after a pause.** Pause worked, play did nothing: Spotify drops a paused web player as the active device, so a plain "play" found no device. Play now names the MX Bikes player and falls back to transferring playback to it.
+- **Spotify continues after a pause.** Pause worked, play did nothing: Spotify drops a paused web player as the active device, so a plain "play" found no device. Play now names the MX Bikes player and falls back to transferring playback to it. The volume slider works the same way (it did nothing for the paused player).
 
 ### 1.2.12 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
