@@ -42,6 +42,10 @@
   // themes in a wider window; base.css --mx-lr), panel = the main menu panel's right edge from the page's left edge (340 --u, which grows
   // with the UI scale). 16:9 or a classic theme: { ext: 0, panel: 340 } - the widget as before.
   var MAXCARDS = 8, CARD_W = 228;   // (5 cards of about 228 px at 16:9; more cards when there is room for them at that width)
+  function themeCards() {
+    var el = root.document.body || root.document.documentElement, v = parseInt(getComputedStyle(el).getPropertyValue("--mods-cards"), 10);   // (body: sees what :root and body set)
+    return v >= 1 ? Math.min(MAXCARDS, v) : 0;
+  }
   function room() {
     var de = root.document.documentElement, body = root.document.body;
     if (!body || !body.classList.contains("mx-fluid")) return { ext: 0, panel: 340 };
@@ -77,7 +81,8 @@
     // a wider page area (fluid theme, 21:9 / 32:9): the widget fills it from the menu's panel to the right edge and shows more cards (up to 8)
     var g = room(), right = (np ? 1164 : style === "window" ? 1572 : 1600) + g.ext;
     var x0 = style === "window" ? 372 - g.ext + (g.panel - 340) : g.panel - g.ext;
-    var n = np ? 3 : Math.max(5, Math.min(MAXCARDS, Math.floor((right - x0 - 60 + 16) / (CARD_W + 16)))), c = cards(n);
+    var tc = np ? 0 : themeCards();   // a theme sets the number itself: --mods-cards: 8 (1 to 8) on the page root; without it the width decides
+    var n = np ? 3 : tc || Math.max(5, Math.min(MAXCARDS, Math.floor((right - x0 - 60 + 16) / (CARD_W + 16)))), c = cards(n);
     var note = c ? "" : status[feed] && status[feed] !== 200 ? "MXB-Mods is not available right now" : "Loading ...";
     var d = root.MXBModsDialog.build({ style: style, feed: feed, items: c || [], note: note, cards: n, right: right, left: x0 });
     d.onAct = onAct;
