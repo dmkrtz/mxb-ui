@@ -93,6 +93,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### Next version (not released)
+#### Added
+- The report's display diagnostic names what Windows applies to the game's exe (compatibility flags of the user and of all users, those in effect, e.g. "disable fullscreen optimisations", a DPI override, run as administrator), whether the game is the foreground window and the mouse pointer's flags.
+- `hw_pointer=0` in `htmlui.ini` makes the page draw the theme's mouse pointer instead of Windows showing it (for a screen mode or driver where the hardware pointer stays invisible).
+
 ### 1.2.6 - 2026-12-17 - Preview
 The display line of 1.2.5's report diagnostic got the screen's own modes: the saved desktop mode, the largest mode the screen offers, the monitor's position, and a note when a fullscreen game has changed the display mode. MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 
