@@ -34,6 +34,7 @@ struct GameLayout {
     uint32_t gKeyCallback = 0;    // optional: pointer to the UI key callback (Esc/Enter/...)
     uint32_t fnUiSndLoad = 0;     // optional: UI sample by name -> index (loads it from ui.pkz if needed, FUN_1401f9160(int* idx, const char* name))
     uint32_t fnUiSndPlay = 0;     // optional: play UI sample index with the game's UI volume (FUN_1401f9380(int idx))
+    uint32_t gReplayCam = 0;      // optional: the replay's selected camera (int): 0 = Auto, 1..N the bike cameras, then Orbit, Free, Free-Roam (the last entry); keys and the dropdown only write this
     uint32_t gCam[2] = {0, 0};    // optional: menu camera sets (profile.ini [ui] home_camera* / home_camera2*): 5 floats dist, anglex, angley, shiftx, shifty
     uint32_t gSpriteMgr = 0, fnSpriteFind = 0;   // optional: the game's sprite table (global) and its lookup FUN_14015c220(table, handle) -> sprite object (+0x108 frames, +0x128 -> frames of 0x10: +8 GL texture)
     uint32_t gLights = 0, gLightsEnd = 0;   // optional: light table (entries 0x3c: +0 on, +4 type (0 = directional), +0x18 dir[3], +0x24 colour[3]); the sun = first directional one
@@ -190,6 +191,10 @@ inline bool Resolve(uintptr_t base, GameLayout& g) {
     // --- optional: mouse pointer/tooltip flag (for "hide only replaced dialogs") ---
     a = one("pointer_flag", "48 83 EC 78 83 3D ?? ?? ?? ?? 00 0F 85 ?? ?? ?? ?? F3 0F 10 05");
     if (a) g.gPointerOff = Rel(base, a + 4, 2, 7);
+    // the replay dialog's update: MOV R9D,[camera index] before the pull item call (the command number after "MOV ECX" differs per build)
+    a = one("replay_cam", "44 8B 0D ?? ?? ?? ?? 8B 94 24 90 00 00 00 48 8D 84 24 A0 00 00 00 4C 8D 84 24 10 0D 00 00 B9 ?? ?? 00 00 48 89 44 24 20 FF 15");   // (Standalone)
+    if (!a) a = one("replay_cam (Steam)", "44 8B 0D ?? ?? ?? ?? 8B 54 24 70 48 8D 84 24 A0 00 00 00 4C 8D 84 24 10 0D 00 00 B9 ?? ?? 00 00 48 89 44 24 20 FF 15");
+    if (a) g.gReplayCam = Rel(base, a, 3, 7);
     a = one("tooltip_flag", "B8 C8 10 00 00 E8 ?? ?? ?? ?? 48 2B E0 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 83 3D ?? ?? ?? ?? 00");
     if (a) g.gTooltipOn = Rel(base, a + 0x1F, 2, 7);
 
