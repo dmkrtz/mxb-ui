@@ -6,8 +6,8 @@
 //     HTML layer's environment fails with 0x8007139f) - logins and cookies of mxb-mods.com stay (the site's own login, e.g. a
 //     code by mail).
 //   - Navigation: only https://mxb-mods.com (+ subdomains) and the file hosts the download buttons lead to (MediaFire, Google
-//     Drive, MEGA, Dropbox, OneDrive, GitHub - their own pages, sign-ins included, open here); every other link, Discord / Google /
-//     Steam sign-in pages too, opens in the default browser. Pop-ups load in the same view when allowed, else they are dropped (the file hosts' ads).
+//     Drive, MEGA, Dropbox, OneDrive, GitHub - their download pages open here, their sign-in pages do not); every other link, Discord /
+//     Google / Steam sign-in pages too, opens in the default browser. Pop-ups load in the same view when allowed, else they are dropped (the file hosts' ads).
 //   - Downloads: no "Save as": into <save path>\downloads\ (Documents\PiBoSo\MX Bikes\downloads), progress to the page; cancel,
 //     show in the folder (Explorer).
 //   - Esc closes it; while it is open the game's menu takes no input (g_htmlHover is held) and the page shows only the toolbar.
@@ -47,9 +47,20 @@ static std::wstring HostOf(const std::wstring& u) {
 }
 static bool EndsWith(const std::wstring& h, const wchar_t* d) { const size_t n = wcslen(d); return h.size() > n && h.compare(h.size() - n, n, d) == 0 && h[h.size() - n - 1] == L'.'; }
 static bool Mods(const std::wstring& u) { const std::wstring h = HostOf(u); return h == L"mxb-mods.com" || EndsWith(h, L"mxb-mods.com"); }
+// A sign-in page of a file host (MEGA, Dropbox, GitHub, Drive ... "login", "signin", "oauth", "#login"): no download needs it and no password
+// should be typed into the game's window - such a link goes to the default browser like every other outside link.
+static bool SignInPage(const std::wstring& u) {
+    const size_t e = u.find_first_of(L"/?#", 8);
+    const std::wstring rest = e == std::wstring::npos ? std::wstring() : Lower(u.substr(e));
+    static const wchar_t* kMarks[] = { L"login", L"log-in", L"log_in", L"signin", L"sign-in", L"sign_in", L"signup", L"sign-up", L"register", L"oauth", L"/session",
+                                       L"/auth", L"accounts", L"/account", L"password", L"/sso" };
+    for (const wchar_t* m : kMarks) if (rest.find(m) != std::wstring::npos) return true;
+    return false;
+}
 static bool Allowed(const std::wstring& u) {
     if (Mods(u) || u == L"about:blank") return true;
     const std::wstring h = HostOf(u);
+    if (SignInPage(u)) return false;
     // (no other site's sign-in in this window: mxb-mods.com signs in with a code from the player's own browser - Discord, Google
     // or Steam pages go to the default browser like every other outside link)
     // the file hosts the mods' download buttons lead to (the files are not on mxb-mods.com - e.g. MediaFire)
