@@ -55,7 +55,9 @@ float g_uv[4][2], g_xy[4][2], g_lastUv[2];
 bool g_tex2D = false;
 unsigned g_sizeTex = ~0u; int g_sizeW = 0, g_sizeH = 0;  // cache for the bound texture
 
+bool g_quadsWanted = false;   // a font is loaded (nativetext): only then the game's glyph quads are put together (set once a frame)
 inline void vtx(float x, float y) {
+    if (!g_quadsWanted) return;
     if (t_inside || g_nv >= 4) { if (!t_inside) ++g_nv; return; }
     g_uv[g_nv][0] = g_lastUv[0]; g_uv[g_nv][1] = g_lastUv[1];
     g_xy[g_nv][0] = x; g_xy[g_nv][1] = y;
@@ -825,6 +827,7 @@ GLuint g_boundArray = 0, g_boundElem = 0;   // (the array / element buffer bound
 GLuint g_curProg = 0, g_drawFbo = 0, g_vao = 0, g_sampler0 = 0;
 bool g_stateKnown = false;
 unsigned long long g_swapFrame = 0;
+GLuint g_sizeFast[4096] = {};   // texture ids whose size is known (render thread only): the bind hook asks no lock for them
 unsigned long long g_projAskedFrame = 0;   // frame in which the debug view last asked for the projection (it is only read back then)
 std::unordered_map<unsigned, unsigned long long> g_texMiss;   // texture -> frame in which its size could not be read (guarded by g_texMx)
 // A texture name is not an asset identity. Loading a track destroys menu
@@ -833,6 +836,7 @@ std::unordered_map<unsigned, unsigned long long> g_texMiss;   // texture -> fram
 void forgetTexture(GLuint tex) {
     if (!tex) return;
     { std::lock_guard<std::mutex> lk(g_texMx); g_texSize.erase(tex); g_texMiss.erase(tex); }
+    if (g_sizeFast[tex & 4095] == tex) g_sizeFast[tex & 4095] = 0;
     g_sizeTex = ~0u;
     nativetext::forgetTexture(tex);
     std::erase_if(g_wrapSaved, [tex](const WrapSave& w) { return w.tex == tex; });
@@ -865,7 +869,7 @@ void APIENTRY h_glBindTexture(GLenum t, GLuint id) { ++g_nCalls;
     int w = 0, h = 0;
     if (on()) { textureSize(id, w, h); LOG("BindTexture %u (%dx%d)", id, w, h); }
     o_glBindTexture(t, id);
-    if (t == GL_TEXTURE_2D && id && !t_inside && !textureSize(id, w, h)) {   // (uploaded before this core was loaded)
+    if (t == GL_TEXTURE_2D && id && !t_inside && g_sizeFast[id & 4095] != id && !textureSize(id, w, h)) {   // (uploaded before this core was loaded)
         static std::unordered_map<GLuint, bool> asked;
         if (!asked[id]) {
             asked[id] = true;
@@ -892,7 +896,7 @@ void APIENTRY h_glBegin(GLenum m) { if (!t_inside) { ++g_nCalls; graphics::befor
 void APIENTRY h_glEnd() { ++g_nCalls;
     LOG("End");
     o_glEnd();
-    if (t_inside || g_mode != GL_QUADS || g_nv != 4 || !g_tex2D || !g_bound2D) return;
+    if (!g_quadsWanted || t_inside || g_mode != GL_QUADS || g_nv != 4 || !g_tex2D || !g_bound2D) return;
     if (g_sizeTex != g_bound2D) {
         g_sizeTex = g_bound2D;
         if (!textureSize(g_bound2D, g_sizeW, g_sizeH)) {
@@ -911,8 +915,8 @@ void APIENTRY h_glVertex2i(GLint x, GLint y) { ++g_nCalls; LOG("V2i %d %d", x, y
 void APIENTRY h_glVertex3f(GLfloat x, GLfloat y, GLfloat z) { ++g_nCalls; vtx(x, y); LOG("V3f %.5f %.5f %.5f", x, y, z); o_glVertex3f(x, y, z); }
 void APIENTRY h_glVertex2fv(const GLfloat* v) { ++g_nCalls; vtx(v[0], v[1]); LOG("V2fv %.5f %.5f", v[0], v[1]); o_glVertex2fv(v); }
 void APIENTRY h_glVertex3fv(const GLfloat* v) { ++g_nCalls; vtx(v[0], v[1]); LOG("V3fv %.5f %.5f %.5f", v[0], v[1], v[2]); o_glVertex3fv(v); }
-void APIENTRY h_glTexCoord2f(GLfloat s, GLfloat t) { if (!t_inside) { ++g_nCalls; g_lastUv[0] = s; g_lastUv[1] = t; } LOG("T2f %.5f %.5f", s, t); o_glTexCoord2f(s, t); }
-void APIENTRY h_glTexCoord2fv(const GLfloat* v) { if (!t_inside) { ++g_nCalls; g_lastUv[0] = v[0]; g_lastUv[1] = v[1]; } LOG("T2fv %.5f %.5f", v[0], v[1]); o_glTexCoord2fv(v); }
+void APIENTRY h_glTexCoord2f(GLfloat s, GLfloat t) { ++g_nCalls; if (g_quadsWanted && !t_inside) { g_lastUv[0] = s; g_lastUv[1] = t; } LOG("T2f %.5f %.5f", s, t); o_glTexCoord2f(s, t); }
+void APIENTRY h_glTexCoord2fv(const GLfloat* v) { ++g_nCalls; if (g_quadsWanted && !t_inside) { g_lastUv[0] = v[0]; g_lastUv[1] = v[1]; } LOG("T2fv %.5f %.5f", v[0], v[1]); o_glTexCoord2fv(v); }
 void APIENTRY h_glColor4ub(GLubyte r, GLubyte g, GLubyte b, GLubyte a) { ++g_nCalls; LOG("C4ub %u %u %u %u", r, g, b, a); o_glColor4ub(r, g, b, a); }
 void APIENTRY h_glColor4f(GLfloat r, GLfloat g, GLfloat b, GLfloat a) { ++g_nCalls; LOG("C4f %.3f %.3f %.3f %.3f", r, g, b, a); o_glColor4f(r, g, b, a); }
 void APIENTRY h_glColor4fv(const GLfloat* v) { ++g_nCalls; LOG("C4fv %.3f %.3f %.3f %.3f", v[0], v[1], v[2], v[3]); o_glColor4fv(v); }
@@ -1232,7 +1236,7 @@ void APIENTRY h_bindFbo(GLenum t, GLuint f) { if (t == 0x8D40 || t == 0x8CA9) g_
 void APIENTRY h_bindFboE(GLenum t, GLuint f) { if (t == 0x8D40 || t == 0x8CA9) g_drawFbo = f; o_bindFboE(t, f); }
 void APIENTRY h_bindVao(GLuint v) { g_vao = v; o_bindVao(v); }
 void APIENTRY h_bindSmp(GLuint unit, GLuint smp) { if (unit == 0) g_sampler0 = smp; o_bindSmp(unit, smp); }
-// read once from the driver (the first frame) and compared every 120 frames; a difference is taken over and counted in the log
+// read once from the driver (the first frame) and compared every 600 frames; a difference is taken over and counted in the log
 void syncState() {
     GLint act = 0, tex = 0, prog = 0, fbo = 0, vao = 0, smp = 0, ab = 0;
     glGetIntegerv(0x84E0 /*GL_ACTIVE_TEXTURE*/, &act); glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex); glGetIntegerv(0x8B8D /*GL_CURRENT_PROGRAM*/, &prog);
@@ -1915,7 +1919,8 @@ void onSwap() {
     doDump();
     doListProgram();
     ++g_frames; ++g_frameNo; ++g_swapFrame;
-    if (!g_stateKnown || g_swapFrame % 120 == 0) syncState();
+    g_quadsWanted = nativetext::wantsQuads();
+    if (!g_stateKnown || g_swapFrame % 600 == 0) syncState();
     endFramePasses();
     g_frameBegun = false;
     hookExtensions();
@@ -2055,7 +2060,7 @@ bool textureSize(unsigned tex, int& w, int& h) {
     {
         std::lock_guard<std::mutex> lk(g_texMx);
         auto it = g_texSize.find(tex);
-        if (it != g_texSize.end()) { w = it->second.first; h = it->second.second; return true; }
+        if (it != g_texSize.end()) { w = it->second.first; h = it->second.second; g_sizeFast[tex & 4095] = tex; return true; }
         auto miss = g_texMiss.find(tex);
         if (miss != g_texMiss.end()) {   // (asked a moment ago and it had no level 0 yet / is unknown: not at every bind - each question stops the driver)
             if (g_swapFrame - miss->second < 120) return false;
@@ -2078,6 +2083,7 @@ bool textureSize(unsigned tex, int& w, int& h) {
     std::lock_guard<std::mutex> lk(g_texMx);
     g_texSize[tex] = {tw, th};
     g_texMiss.erase(tex);
+    g_sizeFast[tex & 4095] = tex;
     return true;
 }
 

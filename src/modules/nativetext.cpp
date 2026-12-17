@@ -97,6 +97,7 @@ bool loadFont(const std::string& path) {
     return true;
 }
 
+bool wantsQuads() { return !g_fonts.empty(); }
 void onGlyphQuad(unsigned tex, int texW, int texH, const float uv[4][2], const float xy[4][2]) {
     if (g_fonts.empty() || texW <= 0 || texH <= 0) return;
     TexInfo& ti = g_tex[tex];
