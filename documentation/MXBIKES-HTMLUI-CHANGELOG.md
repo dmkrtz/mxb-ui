@@ -93,6 +93,13 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### Next version (not released)
+#### Added
+- **MXB-Mods browser: no sign-in pages of the file hosts.** Only the download pages of MediaFire, Google Drive, MEGA, Dropbox, OneDrive and GitHub open in the game's window; a sign-in page of those hosts (an address with "login", "signin", "oauth", "account" ...) opens in the default browser like every other outside link, so no password is typed into the game.
+
+#### Fixed
+- Ending the game (or replacing the core) no longer waits up to 15 s for a stuck update check - 2 s at most.
+
 ### 1.2.4 - 2026-12-17
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged. Stable gets everything of the previews 1.2.1 (faster rendering, below) to 1.2.3; the loader stays at 6 (no restart needed for the loader).
 
