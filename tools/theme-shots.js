@@ -1,0 +1,40 @@
+// Renders every recorded state of the HTML UI in one theme as a PNG (Edge headless via playwright-core) - the basis of theme:preview / theme:check
+// and of the pixel comparison that keeps the original themes exactly as they are (tools/theme-diff.js).
+//   node tools/theme-shots.js <theme> <outDir> [--states <dir>] [--only <text>] [--size 1920x1080]
+// The states are the editor's recordings (<siteRoot>/editor/states, made by tools/Build-Editor.ps1). playwright-core: `npm i playwright-core`
+// (needs Microsoft Edge, which Windows has; no browser download).
+const http = require("http"), fs = require("fs"), path = require("path");
+let chromium; try { chromium = require("playwright-core").chromium; } catch (e) { try { chromium = require(path.join(process.env.MXBUI_PW || "C:/tmp/pwtest/node_modules", "playwright-core")).chromium; } catch (e2) { console.error("playwright-core not found (npm i playwright-core, or set MXBUI_PW to its node_modules folder)"); process.exit(2); } }
+const args = process.argv.slice(2), theme = args[0], outDir = args[1];
+const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+if (!theme || !outDir) { console.error("usage: node tools/theme-shots.js <theme> <outDir> [--states <dir>] [--only <text>] [--size WxH]"); process.exit(2); }
+const web = path.join(__dirname, "..", "web");
+const settings = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", "local.settings.json"), "utf8")); } catch (e) { return {}; } })();
+const statesDir = opt("--states", path.join(settings.siteRoot || "C:/HomeServer/Tools/mxb-ui-release", "editor", "states"));
+const only = opt("--only", ""), [W, H] = opt("--size", "1920x1080").split("x").map(Number);
+const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ttf": "font/ttf", ".otf": "font/otf", ".woff2": "font/woff2", ".tga": "image/x-tga" };
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split("?")[0]);
+  const f = u.startsWith("/states/") ? path.join(statesDir, u.slice(8)) : path.join(web, u === "/" ? "index.html" : u);
+  fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[path.extname(f).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" }); r.end(d); });
+});
+(async () => {
+  await new Promise(r => srv.listen(0, r));
+  const port = srv.address().port;
+  const files = fs.readdirSync(statesDir).filter(f => f.endsWith(".json") && !/^(nav|index)/.test(f) && (!only || f.includes(only))).sort();
+  fs.mkdirSync(outDir, { recursive: true });
+  const edge = [process.env["ProgramFiles(x86)"] + "/Microsoft/Edge/Application/msedge.exe", process.env.ProgramFiles + "/Microsoft/Edge/Application/msedge.exe"].find(p => p && fs.existsSync(p));
+  const b = await chromium.launch({ executablePath: edge, args: ["--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none", "--disable-gpu"] });
+  const pg = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  let n = 0;
+  for (const f of files) {
+    await pg.goto(`http://localhost:${port}/index.html?theme=${theme}&clean&state=/states/${f}`);
+    await pg.waitForTimeout(700);
+    await pg.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
+    await pg.waitForTimeout(150);
+    await pg.screenshot({ path: path.join(outDir, f.replace(".json", ".png")) });
+    n++;
+  }
+  await b.close(); srv.close();
+  console.log(`${n} states of ${theme} -> ${outDir}`);
+})();
