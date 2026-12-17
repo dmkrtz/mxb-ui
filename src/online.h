@@ -1,5 +1,5 @@
 // Module "Online Services" (on by default, public -; settings page "Online", modhost::onlineOn): presence heartbeat to servers.mxb-mods.com
-// (POST /api/presence, docs: servers.mxb-mods.com/docs-..., section "Spieler-Anwesenheit"). While the game runs: about once a
+// (POST /api/presence, docs: servers.mxb-mods.com/docs-..., section "Spieler-Anwesenheit"). On a multiplayer server only: about once a
 // minute and at once when the server, the session or the rider list changes. It sends the own GUID ("FF" + SteamID64 in hex,
 // from Steam - the game gives no other riders' IDs), the own rider name and number, the server (address, name, track,
 // session, state) and the event's rider list (what every player sees). No positions, no chat.
