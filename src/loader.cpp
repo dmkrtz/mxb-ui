@@ -26,7 +26,7 @@ static MXBUI_CoreStopFn g_coreStop = nullptr;
 // loader 4: the race data of the game (player list / track map of the core). What a newly loaded core must know at once (hot reload,
 // update) is kept here and handed on again: the event, the session, the centerline and the riders of the event.
 static MXBUI_CoreGameFn g_coreGame = nullptr;
-typedef int (*MXBUI_CoreReplayCameraFn)(int op, const char* name, char* out, int size);
+typedef int (*MXBUI_CoreReplayCameraFn)(int op, int value);
 static MXBUI_CoreReplayCameraFn g_coreCam = nullptr;   // (loader 7: the replay camera of the plugin API 4; older cores: none)
 static std::vector<char> g_rdEvent, g_rdSession, g_rdLine, g_rdLineExtra; static int g_rdLineN = 0, g_rdLineSize = 0;
 static std::vector<std::vector<char>> g_rdEntries;
@@ -186,10 +186,9 @@ static int ExtSetUiHidden(int h, int hidden) { return UiSet(hidden, UiCaller(h))
 static int ExtToggleUiHidden(int h) { return UiSet(g_uiHidden ? 0 : 1, UiCaller(h)); }
 static int HostUiHidden(void) { return g_uiHidden ? 1 : 0; }
 static void HostSetUiHidden(int hidden, const char* by) { UiSet(hidden, by ? std::string(by).substr(0, 32) : std::string()); }
-static int ExtSelectReplayCamera(const char* name) { MXBUI_CoreReplayCameraFn f = g_coreCam; return f && name ? f(0, name, nullptr, 0) : 0; }
-static int ExtGetReplayCamera(char* buf, int size) { MXBUI_CoreReplayCameraFn f = g_coreCam; if (buf && size > 0) buf[0] = 0; return f && buf && size > 0 ? f(1, nullptr, buf, size) : 0; }
-static int ExtGetReplayCameras(char* buf, int size) { MXBUI_CoreReplayCameraFn f = g_coreCam; if (buf && size > 0) buf[0] = 0; return f && buf && size > 0 ? f(2, nullptr, buf, size) : 0; }
-static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener, ExtSelectReplayCamera, ExtGetReplayCamera, ExtGetReplayCameras };
+static int ExtGetReplayCamera(void) { MXBUI_CoreReplayCameraFn f = g_coreCam; return f ? f(0, 0) : -1; }
+static int ExtSetReplayCamera(int camera) { MXBUI_CoreReplayCameraFn f = g_coreCam; return f ? f(1, camera) : 0; }
+static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener, ExtGetReplayCamera, ExtSetReplayCamera };
 
 // page -> plugin: "plugin\t<handle>\t<event json>" (the page builds the JSON; only size and target are checked)
 static void HostExtFromPage(const char* msg) {
