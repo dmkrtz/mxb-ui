@@ -405,9 +405,38 @@ void EndFlight(void)   { if (ui && ui->version >= 3) ui->SetUiHidden(0, 0); }
 
 Rules: check `api->version >= 3` (an older MXB-UI has a shorter table; `MXBUI_Load()` still returns it for version 2 and up).
 The status cards of plugins that draw through MXB-UI (`MXBUI_PluginHud`, e.g. MXB TrackTalk) stay, like every plugin's own HUD
-(MXBMRP3, your own drawing): follow the event or `GetUiHidden()` if your HUD should hide with the interface (a drone view usually does). MXB-UI's
+(MXBMRP3, your own drawing): follow the event or `GetUiHidden()` if your HUD should hide with the interface (a drone view usually does) -
+or hide the other plugins' HUDs with the HUD switch below. MXB-UI's
 floating plugin window (F8) still opens while the interface is hidden. The switch needs the loader of MXB-UI 1.1.11 (it is part of
 the update; it is used from the next game start after the update).
+
+### Hide plugin HUDs (drone view)
+
+A drone or free camera does not want the HUD of the rider on the bike - the TrackTalk card at the top right is the usual example. For that
+there is a second, smaller switch that hides **only the HUDs of other plugins**, not MXB-UI's interface and not the game's. It is a named
+Windows event, `Local\MXB_HideHuds`; it needs no API version, no MXB-UI and no load order - the helpers are in `mxbui_plugin_api.h`
+(the header only, no link dependency):
+
+* `MXBUI_HideHuds()` creates the event and returns its handle (NULL = failed). **Keep the handle** while the HUDs are to stay hidden.
+* `MXBUI_ShowHuds(&h)` closes the handle and sets it to NULL - the HUDs are back.
+* `MXBUI_HudsHidden()` is 1 while any plugin holds the event (about a microsecond - once per frame is fine). A plugin that draws its own
+  HUD asks it and draws nothing while it is 1.
+
+Windows counts the holders: several plugins can ask at the same time, the HUDs return when the last one lets go, and when a plugin crashes
+or is unloaded Windows closes its handle - nobody is left with hidden HUDs. MXB-UI hides every card it draws for plugins
+(`MXBUI_PluginHud`: MXB TrackTalk's card and voice list, with 10 checks a second) and answers 2 ("draw nothing") to the plugins; MXB TrackTalk
+also follows the switch when it draws itself (without MXB-UI). Plugins that draw entirely on their own should ask `MXBUI_HudsHidden()`.
+
+```c
+#include "mxbui_plugin_api.h"
+static HANDLE hideHuds;                                                // held while the drone flies
+void StartFlight(void) { if (!hideHuds) hideHuds = MXBUI_HideHuds(); }
+void EndFlight(void)   { MXBUI_ShowHuds(&hideHuds); }
+void Shutdown(void)    { MXBUI_ShowHuds(&hideHuds); }                  // close it here too (Windows would at the end of the process)
+```
+
+Order of the plugins: MXB-UI > MXB TrackTalk > FPV drone - each runs on its own; the switch is only a request that is honoured where the other
+plugin is installed. It is separate from the interface switch above: use that one if the whole interface should go, this one if only the plugin HUDs.
 
 ## Plugin window (live editing while riding, also in the menus)
 

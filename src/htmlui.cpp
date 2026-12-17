@@ -2868,7 +2868,7 @@ static void PerFrame() {
     TrackTalkNotes();
     online::Frame();
     serverlist::Frame();
-    // (the interface switch: the status cards of other plugins are plugin HUD and stay - only MXB-UI's own pages go)
+    // (the interface switch: the status cards of other plugins are plugin HUD and stay - only MXB-UI's own pages go; they hide with the HUD switch of mxbui_plugin_api.h, see pluginhud.h)
     pluginhud::Frame(g_cfg.pluginHuds && g_pageReady && g_htmlMode && !g_wvFailed && RidePage(g_lastPage), g_pageReady && !g_wvFailed && RidePage(g_lastPage), g_pageReady, g_pvOpen || g_floatOpen);
     g_keysBusy = RidePage(g_lastPage) && !UiHidden() && (RideChatEditing() || g_pvOpen || g_floatOpen || g_qcOpen || report::g_open);   // (MXBUI_KeysBusy: other plugins ignore their keys meanwhile)
     mxbmods::Frame(g_pageReady);   // (MXB-Mods widget: answers + the module switch to the page)

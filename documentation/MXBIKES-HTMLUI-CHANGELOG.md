@@ -93,6 +93,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### Next version (not released yet)
+
+- **Hide plugin HUDs**: other plugins (a drone view) can hide the HUDs of all plugins with `MXBUI_HideHuds()` in `mxbui_plugin_api.h` (a named Windows event; no API change). MXB-UI then hides the cards it draws for plugins (MXB TrackTalk's card and voice list); see "Hide plugin HUDs" in the plugin documentation.
+
 ### 1.2.0 - 2026-12-17
 
 The Stable release of everything from 1.1.4 to 1.1.17 (the content is that of 1.1.17; only the version changed). New since 1.1.3:

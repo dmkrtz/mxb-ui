@@ -266,6 +266,25 @@ static inline char* MXBUI_UserDir(const char* savePath, const char* name, char* 
     out[c + b] = '\\'; out[c + b + 1] = 0;
     return out;
 }
+/* Plugin HUDs (hide the other plugins' HUD while yours takes over the screen - e.g. a drone / free camera). No MXB-UI needed, no API
+   version: a named Windows event "Local\MXB_HideHuds" is the switch. While it exists, plugin HUDs are hidden: MXB-UI hides the cards
+   it draws for plugins (MXB TrackTalk's card and voice list) and plugins that follow the convention (MXB TrackTalk) draw nothing of
+   their own. Whoever wants the HUDs hidden creates the event and HOLDS the handle; closing it shows them again. Windows counts the holders,
+   so several plugins asking at once do not disturb each other, and a crash or unloading gives the HUDs back by itself.
+     static HANDLE hideHuds;
+     void StartFlight(void) { if (!hideHuds) hideHuds = MXBUI_HideHuds(); }
+     void EndFlight(void)   { MXBUI_ShowHuds(&hideHuds); }          // also in Shutdown()
+   MXBUI_HideHuds: the handle to keep (NULL = failed); MXBUI_ShowHuds: closes it, sets *h = NULL; MXBUI_HudsHidden: 1 if anybody holds it
+   (cheap enough once per frame; a plugin that draws its own HUD checks it and draws nothing). Not the same as the interface switch
+   (GetUiHidden): that hides MXB-UI's and the game's interface, this only the HUDs of other plugins. */
+static inline HANDLE MXBUI_HideHuds(void) { return CreateEventA(NULL, TRUE, FALSE, "Local\\MXB_HideHuds"); }
+static inline void MXBUI_ShowHuds(HANDLE* h) { if (h && *h) { CloseHandle(*h); *h = NULL; } }
+static inline int MXBUI_HudsHidden(void) {
+    HANDLE e = OpenEventA(SYNCHRONIZE, FALSE, "Local\\MXB_HideHuds");
+    if (!e) return 0;
+    CloseHandle(e);
+    return 1;
+}
 #endif
 
 #endif /* MXBUI_PLUGIN_API_H */

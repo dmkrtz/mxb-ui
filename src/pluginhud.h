@@ -21,6 +21,7 @@ struct Hud { std::string json; ULONGLONG at = 0; bool visible = false, changed =
 static std::mutex s_mx;
 static std::map<std::string, Hud> s_huds;
 static std::atomic<bool> s_canDraw{false};   // MXB-UI can draw floats now (set every frame)
+static std::atomic<bool> s_hidden{false};    // a plugin asked for the HUDs to be hidden (MXBUI_HideHuds, the event Local\MXB_HideHuds)
 static std::atomic<bool> s_cover{false};     // MXB-UI shows a full view over the game (TAB player view, F8 window): plugins hide their own
 
 // any thread
@@ -46,6 +47,15 @@ static void Esc(std::string& o, const std::string& s) {
 // track) - the TAB view's voice range ring needs them also when the plugin draws its card itself (plugin_huds=0)
 static void Frame(bool host, bool data, bool pageReady, bool cover) {
     static bool hostWas = false, dataWas = false;
+    {   // another plugin hides all plugin HUDs (the named event of MXBUI_HideHuds, e.g. a drone view): like a cover - nothing is drawn, the cards come back by themselves
+        static ULONGLONG at = 0; static bool hiddenWas = false;
+        const ULONGLONG t = GetTickCount64();
+        if (t - at >= 100) {   // (10 times a second is enough)
+            at = t; const bool hid = MXBUI_HudsHidden() != 0;
+            if (hid != hiddenWas) { hiddenWas = hid; s_hidden = hid; Log("%s", hid ? "HUDs hidden by a plugin" : "HUDs shown again"); }
+        }
+    }
+    if (s_hidden) { host = false; data = false; cover = true; }
     s_canDraw = host; s_cover = cover;
     std::vector<std::string> out;
     {
