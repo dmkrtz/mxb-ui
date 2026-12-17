@@ -584,7 +584,8 @@ static void windowDiag(HWND window) {
 // A graphics mod that replaces the game's OpenGL (a proxy opengl32.dll beside mxbikes.exe, e.g. Dirtworks RTX: it draws the game into its own buffer, may draw it
 // smaller for DLSS and shows the picture through Vulkan) changes what the hooks of this module see and where the picture ends up. Written once per window change:
 // that such a file is there, and - from the mod's own log - the lines that tell the picture sizes it works with (no names, no ids).
-static void proxyDiag() {
+static std::atomic<bool> g_diagNow{false};
+static void proxyDiag(bool recent = false) {   // recent: the last lines of the mod log whatever they say (a report: what it did just now)
     wchar_t exe[MAX_PATH] = L""; GetModuleFileNameW(nullptr, exe, MAX_PATH);
     std::wstring dir = exe; dir = dir.substr(0, dir.find_last_of(L"\\/") + 1);
     HANDLE h = CreateFileW((dir + L"opengl32.dll").c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
@@ -603,6 +604,13 @@ static void proxyDiag() {
     std::vector<std::string> lines; size_t a = 0;
     while (a < buf.size()) { size_t e = buf.find('\n', a); if (e == std::string::npos) e = buf.size(); std::string ln = buf.substr(a, e - a); a = e + 1;
         for (const char* k : keys) if (ln.find("PC:") == std::string::npos && ln.find(k) != std::string::npos) { lines.push_back(ln.substr(0, 220)); break; } }
+    if (recent) {   // the newest lines, without the periodic speed lines
+        lines.clear(); a = 0;
+        while (a < buf.size()) { size_t e = buf.find('\n', a); if (e == std::string::npos) e = buf.size(); std::string ln = buf.substr(a, e - a); a = e + 1;
+            if (ln.size() > 8 && ln.find("regular check") == std::string::npos && ln.find("frames presented") == std::string::npos) lines.push_back(ln.substr(0, 260)); }
+        for (size_t i = lines.size() > 25 ? lines.size() - 25 : 0; i < lines.size(); i++) logf("glcap: Dirtworks log (report): %s", lines[i].c_str());
+        return;
+    }
     for (size_t i = lines.size() > 10 ? lines.size() - 10 : 0; i < lines.size(); i++) logf("glcap: Dirtworks log: %s", lines[i].c_str());
 }
 void updateDrawableSize() {
@@ -1292,6 +1300,7 @@ bool install(const std::string& file) {
     return n > 0;
 }
 
+void requestDiag() { g_diagNow = true; }
 void arm() { int idle = 0; if (g_state.compare_exchange_strong(idle, 1)) logf("glcap: armed"); }
 
 void setMenuBackground(bool on, float r, float g, float b, bool noDirt) {
@@ -2044,6 +2053,11 @@ void onSwap() {
             }
         }
         g_vpSetN = 0;
+    }
+    if (g_diagNow.exchange(false)) {   // a report was opened: the window, the viewport and (Dirtworks) the mod's newest log lines of this moment
+        logf("glcap: report diagnosis: game viewport at the end of the last frame %d,%d %dx%d, window %dx%d", g_vpX, g_vpY, g_vpW, g_vpH, g_fullW, g_fullH);
+        if (const HWND w = WindowFromDC(wglGetCurrentDC())) windowDiag(w);
+        proxyDiag(true);
     }
     g_quadsWanted = nativetext::wantsQuads();
     if (!g_stateKnown || g_swapFrame % 600 == 0) syncState();
