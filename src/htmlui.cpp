@@ -3928,6 +3928,7 @@ static std::string ReportWhere(std::string& dialogs) {
 static bool g_reportOpening = false; static ULONGLONG g_reportOpenAt = 0;
 // the report window opens once the screenshot no longer needs the screen as it is (the game image and the HTML layer taken)
 static bool g_reportShotSaid = false;   // the page knows the picture is there
+static std::string g_reportShotWhere;
 static void ReportOpenStep() {
     // (a picture that was finished only after the window opened - the HTML layer's capture can take a while: offered then)
     if (!g_reportOpening && report::g_open && !g_reportShotSaid && reportshot::Ready()) {
@@ -3941,6 +3942,7 @@ static void ReportOpenStep() {
     g_reportOpening = false;
     g_reportShotSaid = st >= 4 && st <= 5;
     std::string dialogs; const std::string where = ReportWhere(dialogs);
+    g_reportShotWhere = where;   // (where the player was when the screenshot was taken: the report is sent later, perhaps from another page)
     std::wstring j = L"{\"type\":\"report\",\"open\":true,\"where\":"; JsonStr(j, where.c_str(), 200); j += L",\"url\":";
     JsonStr(j, W2U(report::g_url).c_str(), 300);
     j += st >= 4 && st <= 5 ? L",\"shot\":true}" : L",\"shot\":false}";
@@ -4012,6 +4014,7 @@ static void ReportMessage(const std::string& m) {
     const bool withShot = c != std::string::npos && m.compare(b + 1, c - b - 1, "1") == 0;
     j->text = c == std::string::npos ? "" : m.substr(c + 1, 4000);
     if (withShot && reportshot::Ready()) { j->screenshot = reportshot::s_jpeg; j->shotW = reportshot::s_w; j->shotH = reportshot::s_h; }
+    const std::string shotWhere = g_reportShotWhere;
     if (!j->screenshot.empty() && TestMode()) {   // (tests: the picture as a file in the data folder)
         FILE* sf = _wfopen((g_dataDir + L"report-shot.jpg").c_str(), L"wb"); if (sf) { fwrite(j->screenshot.data(), 1, j->screenshot.size(), sf); fclose(sf); }
     }
@@ -4026,6 +4029,7 @@ static void ReportMessage(const std::string& m) {
         if (!ok || j->category.size() > 120) { delete j; return; }
     }
     ReportFill(j);
+    if (!j->screenshot.empty() && !shotWhere.empty() && shotWhere != j->page) j->page += " (screenshot taken at: " + shotWhere + ")";
     if (g_log) fflush(g_log);
     Log("report: %s (%s)", send ? "sending" : "preview", j->category.c_str());
     if (g_log) fflush(g_log);
