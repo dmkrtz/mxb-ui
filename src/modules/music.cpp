@@ -661,7 +661,7 @@ void setVolume(int k) {
     k = k < 0 ? 0 : k > 100 ? 100 : k;
     set("volume", std::to_string(k)); cmd("volume", ",\"v\":" + std::to_string(k));
     if (g_edge) ytCmd("volume", k);
-    if (get("source", "local") == "spotify" && g_spotifyOurs) spotifyCmd("PUT", "/me/player/volume?volume_percent=" + std::to_string(k));
+    if (get("source", "local") == "spotify" && g_spotifyOurs) life::spawn([k] { spotify::setVolume(k); });
 }
 void fromPage(const char* j) {
     if (!j) return;

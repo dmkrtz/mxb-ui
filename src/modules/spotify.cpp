@@ -610,6 +610,14 @@ bool webPlayerRunning() { std::lock_guard<std::mutex> lk(g_mx); return playerRun
 // Continue after a pause. A plain "play" without a device failed once the web player had been paused for a moment
 // (Spotify drops it as the active device: 404 "no active device"), so pause worked but play did not.
 static std::string pickDevice(const std::string& preferName);
+// Like play: without a device_id the call fails ("no active device") while the web player is paused / not active.
+bool setVolume(int percent) {
+    std::string dev; { std::lock_guard<std::mutex> lk(g_mx); dev = g_webDevice; }
+    std::string ans;
+    int st = api("PUT", "/me/player/volume?volume_percent=" + std::to_string(percent) + (dev.empty() ? "" : "&device_id=" + dev), "", ans);
+    if (st < 200 || st >= 300) logf("spotify: volume answered %d", st);
+    return st >= 200 && st < 300;
+}
 bool resume() {
     std::string dev; { std::lock_guard<std::mutex> lk(g_mx); dev = g_webDevice; }
     std::string ans;
