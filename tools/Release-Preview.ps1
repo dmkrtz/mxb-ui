@@ -21,6 +21,7 @@ $dirty = @(git status --porcelain -- src web documentation package tools | Where
 if ($dirty.Count) { throw "uncommitted changes in the tracked folders - commit first:`n$($dirty -join "`n")" }
 $exist = @(gh release list --repo $Repo --limit 100 --json tagName --jq '.[].tagName')
 if ($exist -contains "preview-v$ver") { throw "preview-v$ver exists already - raise MXBUI_VERSION" }
+$ErrorActionPreference = 'Continue'   # (native tools write warnings to stderr: not an error)
 if (-not $NoBuild) { & powershell -NoProfile -File (Join-Path $root 'build.ps1') *> (Join-Path $env:TEMP 'mxbui-build.log'); if ($LASTEXITCODE -ne 0) { throw "build failed - see $env:TEMP\mxbui-build.log" } }
 $out = Join-Path $env:TEMP "mxbui-rel-$ver"; if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 & powershell -NoProfile -File (Join-Path $root 'package\Build-Package.ps1') -Channel preview -Out $out -Notes $Notes *> (Join-Path $env:TEMP 'mxbui-package.log')
