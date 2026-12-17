@@ -475,6 +475,9 @@ void restoreWraps() {   // render thread, outside the game's drawing
 }
 bool g_persp = false;                 // current projection is a perspective one
 struct MvRec { float m[16]; };
+// on the track (an event): the menu scene (the smart camera, the menu background (dome / floor textures, its colour, the sampled backdrop) and the rider in the menu are of no use -
+// none of that is looked at then (it asked for the texture sizes at every draw). Set by the scene module (setInEvent).
+std::atomic<bool> g_inEventGl{false};
 std::vector<MvRec> g_frameMv;         // this frame's original 3D modelviews
 float g_X[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
 float g_Xinv[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
@@ -706,6 +709,11 @@ void camFrame() {
     if (fabsf(sx - tx) < 1e-4f && fabsf(sy - ty) < 1e-4f && fabsf(z - tz) < 1e-4f) { sx = tx; sy = ty; z = tz; }
     g_shiftX = sx; g_shiftY = sy; g_zoom = z;
     g_shiftActive = sx != 0 || sy != 0 || z != 1;
+    if (g_inEventGl) {   // on the track: the smart camera (reference object, orbit, the objects of the scene) is for the menu and the bike selection only
+        g_frameMv.clear();
+        g_useX = false; g_takeover = false; g_gPrevValid = false; g_gameNowValid = false;
+        return;
+    }
 
     // The game's eye space looks along +z (its projection ends with a z flip,
     // glMultMatrixf(diag(1,1,-1))). Our camera maths uses the usual -z, so it
@@ -815,9 +823,6 @@ GLuint g_boundArray = 0, g_boundElem = 0;   // (the array / element buffer bound
 GLuint g_curProg = 0, g_drawFbo = 0, g_vao = 0, g_sampler0 = 0;
 bool g_stateKnown = false;
 unsigned long long g_swapFrame = 0;
-// on the track (an event): the menu background (dome / floor textures, its colour, the sampled backdrop) and the rider in the menu are of no use -
-// none of that is looked at then (it asked for the texture sizes at every draw). Set by the scene module (setInEvent).
-std::atomic<bool> g_inEventGl{false};
 unsigned long long g_projAskedFrame = 0;   // frame in which the debug view last asked for the projection (it is only read back then)
 std::unordered_map<unsigned, unsigned long long> g_texMiss;   // texture -> frame in which its size could not be read (guarded by g_texMx)
 // A texture name is not an asset identity. Loading a track destroys menu
@@ -968,8 +973,8 @@ void APIENTRY h_glLoadMatrixf(const GLfloat* m) { ++g_nCalls;
     LOG("LoadMatrixf %.3f %.3f %.3f %.3f | %.3f %.3f %.3f | m11=%.3f mode=0x%x", m[0], m[5], m[10], m[15], m[12], m[13], m[14], m[11], g_matMode);
     if (!t_inside && g_matMode == GL_PROJECTION) g_persp = isPerspective(m);
     if (!t_inside && g_matMode == GL_MODELVIEW) { g_mvAltered = false; g_rcvScaled = false; }
-    if (!t_inside && g_matMode == GL_MODELVIEW) { g_curRiderPart = false; if (g_classify && !g_persp && g_vpW != g_fullW) g_classify(m); }
-    if (!t_inside && g_matMode == GL_MODELVIEW && g_persp) {   // a 3D object
+    if (!t_inside && g_matMode == GL_MODELVIEW) { g_curRiderPart = false; if (g_classify && !g_inEventGl && !g_persp && g_vpW != g_fullW) g_classify(m); }
+    if (!t_inside && g_matMode == GL_MODELVIEW && g_persp && !g_inEventGl) {   // a 3D object (not on the track: the smart camera is for the menu only - see camFrame)
         if (g_classify) g_classify(m);
         if (g_frameMv.empty() && g_vpW == g_fullW && g_projAskedFrame && g_swapFrame - g_projAskedFrame < 180) { glGetFloatv(GL_PROJECTION_MATRIX, g_projRec); g_projValid = true; }
         if (g_frameMv.size() < 8192) { MvRec r; memcpy(r.m, m, sizeof r.m); g_frameMv.push_back(r); }
