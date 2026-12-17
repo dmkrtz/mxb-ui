@@ -2919,21 +2919,6 @@ static void PerFrame() {
         nextReq = GetTickCount64() + 1000;   // reload.req: load the core again (development: after Deploy, without a game restart)
         std::wstring req = g_dataDir + L"reload.req";
         if (GetFileAttributesW(req.c_str()) != INVALID_FILE_ATTRIBUTES) { DeleteFileW(req.c_str()); Log("reload.req -> reloading the core"); g_hostp->RequestReload(nullptr); }
-
-        if (TestMode()) {   // camera.req (test): the replay camera through the plugin API as a plugin sees it ("get" / "list" / "select:<entry>"); the answer goes to the log
-            std::wstring cr = g_dataDir + L"camera.req"; char cmd[200] = {};
-            HANDLE hf = CreateFileW(cr.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
-            if (hf != INVALID_HANDLE_VALUE) { DWORD n = 0; ReadFile(hf, cmd, sizeof cmd - 1, &n, nullptr); CloseHandle(hf); DeleteFileW(cr.c_str()); cmd[n] = 0; for (char* p = cmd; *p; p++) if (*p == '\r' || *p == '\n') *p = 0;
-                typedef const MXBUI_Api* (*GetApiFn)(int);
-                GetApiFn ga = (GetApiFn)(void*)GetProcAddress(GetModuleHandleA("mxb_htmlui.dlo"), "MXBUI_GetApi");
-                const MXBUI_Api* api = ga ? ga(MXBUI_API_VERSION) : nullptr; 
-                if (!api || api->version < 4) Log("camera.req: no plugin API 4 (%d)", api ? api->version : 0);
-                else if (!strcmp(cmd, "get")) Log("camera.req: get -> %d", api->GetReplayCamera());
-                else if (!strncmp(cmd, "set:", 4)) { int r = api->SetReplayCamera(atoi(cmd + 4)); Log("camera.req: set %d -> %d (camera now %d)", atoi(cmd + 4), r, api->GetReplayCamera()); }
-                else if (!strcmp(cmd, "last")) { int r = api->SetReplayCamera(MXBUI_REPLAYCAM_LAST); Log("camera.req: last -> %d (camera now %d)", r, api->GetReplayCamera()); }
-                else if (!strcmp(cmd, "hide") || !strcmp(cmd, "show")) { int r = api->SetUiHidden(0, !strcmp(cmd, "hide") ? 1 : 0); Log("camera.req: %s -> hidden %d", cmd, r); }
-            }
-        }
     }
 
     if (g_tkCapture || g_ukCapture) {   // Settings > Interface: "Switch interface key" / "Hide interface" waits - the first key pressed goes to the page (Esc = cancel)
@@ -4256,20 +4241,6 @@ __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
 }
 
 // race data from the loader (loader 4+): stored only - it becomes JSON only while the player view is open
-// The replay camera of the plugin API (version 4). The game keeps the replay's camera in one int (G.gReplayCam): the dropdown of the replay and the
-// camera keys only write it, and the game applies it in every frame - so it works with the replay interface hidden, in any language, without
-// the dialog. Index = the dropdown's order: 0 = Auto, 1..N the bike's cameras, then Orbit, Free and Free-Roam (always the LAST entry); the game
-// cuts a value that is too large down to the last entry. op 0: read -> index, -1 = not in a replay / not known; op 1: set -> 1 / 0.
-// Called on the game thread (the loader forwards the calls of the plugins).
-__declspec(dllexport) int MXBUICore_ReplayCamera(int op, int value) {
-    if (g_stopped || !g_hostp || !G.gReplayCam || !ReplayPage(PagePath())) return op == 0 ? -1 : 0;
-    int* p = (int*)A(G.gReplayCam);
-    if (op == 0) return *p;
-    if (op != 1 || value < 0) return 0;
-    *p = value;
-    Log("replay camera: set to %d (was the plugin API)", value);
-    return 1;
-}
 __declspec(dllexport) void MXBUICore_Game(int id, const void* a, int an, const void* b, int bn, int c) {
     if (g_stopped) return;
     racedata::Game(id, a, an, b, bn, c);

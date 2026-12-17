@@ -1,6 +1,6 @@
 # Features
 
-*Everything MXB-UI brings (state: 1.2.0, Stable), in one tour - with MXB TrackTalk and MXB Runtime Fixes, two plugins of their own that work with it (own downloads; MXB-UI's setup offers them as options). Pictures: the theme mxbui-original at 1920 x 1080 (the server list shows sample data).*
+*Everything MXB-UI brings (state: 1.2.4, Stable), in one tour - with MXB TrackTalk and MXB Runtime Fixes, two plugins of their own that work with it (own downloads; MXB-UI's setup offers them as options). Pictures: the theme mxbui-original at 1920 x 1080 (the server list shows sample data).*
 
 MXB-UI replaces the complete menu interface of MX Bikes - every page, every popup, the pit box, the riding HUD's chat and the replay - with a web page drawn into the game's own picture. It looks like the game, works with mouse, keyboard and controller, and adds what the game lacks. **F9** switches to the game's own menus and back at any time.
 

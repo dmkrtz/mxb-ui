@@ -26,8 +26,6 @@ static MXBUI_CoreStopFn g_coreStop = nullptr;
 // loader 4: the race data of the game (player list / track map of the core). What a newly loaded core must know at once (hot reload,
 // update) is kept here and handed on again: the event, the session, the centerline and the riders of the event.
 static MXBUI_CoreGameFn g_coreGame = nullptr;
-typedef int (*MXBUI_CoreReplayCameraFn)(int op, int value);
-static MXBUI_CoreReplayCameraFn g_coreCam = nullptr;   // (loader 7: the replay camera of the plugin API 4; older cores: none)
 static std::vector<char> g_rdEvent, g_rdSession, g_rdLine, g_rdLineExtra; static int g_rdLineN = 0, g_rdLineSize = 0;
 static std::vector<std::vector<char>> g_rdEntries;
 static void GameToCore(int id, const void* a, int an, const void* b, int bn, int c) { if (g_coreGame) g_coreGame(id, a, an, b, bn, c); }
@@ -186,9 +184,7 @@ static int ExtSetUiHidden(int h, int hidden) { return UiSet(hidden, UiCaller(h))
 static int ExtToggleUiHidden(int h) { return UiSet(g_uiHidden ? 0 : 1, UiCaller(h)); }
 static int HostUiHidden(void) { return g_uiHidden ? 1 : 0; }
 static void HostSetUiHidden(int hidden, const char* by) { UiSet(hidden, by ? std::string(by).substr(0, 32) : std::string()); }
-static int ExtGetReplayCamera(void) { MXBUI_CoreReplayCameraFn f = g_coreCam; return f ? f(0, 0) : -1; }
-static int ExtSetReplayCamera(int camera) { MXBUI_CoreReplayCameraFn f = g_coreCam; return f ? f(1, camera) : 0; }
-static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener, ExtGetReplayCamera, ExtSetReplayCamera };
+static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener };
 
 // page -> plugin: "plugin\t<handle>\t<event json>" (the page builds the JSON; only size and target are checked)
 static void HostExtFromPage(const char* msg) {
@@ -399,7 +395,6 @@ static bool LoadCore(const std::wstring& dir, bool reload) {
     int r = start(&g_host);
     g_coreStop = stop;   // also after a failed start: Stop undoes what was done
     g_coreGame = r == 0 ? (MXBUI_CoreGameFn)GetProcAddress(m, "MXBUICore_Game") : nullptr;   // (older cores: none)
-    g_coreCam = r == 0 ? (MXBUI_CoreReplayCameraFn)GetProcAddress(m, "MXBUICore_ReplayCamera") : nullptr;
     ReplayRaceData();
     LogL("core %s from %s %s", ver ? ver() : "?", W2U(dir).c_str(), r == 0 ? "running" : "passive");
     return true;
@@ -416,7 +411,7 @@ static int HostSafePoint() {
         if (!upd::CheckVersionFolder(dir, name, &why)) { LogL("reload: %s not used: %s", W2U(dir).c_str(), why.c_str()); dir = ChooseCore(v); }
     }
     LogL("reload: core from %s", W2U(dir).c_str());
-    g_coreGame = nullptr; g_coreCam = nullptr;
+    g_coreGame = nullptr;
     if (g_coreStop) { MXBUI_CoreStopFn s = g_coreStop; g_coreStop = nullptr; s(); }
     SetLogger(nullptr);
     if (!LoadCore(dir, true) && dir != prev) { LogL("reload failed - back to %s", W2U(prev).c_str()); LoadCore(prev, true); }
@@ -483,7 +478,7 @@ __declspec(dllexport) void TrackCenterline(int num, void* seg, void* raceData) {
     GameToCore(MXBUI_GAME_CENTERLINE, raceData, raceData ? 4 * (int)sizeof(float) : 0, seg, 28, num);
 }
 __declspec(dllexport) void Shutdown() {
-    g_coreGame = nullptr; g_coreCam = nullptr;
+    g_coreGame = nullptr;
     if (g_coreStop) { MXBUI_CoreStopFn s = g_coreStop; g_coreStop = nullptr; s(); }
     SetLogger(nullptr);
 }

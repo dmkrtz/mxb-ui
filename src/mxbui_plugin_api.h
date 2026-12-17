@@ -110,9 +110,7 @@
 #include <string.h>
 #endif
 
-#define MXBUI_API_VERSION 4   /* 2: ShowWindow, 3: the interface switch (GetUiHidden / SetUiHidden / ToggleUiHidden), 4: the replay camera (GetReplayCamera / SetReplayCamera) */
-#define MXBUI_REPLAYCAM_AUTO 0       /* API 4: the replay camera numbers (see SetReplayCamera) */
-#define MXBUI_REPLAYCAM_LAST 0x7FFF   /* API 4: past the end = the last entry = Free-Roam */
+#define MXBUI_API_VERSION 3   /* 2: ShowWindow, 3: the interface switch (GetUiHidden / SetUiHidden / ToggleUiHidden) */
 #define MXBUI_API_MIN_VERSION 2   /* MXBUI_Load() accepts an MXB-UI whose table is at least this version - check api->version >= 3 before using the version 3 functions */
 
 /* Event callback: h = your handle, event = JSON (below "Events"), user = your pointer from SetCallback. */
@@ -160,17 +158,6 @@ typedef struct MXBUI_Api {
        listeners; the same fn + user twice counts once; returns 1 if taken. The module that added one stays loaded until the game exits. */
     int (*AddUiListener)(MXBUI_UiFn fn, void* user);
     void (*RemoveUiListener)(MXBUI_UiFn fn, void* user);
-    /* ---- version 4 (check api->version >= 4 first) ---- */
-    /* The replay's camera (offline and online replay) - the same choice as the camera dropdown at the top right of the replay, set directly: it
-       works with the replay interface hidden (Space / Ctrl+Shift+I), in every language and without MXB-UI's pages. Call both on the game thread
-       (e.g. from your frame callback). The number is the dropdown's order: MXBUI_REPLAYCAM_AUTO (0), 1 to N the bike's cameras, then Orbit, Free
-       and Free-Roam - Free-Roam is always the LAST entry, whatever N is. */
-    /* The camera now: its number, or -1 when no replay is running (then there is nothing to put back). */
-    int (*GetReplayCamera)(void);
-    /* Switches the camera. MXBUI_REPLAYCAM_LAST (a number past the end) always means the last entry = Free-Roam: the game cuts it down to the
-       real last one. Returns 1 when it was set, 0 when no replay is running or the number is negative. The usual flight: remember
-       GetReplayCamera(), SetReplayCamera(MXBUI_REPLAYCAM_LAST), and when you end, SetReplayCamera(remembered). */
-    int (*SetReplayCamera)(int camera);
 } MXBUI_Api;
 
 typedef const MXBUI_Api* (*MXBUI_GetApiFn)(int version);

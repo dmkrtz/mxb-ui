@@ -4,7 +4,11 @@ MXB-UI replaces the complete MX Bikes menu interface with a web page in the orig
 many features the game lacks. Its setup offers **MXB TrackTalk** (proximity voice chat, off until you switch it on) and **MXB Runtime Fixes** (faster
 loading, crash fixes) as options - plugins of their own with their own downloads; the ZIP holds MXB-UI only. Standalone and Steam version.
 
-### What is new in 1.2.0 (with the previews 1.1.4 to 1.1.17)
+### What is new in 1.2.4 (with the previews 1.2.1 to 1.2.3)
+- **Faster rendering**: MXB-UI no longer makes the graphics driver wait in the render path (the bound texture, texture sizes, the overlay and the projection matrix are noted instead of asked), and the menu background colouring and the smart camera only work in the menu scenes - not on the track.
+- **Themes**: the number of MXB-Mods cards in the main menu (`--mods-cards`) and the text size and row height of the game's lists (`--list-font-scale`, `--list-row-scale`) can be set by a theme; empty MXB-Mods cards are no longer drawn.
+
+### What was new in 1.2.0 (with the previews 1.1.4 to 1.1.17)
 - **Clean interface**: **Ctrl+Shift+I** hides everything MXB-UI draws and, in the main menu, pit box, pause menu, replay and while riding, the game's own interface too - for clean pictures and drone flights. F8 (the plugin window) still works. Other plugins can hide and show it too (plugin interface 3). The key can be changed under Settings > Interface, where the **Switch interface key** and the **Hide interface key** now stand one below the other and open the usual "Waiting for key ..." window.
 - **Replay**: Space, Tab and F8 work in the replay on a server too; the standings show the bike's team picture and the rider's status (P in the pit, chequered flag), also in the MXB-UI themes.
 - **Heading dead zone** (module, off by default): Settings > Input > Advanced gets a Heading entry with dead zone, linearity and smoothing. It changes the value of the axis you bound before the game reads it - also online.
