@@ -17,6 +17,8 @@
 namespace nativetext {
 // Load a .fnt glyph table (main.fnt, data.fnt, ...). Returns false if invalid.
 bool loadFont(const std::string& path);
+// Is a font loaded, i.e. does the GL side have to put the game's glyph quads together at all? (no font: nothing reads them)
+bool wantsQuads();
 // The GL texture the game uses for a loaded font (e.g. "main.fnt"), 0 = not seen yet.
 unsigned fontTexture(const std::string& name);
 // GL thread: deletion/redefinition invalidates the learned identity of this name.
