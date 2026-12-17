@@ -1,0 +1,49 @@
+/* Theme mxbui - family "replay-and-modes": CSS for the dialogs of this family only. Selectors start with .mxl-rm-.
+ * (theme.css is loaded after this file: equal specificity loses there, so the rules below use .mxl-screen / .tpl prefixes.) */
+
+/* ---- Small modal cards (confirm / overwrite / save / export / testingexit): dark screen + centred card (the original's 600 x 200 / 600 x 600 sprite) ---- */
+.mxl-screen .mxl-rm-modal { position: absolute; inset: 0; display: grid; place-items: center; }
+.mxl-screen .mxl-rm-card { position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--mx-gap);
+  width: calc(600 * var(--u)); height: calc(200 * var(--u)); padding: var(--mx-gap); }
+.mxl-screen .mxl-rm-card.mxl-rm-card-tall { height: calc(600 * var(--u)); }
+.mxl-screen .mxl-rm-btns { position: relative; display: flex; align-items: stretch; justify-content: space-between; height: calc(30 * var(--u)); margin-top: auto; flex: 0 0 auto; }
+.mxl-screen .mxl-rm-card-tall .mxl-rm-btns { margin-top: var(--mx-gap); }
+
+/* ---- Pit pages (Straight Rhythm, Testing Day): info bars, vertical tabs at the left, panel at the right (the original's coordinates) ---- */
+.mxl-body.mxl-rm-pit { grid-template-columns: calc(200 * var(--u)) minmax(0, 1fr); grid-template-rows: calc(20 * var(--u)) calc(20 * var(--u)) minmax(0, 1fr); gap: var(--mx-gap) 0; }
+.mxl-rm-pit > .mxl-rm-bar { grid-column: 1 / -1; display: flex; min-width: 0; }
+.mxl-rm-pit > .mxl-rm-tabs { grid-column: 1; grid-row: 3; display: flex; flex-direction: column; align-items: flex-start; align-self: start; min-height: 0; }
+.mxl-rm-pit > .mxl-rm-pane { grid-column: 2; grid-row: 3; position: relative; box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--mx-gap); }
+.mxl-rm-pit > .mxl-rm-pane.mxl-rm-list { padding-top: calc(50 * var(--u)); padding-bottom: calc(60 * var(--u)); gap: var(--mx-gap); }
+.mxl-screen .mxl-rm-foot { gap: 0; }
+.mxl-screen .mxl-rm-foot .mxl-rm-mid { display: flex; align-self: stretch; gap: calc(50 * var(--u)); margin-right: calc(50 * var(--u)); }
+
+/* form lines of the info pages: label (300) + value */
+.mxl-rm-form { display: flex; flex-direction: column; gap: var(--mx-gap); position: relative; }
+.mxl-rm-form.mxl-rm-wide { gap: calc(20 * var(--u)); }
+.mxl-rm-line { display: flex; align-items: flex-start; gap: 0; min-width: 0; }
+.mxl-rm-row { position: relative; display: flex; align-items: flex-end; gap: 0; min-width: 0; flex: 0 0 auto; }
+.mxl-rm-end { margin-top: auto; }
+
+/* ---- Replay overlays (info, telemetry, classification, holeshot, name, Straight Rhythm bars) ---- */
+.mxl-screen .mxl-rm-abs { position: absolute; box-sizing: border-box; }
+.mxl-screen .mxl-rm-side { left: calc(10 * var(--u)); top: calc(10 * var(--u)); width: calc(370 * var(--u)); display: flex; flex-direction: column; }
+.mxl-screen .mxl-rm-side.mxl-rm-holeshot { top: calc(620 * var(--u)); width: calc(360 * var(--u)); flex-direction: row; }
+.mxl-screen .mxl-rm-infobox { left: calc(50% - 220 * var(--u)); top: 0; width: calc(490 * var(--u)); height: calc(130 * var(--u)); padding: calc(10 * var(--u));
+  display: grid; grid-template-columns: calc(70 * var(--u)) calc(200 * var(--u)) calc(150 * var(--u)) calc(50 * var(--u)); grid-template-rows: repeat(4, calc(20 * var(--u))); row-gap: calc(10 * var(--u)); }
+.mxl-screen .mxl-rm-telebox { right: calc(10 * var(--u)); bottom: calc(160 * var(--u)); width: calc(150 * var(--u)); height: calc(110 * var(--u)); padding: calc(10 * var(--u));
+  display: grid; grid-template-columns: calc(60 * var(--u)) 1fr calc(20 * var(--u)); grid-template-rows: calc(30 * var(--u)) calc(20 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)); }
+.mxl-screen .mxl-rm-name { right: calc(10 * var(--u)); bottom: calc(130 * var(--u)); width: calc(270 * var(--u)); height: calc(20 * var(--u)); }
+.mxl-screen .mxl-rm-replaytop { right: 0; top: 0; width: calc(520 * var(--u)); height: calc(130 * var(--u)); padding: calc(10 * var(--u)) 0 0; display: grid; grid-template-columns: calc(30 * var(--u)) calc(180 * var(--u)) calc(260 * var(--u)) calc(40 * var(--u)) calc(10 * var(--u)); grid-template-rows: repeat(4, calc(20 * var(--u))); row-gap: calc(10 * var(--u)); }
+.mxl-screen .mxl-rm-topright { right: 0; top: 0; width: calc(500 * var(--u)); height: calc(130 * var(--u)); padding: calc(10 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
+.mxl-screen .mxl-rm-bottom { left: 0; right: 0; bottom: 0; height: calc(120 * var(--u)); padding-top: calc(10 * var(--u)); display: flex; flex-direction: column; }
+.mxl-screen .mxl-rm-bottom > .mxl-rm-pad { padding-inline: calc(10 * var(--u)); }
+.mxl-screen .mxl-rm-stack { position: relative; height: calc(20 * var(--u)); flex: 0 0 auto; }
+.tpl .mxl-screen .mxl-rm-stack > [item] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.tpl .mxl-screen .mxl-rm-stack > [item].mxl-rm-trackbg { left: calc(10 * var(--u)); right: calc(10 * var(--u)); width: auto; height: calc(18 * var(--u)); }
+.mxl-screen .mxl-rm-srinfo { left: calc(10 * var(--u)); top: calc(10 * var(--u)); width: calc(530 * var(--u)); display: flex; flex-direction: column; }
+.mxl-screen .mxl-rm-srbox { position: relative; margin-top: var(--mx-gap); height: calc(80 * var(--u)); display: grid; grid-template-columns: calc(240 * var(--u)) calc(50 * var(--u)) calc(240 * var(--u)); grid-template-rows: repeat(3, calc(20 * var(--u))); row-gap: calc(10 * var(--u)); }
+.mxl-screen .mxl-rm-gstack { display: grid; align-self: stretch; width: calc(200 * var(--u)); flex: 0 0 auto; }
+.tpl .mxl-screen .mxl-rm-gstack > [item] { grid-area: 1 / 1; position: relative; left: auto; top: auto; width: 100%; height: 100%; }
+.mxl-screen .mxl-rm-gap { flex: none; display: block; height: 1px; }
+.mxl-screen .mxl-rm-cell { flex: none; display: block; }

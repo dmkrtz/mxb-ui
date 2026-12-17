@@ -1,0 +1,84 @@
+/* =================================================================================================
+ * Theme "mxbui-original" - MXB-UI's own theme: the modern MXB-UI layout: every page built with Flexbox / Grid instead of fixed coordinates, adaptive to the window
+ * (16:9 ... 21:9 ... 4:3), in the style of the original (colours, fonts, shapes of the original look plus MXB-UI's improvements).
+ * Base: original-html + improvements.css. Dialog files in dialogs/ replace the fixed-position templates; missing ones come from the base chain.
+ * The building blocks (tokens + .mxl-* classes) are documented in LAYOUT.md.
+ * ================================================================================================= */
+@import url("../original-html/theme.css?v=20261217151849");   /* the original look in CSS (theme.json "extends") */
+@import url("improvements.css");             /* MXB-UI's improvements (sliders, scrollbars, typeable values ...) */
+@import url("fam/settings.css");
+@import url("fam/multiplayer.css");
+@import url("fam/garage.css");
+@import url("fam/setups.css");
+@import url("fam/race-and-profiles.css");
+@import url("fam/replay-and-modes.css");
+@import url("fam/main-menu.css");
+@import url("fam/own.css");
+
+:root {
+  /* ---- Layout tokens (1 --u = 1 pixel of the 1600 x 900 template, scaled with the window height / width) ---- */
+  --mx-pad-x: calc(10 * var(--u));            /* margin between the screen edge and the panels (the original: x = 10) */
+  --mx-pad-top: calc(40 * var(--u));          /* space between the title bar and the panel (the original: panel at y = 120, title bar 80 high) */
+  --mx-pad-bottom: calc(20 * var(--u));       /* space between the tab row / panel and the bottom bar */
+  --mx-gap: calc(10 * var(--u));              /* gap between controls */
+  --mx-head-h: calc(80 * var(--u));           /* title bar (logo + page title) */
+  --mx-bar-h: calc(30 * var(--u));            /* bottom bar (Back / actions) */
+  --mx-ctl: 32;                               /* height of a button / tab in template pixels */
+  --mx-ctl-h: calc(var(--mx-ctl) * var(--u));
+  --mx-row-h: calc(26 * var(--u));            /* height of a list row, a form row */
+  --game-font-render: vector;                 /* texts as real text (sharp, measurable - the base for fields that fit their text) ... */
+  --game-font-source: real;
+  --text-fit: on;                             /* textfit.js: a text that does not fit grows its field where there is room, else gets a slightly smaller font */                   /* ... in the game's real typeface: Enter Sansman (web/fonts, with licence), Arial Bold for data */
+  --own-flow: 1;                              /* switch for the engine: MXB-UI's own pages (Menus, Plugins, plugin window ...) are laid out by CSS flow instead of computed rects */
+  --mx-wide: calc(1600 * var(--u));           /* the original's content width: wider windows (21:9) give more room to lists, never to single controls */
+  --mx-sl: calc((var(--mx-w, 100vw) - min(var(--mx-w, 100vw), 100vh * 16 / 9)) / 2);    /* left / top margin of the 16:9 stage inside the page: the game draws its own surfaces (track picture) at stage coordinates, a panel that frames one must start there */
+  --mx-st: calc((100vh - min(100vh, var(--mx-w, 100vw) * 9 / 16)) / 2);
+  --mx-round: calc(6 * var(--u));             /* corner radius of panels */
+  --mx-panel: rgba(184, 170, 158, .94);        /* panel surface (the original's brownish grey) */
+}
+
+/* ---- Screen frame: every dialog of a page lays itself into the same grid (head / body / foot), so the parts of one page line up ---- */
+.mxl-screen { position: fixed; top: 0; bottom: 0; left: calc((100vw - var(--mx-w, 100vw)) / 2); width: var(--mx-w, 100vw); box-sizing: border-box;   /* --mx-w: ratio.js (Display ratio) */ display: grid; pointer-events: none;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--mx-head-h) minmax(0, 1fr) var(--mx-bar-h); }
+.mxl-screen > * { min-width: 0; min-height: 0; pointer-events: none; }
+.mxl-head { grid-row: 1; position: relative; display: flex; align-items: stretch; justify-content: space-between; gap: var(--mx-gap); background: rgba(0, 0, 0, .5); }
+.mxl-body { grid-row: 2; position: relative; padding: var(--mx-pad-top) var(--mx-pad-x) var(--mx-pad-bottom); box-sizing: border-box; display: grid; gap: var(--mx-gap); }
+.mxl-foot { grid-row: 3; position: relative; display: flex; align-items: stretch; gap: var(--mx-gap); background: rgba(0, 0, 0, .5); }
+.mxl-panel { position: relative; background: var(--mx-panel); border-radius: var(--mx-round); box-sizing: border-box; padding: var(--mx-gap); display: flex; flex-direction: column; gap: var(--mx-gap); min-height: 0; }
+
+/* ---- Rows / groups ---- */
+.mxl-row { display: flex; align-items: center; gap: var(--mx-gap); min-width: 0; }
+.mxl-col { display: flex; flex-direction: column; gap: var(--mx-gap); min-width: 0; min-height: 0; }
+.mxl-grow { flex: 1 1 0; min-width: 0; min-height: 0; }
+.mxl-fill { flex: 1 1 auto; }
+.mxl-spacer { flex: 1 1 0; }
+.mxl-wrap { flex-wrap: wrap; }
+
+/* ---- Game placeholders in the flow (instead of --x/--y/--w/--h): size by the tokens or by --w / --h in template pixels ---- */
+.tpl [item].mxl-i { position: relative; left: auto; top: auto; flex: 0 0 auto; box-sizing: border-box;
+  width: calc(var(--ww, var(--w, 200)) * var(--u)); height: calc(var(--hh, var(--mx-ctl)) * var(--u)); }   /* --ww / --hh: template pixels (not --w: the engine writes the game's own rect into --w / --h of every placeholder without a fixed position) */
+.tpl [item].mxl-i.mxl-grow { flex: 1 1 0; width: auto; }
+.tpl [item].mxl-i.mxl-tall { height: auto; align-self: stretch; }               /* fills the height of its row / bar (list, bitmap, bar buttons) */
+
+/* A game bitmap / dark box that paints the background of a group (panel sprite, dark bar) - put it FIRST inside the group */
+.tpl [item].mxl-bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; z-index: 0; }
+.mxl-panel:has(> .mxl-bg) { background: none; }
+.mxl-head:has(> .mxl-bg), .mxl-foot:has(> .mxl-bg) { background: none; }
+
+/* ---- Tabs UNDER the panel, like the original (server browser: Local / World / Favorites at the panel's lower left): the frame dialog puts the tabs into the
+ * second body row, the content dialog marks its body .mxl-has-tabs too and puts its panel into the first row (the tab row stays empty there). ---- */
+:root { --mx-tabs-h: calc(30 * var(--u)); }
+.mxl-body.mxl-has-tabs { grid-template-rows: minmax(0, 1fr) var(--mx-tabs-h); gap: 0; }
+.mxl-tabs { display: flex; align-items: stretch; gap: 0; min-width: 0; }
+
+/* ---- Replay: the standings (left) are selectable - the chosen rider's row is filled, the row under the mouse / the controller's cursor too
+   (the game's own colours for them are the same as the normal text there: nothing showed which rider is chosen) ---- */
+.g-dlg[data-name="idd_replay_classification" i] .w-list { --list-sel-back: rgba(255, 255, 255, .24); --list-hover-back: rgba(255, 255, 255, .12);
+  --list-text-selected: #fff; --list-text-hover: #fff; }
+
+/* ---- Server browser (web/serverbrowser.js): the filter bar is in this theme's template; group headings of the list ---- */
+:root { --sb-toolbar: on; }
+.g-dlg[data-name="idd_multi_world" i] .w-list { --list-group-back: rgba(0, 0, 0, .13); --list-group-text: #000; }
+
+/* the replay's picture cells (team picture, status) sit on the row background like the text cells (the game itself leaves them without) */
+.w-list { --list-sprite-back: 1; }

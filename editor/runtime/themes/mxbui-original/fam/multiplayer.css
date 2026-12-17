@@ -1,0 +1,48 @@
+/* Theme mxbui - family "multiplayer": CSS for the dialogs of this family only. */
+.mxl-mp-logo { margin-left: calc(10 * var(--u)); }
+/* server browser Local */
+.mxl-mp-top { align-items: flex-end; gap: calc(20 * var(--u)); }
+.mxl-mp-top > .mxl-spacer { margin-right: calc(-20 * var(--u) + 0px); }
+.mxl-mp-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: var(--mx-gap); }
+.mxl-mp-bottom > :first-child { justify-self: start; }
+.mxl-mp-pw { justify-self: end; gap: 0; align-items: flex-end; }
+/* modal cards (centred, size in template pixels) */
+.mxl-screen.mxl-mp-modal { display: block; }
+.mxl-mp-modal > .mxl-head { position: absolute; left: 0; right: 0; top: 0; height: var(--mx-head-h); }
+.mxl-mp-card { position: relative; box-sizing: border-box; display: flex; flex-direction: column; flex: none; pointer-events: none;
+  width: calc(var(--cw, 600) * var(--u)); height: calc(var(--ch, 600) * var(--u)); padding: calc(10 * var(--u));
+  margin: calc(var(--ct, 150) * var(--u)) auto 0; }
+.mxl-mp-card > * { pointer-events: none; }
+/* the modals among them (password, server info, error, login): in the middle of the window at every window shape and Display ratio - placed
+   from the top (--ct) they sat above the middle in a taller window (4:3: 150 px) */
+.mxl-screen.mxl-mp-modal > .mxl-mp-card.mxl-center { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; }
+.mxl-mp-r { position: relative; display: flex; align-items: flex-start; min-width: 0; margin-top: calc(var(--mt, 10) * var(--u)); flex: none; }
+.mxl-mp-bar { position: relative; margin-top: auto; display: flex; justify-content: space-between; align-items: stretch; height: calc(30 * var(--u)); flex: none; }
+.mxl-mp-bar.mxl-mp-center { justify-content: center; }
+.mxl-mp-clients { left: calc(100 * var(--u)); }
+.mxl-mp-poll { margin-left: calc(10 * var(--u)); margin-right: 0; }
+/* host setup / race setup */
+.mxl-mp-r + .mxl-mp-r { }
+.mxl-mp-panel-rows { }
+.mxl-body.mxl-mp-rs { grid-template-rows: calc(60 * var(--u)) minmax(0, 1fr); gap: 0; padding-top: calc(40 * var(--u)); }
+.mxl-mp-rspanel { width: calc(940 * var(--u)); justify-self: end; }
+.mxl-mp-cols { position: relative; display: flex; gap: calc(20 * var(--u)); }
+.mxl-mp-col { display: flex; flex-direction: column; width: calc(450 * var(--u)); }
+.mxl-mp-col > .mxl-mp-r { margin-top: calc(10 * var(--u)); }
+.mxl-mp-col > .mxl-mp-r:first-child { margin-top: 0; }
+.mxl-mp-col > .mxl-mp-r[style*="--mt:10"] { margin-top: calc(20 * var(--u)); }
+.mxl-mp-top0 { gap: calc(10 * var(--u)); }
+.mxl-mp-rspanel .mxl-mp-r { margin-top: 0; }
+.mxl-mp-rspanel .mxl-mp-col > .mxl-mp-r { margin-top: calc(10 * var(--u)); }
+.mxl-mp-rspanel .mxl-mp-col > .mxl-mp-r:first-child { margin-top: 0; }
+.mxl-mp-rspanel .mxl-mp-col > .mxl-mp-r[style*="--mt:10"] { margin-top: calc(20 * var(--u)); }
+.mxl-mp-panel > .mxl-mp-r { margin-top: 0; }
+.mxl-mp-h > [item] { flex: 1 1 auto; }
+/* pit */
+.mxl-mp-pitinfo { gap: var(--mx-gap); margin-top: 0; }
+.mxl-mp-pitgroup { display: flex; gap: calc(50 * var(--u)); margin-right: calc(40 * var(--u)); }
+.mxl-mp-stack { display: grid; }
+.mxl-mp-stack > * { grid-area: 1 / 1; }
+.mxl-mp-form { position: relative; display: grid; grid-template-columns: calc(var(--lw) * var(--u)) minmax(0, 1fr); column-gap: var(--mx-gap); row-gap: calc(5 * var(--u)); align-items: center; }
+.tpl [item].mxl-i.mxl-mp-g { width: auto; }
+.tpl [item].mxl-i.mxl-mp-span { grid-column: 1 / -1; }

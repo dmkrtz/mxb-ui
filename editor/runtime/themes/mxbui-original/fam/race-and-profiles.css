@@ -1,0 +1,29 @@
+/* Theme mxbui - family "race-and-profiles". Geometry of the original (1600 x 900 template): race pages have a panel at x=210..1590, y=180..850 (inner padding 10);
+ * the other pages use the standard body (panel x=10, y=120..850). Lines (.mxl-race-ln) carry the vertical offsets of the original as margin-top. */
+.mxl-body.mxl-race-body { padding: calc(100 * var(--u)) var(--mx-pad-x) var(--mx-pad-bottom) calc(210 * var(--u)); grid-template-rows: minmax(0, 1fr); gap: 0; }
+.mxl-body.mxl-race-body.mxl-race-left { padding-left: var(--mx-pad-x); padding-right: 0; width: calc(620 * var(--u)); }
+.mxl-body.mxl-race-std { grid-template-rows: minmax(0, 1fr); gap: 0; }
+.mxl-panel.mxl-race-panel { padding: calc(10 * var(--u)); gap: 0; }
+.mxl-race-ln { display: flex; align-items: flex-start; flex: 0 0 auto; min-width: 0; }
+.mxl-race-lst { display: flex; flex: 1 1 0; min-height: 0; min-width: 0; align-items: stretch; }
+.mxl-race-lsts { display: flex; flex: 1 1 0; min-height: 0; min-width: 0; flex-direction: column; gap: calc(20 * var(--u)); }
+.mxl-race-lsts > .mxl-race-lst { margin-top: 0 !important; }
+@media (min-aspect-ratio: 2/1) { .mxl-race-lsts.mxl-race-side { flex-direction: row; } }
+/* modal cards (centred like the original: 600 x 200 etc.) */
+.mxl-screen.mxl-race-modal { display: flex; align-items: center; justify-content: center; }
+.mxl-race-card { position: relative; box-sizing: border-box; flex: 0 0 auto; padding: calc(10 * var(--u)); display: flex; flex-direction: column; }
+.mxl-race-card > .mxl-bg { border-radius: 0; }
+.mxl-race-card .mxl-race-ln { align-self: stretch; }
+.mxl-race-bar { position: relative; display: flex; align-items: flex-start; justify-content: space-between; align-self: stretch; height: calc(30 * var(--u)); flex: 0 0 auto; }
+.mxl-race-bar.mxl-race-bar-c { justify-content: center; }
+.mxl-race-cols { display: flex; flex: 0 0 auto; }
+.mxl-race-col { display: flex; flex-direction: column; min-width: 0; }
+.tpl .mxl-race-sq[item].mxl-i { aspect-ratio: 1 / 1; }
+.mxl-panel.mxl-race-nobg { background: none; }
+.mxl-race-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.mxl-body.mxl-race-body.mxl-race-left { width: calc(630 * var(--u)); }
+/* the row with "Reset Track" (and "Admin") sits at the panel's bottom like in the original - in a taller window (3:2, 16:10) it
+   stayed under the last line and floated in the middle of the panel */
+.mxl-panel.mxl-race-panel > .mxl-race-ln:has(> [item="ID_RESETTRACK" i]) { margin-top: auto !important; }
+/* The track picture (idd_track_image) is drawn by the game at stage coordinates: the panel around it starts at the 16:9 stage's edge (in 21:9 / 5:4 too), the rest of the page uses the whole window */
+.mxl-body.mxl-race-body.mxl-race-left { width: calc(630 * var(--u) + var(--mx-sl)); padding-left: calc(var(--mx-pad-x) + var(--mx-sl)); padding-top: calc(100 * var(--u) + var(--mx-st)); align-content: start; grid-template-rows: calc(670 * var(--u)); }

@@ -1,0 +1,7 @@
+{
+    "extends": "original-html",
+    "description": "MXB-UI: the original look, rebuilt as an adaptive Flex/Grid layout, with every improvement and widget",
+    "author": "MXB-UI",
+    "version": "1.0",
+    "game": "beta21"
+}

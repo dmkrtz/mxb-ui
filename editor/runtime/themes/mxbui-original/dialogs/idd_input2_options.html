@@ -1,0 +1,127 @@
+<!-- Dialog "idd_input2_options" (theme mxbui): key bindings, Input 2. Right of the tab list of idd_options (first body column stays empty).
+     Panel = 2 grid columns (original x = 220 / 910, 670 wide each); in each column the rows (by original y) are Flexbox rows whose margins
+     land every item on the original pixel at 16:9. Extra width goes to the panel / column headings. -->
+<div class="mxl-screen">
+  <header class="mxl-head" style="background:none"></header>
+  <div class="mxl-body mxl-settings-body">
+    <div></div>
+    <section class="mxl-panel mxl-settings-panel">
+      <mx-bitmap item="ID_BITMAP" sprite="dialog1380x670t" class="mxl-bg" style="--w:1380; --hh:730"></mx-bitmap>
+      <div class="mxl-settings-cols">
+    <div class="mxl-settings-col">
+    <div class="mxl-settings-row" style="min-height:calc(20 * var(--u))">
+      <mx-text item="id_controlstext" font="main" font-size="20" text-pos="10 0" align="left" color="#f0f0f0" back="#000000" class="mxl-i mxl-grow" style="--ww:670; --hh:20"></mx-text>  <!-- Gearbox -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-checkbox item="ID_PRELOAD" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--ww:200; --hh:20"></mx-checkbox>  <!-- Preload -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-text item="id_shiftuplabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Shift Up -->
+      <mx-button item="id_shiftup" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_SHIFTUP_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="id_shiftdownlabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Shift Down -->
+      <mx-button item="id_shiftdown" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_SHIFTDOWN_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT7" font="main" font-size="20" text-pos="10 0" align="left" color="#ffffff" back="#000000" class="mxl-i mxl-grow" style="--ww:670; --hh:20"></mx-text>  <!-- Controls -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TEXT7" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Starter -->
+      <mx-button item="ID_STARTER" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#b42d2d" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_STARTER_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-text item="ID_lowspeedtext" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Push Bike -->
+      <mx-button item="ID_LOWSPEED" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_LOWSPEED_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TEXT3" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Sit -->
+      <mx-button item="ID_SIT" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_SIT_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-checkbox item="ID_SITDIRECT" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--ww:200; --hh:20; margin-left:calc(10 * var(--u))"></mx-checkbox>  <!-- Direct -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TEXT4" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Dab -->
+      <mx-button item="ID_DAB" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_DAB_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-text item="ID_RESETLABEL" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Reset -->
+      <mx-button item="ID_RESET" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_RESET_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TRACKMARKERLABEL" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Track Marker -->
+      <mx-button item="ID_TRACKMARKER" font="main" font-size="20" text-pos="0 6" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_TRACKMARKER_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    </div>
+    <div class="mxl-settings-col">
+    <div class="mxl-settings-row" style="min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT10" font="main" font-size="20" text-pos="10 0" align="left" color="#ffffff" back="#000000" class="mxl-i mxl-grow" style="--ww:670; --hh:20"></mx-text>  <!-- View -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-text item="id_changeviewlabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Change View -->
+      <mx-button item="id_changeview" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_CHANGEVIEW_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="id_lookbacklabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Look Back -->
+      <mx-button item="id_lookback" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_LOOKBACK_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="id_headinglabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Heading -->
+      <mx-button item="id_heading" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_HEADING_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TEXT5" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Tearoff -->
+      <mx-button item="ID_TEAROFF" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_TEAROFF_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT9" font="main" font-size="20" text-pos="10 0" align="left" color="#ffffff" back="#000000" class="mxl-i mxl-grow" style="--ww:670; --hh:20"></mx-text>  <!-- Gestures -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TEXT" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Raise arm -->
+      <mx-button item="ID_RAISEARM" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_RAISEARM_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TEXT1" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Complaint -->
+      <mx-button item="ID_COMPLAINT" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_COMPLAINT_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TEXT2" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Win Gesture -->
+      <mx-button item="ID_WINGESTURE" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_WINGESTURE_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TEXT6" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Angry Gesture -->
+      <mx-button item="ID_ANGRYGESTURE" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#b42d2d" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_ANGRYGESTURE_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-text item="id_chatlabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Chat -->
+      <mx-button item="id_chat" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_CHAT_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TEXT8" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Trick -->
+      <mx-button item="ID_TRICK" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+      <mx-bitmap item="ID_TRICK_STATE" class="mxl-i" style="--ww:10; --hh:30"></mx-bitmap>
+    </div>
+    </div>
+      </div>
+    </section>
+  </div>
+  <footer class="mxl-foot" style="background:none"></footer>
+</div>

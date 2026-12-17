@@ -1,0 +1,24 @@
+﻿<!-- Dialog "idd_testing_setup" (theme mxbui): testing setup: track bar. Same places and sizes as the original at 16:9, built with Grid / Flexbox (garage.css). -->
+<div class="mxl-screen">
+  <header class="mxl-head">
+    <mx-bitmap item="ID_BITMAP" sprite="logo_ui" class="mxl-i mxl-tall" style="--ww:320; margin-left:calc(10 * var(--u))"></mx-bitmap>
+    <mx-text item="ID_TEXT" font="main" font-size="60" text-pos="10 20" align="right" color="#f0f0f0" back="#00000000" class="mxl-i mxl-grow mxl-tall"></mx-text>  <!-- Testing Setup -->
+  </header>
+  <div class="mxl-body mxl-garage-tbody">
+    <div class="mxl-garage-tbar">
+      <mx-darkbox item="ID_DARKBOX" color="#beb4aaf0" class="mxl-bg"></mx-darkbox>
+      <mx-text item="ID_TRACKTEXT" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Track: -->
+      <mx-pull item="id_changetrack" arrows="split" opener="left" opener-sprite="switch1 switch2" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" rows="20" row-height="30" drop-back="#000000c8" drop-color1="#ffffff" drop-color2="#f03c28" search-back="#dcdcdc" search-color1="#3c3c3c" search-color2="#000000" tooltip="TT_TESTING" class="mxl-i" style="--ww:600; --hh:30"></mx-pull>
+      <span class="mxl-spacer"></span>
+      <mx-pull item="ID_CATEGORY" arrows="none" opener="left" opener-sprite="switch1 switch2" rows="10" row-height="20" font="main" font-size="18" text-pos="5 1" align="left" color="#3c3c3c" back="#dcdcdc" drop-back="#000000c8" drop-color1="#ffffff" drop-color2="#f03c28" class="mxl-i" style="--ww:200; --hh:20"></mx-pull>
+    </div>
+  </div>
+  <footer class="mxl-foot mxl-garage-foot">
+    <mx-darkbox item="ID_DARKBOX1" color="#0000007f" class="mxl-bg"></mx-darkbox>
+    <mx-button item="id_back" sprite2="back1" sprite3="back2" font="main" font-size="20" text-pos="10 5" align="left" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:160"></mx-button>  <!-- Back -->
+    <span class="mxl-spacer"></span>
+    <mx-button item="ID_BIKECHOOSE" sprite2="done1" sprite3="done2" font="main" font-size="20" text-pos="0 5" align="center" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" guide="GG_bikeselect" class="mxl-i mxl-tall" style="--ww:200"></mx-button>  <!-- Bike -->
+    <span class="mxl-garage-gap" style="--g:50"></span>
+    <mx-button item="id_start" sprite2="done1" sprite3="done2" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:200"></mx-button>  <!-- Start -->
+  </footer>
+</div>

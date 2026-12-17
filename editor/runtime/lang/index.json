@@ -1,0 +1,13 @@
+{
+ "_info": "written by tools/i18n.js check: the language packs offered (at least half translated)",
+ "languages": [
+  "de",
+  "en",
+  "es",
+  "fi",
+  "fr",
+  "it",
+  "pt",
+  "ru"
+ ]
+}

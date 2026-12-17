@@ -1,0 +1,29 @@
+﻿<!-- Dialog "testing_pit" (theme mxbui): testing pit page (3D pit behind): weather line, tab column, bottom bar. Same places and sizes as the original at 16:9, built with Grid / Flexbox (garage.css). -->
+<div class="mxl-screen">
+  <header class="mxl-head">
+    <mx-bitmap item="ID_BITMAP" sprite="logo_ui" class="mxl-i mxl-tall" style="--ww:320; margin-left:calc(10 * var(--u))"></mx-bitmap>
+    <mx-text item="ID_TEXT" font="main" font-size="60" text-pos="10 20" align="right" color="#f0f0f0" back="#00000000" class="mxl-i mxl-grow mxl-tall"></mx-text>  <!-- Testing -->
+  </header>
+  <div class="mxl-body mxl-garage-body mxl-garage-choose">
+    <div class="mxl-garage-pit">
+      <mx-text item="id_weather" font="main" font-size="20" text-pos="10 0" align="left" color="#000000" back="#beb4aaf0" class="mxl-i" style="--ww:1580; --hh:20"></mx-text>
+      <div class="mxl-garage-pittabs">
+        <mx-tab item="id_eventinfo" sprite1="tabv1" sprite2="tabv2" group="0" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#000000" class="mxl-i" style="--ww:200; --hh:30"></mx-tab>  <!-- Event Info --><mx-tab item="id_laps" sprite1="tabv1" sprite2="tabv2" group="0" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#000000" class="mxl-i" style="--ww:200; --hh:30"></mx-tab>  <!-- Laps --><mx-tab item="ID_TRACKINFO" sprite1="tabv1" sprite2="tabv2" group="0" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#000000" class="mxl-i" style="--ww:200; --hh:30"></mx-tab>  <!-- Track Info --><mx-tab item="ID_TRAINER" sprite1="tabv1" sprite2="tabv2" group="0" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#000000" class="mxl-i" style="--ww:200; --hh:30"></mx-tab>  <!-- Trainer -->
+      </div>
+    </div>
+  </div>
+  <footer class="mxl-foot mxl-garage-foot">
+    <mx-darkbox item="ID_DARKBOX" color="#0000007f" class="mxl-bg"></mx-darkbox>
+    <mx-button item="id_back" sprite2="back1" sprite3="back2" font="main" font-size="20" text-pos="10 5" align="left" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:160"></mx-button>  <!-- Back -->
+    <span class="mxl-garage-gap" style="--g:230"></span>
+    <mx-button item="ID_PHOTO" sprite1="b_home1" sprite2="b_home2" sprite3="b_home3" font-size="0" text-pos="0 0" align="left" color1="#ffffff" color2="#ffff00" color3="#00000000" class="mxl-i mxl-tall" style="--ww:30"></mx-button>
+    <span class="mxl-spacer"></span>
+    <mx-button item="ID_SETTINGS" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="0 5" align="center" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:200"></mx-button>  <!-- Settings -->
+    <span class="mxl-garage-gap" style="--g:50"></span>
+    <mx-button item="id_replay" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="0 5" align="center" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:200"></mx-button>  <!-- Replay -->
+    <span class="mxl-garage-gap" style="--g:50"></span>
+    <mx-button item="id_garage" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="0 5" align="center" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:200"></mx-button>  <!-- Garage -->
+    <span class="mxl-garage-gap" style="--g:50"></span>
+    <mx-button item="id_start" sprite2="done1" sprite3="done2" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:200"></mx-button>  <!-- To Track -->
+  </footer>
+</div>

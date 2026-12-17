@@ -1,0 +1,24 @@
+﻿<!-- Dialog "idd_testing_set" (theme mxbui): testing settings panel (weather, deformation, crash mode). Same places and sizes as the original at 16:9, built with Grid / Flexbox (garage.css). -->
+<div class="mxl-screen">
+  <header class="mxl-head" style="background:none"></header>
+  <div class="mxl-body mxl-garage-tbody">
+    <section class="mxl-garage-tpanel">
+      <mx-bitmap item="ID_BITMAP" sprite="dialog940x670" class="mxl-bg"></mx-bitmap>
+      <mx-text item="id_weathertext" font="main" font-size="20" text-pos="10 0" align="left" color="#f0f0f0" back="#000000" class="mxl-i" style="--ww:450; --hh:20"></mx-text>  <!-- Weather -->
+      <mx-checkbox item="id_realistic" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--ww:200; --hh:20"></mx-checkbox>  <!-- Realistic -->
+      <div class="mxl-garage-trows">
+        <mx-text item="id_conditionstext" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Conditions: --><mx-spin item="id_conditions" arrows="left" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" font="main" font-size="20" text-pos="45 0" align="left" color="#505050" class="mxl-i" style="--ww:200; --hh:20"></mx-spin>
+        <mx-text item="id_temperaturetext" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Temperature: --><mx-spin item="id_temperature" arrows="left" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" font="main" font-size="20" text-pos="45 0" align="left" color="#505050" class="mxl-i" style="--ww:200; --hh:20"></mx-spin>
+        <mx-text item="id_winddirectiontext" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Wind Direction: --><mx-spin item="id_winddirection" arrows="left" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" font="main" font-size="20" text-pos="45 0" align="left" color="#505050" class="mxl-i" style="--ww:200; --hh:20"></mx-spin>
+        <mx-text item="id_windspeedtext" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Wind Speed: --><mx-spin item="id_windspeed" arrows="left" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" font="main" font-size="20" text-pos="45 0" align="left" color="#505050" class="mxl-i" style="--ww:200; --hh:20"></mx-spin>
+      </div>
+      <mx-text item="ID_TEXT" font="main" font-size="20" text-pos="10 0" align="left" color="#f0f0f0" back="#000000" class="mxl-i" style="--ww:450; --hh:20; margin-top:calc(10 * var(--u))"></mx-text>  <!-- Settings -->
+      <div class="mxl-garage-trows">
+        <mx-text item="ID_TEXT2" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Deformation: --><mx-text item="ID_TERRAINDEFORMATION_LABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+      </div>
+      <mx-slider item="ID_TERRAINDEFORMATION" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(10 * var(--u))"></mx-slider>
+      <mx-checkbox item="ID_CRASHMODE" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--ww:200; --hh:20"></mx-checkbox>  <!-- Overjump Crash -->
+    </section>
+  </div>
+  <footer class="mxl-foot" style="background:none"></footer>
+</div>

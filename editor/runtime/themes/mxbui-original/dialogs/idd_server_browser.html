@@ -1,0 +1,28 @@
+<!-- Dialog "idd_server_browser" (theme mxbui): title bar, tabs and bottom bar of the server browser - built with Flexbox like the original looks:
+     title bar 80 high, panel from y = 120 (body), the tabs directly under the panel at its lower left, bottom bar 30 high.
+     Frame: .mxl-screen (head / body / foot grid, tokens in theme.css). The panel (list, filters) is idd_multi_world / idd_multi_lan (first body row). -->
+<div class="mxl-screen">
+  <header class="mxl-head">
+    <mx-bitmap item="ID_BITMAP" sprite="logo_ui" class="mxl-i mxl-tall" style="--ww:320; margin-left:calc(10 * var(--u))"></mx-bitmap>
+    <mx-text item="ID_TEXT" font-size="60" align="right" color="#f0f0f0" back="#00000000" class="mxl-i mxl-grow mxl-tall"></mx-text>  <!-- Server Browser -->
+  </header>
+  <div class="mxl-body mxl-has-tabs">
+    <div></div>
+    <div class="mxl-tabs">
+      <mx-tab item="ID_LOCAL" group="0" font-size="20" align="left" class="mxl-i mxl-tall" style="--ww:200"></mx-tab>  <!-- Local -->
+      <mx-tab item="ID_WORLD" group="0" font-size="20" align="left" guide="GG_world" class="mxl-i mxl-tall" style="--ww:200"></mx-tab>  <!-- World -->
+      <mx-tab item="mx_fav_tab" group="0" font-size="20" align="left" class="mxl-i mxl-tall" style="--ww:200"></mx-tab>  <!-- Favorites -->
+      <mx-tab item="mx_hist_tab" group="0" font-size="20" align="left" class="mxl-i mxl-tall" style="--ww:200"></mx-tab>  <!-- History (MXB-UI) -->
+    </div>
+  </div>
+  <footer class="mxl-foot">
+    <mx-darkbox item="ID_DARKBOX1" color="#0000007f" class="mxl-bg"></mx-darkbox>
+    <mx-button item="id_back" font-size="20" align="left" class="mxl-i mxl-tall" style="--ww:160"></mx-button>  <!-- Back -->
+    <span class="mxl-spacer"></span>
+    <div class="mxl-row" style="gap:calc(50 * var(--u)); align-self:stretch">
+      <mx-button item="ID_SPECTATE" font-size="20" align="center" class="mxl-i mxl-tall" style="--ww:200"></mx-button>  <!-- Spectate -->
+      <mx-button item="ID_BIKECHOOSE" font-size="20" align="center" class="mxl-i mxl-tall" style="--ww:200"></mx-button>  <!-- Bike -->
+      <mx-button item="id_join" font-size="20" align="right" class="mxl-i mxl-tall" style="--ww:200"></mx-button>  <!-- Join -->
+    </div>
+  </footer>
+</div>

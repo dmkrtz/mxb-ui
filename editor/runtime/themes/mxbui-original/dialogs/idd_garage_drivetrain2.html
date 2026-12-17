@@ -1,0 +1,15 @@
+﻿<!-- Dialog "idd_garage_drivetrain2" (theme mxbui): setup form Drivetrain (variant 2, final drive only). Same places and sizes as the original at 16:9, built with Grid / Flexbox (garage.css). -->
+<div class="mxl-screen">
+  <header class="mxl-head" style="background:none"></header>
+  <div class="mxl-body mxl-garage-body">
+  <section class="mxl-panel mxl-garage-form">
+    <mx-bitmap item="ID_BITMAP" sprite="dialog820x570t" class="mxl-bg"></mx-bitmap>
+    <div class="mxl-garage-sec" style="grid-template-columns:calc(300 * var(--u)) calc(200 * var(--u)) calc(100 * var(--u)) calc(100 * var(--u)); grid-template-rows:repeat(3, calc(20 * var(--u)))">
+      <mx-text item="ID_FINALTEXT" font="main" font-size="20" text-pos="10 0" align="left" color="#f0f0f0" back="#000000" class="mxl-i mxl-garage-h" style="--hh:20"></mx-text>  <!-- Final Drive Ratio -->
+      <mx-text item="ID_TEXT" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="grid-area:2 / 1; --ww:300; --hh:20"></mx-text>  <!-- Front Sprocket: --><mx-spin item="id_frontsprocket" arrows="left" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" font="main" font-size="20" text-pos="45 0" align="left" color="#282828" class="mxl-i" style="grid-area:2 / 2; --ww:200; --hh:20"></mx-spin><span style="grid-area:2 / 3"></span><mx-text item="id_frontsprocketcomp" font="main" font-size="20" text-pos="2 0" align="left" color="#b42d2d" back="#00000000" class="mxl-i" style="grid-area:2 / 4; --ww:100; --hh:20"></mx-text>
+      <mx-text item="ID_TEXT1" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="grid-area:3 / 1; --ww:300; --hh:20"></mx-text>  <!-- Rear Sprocket: --><mx-spin item="id_rearsprocket" arrows="left" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" font="main" font-size="20" text-pos="45 0" align="left" color="#282828" class="mxl-i" style="grid-area:3 / 2; --ww:200; --hh:20"></mx-spin><mx-text item="ID_MAXSPEED" font="main" font-size="20" text-pos="2 0" align="left" color="#505050" back="#00000000" class="mxl-i" style="grid-area:3 / 3; --ww:100; --hh:20"></mx-text><mx-text item="id_rearsprocketcomp" font="main" font-size="20" text-pos="2 0" align="left" color="#b42d2d" back="#00000000" class="mxl-i" style="grid-area:3 / 4; --ww:100; --hh:20"></mx-text>
+    </div>
+  </section>
+  </div>
+  <footer class="mxl-foot" style="background:none"></footer>
+</div>
