@@ -510,22 +510,33 @@ int g_vpMaxW = 0, g_vpMaxH = 0;       // the main viewport the game set in the f
 int g_vpFrameW = 0, g_vpFrameH = 0;   // ... in the frame being drawn
 int g_vpSet[8][2] = {}, g_vpSetN = 0;  // the different viewport sizes of the frame being drawn (diagnosis only)
 int g_fullW = 0, g_fullH = 0;         // CURRENT drawable size, not the largest past viewport
+static BOOL CALLBACK diagMonitorCb(HMONITOR m, HDC, LPRECT, LPARAM lp) {
+    MONITORINFOEXW mi{}; mi.cbSize = sizeof mi; if (!GetMonitorInfoW(m, &mi)) return TRUE;
+    DEVMODEW dm{}; dm.dmSize = sizeof dm; const bool have = EnumDisplaySettingsW(mi.szDevice, ENUM_CURRENT_SETTINGS, &dm) != 0;
+    typedef UINT (WINAPI* FnDpiM)(HMONITOR, int, UINT*, UINT*); static FnDpiM dpiM = (FnDpiM)GetProcAddress(LoadLibraryW(L"shcore.dll"), "GetDpiForMonitor");
+    UINT dx = 0, dy = 0; if (dpiM) dpiM(m, 0, &dx, &dy);
+    char line[200]; _snprintf_s(line, sizeof line, _TRUNCATE, "%s[%ld,%ld %ldx%ld mode %lux%lu@%lu dpi %u]", (mi.dwFlags & MONITORINFOF_PRIMARY) ? "*" : "", mi.rcMonitor.left, mi.rcMonitor.top,
+        mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top, have ? (unsigned long)dm.dmPelsWidth : 0ul, have ? (unsigned long)dm.dmPelsHeight : 0ul, have ? (unsigned long)dm.dmDisplayFrequency : 0ul, dx);
+    *(std::string*)lp += line; return TRUE;
+}
 // What a report needs to tell why the game's picture is small or misplaced (the window, the screen, the scaling, the game's own viewport): written
 // whenever the drawable size changes and when the game's largest viewport differs from the window's client area (see diagFrame).
 static void windowDiag(HWND window) {
     RECT wr{}, cr{}; GetWindowRect(window, &wr); GetClientRect(window, &cr);
-    HMONITOR mon = MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST); MONITORINFO mi{}; mi.cbSize = sizeof mi; GetMonitorInfoW(mon, &mi);
-    DEVMODEW dm{}; dm.dmSize = sizeof dm; const bool haveMode = EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &dm) != 0;
-    typedef UINT (WINAPI* FnDpiW)(HWND); typedef int (WINAPI* FnAwC)(HANDLE); typedef HANDLE (WINAPI* FnCtx)(HWND);
+    HMONITOR mon = MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST); MONITORINFOEXW mi{}; mi.cbSize = sizeof mi; GetMonitorInfoW(mon, &mi);
+    // the modes of the monitor the game is on (not the primary one)
+    DEVMODEW dm{}; dm.dmSize = sizeof dm; const bool haveMode = EnumDisplaySettingsW(mi.szDevice, ENUM_CURRENT_SETTINGS, &dm) != 0;
+    typedef UINT (WINAPI* FnDpiW)(HWND); typedef int (WINAPI* FnAwC)(HANDLE); typedef HANDLE (WINAPI* FnCtx)(HWND); typedef HANDLE (WINAPI* FnSetCtx)(HANDLE);
     HMODULE u = GetModuleHandleW(L"user32.dll");
     FnDpiW dpiW = (FnDpiW)GetProcAddress(u, "GetDpiForWindow"); FnCtx ctx = (FnCtx)GetProcAddress(u, "GetWindowDpiAwarenessContext"); FnAwC aw = (FnAwC)GetProcAddress(u, "GetAwarenessFromDpiAwarenessContext");
+    FnSetCtx setCtx = (FnSetCtx)GetProcAddress(u, "SetThreadDpiAwarenessContext");
     // the display's own modes: the desktop's saved mode, the largest the screen offers and whether the current one is a fullscreen game's leftover
-    DEVMODEW reg{}; reg.dmSize = sizeof reg; const bool haveReg = EnumDisplaySettingsW(nullptr, ENUM_REGISTRY_SETTINGS, &reg) != 0;
-    unsigned long bigW = 0, bigH = 0, bigHz = 0;
-    for (DWORD i = 0; i < 400; i++) { DEVMODEW m{}; m.dmSize = sizeof m; if (!EnumDisplaySettingsW(nullptr, i, &m)) break; if ((unsigned long long)m.dmPelsWidth * m.dmPelsHeight >= (unsigned long long)bigW * bigH) { bigW = m.dmPelsWidth; bigH = m.dmPelsHeight; bigHz = m.dmDisplayFrequency; } }
-    logf("glcap: display: current mode %lux%lu @%luHz, desktop's saved mode %lux%lu, largest mode %lux%lu @%luHz, monitor at %ld,%ld%s",
+    DEVMODEW reg{}; reg.dmSize = sizeof reg; const bool haveReg = EnumDisplaySettingsW(mi.szDevice, ENUM_REGISTRY_SETTINGS, &reg) != 0;
+    unsigned long bigW = 0, bigH = 0, bigHz = 0, nModes = 0;
+    for (DWORD i = 0; i < 20000; i++) { DEVMODEW m{}; m.dmSize = sizeof m; if (!EnumDisplaySettingsW(mi.szDevice, i, &m)) break; ++nModes; if ((unsigned long long)m.dmPelsWidth * m.dmPelsHeight > (unsigned long long)bigW * bigH || ((unsigned long long)m.dmPelsWidth * m.dmPelsHeight == (unsigned long long)bigW * bigH && m.dmDisplayFrequency > bigHz)) { bigW = m.dmPelsWidth; bigH = m.dmPelsHeight; bigHz = m.dmDisplayFrequency; } }
+    logf("glcap: display %ls: current mode %lux%lu @%luHz, desktop's saved mode %lux%lu, largest of %lu modes %lux%lu @%luHz, monitor at %ld,%ld%s", mi.szDevice,
          haveMode ? (unsigned long)dm.dmPelsWidth : 0ul, haveMode ? (unsigned long)dm.dmPelsHeight : 0ul, haveMode ? (unsigned long)dm.dmDisplayFrequency : 0ul,
-         haveReg ? (unsigned long)reg.dmPelsWidth : 0ul, haveReg ? (unsigned long)reg.dmPelsHeight : 0ul, bigW, bigH, bigHz, mi.rcMonitor.left, mi.rcMonitor.top,
+         haveReg ? (unsigned long)reg.dmPelsWidth : 0ul, haveReg ? (unsigned long)reg.dmPelsHeight : 0ul, nModes, bigW, bigH, bigHz, mi.rcMonitor.left, mi.rcMonitor.top,
          (haveMode && haveReg && (dm.dmPelsWidth != reg.dmPelsWidth || dm.dmPelsHeight != reg.dmPelsHeight)) ? " - the game changed the display mode (a fullscreen game's mode, not the desktop's)" : "");
     {   // what Windows applies to the game's exe (compatibility mode, "disable fullscreen optimisations", the DPI override, run as administrator - people set them
         // hoping for a faster game), the foreground window and the mouse pointer
@@ -551,6 +562,23 @@ static void windowDiag(HWND window) {
          wr.left, wr.top, wr.right, wr.bottom, cr.right, cr.bottom, (unsigned long long)st, (st & WS_CAPTION) ? "captioned" : "no caption", IsZoomed(window) ? " maximised" : "",
          mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top, mi.rcWork.right - mi.rcWork.left, mi.rcWork.bottom - mi.rcWork.top,
          haveMode ? (unsigned long)dm.dmPelsWidth : 0ul, haveMode ? (unsigned long)dm.dmPelsHeight : 0ul, dpiW ? dpiW(window) : 0u, (ctx && aw) ? aw(ctx(window)) : -1, g_vpMaxW, g_vpMaxH);
+    // The same window as a per-monitor-aware program sees it. A DPI-unaware game is told scaled-down sizes (a 3840x2160 screen at 150 % reads as 2560x1440),
+    // while its OpenGL surface can still be the real size - the picture would then fill only a corner (bottom left, OpenGL counts from there).
+    if (setCtx) {
+        if (HANDLE old = setCtx((HANDLE)-4)) {   // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, for this thread and this call only
+            RECT pw{}, pc{}; GetWindowRect(window, &pw); GetClientRect(window, &pc);
+            HMONITOR pm = MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST); MONITORINFO pi{}; pi.cbSize = sizeof pi; GetMonitorInfoW(pm, &pi);
+            std::string all; EnumDisplayMonitors(nullptr, nullptr, diagMonitorCb, (LPARAM)&all);
+            logf("glcap: physical view: window rect %ld,%ld-%ld,%ld client %ldx%ld | monitor %ldx%ld at %ld,%ld work %ldx%ld | window DPI %u (%u %%) | monitors: %s | virtual screen %dx%d",
+                 pw.left, pw.top, pw.right, pw.bottom, pc.right, pc.bottom, pi.rcMonitor.right - pi.rcMonitor.left, pi.rcMonitor.bottom - pi.rcMonitor.top, pi.rcMonitor.left, pi.rcMonitor.top,
+                 pi.rcWork.right - pi.rcWork.left, pi.rcWork.bottom - pi.rcWork.top, dpiW ? dpiW(window) : 0u, dpiW ? dpiW(window) * 100 / 96 : 0u, all.c_str(), GetSystemMetrics(SM_CXVIRTUALSCREEN), GetSystemMetrics(SM_CYVIRTUALSCREEN));
+            if (pc.right > cr.right * 105 / 100 || pc.bottom > cr.bottom * 105 / 100)
+                logf("glcap: the window is %ldx%ld on the screen but the game is told %ldx%ld (DPI scaling, the game is DPI-unaware)", pc.right, pc.bottom, cr.right, cr.bottom);
+            setCtx(old);
+        }
+    }
+    GLint vp[4] = {0, 0, 0, 0}, md[2] = {0, 0}; glGetIntegerv(GL_VIEWPORT, vp); glGetIntegerv(GL_MAX_VIEWPORT_DIMS, md);
+    logf("glcap: OpenGL: current viewport %d,%d %dx%d (max %dx%d), renderer %s", vp[0], vp[1], vp[2], vp[3], md[0], md[1], (const char*)glGetString(GL_RENDERER));
 }
 void updateDrawableSize() {
     RECT rc{};
