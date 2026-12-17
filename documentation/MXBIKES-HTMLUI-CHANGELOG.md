@@ -93,8 +93,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### Next version (not released)
+### 1.2.5 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
 #### Added
+- **Reports for a small or misplaced game picture carry the sizes that decide it.** Whenever the drawable size changes, or the game's main viewport differs from the window's client area, the log (and with it a problem report) gets a line with the window rectangle, the client area, the monitor and its work area, the screen mode, the window's DPI and DPI awareness and all viewport sizes the game used in that frame.
 - **MXB-Mods browser: no sign-in pages of the file hosts.** Only the download pages of MediaFire, Google Drive, MEGA, Dropbox, OneDrive and GitHub open in the game's window; a sign-in page of those hosts (an address with "login", "signin", "oauth", "account" ...) opens in the default browser like every other outside link, so no password is typed into the game.
 
 #### Fixed
