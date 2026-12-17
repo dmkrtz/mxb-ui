@@ -21,6 +21,7 @@
 #include <atomic>
 #include <string>
 #include "inframe.h"
+#include "modules/glcap.h"
 
 using namespace ABI::Windows::UI::Composition;
 namespace Cap = ABI::Windows::Graphics::Capture;
@@ -368,12 +369,21 @@ void Quad(HWND wnd, GLuint pic) {
     if (vw <= 0 || vh <= 0 || !g_texW || !g_texH) return;
     // everything the game may have set is put back afterwards
     GLint prog = 0, act = 0, fb = 0, samp = 0, tex = 0, ab = 0, vao = 0;
-    glGetIntegerv(GL_CURRENT_PROGRAM, &prog); glGetIntegerv(GL_ACTIVE_TEXTURE, &act); glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fb);
-    gl.activeTexture(GL_TEXTURE0);
-    glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex);
-    if (gl.bindSampler) glGetIntegerv(GL_SAMPLER_BINDING, &samp);
-    if (gl.bindBuffer) glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &ab);
-    if (gl.bindVertexArray) glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+    glcap::TrackedState ts;
+    if (glcap::trackedState(ts)) {   // (kept by the hooks of glcap: asking the driver makes it finish all queued work, every frame)
+        prog = ts.prog; act = ts.activeTexture; fb = ts.drawFbo; tex = ts.tex0;
+        if (gl.bindSampler) samp = ts.sampler0;
+        if (gl.bindBuffer) ab = ts.arrayBuf;
+        if (gl.bindVertexArray) vao = ts.vao;
+        gl.activeTexture(GL_TEXTURE0);
+    } else {
+        glGetIntegerv(GL_CURRENT_PROGRAM, &prog); glGetIntegerv(GL_ACTIVE_TEXTURE, &act); glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fb);
+        gl.activeTexture(GL_TEXTURE0);
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex);
+        if (gl.bindSampler) glGetIntegerv(GL_SAMPLER_BINDING, &samp);
+        if (gl.bindBuffer) glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &ab);
+        if (gl.bindVertexArray) glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+    }
     glPushAttrib(GL_ALL_ATTRIB_BITS);
     if (fb && gl.bindFramebuffer) gl.bindFramebuffer(GL_FRAMEBUFFER, 0);
     if (samp) gl.bindSampler(0, 0);

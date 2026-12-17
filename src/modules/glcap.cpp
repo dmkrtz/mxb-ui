@@ -804,14 +804,24 @@ void camFrame() {
     }
 }
 
-GLuint g_unitTex[8] = {};   // the 2D texture bound per texture unit
+constexpr int kUnits = 32;
+GLuint g_unitTex[kUnits] = {};   // the 2D texture bound per texture unit (kept by h_glBindTexture, never asked from the driver)
 int g_activeUnit = 0;
+// The state our own code needs and the game sets through hooked calls: kept here, so the render path asks the driver for nothing (every
+// glGet* makes the driver finish all queued work - with "threaded optimisation" on, the game's thread waits for the driver thread each time:
+// glActiveTexture's old query alone took ~60 % of the game thread). Read from GL once (g_stateKnown) and compared every 120 frames.
+GLuint g_boundArray = 0, g_boundElem = 0;   // (the array / element buffer bound - noted by the buffer hooks)
+GLuint g_curProg = 0, g_drawFbo = 0, g_vao = 0, g_sampler0 = 0;
+bool g_stateKnown = false;
+unsigned long long g_swapFrame = 0;
+unsigned long long g_projAskedFrame = 0;   // frame in which the debug view last asked for the projection (it is only read back then)
+std::unordered_map<unsigned, unsigned long long> g_texMiss;   // texture -> frame in which its size could not be read (guarded by g_texMx)
 // A texture name is not an asset identity. Loading a track destroys menu
 // textures, then reuses their names for loading sprites, fonts and shadow maps.
 // Forget both recognition and pending uploads before that name can be reused.
 void forgetTexture(GLuint tex) {
     if (!tex) return;
-    { std::lock_guard<std::mutex> lk(g_texMx); g_texSize.erase(tex); }
+    { std::lock_guard<std::mutex> lk(g_texMx); g_texSize.erase(tex); g_texMiss.erase(tex); }
     g_sizeTex = ~0u;
     nativetext::forgetTexture(tex);
     std::erase_if(g_wrapSaved, [tex](const WrapSave& w) { return w.tex == tex; });
@@ -839,7 +849,7 @@ void APIENTRY h_glDeleteTextures(GLsizei n, const GLuint* ids) { ++g_nCalls;
     o_glDeleteTextures(n, ids);
 }
 void APIENTRY h_glBindTexture(GLenum t, GLuint id) { ++g_nCalls;
-    if (t == GL_TEXTURE_2D && t_inside == 0) { g_bound2D = id; if (g_activeUnit >= 0 && g_activeUnit < 8) g_unitTex[g_activeUnit] = id; }
+    if (t == GL_TEXTURE_2D && t_inside == 0) { g_bound2D = id; if (g_activeUnit >= 0 && g_activeUnit < kUnits) g_unitTex[g_activeUnit] = id; }
     (void)g_awaitFloor;   // (the floor texture is found at the draws now, see skipDraw)
     int w = 0, h = 0;
     if (on()) { textureSize(id, w, h); LOG("BindTexture %u (%dx%d)", id, w, h); }
@@ -857,8 +867,8 @@ void APIENTRY h_glBindTexture(GLenum t, GLuint id) { ++g_nCalls;
 }
 void APIENTRY h_glTexImage2D(GLenum t, GLint lvl, GLint ifmt, GLsizei w, GLsizei h, GLint b, GLenum f, GLenum ty, const void* p) { ++g_nCalls;
     if (t == GL_TEXTURE_2D && lvl == 0 && t_inside == 0) {
-        GLint bound = 0;
-        glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+        GLint bound = (GLint)g_bound2D;
+        if (!g_stateKnown) glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
         forgetTexture((GLuint)bound);   // redefinition also replaces the image without deleting its name
         std::lock_guard<std::mutex> lk(g_texMx);
         g_texSize[(GLuint)bound] = {w, h};
@@ -957,7 +967,7 @@ void APIENTRY h_glLoadMatrixf(const GLfloat* m) { ++g_nCalls;
     if (!t_inside && g_matMode == GL_MODELVIEW) { g_curRiderPart = false; if (g_classify && !g_persp && g_vpW != g_fullW) g_classify(m); }
     if (!t_inside && g_matMode == GL_MODELVIEW && g_persp) {   // a 3D object
         if (g_classify) g_classify(m);
-        if (g_frameMv.empty() && g_vpW == g_fullW) { glGetFloatv(GL_PROJECTION_MATRIX, g_projRec); g_projValid = true; }
+        if (g_frameMv.empty() && g_vpW == g_fullW && g_projAskedFrame && g_swapFrame - g_projAskedFrame < 180) { glGetFloatv(GL_PROJECTION_MATRIX, g_projRec); g_projValid = true; }
         if (g_frameMv.size() < 8192) { MvRec r; memcpy(r.m, m, sizeof r.m); g_frameMv.push_back(r); }
         if (g_useX) { GLfloat o[16]; mul(g_X, m, o); o_glLoadMatrixf(o); g_mvAltered = true; return; }
     }
@@ -1195,12 +1205,51 @@ void APIENTRY h_deleteBufA(GLsizei n, const GLuint* buffers) {
     o_deleteBufA(n, buffers);
 }
 ActiveTex_t o_activeTex = nullptr, o_activeTexA = nullptr;
+// (state notes - see g_stateKnown: the hooks only keep the value and pass the call on)
+using UseProg_t = void(APIENTRY*)(GLuint);
+using BindFbo_t = void(APIENTRY*)(GLenum, GLuint);
+using BindVao_t = void(APIENTRY*)(GLuint);
+using BindSmp_t = void(APIENTRY*)(GLuint, GLuint);
+UseProg_t o_useProg = nullptr, o_useProgA = nullptr;
+BindFbo_t o_bindFbo = nullptr, o_bindFboE = nullptr;
+BindVao_t o_bindVao = nullptr;
+BindSmp_t o_bindSmp = nullptr;
+bool g_stateHooksOk = false;
+void APIENTRY h_useProg(GLuint p) { g_curProg = p; o_useProg(p); }
+void APIENTRY h_useProgA(GLuint p) { g_curProg = p; o_useProgA(p); }
+void APIENTRY h_bindFbo(GLenum t, GLuint f) { if (t == 0x8D40 || t == 0x8CA9) g_drawFbo = f; o_bindFbo(t, f); }
+void APIENTRY h_bindFboE(GLenum t, GLuint f) { if (t == 0x8D40 || t == 0x8CA9) g_drawFbo = f; o_bindFboE(t, f); }
+void APIENTRY h_bindVao(GLuint v) { g_vao = v; o_bindVao(v); }
+void APIENTRY h_bindSmp(GLuint unit, GLuint smp) { if (unit == 0) g_sampler0 = smp; o_bindSmp(unit, smp); }
+// read once from the driver (the first frame) and compared every 120 frames; a difference is taken over and counted in the log
+void syncState() {
+    GLint act = 0, tex = 0, prog = 0, fbo = 0, vao = 0, smp = 0, ab = 0;
+    glGetIntegerv(0x84E0 /*GL_ACTIVE_TEXTURE*/, &act); glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex); glGetIntegerv(0x8B8D /*GL_CURRENT_PROGRAM*/, &prog);
+    glGetIntegerv(0x8CA6 /*GL_DRAW_FRAMEBUFFER_BINDING*/, &fbo);
+    if (o_bindVao) glGetIntegerv(0x85B5 /*GL_VERTEX_ARRAY_BINDING*/, &vao);
+    if (o_bindSmp) glGetIntegerv(0x8919 /*GL_SAMPLER_BINDING*/, &smp);
+    glGetIntegerv(0x8894 /*GL_ARRAY_BUFFER_BINDING*/, &ab);
+    const int unit = act - 0x84C0;
+    static int diffs = 0, lines = 0;
+    if (g_stateKnown) {
+        const bool differs = unit != g_activeUnit || (unit >= 0 && unit < kUnits && (GLuint)tex != g_unitTex[unit]) || (GLuint)prog != g_curProg || (GLuint)fbo != g_drawFbo ||
+                             (GLuint)vao != g_vao || (GLuint)smp != g_sampler0 || (GLuint)ab != g_boundArray;
+        if (differs) { ++diffs; if (lines < 8) { ++lines; logf("glcap: tracked GL state differed (unit %d/%d tex %u/%u prog %u/%u fbo %u/%u vao %u/%u smp %u/%u buf %u/%u) - taken over, %d so far", g_activeUnit, unit,
+                         unit >= 0 && unit < kUnits ? g_unitTex[unit] : 0u, (unsigned)tex, g_curProg, (unsigned)prog, g_drawFbo, (unsigned)fbo, g_vao, (unsigned)vao, g_sampler0, (unsigned)smp, g_boundArray, (unsigned)ab, diffs); } }
+    }
+    g_activeUnit = unit; if (unit >= 0 && unit < kUnits) g_unitTex[unit] = (GLuint)tex; g_bound2D = (GLuint)tex;
+    g_curProg = (GLuint)prog; g_drawFbo = (GLuint)fbo; g_vao = (GLuint)vao; g_sampler0 = (GLuint)smp; g_boundArray = (GLuint)ab;
+    g_stateKnown = true;
+}
 void trackActiveTexture(GLenum u) {
     g_activeUnit = (int)u - 0x84C0;
-    GLint bound = 0;
-    glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
-    g_bound2D = (GLuint)bound;
-    if (g_activeUnit >= 0 && g_activeUnit < 8) g_unitTex[g_activeUnit] = g_bound2D;
+    if (g_stateKnown) g_bound2D = (g_activeUnit >= 0 && g_activeUnit < kUnits) ? g_unitTex[g_activeUnit] : 0;
+    else {   // (before the first frame: the state is not read yet - the old way, a few calls only)
+        GLint bound = 0;
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+        g_bound2D = (GLuint)bound;
+        if (g_activeUnit >= 0 && g_activeUnit < kUnits) g_unitTex[g_activeUnit] = g_bound2D;
+    }
     g_sizeTex = ~0u;
 }
 void APIENTRY h_activeTex(GLenum u) { o_activeTex(u); if (!t_inside) trackActiveTexture(u); }
@@ -1211,8 +1260,8 @@ typedef void (APIENTRY* CompTex_t)(GLenum, GLint, GLenum, GLsizei, GLsizei, GLin
 CompTex_t o_compTex = nullptr, o_compTexA = nullptr;
 static void compressedUpload(GLenum t, GLint lvl, GLsizei w, GLsizei h) {
     if (t != GL_TEXTURE_2D || lvl != 0 || t_inside) return;
-    GLint bound = 0;
-    glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+    GLint bound = (GLint)g_bound2D;
+    if (!g_stateKnown) glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
     forgetTexture((GLuint)bound);
     std::lock_guard<std::mutex> lk(g_texMx);
     g_texSize[(GLuint)bound] = {w, h};
@@ -1227,7 +1276,6 @@ Map_t o_map = nullptr, o_mapA = nullptr;
 DrawRange_t o_drawRange = nullptr, o_drawRangeE = nullptr;
 std::atomic<long> g_nBufData{0}, g_nBufSub{0}, g_nMap{0}, g_nDrawRange{0}, g_nBind{0};
 std::atomic<long long> g_bytesData{0}, g_bytesSub{0};
-GLuint g_boundArray = 0, g_boundElem = 0;
 std::mutex g_bufMx;
 std::unordered_map<GLuint, std::pair<long, long long>> g_bufUploads;   // buffer -> (uploads, bytes) this window
 std::unordered_map<GLuint, bool> g_animBuf;   // buffers of animated models (the rider), from the last window
@@ -1740,6 +1788,16 @@ void hookExtensions() {   // GL thread, context current
             hookExt("glDrawRangeElements", h_drawRange, &o_drawRange) + hookExt("glDrawRangeElementsEXT", h_drawRangeE, &o_drawRangeE) +
             hookExt("glActiveTexture", h_activeTex, &o_activeTex) + hookExt("glActiveTextureARB", h_activeTexA, &o_activeTexA);
     n += hookExt("glDeleteBuffers", h_deleteBuf, &o_deleteBuf) + hookExt("glDeleteBuffersARB", h_deleteBufA, &o_deleteBufA);
+    {   // the state notes (a hook that is missing where the driver has the function: no tracking, the overlay asks the driver as before)
+        const bool hasProg = wglGetProcAddress("glUseProgram") != nullptr, hasFbo = wglGetProcAddress("glBindFramebuffer") != nullptr;
+        const bool hasVao = wglGetProcAddress("glBindVertexArray") != nullptr, hasSmp = wglGetProcAddress("glBindSampler") != nullptr;
+        const int a = hookExt("glUseProgram", h_useProg, &o_useProg), b = hookExt("glUseProgramObjectARB", h_useProgA, &o_useProgA);
+        const int c = hookExt("glBindFramebuffer", h_bindFbo, &o_bindFbo), d = hookExt("glBindFramebufferEXT", h_bindFboE, &o_bindFboE);
+        const int e = hookExt("glBindVertexArray", h_bindVao, &o_bindVao), f = hookExt("glBindSampler", h_bindSmp, &o_bindSmp);
+        n += a + b + c + d + e + f;
+        g_stateHooksOk = (!hasProg || a) && (!hasFbo || c) && (!hasVao || e) && (!hasSmp || f);
+        logf("glcap: state notes %s (program %d/%d, framebuffer %d/%d, vertex array %d, sampler %d)", g_stateHooksOk ? "on" : "off", a, b, c, d, e, f);
+    }
     n += hookExt("glCompressedTexImage2D", h_compTex, &o_compTex) + hookExt("glCompressedTexImage2DARB", h_compTexA, &o_compTexA);
     logf("glcap: %d extension functions hooked", n);
     g_extHookedN = n;
@@ -1776,6 +1834,12 @@ void setHideAnimated(bool on) {
 }
 bool menu3dSeen() { return g_floorTexSeen != 0; }
 bool extHooked() { return g_extHookedN > 0; }
+bool trackedState(TrackedState& s) {   // false: not known (yet) - the caller asks the driver
+    if (!g_stateKnown || !g_stateHooksOk) return false;
+    s.prog = (int)g_curProg; s.activeTexture = 0x84C0 + g_activeUnit; s.drawFbo = (int)g_drawFbo; s.sampler0 = (int)g_sampler0;
+    s.tex0 = (int)g_unitTex[0]; s.arrayBuf = (int)g_boundArray; s.vao = (int)g_vao;
+    return true;
+}
 unsigned long long calls() { return g_nCalls; }
 bool backdropReady() { std::lock_guard<std::mutex> lk(g_bgMx); return !g_bgWant || g_bgApplied; }
 bool riderBoxKnown() { return g_riderBoxValid; }
@@ -1837,7 +1901,8 @@ void onSwap() {
     if (!g_installed) return;
     doDump();
     doListProgram();
-    ++g_frames; ++g_frameNo;
+    ++g_frames; ++g_frameNo; ++g_swapFrame;
+    if (!g_stateKnown || g_swapFrame % 120 == 0) syncState();
     endFramePasses();
     g_frameBegun = false;
     hookExtensions();
@@ -1896,6 +1961,7 @@ bool sceneView(float eye[3], float fwd[3], std::vector<float>* objects) {
 }
 // Debug view: everything as normalized screen positions (0..1, y down).
 std::string debugJson(const std::vector<std::pair<std::string, std::array<float, 3>>>& targets, bool raw) {
+    g_projAskedFrame = g_swapFrame ? g_swapFrame : 1;   // (from the next frame on the projection is read back again)
     std::lock_guard<std::mutex> lk(g_objMx);
     if (!g_projValid || g_objMat.empty()) return "{\"ok\":false}";
     auto project = [&](float x, float y, float z, float& u, float& v) {   // eye space (game's) -> screen
@@ -1977,6 +2043,11 @@ bool textureSize(unsigned tex, int& w, int& h) {
         std::lock_guard<std::mutex> lk(g_texMx);
         auto it = g_texSize.find(tex);
         if (it != g_texSize.end()) { w = it->second.first; h = it->second.second; return true; }
+        auto miss = g_texMiss.find(tex);
+        if (miss != g_texMiss.end()) {   // (asked a moment ago and it had no level 0 yet / is unknown: not at every bind - each question stops the driver)
+            if (g_swapFrame - miss->second < 120) return false;
+            g_texMiss.erase(miss);
+        }
     }
     // (only with our GL hooks in place: right after a core swap the draw hooks may run before
     // them - o_glBindTexture would still be null)
@@ -1989,10 +2060,11 @@ bool textureSize(unsigned tex, int& w, int& h) {
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &th);
     o_glBindTexture(GL_TEXTURE_2D, (GLuint)prev);
     --t_inside;
-    if (tw <= 0 || th <= 0) return false;
+    if (tw <= 0 || th <= 0) { std::lock_guard<std::mutex> lk(g_texMx); g_texMiss[tex] = g_swapFrame; return false; }
     w = tw; h = th;
     std::lock_guard<std::mutex> lk(g_texMx);
     g_texSize[tex] = {tw, th};
+    g_texMiss.erase(tex);
     return true;
 }
 
