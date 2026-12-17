@@ -46,6 +46,7 @@
     var list = o.items || [];
     for (var i = 0; i < n; i++) {
       var it = list[i], x = x0 + pad + i * (cw + gap);
+      if (list.length && !it) continue;   // (the feed has fewer mods than slots: no empty cards - while it loads, the empty slots stay)
       items.push(base({ type: T.DARKBOX, name: "mxm_back" + i, color: BOX, rect: R(x, cy, cw, h - 56 - pad) }));
       items.push(base({ type: T.BITMAP, name: "mxm_thumb" + i, url: it ? it.thumb || "" : "", rect: R(x, cy, cw, th) }));
       if (it) {
@@ -88,6 +89,7 @@
     var list = o.items || [];
     for (var i = 0; i < n; i++) {
       var it = list[i], x = x0 + pad + i * (cw + gap), ch = h - 60 - padB;
+      if (list.length && !it) continue;
       items.push(base({ type: T.DARKBOX, name: "mxm_back" + i, color: CARD, rect: R(x, cy, cw, ch) }));
       items.push(base({ type: T.BITMAP, name: "mxm_thumb" + i, url: it ? it.thumb || "" : "", rect: R(x, cy, cw, th) }));
       if (it) {
