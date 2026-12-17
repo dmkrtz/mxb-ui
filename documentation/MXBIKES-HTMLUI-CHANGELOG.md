@@ -93,6 +93,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.10 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
+#### Fixed
+- **Open dropdown lists (themes mxbui-original / mxbui-dark) are opaque.** The game's list colour is translucent; in a long list (e.g. Rider on the Bike Selection page) the rows below showed through, so the labels behind it looked like overlapping rows. The list now has the same colour, fully opaque. The original look is unchanged.
+
 ### 1.2.9 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 

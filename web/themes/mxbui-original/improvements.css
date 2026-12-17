@@ -41,6 +41,8 @@
 
 /* ---- Dropdown list ---- */
 .drop { box-shadow: 0 .3em .8em rgba(0, 0, 0, .5); }
+/* the game's list colour is translucent (alpha 0xC8): over the labels below it the options and the labels showed through each other (a long list over the panel of the bike selection); the same colour, opaque */
+.drop.drop { background: rgb(from var(--drop-back) r g b / 1); }
 
 /* Better chat (module, betterchat.js): the modern chat - messages with their own background, position and shape (page "Chat") */
 :root { --bc-design: modern; }
