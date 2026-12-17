@@ -31,11 +31,13 @@ static void GlFrame() {
     GLint vp[4] = {0, 0, 0, 0};
     glGetIntegerv(GL_VIEWPORT, vp);
     if (vp[2] <= 0 || vp[3] <= 0 || vp[2] > 8192 || vp[3] > 8192) { s_stage = 6; return; }
-    s_glW = vp[2]; s_glH = vp[3];
-    s_gl.resize((size_t)s_glW * s_glH * 4);
-    glReadBuffer(GL_BACK);
-    glReadPixels(0, 0, s_glW, s_glH, 0x80E1 /*GL_BGRA*/, GL_UNSIGNED_BYTE, s_gl.data());
-    s_stage = 2;
+    try {   // (a screenshot must never take the game down: not enough memory = no screenshot)
+        s_glW = vp[2]; s_glH = vp[3];
+        s_gl.resize((size_t)s_glW * s_glH * 4);
+        glReadBuffer(GL_BACK);
+        glReadPixels(0, 0, s_glW, s_glH, 0x80E1 /*GL_BGRA*/, GL_UNSIGNED_BYTE, s_gl.data());
+        s_stage = 2;
+    } catch (...) { s_gl.clear(); s_gl.shrink_to_fit(); s_glW = s_glH = 0; s_stage = 6; }
 }
 
 static bool Compose() {
@@ -43,6 +45,7 @@ static bool Compose() {
     if (FAILED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&f)))) return false;
     bool ok = false;
     const int W = s_glW, H = s_glH;
+    if (W <= 0 || H <= 0 || s_gl.size() != (size_t)W * H * 4) { f->Release(); return false; }   // (no picture of the game was read)
     std::vector<uint8_t> img((size_t)W * H * 4);
     for (int y = 0; y < H; y++) memcpy(&img[(size_t)y * W * 4], &s_gl[(size_t)(H - 1 - y) * W * 4], (size_t)W * 4);   // (top-down)
     if (s_html) {   // the HTML layer over it (its own alpha), scaled to the game's image
@@ -94,7 +97,8 @@ static bool Compose() {
 }
 static DWORD WINAPI ComposeThread(void*) {
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-    const bool ok = Compose();
+    bool ok = false;
+    try { ok = Compose(); } catch (...) { ok = false; s_jpeg.clear(); }   // (bad_alloc or any other C++ exception: no screenshot, no crash - reported 2026-12-17, issue #24)
     CoUninitialize();
     s_gl.clear(); s_gl.shrink_to_fit();
     if (s_html) { s_html->Release(); s_html = nullptr; }

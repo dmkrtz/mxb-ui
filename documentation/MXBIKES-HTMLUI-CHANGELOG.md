@@ -93,6 +93,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.9 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
+#### Fixed
+- **The report's screenshot can no longer crash the game.** Putting the picture together ran out of memory on one PC (a replacement OpenGL with large buffers) and the unhandled C++ exception closed the game (issue #24, crash 226 s after the start); an exception there now means no screenshot, and the size of the read picture is checked first.
+- **Mouse pointer in a borderless / fullscreen window.** The theme's pointer was shown as Windows' hardware pointer; in fullscreen it stayed invisible on one PC (visible in a window with a title bar). The hardware pointer is now only used in a window with a title bar, in borderless / fullscreen the page draws the pointer itself. `hw_pointer` in `htmlui.ini`: 0 never, 1 (default) only in a window with a title bar, 2 always.
+- The log keeps up to 40 pointer state lines (6 before).
+
 ### 1.2.8 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 

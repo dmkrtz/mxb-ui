@@ -1024,7 +1024,15 @@ static ULONGLONG g_mouseMovedAt = 0;
 // (the plugin window (F8) open on the track: our pointer everywhere and all the time - it is needed to use the window; Windows' arrow stays off)
 static bool FloatOnTrack() { return g_floatOpen && RidePage(g_lastPage); }
 static bool PointerIdleOnTrack() { return RidePage(g_lastPage) && !FloatOnTrack() && GetTickCount64() - g_mouseMovedAt > 2500; }
-static bool HwCursorWanted() { return g_hwShow && g_hwCur && g_shown && (g_active || g_overOverlayFwd() || FloatOnTrack()) && !PointerIdleOnTrack(); }
+// The hardware pointer (the theme's pointer as Windows' mouse pointer) is used in a window with a title bar only: in a borderless / fullscreen window the pointer stayed
+// invisible on some PCs (reported 2026-12-17: visible in "windowed", gone in fullscreen), there the page draws the pointer itself like before.
+// htmlui.ini hw_pointer: 0 = never, 1 = windowed only (default), 2 = always.
+static bool HwPointerAllowed() {
+    if (g_cfg.hwPointer == 0) return false;
+    if (g_cfg.hwPointer >= 2 || !g_hwnd) return true;
+    return (GetWindowLongPtrW(g_hwnd, GWL_STYLE) & WS_CAPTION) != 0;
+}
+static bool HwCursorWanted() { return g_hwShow && g_hwCur && g_shown && HwPointerAllowed() && (g_active || g_overOverlayFwd() || FloatOnTrack()) && !PointerIdleOnTrack(); }
 static void HwCursorApply() {
     if (HwCursorWanted()) {
         if (!g_hwShowAdds) { int c; do { c = ShowCursor(TRUE); g_hwShowAdds++; } while (c < 0 && g_hwShowAdds < 32); }
@@ -1037,8 +1045,11 @@ static void HwCursorApply() {
 static void HwCursorFromPage(const std::string& s) {
     auto p = Split(s, '\t');
     if (p.size() >= 3 && p[1] == "show") { g_hwShow = p[2] == "1"; HwCursorApply(); return; }
-    if (!g_cfg.hwPointer) return;   // (hw_pointer=0: no hardware pointer, the page keeps drawing its own)
     if (p.size() < 7 || p[1] != "img") return;
+    if (!HwPointerAllowed()) {   // (the page keeps drawing its own pointer)
+        static bool said = false; if (!said) { said = true; Log("hardware pointer: not used here (hw_pointer %d, %s window) - the page draws the pointer", g_cfg.hwPointer, (GetWindowLongPtrW(g_hwnd, GWL_STYLE) & WS_CAPTION) ? "captioned" : "borderless / fullscreen"); }
+        PostJs(L"{\"type\":\"hwcursor\",\"ok\":false}"); return;
+    }
     const int w = atoi(p[2].c_str()), h = atoi(p[3].c_str()), hx = atoi(p[4].c_str()), hy = atoi(p[5].c_str());
     if (w < 1 || h < 1 || w > 256 || h > 256) return;
     std::vector<BYTE> px(w * h * 4); DWORD n = (DWORD)px.size();
@@ -2823,7 +2834,7 @@ static void PerFrame() {
         if (hw != lastHw) {
             lastHw = hw; HwCursorApply();
             static int logged = 0;
-            if (logged < 6) {   // state for the log: is ours the pointer of the game's thread, and is the display count >= 0
+            if (logged < 40) {   // state for the log: is ours the pointer of the game's thread, and is the display count >= 0
                 logged++; const int cnt = ShowCursor(TRUE) - 1; ShowCursor(FALSE);
                 CURSORINFO ci = { sizeof ci }; GetCursorInfo(&ci);
                 Log("hardware pointer %s (current: %s, display count %d, Windows flags %lu)", hw ? "on" : "off",

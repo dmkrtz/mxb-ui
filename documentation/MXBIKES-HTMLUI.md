@@ -193,7 +193,7 @@ once as the player's choice; the choice in Settings > Interface overrides it),
 `update_url` (signed update description, default `https://github.com/dmkrtz/mxb-ui/releases/download/updates/update.json`, `off` = no update checks; the
 Preview channel reads `update-preview.json` next to it),
 `plugin_huds` (1; other plugins' live cards, e.g. MXB TrackTalk's, drawn by MXB-UI in the theme - 0 = the plugin draws its own),
-`in_frame` (1; 0 = the older transparent window over the game), `in_frame_gpu` (1; 0 = the picture always through memory), `hw_pointer` (1; 0 = the page draws the theme's mouse pointer itself instead of Windows showing it - for a screen mode or driver where the pointer stays invisible),
+`in_frame` (1; 0 = the older transparent window over the game), `in_frame_gpu` (1; 0 = the picture always through memory), `hw_pointer` (1 = the theme's pointer is Windows' mouse pointer in a window with a title bar and drawn by the page in borderless / fullscreen; 0 = the page always draws it; 2 = Windows' pointer always),
 `report_url` (where "Report a problem" sends, default `https://reports.mxb-mods.com/`),
 `written_by` (the version that last completed the file - written by the plugin), `slowcpu` (test only).
 
