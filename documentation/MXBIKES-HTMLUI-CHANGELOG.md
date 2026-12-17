@@ -93,6 +93,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### Next version (not released)
+#### Added
+- **Lists: text size and row height by theme.** The CSS variables `--list-font-scale` and `--list-row-scale` (factors from 0.5 to 3, e.g. `1.3`, on `:root`) make the text and the rows (header bar included) of the game's lists - server browser, best laps, replays, lap times - larger or smaller. Without them nothing changes (the original themes stay as they are).
 ### 1.2.2 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged. The new loader (7) comes with the update: restart the game once.
 #### Added
