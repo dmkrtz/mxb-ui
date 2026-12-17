@@ -93,6 +93,10 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### Next version (not released)
+#### Added
+- **Plugin API 4: the replay camera.** `SelectReplayCamera(name)`, `GetReplayCamera(buf, size)` and `GetReplayCameras(buf, size)` pick, read and list the entries of the replay's camera dropdown (offline and online replay, also with the interface hidden through the interface switch) - for drone and camera plugins that need e.g. "Free Roam" when they start and the old camera back when they end. Needs the new loader (7).
+
 ### 1.2.1 - 2026-12-17 - Preview
 Faster rendering on the game's render thread (Preview channel only). MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged.
 

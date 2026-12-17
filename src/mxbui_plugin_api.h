@@ -110,7 +110,7 @@
 #include <string.h>
 #endif
 
-#define MXBUI_API_VERSION 3   /* 2: ShowWindow, 3: the interface switch (GetUiHidden / SetUiHidden / ToggleUiHidden) */
+#define MXBUI_API_VERSION 4   /* 2: ShowWindow, 3: the interface switch (GetUiHidden / SetUiHidden / ToggleUiHidden), 4: the replay camera (SelectReplayCamera / GetReplayCamera / GetReplayCameras) */
 #define MXBUI_API_MIN_VERSION 2   /* MXBUI_Load() accepts an MXB-UI whose table is at least this version - check api->version >= 3 before using the version 3 functions */
 
 /* Event callback: h = your handle, event = JSON (below "Events"), user = your pointer from SetCallback. */
@@ -158,6 +158,18 @@ typedef struct MXBUI_Api {
        listeners; the same fn + user twice counts once; returns 1 if taken. The module that added one stays loaded until the game exits. */
     int (*AddUiListener)(MXBUI_UiFn fn, void* user);
     void (*RemoveUiListener)(MXBUI_UiFn fn, void* user);
+    /* ---- version 4 (check api->version >= 4 first) ---- */
+    /* The camera dropdown of the replay (top right in the replay interface, offline and online replay). Works with the replay interface
+       hidden (Space / Ctrl+Shift+I) as well - but only while the replay page exists (the replay is running), and call it on the game thread
+       (e.g. from your frame callback). The entry names are the game's own, in the game's language - read them with GetReplayCameras()
+       instead of hard-coding one for every language. */
+    /* Picks the entry with this text (UTF-8, case-insensitive) - e.g. "Free Roam" in an English game - exactly as a click on it does.
+       Returns 1 if the entry was picked (also when it was already selected), 0 if there is no replay page or no such entry. */
+    int (*SelectReplayCamera)(const char* name);
+    /* The picked entry's text (UTF-8) into buf; returns its length, 0 = none (no replay page). Use it to put the camera back afterwards. */
+    int (*GetReplayCamera)(char* buf, int size);
+    /* All entries into buf, one per line (UTF-8); returns their number, 0 = no replay page. */
+    int (*GetReplayCameras)(char* buf, int size);
 } MXBUI_Api;
 
 typedef const MXBUI_Api* (*MXBUI_GetApiFn)(int version);
