@@ -478,6 +478,8 @@ struct MvRec { float m[16]; };
 // on the track (an event): the menu scene (the smart camera, the menu background (dome / floor textures, its colour, the sampled backdrop) and the rider in the menu are of no use -
 // none of that is looked at then (it asked for the texture sizes at every draw). Set by the scene module (setInEvent).
 std::atomic<bool> g_inEventGl{false};
+std::atomic<bool> g_menuSceneGl{true};   // the 3D scene of the main menu / bike selection / profiles (the scene module's screen groups) - the smart camera only works there
+inline bool smartCamOff() { return g_inEventGl || !g_menuSceneGl; }
 std::vector<MvRec> g_frameMv;         // this frame's original 3D modelviews
 float g_X[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
 float g_Xinv[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
@@ -709,7 +711,7 @@ void camFrame() {
     if (fabsf(sx - tx) < 1e-4f && fabsf(sy - ty) < 1e-4f && fabsf(z - tz) < 1e-4f) { sx = tx; sy = ty; z = tz; }
     g_shiftX = sx; g_shiftY = sy; g_zoom = z;
     g_shiftActive = sx != 0 || sy != 0 || z != 1;
-    if (g_inEventGl) {   // on the track: the smart camera (reference object, orbit, the objects of the scene) is for the menu and the bike selection only
+    if (smartCamOff()) {   // outside the menu scene (the track, the pit, settings ...): the smart camera (reference object, orbit, the objects of the scene) is for the menu and the bike selection only
         g_frameMv.clear();
         g_useX = false; g_takeover = false; g_gPrevValid = false; g_gameNowValid = false;
         return;
@@ -973,8 +975,8 @@ void APIENTRY h_glLoadMatrixf(const GLfloat* m) { ++g_nCalls;
     LOG("LoadMatrixf %.3f %.3f %.3f %.3f | %.3f %.3f %.3f | m11=%.3f mode=0x%x", m[0], m[5], m[10], m[15], m[12], m[13], m[14], m[11], g_matMode);
     if (!t_inside && g_matMode == GL_PROJECTION) g_persp = isPerspective(m);
     if (!t_inside && g_matMode == GL_MODELVIEW) { g_mvAltered = false; g_rcvScaled = false; }
-    if (!t_inside && g_matMode == GL_MODELVIEW) { g_curRiderPart = false; if (g_classify && !g_inEventGl && !g_persp && g_vpW != g_fullW) g_classify(m); }
-    if (!t_inside && g_matMode == GL_MODELVIEW && g_persp && !g_inEventGl) {   // a 3D object (not on the track: the smart camera is for the menu only - see camFrame)
+    if (!t_inside && g_matMode == GL_MODELVIEW) { g_curRiderPart = false; if (g_classify && !smartCamOff() && !g_persp && g_vpW != g_fullW) g_classify(m); }
+    if (!t_inside && g_matMode == GL_MODELVIEW && g_persp && !smartCamOff()) {   // a 3D object (the smart camera is for the menu scene only - see camFrame)
         if (g_classify) g_classify(m);
         if (g_frameMv.empty() && g_vpW == g_fullW && g_projAskedFrame && g_swapFrame - g_projAskedFrame < 180) { glGetFloatv(GL_PROJECTION_MATRIX, g_projRec); g_projValid = true; }
         if (g_frameMv.size() < 8192) { MvRec r; memcpy(r.m, m, sizeof r.m); g_frameMv.push_back(r); }
@@ -1844,6 +1846,7 @@ void setHideAnimated(bool on) {
 bool menu3dSeen() { return g_floorTexSeen != 0; }
 bool extHooked() { return g_extHookedN > 0; }
 void setInEvent(bool on) { g_inEventGl = on; }
+void setMenuScene(bool on) { g_menuSceneGl = on; }
 bool trackedState(TrackedState& s) {   // false: not known (yet) - the caller asks the driver
     if (!g_stateKnown || !g_stateHooksOk) return false;
     s.prog = (int)g_curProg; s.activeTexture = 0x84C0 + g_activeUnit; s.drawFbo = (int)g_drawFbo; s.sampler0 = (int)g_sampler0;
