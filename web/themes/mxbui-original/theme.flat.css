@@ -787,3 +787,10 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 
 /* the replay's picture cells (team picture, status) sit on the row background like the text cells (the game itself leaves them without) */
 .w-list { --list-sprite-back: 1; }
+
+/* ---- Design engine switches (see web/themeenv.js) ---- */
+:root { --unplaced: hide; --content-fit: on; }
+/* a bar without any game item in it is not drawn (its own dark fallback band would sit there empty) */
+.mxl-head:not(:has([item].bound:not([hidden]))), .mxl-foot:not(:has([item].bound:not([hidden]))) { background: none; }
+/* panels without a growing list / table take the height of their content (at tall window shapes they no longer stretch empty) */
+html[data-content-fit="on"] .mxl-body > .mxl-panel:not(:has(.w-list, .w-scroll, .mxl-grow.mxl-tall)) { align-self: start; }

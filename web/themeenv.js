@@ -14,6 +14,11 @@
  *                         monitor, dim, scroll, unknown
  *   data-state            space-separated tokens: on, off, active, focus, drag, empty ...  ->  [data-state~="off"]
  *   data-slot             the regions of a page of the fluid themes: head | body | foot (the .mxl-head / .mxl-body / .mxl-foot elements)
+ * Theme switches the engine reads (set them on :root in theme.css):
+ *   --text-fit: on        labels fit their fields (textfit.js)
+ *   --content-fit: on     html[data-content-fit="on"]: panels without a growing list take the height of their content instead of the whole body
+ *   --unplaced: hide      game items without a placeholder in the page's template are not drawn (class mx-unplaced marks them either way)
+ *   --list-zebra / --list-line   a fill on every second row / a 1 px line under every row of the canvas lists (see "Tables (lists)")
  * Layers: base.css declares  @layer mxl.engine, mxl.theme, mxl.user;  (unlayered rules - all older CSS - still win over layered ones).
  */
 (function (root) {
@@ -46,8 +51,10 @@
     for (var i = 0; i < ROLE.length; i++) if (c.contains(ROLE[i][0])) return ROLE[i][1];
     return "";
   }
+  function token(n) { return getComputedStyle(de).getPropertyValue(n).trim(); }
   function stamp(scope) {
     env();
+    put(de, "data-content-fit", token("--content-fit") === "on" ? "on" : "");   // theme switch --content-fit: on -> html[data-content-fit="on"]
     var all = (scope || doc).querySelectorAll('[class*="w-"]'), i, j, el, st;
     for (i = 0; i < all.length; i++) {
       el = all[i]; var r = roleOf(el); if (!r) continue;
