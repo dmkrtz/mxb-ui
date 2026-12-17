@@ -93,8 +93,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
-### Next version (not released)
+### 1.2.7 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
 #### Added
+- The report's display diagnostic also shows the window and the monitors as a DPI-aware program sees them (physical sizes, scaling per monitor, all modes of the game's own monitor) and says so when the game is told smaller sizes than the screen has (DPI scaling with a DPI-unaware game), plus the game's OpenGL viewport and the graphics card.
 - The report's display diagnostic names what Windows applies to the game's exe (compatibility flags of the user and of all users, those in effect, e.g. "disable fullscreen optimisations", a DPI override, run as administrator), whether the game is the foreground window and the mouse pointer's flags.
 - `hw_pointer=0` in `htmlui.ini` makes the page draw the theme's mouse pointer instead of Windows showing it (for a screen mode or driver where the hardware pointer stays invisible).
 
