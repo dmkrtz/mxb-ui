@@ -93,6 +93,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.13 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
+#### Fixed
+- **Connecting Spotify works again.** The sign-in link was cut off at `&st` when opened in the browser, so the `state` value never reached Spotify and the return failed MXB-UI's state check. Web links are now handed whole to the Windows shell (`rundll32 url.dll,FileProtocolHandler`, still outside the game's process tree). The state check is unchanged. Thanks to Aidyn for the find.
+
 ### 1.2.12 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 

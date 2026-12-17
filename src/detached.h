@@ -22,8 +22,13 @@ inline bool SteamVar(const wchar_t* e) {   // "Name=value"
 inline bool Open(const std::wstring& target) {
     if (target.empty() || target.find(L'"') != std::wstring::npos) return false;
     wchar_t win[MAX_PATH] = {}; if (!GetWindowsDirectoryW(win, MAX_PATH)) return false;
-    const std::wstring exe = std::wstring(win) + L"\\explorer.exe";
-    std::wstring cmd = L"\"" + exe + L"\" \"" + target + L"\"";
+    // a web link goes through rundll32 url.dll,FileProtocolHandler: explorer.exe cut such a URL at an '&' (Spotify's
+    // authorize link ended at "&st", the state never arrived and the sign-in failed its state check). The URL is passed
+    // unquoted and whole (no shell, no cmd.exe: '&' is no separator here); URLs with blanks / quotes stay on the explorer path.
+    const bool web = (_wcsnicmp(target.c_str(), L"http://", 7) == 0 || _wcsnicmp(target.c_str(), L"https://", 8) == 0) &&
+                     target.find_first_of(L" \t\r\n") == std::wstring::npos;
+    const std::wstring exe = std::wstring(win) + (web ? L"\\System32\\rundll32.exe" : L"\\explorer.exe");
+    std::wstring cmd = web ? L"\"" + exe + L"\" url.dll,FileProtocolHandler " + target : L"\"" + exe + L"\" \"" + target + L"\"";
     std::vector<wchar_t> env;   // our environment without Steam's game variables (double-0-terminated block)
     if (wchar_t* blk = GetEnvironmentStringsW()) {
         for (const wchar_t* p = blk; *p; p += wcslen(p) + 1) if (!SteamVar(p)) env.insert(env.end(), p, p + wcslen(p) + 1);
