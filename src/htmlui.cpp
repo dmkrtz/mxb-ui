@@ -114,7 +114,7 @@ static std::vector<std::string> g_cmds;
 static std::wstring g_lastState;
 static std::string g_lastPage;
 static RECT g_lastRect = {0, 0, 0, 0};
-namespace glcap { unsigned long long calls(); }
+namespace glcap { unsigned long long calls(); void requestDiag(); }
 namespace dimouse { unsigned long long calls(); void padBindForce(unsigned bits); void keyMask(int dik); void keyMask2(int dik); void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
 static int  g_frame = 0;
 static unsigned long long g_nKeyState = 0;   // (calls of the key state hooks - sampling profile)
@@ -3957,6 +3957,7 @@ static void ReportOpen(bool open) {
     if (open) {
         // first the screenshot of the game as it is now (reportshot.h) - the window opens once the picture is taken (at most 1.5 s)
         if (reportshot::s_stage != 4) reportshot::Request();
+        glcap::requestDiag();   // (the log then holds the window / Dirtworks state of this very moment)
         g_reportOpening = true; g_reportOpenAt = GetTickCount64();
         ReportOpenStep();
     } else {

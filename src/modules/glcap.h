@@ -10,6 +10,7 @@
 namespace glcap {
 bool install(const std::string& file);
 void arm();          // capture the next frame
+void requestDiag();  // log window, viewport and the replacement OpenGL's newest log lines in the next frame (a report was opened)
 void onSwap();       // call at the start of every SwapBuffers hook
 bool textureSize(unsigned tex, int& w, int& h);
 // Our camera around the reference object (normally the bike), in its frame:

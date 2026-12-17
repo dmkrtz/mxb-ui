@@ -93,6 +93,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.12 - 2026-12-17 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
+#### Changed
+- **A report records the picture state of that moment.** When the report window opens, the log gets the game's viewport, the window and screen sizes and, with a replacement OpenGL such as Dirtworks RTX, that mod's newest log lines (`glcap: report diagnosis`, `Dirtworks log (report)`). Before, the mod's log was read only at the start, so a picture that shrank later left no trace.
+
 ### 1.2.11 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 
