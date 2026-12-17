@@ -810,7 +810,9 @@ static void UpdateStart() {
 static void UpdateStop() {
     if (!update::csInit) return;
     update::cancel = 1;
-    if (update::worker) { WaitForSingleObject(update::worker, 15000); CloseHandle(update::worker); update::worker = nullptr; }
+    // (a check stuck in a slow connection - WinHTTP waits up to 30 s - must not hold the game back when it ends or the core is replaced: the thread is let go,
+    // the process ends anyway and a stopped core stays loaded for late threads)
+    if (update::worker) { WaitForSingleObject(update::worker, 2000); CloseHandle(update::worker); update::worker = nullptr; }
 }
 static void UpdateFromPage(const std::string& s) { if (update::csInit) update::FromPage(s); }
 // the restart notice (see InstallOwnPlugins): in the menus (any home page - never on the track) until the player answers
