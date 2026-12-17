@@ -93,6 +93,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.1 - 2026-12-17 - Preview
+Faster rendering on the game's render thread (Preview channel only). MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged.
+
+#### Fixed
+- **MXB-UI no longer makes the graphics driver wait in the render path.** Every `glGet*` call makes the driver finish all queued work; with NVIDIA's "threaded optimisation" on, the game's thread then waits for the driver thread each time. MXB-UI asked the driver at every `glActiveTexture` (the bound texture), when it looked up texture sizes, when its interface was drawn into the game's picture and for the projection matrix. It now keeps that state itself (read from the driver once and compared every 600 frames; a difference is logged as "tracked GL state differed"). Measured on a gaming PC (RTX 5070, a server with 3D grass, threaded optimisation on): 26 fps before, 99 - 102 with the first of these queries switched off.
+- **Things that ran in the wrong places** now run only where they are meant for: the menu background colouring and the search for the sky dome and floor textures (at every 3D draw) only work in menus and only while an own colour is chosen; the smart camera (recording and sorting every 3D object each frame) works only in the main menu, the bike selection and the profiles - not on the track, in the pit box, in the replay or in the settings; the game's text quads are only put together while a font is loaded (none is); texture sizes that are already known are recognised without a lock.
+- A **sampling profile** of the render thread for developers: `prof=1` in `htmlui.ini` (off by default).
+
 ### 1.2.0 - 2026-12-17
 
 The Stable release of everything from 1.1.4 to 1.1.17 (the content is that of 1.1.17; only the version changed). New since 1.1.3:
