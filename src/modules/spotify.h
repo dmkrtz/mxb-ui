@@ -21,6 +21,7 @@ std::string accessToken();
 bool startWebPlayer();
 void stopWebPlayer();
 bool webPlayerRunning();
+bool resume();   // continues playback on the "MX Bikes" web player (device named explicitly, transfer as fallback)
 std::string statusJson();
 bool play(const std::string& uriOrLink, bool shuffle, const std::string& deviceName, bool background, std::string& err,
           const std::string& startTrack);
