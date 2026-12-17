@@ -93,6 +93,20 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.0 - 2026-12-17
+
+The Stable release of everything from 1.1.4 to 1.1.17 (the content is that of 1.1.17; only the version changed). New since 1.1.3:
+
+- **Clean interface**: Ctrl+Shift+I hides everything MXB-UI draws and, in the main menu, pit box, pause menu, replay and while riding, the game's own interface too; F8 (the plugin window) works with it, a chat line in the replay does not bring it back. Plugin interface 3 (`GetUiHidden`, `SetUiHidden`, `ToggleUiHidden`, `AddUiListener`) lets other plugins do the same.
+- **Settings > Interface**: the keys "Switch interface key" and "Hide interface key" one below the other, both with the usual "Waiting for key ..." window.
+- **Replay**: Space, Tab and F8 work in the replay on a server too; the standings show the bike's team picture and the rider's status (P in the pit, chequered flag), also in the MXB-UI themes.
+- **Heading dead zone** (module, off by default): Settings > Input > Advanced gets a Heading entry with dead zone, linearity and smoothing.
+- **Quick chat** stays closed, and shows no bar, while the bike rolls backwards.
+- **Updates**: "Install now" installs a single plugin update of any plugin; leftover `.old` files of earlier updates are deleted at the start; other authors' plugins are signed with their own key, which MXB-UI remembers per plugin and refuses when it changes (`tools\Sign-PluginUpdate.ps1`, PLUGINS.md).
+- **Chat notes** of a plugin (MXB TrackTalk: connecting / connected / lost / off) replace each other and follow the game's language.
+- **Faster rendering**: fewer calls on the game's render thread.
+- The setup carries MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10.
+
 ### 1.1.17 - 2026-12-17 - Preview
 
 - **Settings > Interface**: the "Waiting for key ..." window of the two interface keys was not shown (the Settings page hid every window that was not its own) - it is now, with Cancel / Esc.
