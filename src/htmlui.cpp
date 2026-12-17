@@ -2930,6 +2930,7 @@ static void PerFrame() {
                 if (!api || api->version < 4) Log("camera.req: no plugin API 4 (%d)", api ? api->version : 0);
                 else if (!strcmp(cmd, "get")) { int r = api->GetReplayCamera(out, sizeof out); Log("camera.req: get -> %d \"%s\"", r, out); }
                 else if (!strcmp(cmd, "list")) { int r = api->GetReplayCameras(out, sizeof out); for (char* p = out; *p; p++) if (*p == '\n') *p = '|'; Log("camera.req: list -> %d [%s]", r, out); }
+                else if (!strncmp(cmd, "camidx", 6)) { if (!G.gReplayCam) Log("camera.req: no camera index found"); else { int* p = (int*)A(G.gReplayCam); if (cmd[6] == ':') *p = atoi(cmd + 7); Log("camera.req: camidx = %d at base+%#x", *p, G.gReplayCam); } }
                 else if (!strcmp(cmd, "hide") || !strcmp(cmd, "show")) { int r = api->SetUiHidden(0, !strcmp(cmd, "hide") ? 1 : 0); Log("camera.req: %s -> hidden %d", cmd, r); }
                 else if (!strncmp(cmd, "select:", 7)) { int r = api->SelectReplayCamera(cmd + 7); Log("camera.req: select \"%s\" -> %d", cmd + 7, r); }
             }
