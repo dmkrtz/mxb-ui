@@ -342,6 +342,7 @@ void sceneOnScreen(const std::string& screen) {
     static int last = -1;              // last screen group with a 3D scene of ours
     const int g = sceneGroupOf(screen);
     const int previousGroup=g_sceneGroup.exchange(g);
+    glcap::setMenuScene(g >= 0);
     updateMenuBackground();
     if (g == 0) findInBackground();    // the profile is loaded by now
     if (g == 0) introSwing();
