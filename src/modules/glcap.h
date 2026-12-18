@@ -53,6 +53,7 @@ unsigned long long calls();   // hooked GL calls of the game so far (sampling pr
 bool driverHooksBlocked();
 bool backdropReady();
 bool riderBoxKnown();
+unsigned long long swaps();   // frames presented so far (the scene's animations advance per frame: they wait while the game is busy)
 // Tilt (roll) of the main 3D view in degrees, 0 = level. NOTE: any change of the
 // projection makes the game's shadows / sun follow the camera - not used any more.
 void setRoll(float deg);

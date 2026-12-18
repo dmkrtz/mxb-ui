@@ -1975,6 +1975,7 @@ bool trackedState(TrackedState& s) {   // false: not known (yet) - the caller as
 unsigned long long calls() { return g_nCalls; }
 bool backdropReady() { std::lock_guard<std::mutex> lk(g_bgMx); return !g_bgWant || g_bgApplied; }
 bool riderBoxKnown() { return g_riderBoxValid; }
+unsigned long long swaps() { return g_swapFrame; }
 void setRoll(float deg) { g_rollDeg = deg; }
 void setZoom(float s) { g_zoomMain = s; }
 void setRiderPose(bool on, int joints, const float* oldPose, const float* nowPose, int segs, const int* pairs, const float* radii) {

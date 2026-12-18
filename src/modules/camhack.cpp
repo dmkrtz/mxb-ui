@@ -219,7 +219,8 @@ void tick(bool userMoving) {
             float u = g_u[s];
             if (u >= 1) { c = t; g_gliding[s] = false; }
             else {
-                u = u * u * (3 - 2 * u);
+                // short moves (the menu changes, a part's view): fast at once, soft landing, never past the target; long ones (showcase): smoothstep
+                u = g_dur[s] <= 1.0f ? 1 - (1 - u) * (1 - u) * (1 - u) : u * u * (3 - 2 * u);
                 const Orbit& a = g_start[s];
                 c.dist = a.dist + (t.dist - a.dist) * u; c.ax = a.ax + (t.ax - a.ax) * u; c.ay = a.ay + (t.ay - a.ay) * u;
                 c.sx = a.sx + (t.sx - a.sx) * u; c.sy = a.sy + (t.sy - a.sy) * u;

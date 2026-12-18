@@ -29,6 +29,7 @@ void setConfig(const std::string& iniPath);
 bool installNativeAnimation();
 bool nativeAnimationReady();
 bool nativePoseActive();
+bool nativeMasterPosed();   // the live rider's rig has been posed by us (the mounted models - helmet, boots, protector - follow it only from then on)
 bool readStandingPose(std::vector<Point>& bones); // unmodified master pose, even while the rider is parked offscreen
 unsigned long long nativePoseUpdates();
 unsigned long long nativeMountUpdates();
