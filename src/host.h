@@ -9,6 +9,9 @@
 
 #define MXBUI_HOST_VERSION 1   // (stays 1: older cores refuse another number - the loader 6 additions at the end of the table are told by "size")
 
+// InputCapture(flags): the bits of MXBUI_CAPTURE_* (mxbui_plugin_api.h) plus this one - "the plugin window can open now" (HTML layer on and the page ready)
+#define MXBUI_HOSTCAP_CAN_OPEN 0x100
+
 typedef struct MXBUI_Host {
     int size;                      // sizeof(MXBUI_Host)
     int version;                   // MXBUI_HOST_VERSION
@@ -37,8 +40,17 @@ typedef struct MXBUI_Host {
     // (it survives a core reload); SetUiHidden queues the event for every registered plugin. by: "key" or a text of the caller.
     int (*UiHidden)(void);
     void (*SetUiHidden)(int hidden, const char* by);
+    // ---- loader 7 (a core checks host->size >= MXBUI_HOST_SIZE_V7): the plugin API 4. The core reports, the loader answers the plugins (so the
+    // answers survive a core reload). WindowState: the plugin window opened / closed (side = docked in the menus), at every change;
+    // InputCapture: MXBUI_CAPTURE_* bits, every frame; SettingsKey: the key of the plugin window (Windows key code, 0 = none), at start.
+    void (*WindowState)(int open, int side);
+    void (*InputCapture)(int flags);
+    void (*SettingsKey)(int vk);
 } MXBUI_Host;
 
+// loader 6 ends with SetUiHidden, loader 7 with SettingsKey: a core runs with the shorter tables, too (without what the missing part brings)
+#define MXBUI_HOST_SIZE_V6 ((int)(offsetof(MXBUI_Host, SetUiHidden) + sizeof(void (*)(int, const char*))))
+#define MXBUI_HOST_SIZE_V7 ((int)(offsetof(MXBUI_Host, SettingsKey) + sizeof(void (*)(int))))
 // the table of loader 4 / 5 ends with SafePoint: a core runs with that size, too (without the interface switch in the plugin API)
 #define MXBUI_HOST_SIZE_V1 ((int)(offsetof(MXBUI_Host, SafePoint) + sizeof(int (*)(void))))
 

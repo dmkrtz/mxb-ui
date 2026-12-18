@@ -62,10 +62,16 @@ static void Esc(char* out, size_t n, const char* s) {
     }
     out[k] = 0;
 }
+/* API 4 (MXB-UI 1.2.20): the key that opens the plugin window as the player set it - for a hint instead of a fixed "F8" */
+static void Hint(char* out, size_t n) {
+    char k[16] = "";
+    if (g_ui && g_ui->version >= 4 && g_ui->GetSettingsKey(k, sizeof k) && *k) snprintf(out, n, "On the track: press %s or use Plugin settings in the pause menu.", k);
+    else snprintf(out, n, "On the track: the pause menu entry Plugin settings opens this window.");
+}
 static void Publish(void) {
-    static char js[8192]; char name[96], key[64], fz[16];
+    static char js[8192]; char name[96], key[64], fz[16], hint[96];
     const Settings* s = &g_s[g_profile];
-    Esc(name, sizeof name, s->name); Esc(key, sizeof key, s->key);
+    Esc(name, sizeof name, s->name); Esc(key, sizeof key, s->key); Hint(hint, sizeof hint);
     if (s->freeze) snprintf(fz, sizeof fz, "%d s", s->freeze); else strcpy(fz, "Off");
     int n = snprintf(js, sizeof js,
         "{\"pages\":[{\"id\":\"general\",\"label\":\"General\",\"group\":\"Example\"},{\"id\":\"display\",\"label\":\"Display\",\"group\":\"Example\"},"
@@ -83,6 +89,7 @@ static void Publish(void) {
     else
         n += snprintf(js + n, sizeof js - n,
             "{\"type\":\"heading\",\"label\":\"General\"},"
+            "{\"type\":\"note\",\"text\":\"%s\"},"
             "{\"type\":\"toggle\",\"id\":\"show\",\"label\":\"Show widget\",\"value\":%s,\"modified\":%s},"
             "{\"type\":\"choice\",\"id\":\"mode\",\"label\":\"Mode\",\"value\":%d,\"options\":[\"Off\",\"Compact\",\"Full\"]},"
             "{\"type\":\"stepper\",\"id\":\"freeze\",\"label\":\"Freeze\",\"text\":\"%s\",\"enabled\":%s},"
@@ -90,7 +97,7 @@ static void Publish(void) {
             "{\"type\":\"button\",\"id\":\"reset_all\",\"label\":\"Reset all profiles\",\"confirm\":\"reset both profiles\"},"
             "{\"type\":\"button\",\"id\":\"hide_ui\",\"label\":\"Hide the interface (API 3)\",\"tooltip\":\"The player's key Ctrl+Shift+I shows it again\"},"
             "{\"type\":\"link\",\"id\":\"docs\",\"label\":\"Documentation\",\"text\":\"https://dmkrtz.github.io/mxb-ui/plugins.html\"}",
-            s->show ? "true" : "false", s->show != DEFAULTS.show ? "true" : "false", s->mode,
+            hint, s->show ? "true" : "false", s->show != DEFAULTS.show ? "true" : "false", s->mode,
             fz, s->mode ? "true" : "false", name);
     snprintf(js + n, sizeof js - n,
         "],\"profiles\":{\"label\":\"Profile\",\"list\":[\"Practice\",\"Race\"],\"active\":%d},"
@@ -138,6 +145,9 @@ static void OnEvent(int h, const char* ev, void* user) {
     }
     /* every change of the switch reaches every registered plugin (also one without settings): {"type":"ui","hidden":true,"by":"key"} */
     else if (!strcmp(type, "ui")) { Num(ev, "hidden", &v); Str(ev, "by", sv, sizeof sv); snprintf(g_status, sizeof g_status, "Interface %s (by %s)", v != 0 ? "hidden" : "shown", *sv ? sv : "-"); }
+    /* API 4: the plugin window opened / closed / shows another page: {"type":"window","on":true,"side":false,"plugin":"mxbui_example","page":"keys"}
+       (to open it yourself, e.g. from your own menu: if (api->version >= 4) api->OpenWindow(handle, "keys"); - rarely, never unasked) */
+    else if (!strcmp(type, "window")) { Num(ev, "on", &v); Str(ev, "plugin", sv, sizeof sv); snprintf(g_status, sizeof g_status, "Plugin window %s%s%s", v != 0 ? "open" : "closed", *sv ? ": " : "", sv); }
     else if (!strcmp(type, "action")) {
         if (!strcmp(id, "copy")) { g_s[1 - g_profile] = *s; Save(); snprintf(g_status, sizeof g_status, "Copied to %s", PROFILES[1 - g_profile]); }
         else if (!strcmp(id, "reset_page")) {

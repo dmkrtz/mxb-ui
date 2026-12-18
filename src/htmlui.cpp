@@ -1283,6 +1283,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("togglekey\t", 0) == 0) ToggleKeyFromPage(s.substr(10));
             else if (s.rfind("uikey\t", 0) == 0) UiKeyFromPage(s.substr(6));
             else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1', "page");
+            else if (s == "float\t2") { if (g_htmlMode && g_pageReady && !g_wvFailed) SetFloat(true, "plugin (API 4)"); else Log("Floating plugin window: a plugin's request (API 4) refused - HTML layer off"); }   // OpenWindow of a plugin
             else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) { const bool had = g_hudRect.right > g_hudRect.left; g_hudRect = { x, y, x + w, y + hh }; if (had != (w > 0)) Log("plugin card: %s (%d,%d %dx%d)", w > 0 ? "shown - the mouse over it belongs to the card" : "gone", x, y, w, hh); } }
             else if (s.rfind("joined\t", 0) == 0) { online::s_joined = s.substr(7); Log("server list: joining the server '%s' (picked in the server browser)", online::s_joined.c_str()); }   // (server names are public)
             else if (s.rfind("frect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) g_floatRect = { x, y, x + w, y + hh }; }
@@ -1461,7 +1462,9 @@ static void ExtFlush() {
 // click (the game's own UI shows as without the HTML layer). The state lives in the loader (loader 6: it survives a reload of this core and
 // answers the plugins); an older loader has no table for it - the key still works then, the state is kept here.
 static bool g_uiHiddenLocal = false;
-static bool HostHasUi() { return g_hostp && g_hostp->size >= (int)sizeof(MXBUI_Host) && g_hostp->UiHidden && g_hostp->SetUiHidden; }
+static bool HostHasUi() { return g_hostp && g_hostp->size >= MXBUI_HOST_SIZE_V6 && g_hostp->UiHidden && g_hostp->SetUiHidden; }
+// plugin API 4 (loader 7): the window, the input capture and the settings key go to the loader, which answers the plugins - an older loader has no such table
+static bool HostHasApi4() { return g_hostp && g_hostp->size >= MXBUI_HOST_SIZE_V7 && g_hostp->WindowState && g_hostp->InputCapture && g_hostp->SettingsKey; }
 static bool UiHidden() { return HostHasUi() ? g_hostp->UiHidden() != 0 : g_uiHiddenLocal; }
 static void UiSetHidden(bool hide, const char* by) { if (HostHasUi()) g_hostp->SetUiHidden(hide ? 1 : 0, by); else g_uiHiddenLocal = hide; }
 // the HTML layer is wanted at all: the mode switch (F9) is on and the interface is not hidden
@@ -2661,16 +2664,19 @@ static void SetMode(bool html) {
 }
 // Floating plugin settings window: the page shows it ({"type":"float","open":...}); Evaluate() shows the layer.
 // In the menus (not riding) it is a side menu docked at the right edge ("side":true) - the menu stays usable.
+static bool FloatSide() { return !RidePage(g_lastPage) && !(UiHidden() && ReplayPage(g_lastPage)); }   // (see FloatMsg)
 static std::wstring FloatMsg(bool open) {
     if (!open) return L"{\"type\":\"float\",\"open\":false}";
     std::wstring m = L"{\"type\":\"float\",\"open\":true";
     if (modhost::wantsFloat()) m += L",\"plugin\":\"mxb-ui\"";   // in a 3D menu (scene module on): MXB-UI's own pages first
-    if (!RidePage(g_lastPage) && !(UiHidden() && ReplayPage(g_lastPage))) m += L",\"side\":true";   // (docked at the edge in the menus and the replay; a free window over the picture on the track and in the replay with the interface hidden - no page behind it then)
+    if (FloatSide()) m += L",\"side\":true";   // (docked at the edge in the menus and the replay; a free window over the picture on the track and in the replay with the interface hidden - no page behind it then)
     return m + L"}";
 }
+static void ReportFloat() { if (HostHasApi4()) g_hostp->WindowState(g_floatOpen ? 1 : 0, g_floatOpen && FloatSide() ? 1 : 0); }   // (plugin API 4: the "window" event, GetWindowState)
 static void SetFloat(bool open, const char* why) {
     if (open == g_floatOpen) return;
     g_floatOpen = open;
+    ReportFloat();
     if (open) ResumeWebView();
     // in a 3D menu (scene module on) the window starts with MXB-UI's own pages (camera / sun)
     PostJs(FloatMsg(open).c_str());
@@ -2854,6 +2860,7 @@ static void TeardownWebView() {
     g_gen++;
     g_active = false; g_overlay = false; g_shown = false; g_wvSuspended = false;
     g_floatOpen = false; g_nativeCapture = false; g_htmlHover = true; g_reattach = 0; g_pendSince = 0; g_onScreen = true;
+    ReportFloat();
     Unsubclass();
     if (g_ctrl) g_ctrl->Close();
     if (g_wv) { g_wv->Release(); g_wv = nullptr; }
@@ -2931,6 +2938,16 @@ static void PerFrame() {
     // (the interface switch: the status cards of other plugins are plugin HUD and stay - only MXB-UI's own pages go)
     pluginhud::Frame(g_cfg.pluginHuds && g_pageReady && g_htmlMode && !g_wvFailed && RidePage(g_lastPage), g_pageReady && !g_wvFailed && RidePage(g_lastPage), g_pageReady, g_pvOpen || g_floatOpen);
     g_keysBusy = RidePage(g_lastPage) && !UiHidden() && (RideChatEditing() || g_pvOpen || g_floatOpen || g_qcOpen || report::g_open);   // (MXBUI_KeysBusy: other plugins ignore their keys meanwhile)
+    {   // plugin API 4: what MXB-UI takes for its own interface (GetInputCapture); and whether a plugin's OpenWindow can work (the loader keeps both)
+        const bool trackOrReplay = RidePage(g_lastPage) || ReplayPage(g_lastPage);
+        const bool win = g_floatOpen && g_pageReady;   // (also with the interface hidden: the window is the player's own)
+        const bool shown = trackOrReplay && !UiHidden();
+        int cap = 0;
+        if (trackOrReplay && (win || (shown && (RideChatEditing() || g_pvOpen || g_qcOpen || report::g_open)))) cap |= MXBUI_CAPTURE_KEYS;
+        if (trackOrReplay && (win || (shown && (g_pvOpen || g_qcOpen || report::g_open)))) cap |= MXBUI_CAPTURE_PAD;
+        if (g_pageReady && g_htmlMode && !g_wvFailed) cap |= MXBUI_HOSTCAP_CAN_OPEN;
+        if (HostHasApi4()) g_hostp->InputCapture(cap);
+    }
     mxbmods::Frame(g_pageReady);   // (MXB-Mods widget: answers + the module switch to the page)
     if (modsweb::Frame(g_active && g_lastPage.rfind("home/", 0) == 0)) { g_htmlHover = true; modhost::input(true); }   // (browser open: the game's menu takes no input, no idle showcase - it hid the toolbar)
     if (TestMode() && (g_frame % 30) == 11 && g_lastPage.rfind("home/", 0) == 0) {   // test only: modsweb.req = an address for the MXB-Mods browser (the test tools' clicks reach only the game window)
@@ -4380,6 +4397,7 @@ __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
         W2U(g_pluginDir).c_str(), W2U(g_coreDir).c_str());
     host->SetLogger(LoaderLog);
     LoadConfig();
+    if (HostHasApi4()) g_hostp->SettingsKey(g_cfg.floatVk);   // (plugin API 4: GetSettingsKey)
     {   // dedicated server has no UI -> plugin stays passive
         std::wstring cl = GetCommandLineW();
         for (auto& ch : cl) ch = towlower(ch);

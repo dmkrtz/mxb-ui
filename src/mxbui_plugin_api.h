@@ -87,6 +87,9 @@
  *   {"type":"ui","hidden":true,"by":"key"}      (API 3) the interface was hidden / shown - by the player's key ("by":"key") or by a plugin
  *                                    (its id): sent to EVERY registered plugin. A plugin without settings needs no Register for it:
  *                                    AddUiListener(), or just GetUiHidden() once per frame. Ignore event types you do not know.
+ *   {"type":"window","on":true,"side":false,"plugin":"fpvdrone","page":"general"}   (API 4) MXB-UI's plugin window opened / closed ("on"), or
+ *                                    shows another plugin / page: sent to EVERY registered plugin; "plugin" / "page" = what it shows ("" = nothing
+ *                                    yet - it follows with the next event). Several events can come for one opening. Same data: GetWindowState().
  *   {"type":"profile","index":1}                 profile chooser
  *   {"type":"action","id":"reset_page","page":"general"}   footer button
  *   {"type":"preview","on":true,"page":"radar"}   the floating window (riding, see below) shows this page: show the HUD it
@@ -110,13 +113,28 @@
 #include <string.h>
 #endif
 
-#define MXBUI_API_VERSION 3   /* 2: ShowWindow, 3: the interface switch (GetUiHidden / SetUiHidden / ToggleUiHidden) */
-#define MXBUI_API_MIN_VERSION 2   /* MXBUI_Load() accepts an MXB-UI whose table is at least this version - check api->version >= 3 before using the version 3 functions */
+#define MXBUI_API_VERSION 4   /* 2: ShowWindow, 3: the interface switch (GetUiHidden / SetUiHidden / ToggleUiHidden), 4: the plugin window (OpenWindow / CloseWindow / GetWindowState), GetInputCapture, GetSettingsKey */
+#define MXBUI_API_MIN_VERSION 2   /* MXBUI_Load() accepts an MXB-UI whose table is at least this version - check api->version >= 3 / >= 4 before using the version 3 / 4 functions */
 
 /* Event callback: h = your handle, event = JSON (below "Events"), user = your pointer from SetCallback. */
 typedef void (*MXBUI_EventFn)(int h, const char* event, void* user);
 /* API 3: the interface switch changed (see AddUiListener): hidden = the new state, by = "key" / the id of the plugin that asked / "". */
 typedef void (*MXBUI_UiFn)(int hidden, const char* by, void* user);
+
+/* API 4: GetInputCapture() returns these bits - what MXB-UI takes for its own interface at this moment (see there). */
+#define MXBUI_CAPTURE_KEYS 1   /* the keyboard: a chat line, the plugin window (also a key being bound), quick chat, player view, a report */
+#define MXBUI_CAPTURE_PAD  2   /* the controller: the plugin window, quick chat, player view, a report */
+
+/* API 4: GetWindowState() fills this. Set size = sizeof(MXBUI_WindowState) before the call; MXB-UI writes only what fits in size. */
+typedef struct MXBUI_WindowState {
+    int size;            /* IN: sizeof(MXBUI_WindowState) of your header */
+    int open;            /* 1 = MXB-UI's plugin window is open - the floating window on the track / in the replay, the docked side window in the menus */
+    int side;            /* 1 = the docked side window (menus), 0 = the free window over the picture (track, replay) */
+    int shown;           /* handle of the plugin whose page the window shows (0 = none yet, or MXB-UI's own pages) */
+    int mine;            /* 1 = the window shows the plugin of the handle you passed */
+    char plugin[40];     /* id of that plugin ("" = none) */
+    char page[68];       /* id of its page ("" = none / the first) */
+} MXBUI_WindowState;
 
 typedef struct MXBUI_Api {
     int version;                                            /* MXBUI_API_VERSION of MXB-UI */
@@ -158,6 +176,29 @@ typedef struct MXBUI_Api {
        listeners; the same fn + user twice counts once; returns 1 if taken. The module that added one stays loaded until the game exits. */
     int (*AddUiListener)(MXBUI_UiFn fn, void* user);
     void (*RemoveUiListener)(MXBUI_UiFn fn, void* user);
+    /* ---- version 4 (check api->version >= 4 first) ---- */
+    /* The plugin window: the window the player opens with F8 (key "plugins_key" in htmlui.ini) or "Plugin settings" in the pause menu - a free
+       window over the game on the track and in the replay (the game keeps running), a docked window in the menus. */
+    /* Opens the window NOW on your plugin at the page with this id ("" or NULL: your first page) - also while riding or in the replay, and also
+       while the interface is hidden (SetUiHidden), where ShowWindow opens nothing. If it is open on another plugin or page it switches to yours.
+       handle = yours from Register(). Returns 1 if taken (the window follows within a frame or two - watch the event "window" or GetWindowState),
+       0 = refused (invalid page id, unknown handle, MXB-UI's HTML layer is off (F9) or not ready). Never open it unasked: the player's own
+       key, or the plugin's own menu entry ("Advanced settings"), is the trigger. The player closes it as always (key, Esc, Close button). */
+    int (*OpenWindow)(int handle, const char* page);
+    /* Closes the window if it shows YOUR plugin (a plugin cannot close the player's window on another plugin's page). Returns 1 if it asked
+       for the close, 0 if nothing was done. */
+    int (*CloseWindow)(int handle);
+    /* Fills *out (see MXBUI_WindowState; out->size first). handle = yours (for "mine"; 0 = none). Cheap, any thread. Returns 1, 0 = bad out/size. */
+    int (*GetWindowState)(int handle, MXBUI_WindowState* out);
+    /* What MXB-UI has taken for its own interface: a combination of MXBUI_CAPTURE_KEYS and MXBUI_CAPTURE_PAD, 0 = nothing. While a bit is set
+       the player operates MXB-UI (types in the chat, navigates its window with the pad, binds a key): a plugin with its own keys / pad
+       controls or menu must not react to that input meanwhile - and a plugin menu of your own should not open. Valid on the track and in the
+       replay (in the menus MXB-UI always has the input and the game does not call plugins). Cheap, any thread - ask every frame. */
+    int (*GetInputCapture)(void);
+    /* The key that opens the plugin window, as the player set it (htmlui.ini plugins_key; default F8) - for hints like "press <key> for the
+       settings" instead of a fixed "F8". Returns its Windows key code (VK_F8 ...), 0 = no key ("off"; the pause menu entry "Plugin settings" remains).
+       If name != NULL and size > 0 the key's name ("F8", "G") is written there ("" when 0). Cheap, any thread. */
+    int (*GetSettingsKey)(char* name, int size);
 } MXBUI_Api;
 
 typedef const MXBUI_Api* (*MXBUI_GetApiFn)(int version);

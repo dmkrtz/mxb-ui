@@ -668,6 +668,8 @@
     else if (m.type === "plugin" && window.MXBMenus) window.MXBMenus.plugin(m.h, m.json);        // a plugin's settings description
     else if (m.type === "pluglang" && window.MXBPlugins && window.MXBPlugins.lang) window.MXBPlugins.lang(m);   // a plugin's own language file (loader: ExtLangFile)
     else if (m.type === "plugwin" && window.MXBPlugins && window.MXBPlugins.want) window.MXBPlugins.want(m.id, m.page);   // a plugin asks for its window (ShowWindow)
+    else if (m.type === "plugopen" && window.MXBPlugins && window.MXBPlugins.apiOpen) window.MXBPlugins.apiOpen(m.id, m.page);   // a plugin opens its window now (OpenWindow, API 4)
+    else if (m.type === "plugclose" && window.MXBPlugins && window.MXBPlugins.apiClose) window.MXBPlugins.apiClose();   // ... and closes it (CloseWindow)
     else if (m.type === "float" && window.MXBMenus) window.MXBMenus.float(m.open, m.plugin, m.side);
     else if (m.type === "update" && window.MXBMenus) window.MXBMenus.update_(m);   // self-update: state / question
     else if (m.type === "badge" && window.MXBBadge) window.MXBBadge.set(m);   // version badge (Ctrl+V): badge.js   // floating plugin settings window (key / pause menu)
