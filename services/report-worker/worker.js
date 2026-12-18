@@ -281,6 +281,12 @@ async function contactOf(request, env, number) {
   if (!c) return answer(404, { ok: false, error: "no contact for this issue" });
   return answer(200, { ok: true, issue: number, contact: JSON.parse(c) });
 }
+// a short title for the list: a crash report names the module the game stopped in; the rest loses "[Report]" and the category prefix
+function smartTitle(i) {
+  const t = String(i.title || "").replace(/^\[Report\]\s*/, "").replace(/^[^:]{2,60}:\s+/, "");
+  if (/^Crash report/i.test(t)) { const m = /^> at=([^+\s]+)\+0x/m.exec(String(i.body || "")); return m ? "Crash in " + m[1] : "Crash report"; }
+  return t.slice(0, 160);
+}
 async function adminOverview(request, env) {
   const bad = await adminCheck(request, env); if (bad) return bad;
   try {
@@ -292,7 +298,7 @@ async function adminOverview(request, env) {
       const c = await env.RATE.get("contact:" + i.number);
       const names = (i.labels || []).map((l) => String(l.name || l));
       const cats = names.filter((n) => /^report: /.test(n)).map((n) => n.slice(8)).filter((n) => CATEGORIES[n]);
-      return { number: i.number, title: String(i.title || "").replace(/^\[Report\]\s*/, "").replace(/^[^:]{2,60}:\s+/, "").slice(0, 160), state: i.state, created: i.created_at, comments: i.comments,
+      return { number: i.number, title: smartTitle(i), state: i.state, created: i.created_at, closed: i.closed_at || "", comments: i.comments,
         url: i.html_url, cats, flags: names.filter((n) => n === "game-related"), contact: c ? JSON.parse(c) : null };
     }));
     return answer(200, { ok: true, stats, events, reports, contactsOn: true });
@@ -383,14 +389,14 @@ main{flex:1;min-height:0;display:flex}
 .bc{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:16px}.bc b{color:var(--fg);font-weight:700}.bc .sp{flex:1}.bc a{color:var(--fg);text-decoration:none;display:flex;gap:8px;align-items:center}
 h2.ttl{margin:10px 0 8px;font-size:38px;line-height:1.15;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
 .meta{display:flex;align-items:center;gap:0 20px;flex-wrap:wrap;color:var(--mut);font-size:16px}.meta>*{display:inline-flex;align-items:center;gap:8px;padding:4px 0}.meta>*+*{border-left:1px solid var(--line);padding-left:20px}
-.meta select{background:none;border:0;color:var(--fg);font:inherit;font-weight:700;cursor:pointer;padding:0 2px;outline:0}.meta select option{background:var(--card)}
+.meta select{field-sizing:content;background:none;border:0;color:var(--fg);font:inherit;font-weight:700;cursor:pointer;padding:0 2px;outline:0}.meta select option{background:var(--card)}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--ok)}.dot.c{background:var(--blue)}.dot.n{background:var(--mut)}
 .lbl{padding:1px 12px;border-radius:99px;border:1px solid var(--mut);color:var(--fg);cursor:pointer;background:none;font-size:14px}.lbl.off{color:var(--mut);border-style:dashed}
 .dtabs{display:flex;gap:10px;border-bottom:1px solid var(--line);margin:18px 0 6px}.dtabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px 10px;cursor:pointer;color:var(--mut);font-size:17px;margin-bottom:-1px}.dtabs button.on{color:var(--fg);font-weight:700;border-bottom-color:var(--acc)}.dtabs .bd{display:inline-block;margin-left:8px;padding:0 8px;border-radius:99px;background:var(--chip);font-size:14px;color:var(--fg)}
 .sec h3{margin:20px 0 8px;font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}.sec h3 .sp{flex:1}.sec h3 button{background:none;border:0;color:var(--mut);font-size:15px;font-weight:400;cursor:pointer;display:flex;gap:8px;align-items:center}
 .pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px}@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.grid div small{display:block;color:var(--mut);font-size:14px}.grid div span{display:block;font:20px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
-.stack{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);font:16px ui-monospace,Consolas,monospace}.fr{display:grid;grid-template-columns:34px minmax(0,1.3fr) minmax(0,1fr);padding:4px 10px;border-radius:6px}.fr.f0{background:var(--accbg)}.fr i{font-style:normal;color:var(--mut)}.fr b{font-weight:400;color:var(--blue)}.fr.ours b{color:var(--ok)}
+.stack{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);font:16px ui-monospace,Consolas,monospace}.fr{display:flex;gap:18px;padding:4px 10px;border-radius:6px}.fr b{min-width:15ch}.fr span{color:var(--fg)}.fr.f0{background:var(--accbg)}.fr i{font-style:normal;color:var(--mut)}.fr b{font-weight:400;color:var(--blue)}.fr.ours b{color:var(--ok)}
 .more{background:none;border:0;color:var(--mut);cursor:pointer;margin-top:10px;display:flex;gap:8px;align-items:center;padding:4px 0}
 .kv{display:grid;grid-template-columns:120px 1fr;gap:4px 12px}.kv span:nth-child(odd){color:var(--mut)}.kv span:nth-child(even){overflow-wrap:anywhere}
 .shot{max-width:100%;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
@@ -410,7 +416,7 @@ textarea{width:100%;resize:vertical;padding:10px 12px;border:1px solid var(--lin
 .xax{grid-column:2;display:flex;gap:5px;font-size:13px;padding-top:8px;min-width:0;overflow:hidden}.xax i{flex:1;text-align:center;font-style:normal;white-space:nowrap;min-width:0}@media(max-width:700px){.xax i:not(:nth-child(2n+1)){visibility:hidden}}
 .lg{display:flex;gap:24px;margin-top:12px}.lg span{display:flex;align-items:center;gap:8px}.lg i{width:16px;height:16px;border-radius:3px;background:var(--acc)}.lg i.rd{background:var(--mut)}
 .cb{display:flex;align-items:center;gap:12px;margin:8px 0}.cb span:first-child{width:150px;display:flex;gap:8px;align-items:center}.cb .tr{flex:1;height:10px;border-radius:5px;background:var(--chip);overflow:hidden}.cb .tr i{display:block;height:100%;background:var(--acc)}.cb b{width:30px;text-align:right}
-table.ev{width:100%;border-collapse:collapse}table.ev td{padding:10px 8px;border-bottom:1px solid var(--line)}table.ev td:first-child{width:170px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.ev{width:100%;border-collapse:collapse}table.ev td{padding:10px 8px;border-bottom:1px solid var(--line)}table.ev td:first-child{width:110px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 .login{max-width:520px;margin:12vh auto 0;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;width:calc(100% - 32px)}.login h2{margin:0 0 12px;font-size:20px}form{display:flex;gap:8px;flex-wrap:wrap}.login input{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}.login input:focus{outline:2px solid var(--acc);outline-offset:1px}.err{color:var(--acc);margin:10px 0 0}
 .back{display:none}.bc a{white-space:nowrap}.btn{white-space:nowrap}
 @media(max-width:900px){.inbox{grid-template-columns:minmax(0,1fr)}.right{display:none}.inbox.det .left{display:none}.inbox.det .right{display:flex}.back{display:inline-flex}.rs{padding:16px}.gt{display:none}.dtabs{gap:0}.dtabs button{padding:12px 10px 10px;font-size:15px;white-space:nowrap}.btn{padding:10px 14px}.bar{padding:12px 16px}h2.ttl{font-size:28px}header{padding:0 10px;overflow-x:auto}.logo{margin-right:6px}.logo span,.sync b{display:none}.nav button{padding:0 10px}.nav button span{display:none}}
@@ -428,7 +434,7 @@ table.ev{width:100%;border-collapse:collapse}table.ev td{padding:10px 8px;border
 <div class="page" id="ana" hidden></div><div class="page" id="log" hidden></div>
 </main>
 <script>
-var KEY="mxbui-admin",tok="",timer=0,D=null,tab="all",page=1,PER=8,cats={},contactOnly=false,cur=0,dtab="ov",view="inbox",DET=null,stackAll=false;try{tok=sessionStorage.getItem(KEY)||""}catch(e){}
+var OURS=/^(mxbui_core|tracktalk_core|mxb_htmlui|mxb_tracktalk)/i,LAST="",KEY="mxbui-admin",tok="",timer=0,D=null,tab="all",page=1,PER=8,cats={},contactOnly=false,cur=0,dtab="ov",view="inbox",DET=null,stackAll=false;try{tok=sessionStorage.getItem(KEY)||""}catch(e){}
 var IC={open:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5.500M12 16.500v.1"/>',closed:'<circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/>',
 crash:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',display:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',input:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.500 12.500h5M16 11.500h.1M18.500 13.500h.1"/>',
 sound:'<path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',players:'<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
@@ -448,7 +454,7 @@ function chip(l,t){var c=el("span","chip");c.appendChild(el("small",0,l));c.appe
 function copy(t,btn){try{navigator.clipboard.writeText(t)}catch(e){}if(btn){var o=btn.innerHTML;btn.textContent="Copied";setTimeout(function(){btn.innerHTML=o},1200)}}
 function api(path,opt){opt=opt||{};opt.headers={authorization:"Bearer "+tok,"content-type":"application/json"};opt.cache="no-store";return fetch(path,opt).then(function(r){return r.json().then(function(j){return[r.status,j]})})}
 function show(on){$("login").hidden=on;$("nav").hidden=!on;$("sync").hidden=!on;$("rf").hidden=!on;$("av").hidden=!on;if(!on){$("inbox").hidden=true;$("ana").hidden=true;$("log").hidden=true}else setView(view)}
-function setView(v){view=v;$("inbox").hidden=v!=="inbox";$("ana").hidden=v!=="ana";$("log").hidden=v!=="log";[].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.v===v)})}
+function setView(v){view=v;if(D)setTimeout(lazy,0);$("inbox").hidden=v!=="inbox";$("ana").hidden=v!=="ana";$("log").hidden=v!=="log";[].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.v===v)})}
 function drawNav(){var n=$("nav");n.textContent="";[["inbox","Inbox","inbox"],["ana","Analytics","ana"],["log","Event log","evl"]].forEach(function(x){var b=el("button");b.dataset.v=x[0];b.innerHTML=ic(x[2])+"<span>"+x[1]+"</span>";b.addEventListener("click",function(){setView(x[0]);location.hash=x[0]==="inbox"?(cur?"#"+cur:""):"#"+x[0]});n.appendChild(b)});setView(view)}
 function list(){
   var q=$("q").value.trim().toLowerCase(),r=D.reports.filter(function(x){
@@ -490,10 +496,10 @@ function drawDetail(){
   var tb=el("div","dtabs");[["ov","Overview"],["lg","Crash log"],["ds","Discussion"]].forEach(function(x){var b=el("button",dtab===x[0]?"on":"",x[1]);if(x[0]==="ds"&&r.comments.length){b.appendChild(el("span","bd",r.comments.length))}b.addEventListener("click",function(){dtab=x[0];drawDetail()});tb.appendChild(b)});rs.appendChild(tb);
   var body=el("div","sec");
   if(dtab==="ov"){
-    body.appendChild(el("h3",0,"Description"));var first=String(r.description||"").split("\\n").filter(function(l){return l.trim()&&!/^[a-z_0-9]+=/.test(l)})[0];body.appendChild(el("div","pre",first||"(no description)"));
-    if(cr){body.appendChild(el("h3",0,"Crash details"));var g=el("div","grid");[["Exception",cr.code],["Access",cr.access],["Module",cr.at&&String(cr.at).split("+")[0]],["MXB-UI",cr.mxbui||r.environment["MXB-UI"]],["Uptime",cr.uptime_s!=null?upt(cr.uptime_s):""],["Game build",cr.game_build],["Offset",cr.at&&String(cr.at).split("+")[1]?"+"+String(cr.at).split("+")[1]:""],["Plugin fault",cr.ours==="1"?"yes (ours)":cr.ours==="0"?"no (game / system)":""]].filter(function(x){return x[1]}).forEach(function(x){var d=el("div");d.appendChild(el("small",0,x[0]));d.appendChild(el("span",0,x[1]));g.appendChild(d)});body.appendChild(g);
+    body.appendChild(el("h3",0,"Description"));var first=String(r.description||"").split("\\n").filter(function(l){return l.trim()&&!/^[a-z_0-9]+=/.test(l)})[0];if(cr&&/^Crash report/.test(first||"")){body.appendChild(el("div","pre","MX Bikes crashed while MXB-UI or MXB TrackTalk was running."));var og=el("div","pre",first);og.style.cssText="color:var(--mut);font-size:14px;margin-top:4px";body.appendChild(og)}else body.appendChild(el("div","pre",first||"(no description)"));
+    if(cr){body.appendChild(el("h3",0,"Crash details"));var g=el("div","grid");[["Exception",cr.code],["Access",cr.access],["Crashed in",cr.at&&String(cr.at).split("+")[0]],["MXB-UI",cr.mxbui||r.environment["MXB-UI"]],["Uptime",cr.uptime_s!=null?upt(cr.uptime_s):""],["Game build",cr.game_build],["Offset",cr.at&&String(cr.at).split("+")[1]?"+"+String(cr.at).split("+")[1]:""],["Fault location",cr.at?(OURS.test(String(cr.at))?"MXB-UI / TrackTalk":"Game / system"):""],["Our code in stack",cr.ours==="1"?"yes":cr.ours==="0"?"no":""]].filter(function(x){return x[1]}).forEach(function(x){var d=el("div");d.appendChild(el("small",0,x[0]));d.appendChild(el("span",0,x[1]));g.appendChild(d)});body.appendChild(g);
       if(cr.frames.length){var h=el("h3");h.appendChild(el("span",0,"Stack trace"));h.appendChild(el("span","sp"));var cb=el("button");cb.innerHTML=ic("copy")+"Copy";cb.addEventListener("click",function(){copy(cr.frames.join("\\n"),cb)});h.appendChild(cb);body.appendChild(h);
-        var st=el("div","stack"),shown=stackAll?cr.frames.length:Math.min(5,cr.frames.length);cr.frames.slice(0,shown).forEach(function(f,i){var p=String(f).split("+"),row=el("div","fr f"+i),o=/mxbui_core|tracktalk_core|mxb_htmlui|mxb_tracktalk/i.test(p[0]);if(o)row.classList.add("ours");row.appendChild(el("i",0,pad(i)));row.appendChild(el("b",0,p[0]));row.appendChild(el("span",0,p[1]?"+"+p[1]:""));st.appendChild(row)});body.appendChild(st);
+        var st=el("div","stack"),shown=stackAll?cr.frames.length:Math.min(5,cr.frames.length);cr.frames.slice(0,shown).forEach(function(f,i){var p=String(f).split("+"),row=el("div","fr f"+i),o=OURS.test(p[0]);if(o)row.classList.add("ours");row.appendChild(el("i",0,pad(i)));row.appendChild(el("b",0,p[0]));row.appendChild(el("span",0,p[1]?"+"+p[1]:""));st.appendChild(row)});body.appendChild(st);
         if(cr.frames.length>shown){var mb=el("button","more");mb.innerHTML="View all "+cr.frames.length+" frames "+ic("chevr");mb.addEventListener("click",function(){stackAll=true;drawDetail()});body.appendChild(mb)}}}
     if(r.contact){body.appendChild(el("h3",0,"Private contact"));var v=el("div","rv");[["Name",r.contact.name],["GUID",r.contact.guid],["Discord",r.contact.discord]].filter(function(y){return y[1]}).forEach(function(y){v.appendChild(chip(y[0],y[1]))});body.appendChild(v)}
     var ks=Object.keys(r.environment);if(ks.length){body.appendChild(el("h3",0,"Environment"));var kv=el("div","kv");ks.forEach(function(x){kv.appendChild(el("span",0,x));kv.appendChild(el("span",0,r.environment[x]))});body.appendChild(kv)}
@@ -521,9 +527,19 @@ function drawAna(){var a=$("ana");a.textContent="";a.appendChild(el("h1",0,"Anal
   days.forEach(function(s){var rd=(s.mine||0)+(s.public||0),cl=el("div","col");cl.title=s.day+": "+(s.reports||0)+" reports, "+(s.mine||0)+" mailbox checks, "+(s.public||0)+" list checks";var b1=el("div","b"),b2=el("div","b rd");b1.style.height=(s.reports||0)/mx*100+"%";b2.style.height=rd/mx*100+"%";cl.appendChild(b1);cl.appendChild(b2);$("chart").appendChild(cl);$("xax").appendChild(el("i",0,mon(s.day)))});
   var cc=el("div","card");cc.appendChild(el("h2",0,"Reports by category (latest "+j.reports.length+")"));var cnt={};j.reports.forEach(function(r){var k=r.cats[0]||"other";cnt[k]=(cnt[k]||0)+1});var top=Math.max(1,Math.max.apply(null,Object.keys(cnt).map(function(k){return cnt[k]})));
   Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]}).forEach(function(k){var row=el("div","cb");row.innerHTML="<span>"+ic(k)+" "+CN[k]+'</span><span class="tr"><i style="width:'+Math.round(cnt[k]/top*100)+'%"></i></span><b>'+cnt[k]+"</b>";cc.appendChild(row)});a.appendChild(cc)}
-function drawLog(){var a=$("log");a.textContent="";a.appendChild(el("h1",0,"Event log"));var c=el("div","card"),t=el("table","ev");if(!D.events.length)c.appendChild(el("p",0,"No events yet."));
-  D.events.forEach(function(e){var tr=el("tr"),d=new Date(e.t),bad=/failed|error/i.test(e.ev);tr.appendChild(el("td",0,mon(String(e.t).slice(0,10))+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())));var td=el("td",0,e.ev.charAt(0).toUpperCase()+e.ev.slice(1)+(e.info?" \\u00b7 "+e.info:""));if(bad)td.style.color="var(--acc)";tr.appendChild(td);t.appendChild(tr)});c.appendChild(t);a.appendChild(c)}
-function render(j){D=j;drawTabs();drawFilters();drawList();drawAna();drawLog();var n=new Date();$("upd").textContent="Synced "+pad(n.getHours())+":"+pad(n.getMinutes());if(!$("right").firstChild)drawRight()}
+var LF="all";
+function drawLog(){var a=$("log");a.textContent="";a.appendChild(el("h1",0,"Event log"));var ev=[];
+  D.events.forEach(function(e){ev.push({t:e.t,ev:e.ev,info:e.info,k:/failed|error/i.test(e.ev)?"err":/^report/i.test(e.ev)?"rep":"adm"})});
+  var seen={};D.events.forEach(function(e){var m=/^#(\d+)/.exec(e.info||"");if(m&&/^report received/i.test(e.ev))seen[m[1]]=1});
+  D.reports.forEach(function(r){if(!seen[r.number])ev.push({t:r.created,ev:"report received",info:"#"+r.number+" \u00b7 "+CN[r.cats[0]||"other"],k:"rep"});if(r.closed)ev.push({t:r.closed,ev:"report closed",info:"#"+r.number,k:"rep"})});
+  ev.sort(function(x,y){return new Date(y.t)-new Date(x.t)});
+  var fb=el("div","tabs");fb.style.maxWidth="420px";[["all","All"],["rep","Reports"],["adm","Admin"],["err","Errors"]].forEach(function(x){var b=el("button",LF===x[0]?"on":"",x[1]);b.addEventListener("click",function(){LF=x[0];drawLog()});fb.appendChild(b)});a.appendChild(fb);
+  var c=el("div","card"),t=el("table","ev"),day="",n=0;ev.filter(function(e){return LF==="all"||e.k===LF}).slice(0,200).forEach(function(e){var d=new Date(e.t),dk=String(e.t).slice(0,10);n++;
+    if(dk!==day){day=dk;var h=el("tr"),th=el("td",0,mon(dk)+(dk===new Date().toISOString().slice(0,10)?" \u00b7 today":""));th.colSpan=2;th.style.cssText="font-weight:700;color:var(--fg);padding-top:16px";h.appendChild(th);t.appendChild(h)}
+    var tr=el("tr");tr.appendChild(el("td",0,pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())));var td=el("td",0,e.ev.charAt(0).toUpperCase()+e.ev.slice(1)+(e.info?" \u00b7 "+e.info:""));if(e.k==="err")td.style.color="var(--acc)";tr.appendChild(td);t.appendChild(tr)});
+  if(!n)c.appendChild(el("p",0,"No events."));c.appendChild(t);a.appendChild(c)}
+var ANA=0,LOG=0;function render(j){var n=new Date();$("upd").textContent="Synced "+pad(n.getHours())+":"+pad(n.getMinutes());var sig=JSON.stringify(j);if(sig===LAST&&D)return;LAST=sig;D=j;ANA=LOG=1;drawTabs();drawFilters();drawList();lazy();if(!$("right").firstChild)drawRight()}
+function lazy(){if(view==="ana"&&ANA){ANA=0;drawAna()}if(view==="log"&&LOG){LOG=0;drawLog()}}
 function load(cb){
   api("/admin/api/overview").then(function(a){
     if(a[0]!==200){tok="";try{sessionStorage.removeItem(KEY)}catch(e){}clearInterval(timer);show(false);$("msg").textContent=a[0]===404?"The admin view is not set up (ADMIN_TOKEN missing or shorter than ${ADMIN_MIN} characters).":a[0]===401?"Wrong password.":(a[1]&&a[1].error)||"Error";return}
