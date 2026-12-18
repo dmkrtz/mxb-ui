@@ -67,13 +67,20 @@ static bool Exists(const std::wstring& p) { return GetFileAttributesW(p.c_str())
 // Settings of other plugins (mxbui_plugin_api.h). The page "Plugins" shows them; the core passes the page's events in
 // and fetches the messages for the page every frame (ExtFlush).
 // ---------------------------------------------------------------------------
-struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; std::string win; bool winReq = false; bool winPending = false; std::string langReq; };
+struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; std::string win; bool winReq = false; bool winPending = false; std::string langReq; bool openReq = false, closeReq = false; std::string openPage; };
 static CRITICAL_SECTION g_extCs; static bool g_extCsInit = false;
 static std::vector<ExtPlugin> g_ext; static int g_extNext = 1, g_extShown = 0; static bool g_extListDirty = false;
 static volatile LONG g_uiHidden = 0;   // API 3: the interface switch (Ctrl+Shift+I / a plugin) - lives here so it survives a core reload
 struct UiListener { MXBUI_UiFn fn; void* user; };
 static std::vector<UiListener> g_uiListeners;                        // (ExtLock) plugins that listen without registering (AddUiListener)
 static std::deque<std::pair<int, std::string>> g_uiChanges;          // (ExtLock) changes not yet reported to the listeners: hidden, by
+// API 4: the plugin window, the input capture and the settings key. The core reports them (host.h WindowState / InputCapture / SettingsKey), the
+// plugins' calls answer from here - so the answers survive a core reload. The window's plugin and page come from the page's own events
+// (preview on / off, page) - the page sends them for the floating window only, never for Settings > Plugins.
+static volatile LONG g_inCap = 0;     // MXBUI_CAPTURE_* | MXBUI_HOSTCAP_CAN_OPEN, from the core (every frame)
+static volatile LONG g_setVk = VK_F8; // the key of the plugin window (0 = none): the default until the core says
+static bool g_winOpen = false, g_winSide = false; static int g_winH = 0; static std::string g_winPage;   // (ExtLock) the window now
+struct WinSent { bool open = false, side = false; int h = 0; std::string page; } g_winSent;               // (ExtLock) what the plugins were told last
 struct ExtLock { ExtLock() { EnterCriticalSection(&g_extCs); } ~ExtLock() { LeaveCriticalSection(&g_extCs); } };
 static ExtPlugin* ExtFind(int h) { for (auto& e : g_ext) if (e.h == h) return &e; return nullptr; }
 static std::string ExtText(const char* s, size_t maxLen) {   // printable UTF-8, length limited
@@ -146,6 +153,100 @@ static int ExtShowWindow(int h, const char* page) {
     LogL("plugin settings: \"%s\" asks for the plugin window (page \"%s\")", e->id.c_str(), pg.c_str());
     return 1;
 }
+// API 4: OpenWindow / CloseWindow: the request goes to the page (plugopen / plugclose, in ExtFlush), which opens the window like the player's
+// key does; the core answers with its own state (WindowState). Refused while the core says the window cannot open (HTML layer off, page not ready).
+static bool ExtPageId(const char* page, std::string& out) {   // the page id: [A-Za-z0-9_-], up to 64 characters ("" = the first page)
+    out = page ? page : "";
+    if (out.size() > 64) return false;
+    for (char c : out) if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) return false;
+    return true;
+}
+static int ExtOpenWindow(int h, const char* page) {
+    if (!g_extCsInit) return 0;
+    std::string pg; if (!ExtPageId(page, pg)) return 0;
+    ExtLock l; ExtPlugin* e = ExtFind(h); if (!e) return 0;
+    if (!(g_inCap & MXBUI_HOSTCAP_CAN_OPEN)) return 0;
+    e->openPage = pg; e->openReq = true; e->closeReq = false;
+    LogL("plugin window: \"%s\" opens it (page \"%s\")", e->id.c_str(), pg.c_str());
+    return 1;
+}
+static int ExtCloseWindow(int h) {
+    if (!g_extCsInit) return 0;
+    ExtLock l; ExtPlugin* e = ExtFind(h); if (!e) return 0;
+    if (!g_winOpen || g_winH != h) return 0;   // only the window that shows this plugin
+    e->closeReq = true; e->openReq = false;
+    return 1;
+}
+static int ExtGetWindowState(int h, MXBUI_WindowState* out) {
+    if (!out || out->size < (int)offsetof(MXBUI_WindowState, plugin) || out->size > 4096) return 0;
+    MXBUI_WindowState s; memset(&s, 0, sizeof s); s.size = (int)sizeof s;
+    if (g_extCsInit) {
+        ExtLock l;
+        s.open = g_winOpen ? 1 : 0; s.side = g_winOpen && g_winSide ? 1 : 0;
+        if (g_winOpen) {
+            s.shown = g_winH; s.mine = h > 0 && g_winH == h ? 1 : 0;
+            if (ExtPlugin* e = ExtFind(g_winH)) { snprintf(s.plugin, sizeof s.plugin, "%s", e->id.c_str()); snprintf(s.page, sizeof s.page, "%s", g_winPage.c_str()); }
+        }
+    }
+    const int n = out->size < (int)sizeof s ? out->size : (int)sizeof s;   // (a header older than ours: only what fits)
+    const int sz = out->size; memcpy(out, &s, n); out->size = sz;
+    return 1;
+}
+static int ExtGetInputCapture(void) { return (int)(g_inCap & (MXBUI_CAPTURE_KEYS | MXBUI_CAPTURE_PAD)); }
+static int ExtGetSettingsKey(char* name, int size) {
+    const int vk = (int)g_setVk;
+    if (name && size > 0) {
+        char b[16] = "";
+        if (vk >= VK_F1 && vk <= VK_F24) snprintf(b, sizeof b, "F%d", vk - VK_F1 + 1);
+        else if ((vk >= '0' && vk <= '9') || (vk >= 'A' && vk <= 'Z')) { b[0] = (char)vk; b[1] = 0; }
+        snprintf(name, (size_t)size, "%s", b);
+    }
+    return vk;
+}
+// the window's plugin and page from the page's events (called with the lock held, h = the plugin the event is for)
+static std::string EvPage(const std::string& ev) {
+    size_t a = ev.find("\"page\":\""); if (a == std::string::npos) return "";
+    a += 8; std::string r;
+    for (size_t i = a; i < ev.size() && ev[i] != '"' && ev[i] != '\\' && r.size() < 64; i++) r += ev[i];
+    return r;
+}
+static void WinTrack(int h, const std::string& ev) {
+    if (ev.rfind("{\"type\":\"preview\",\"on\":true", 0) == 0) { g_winH = h; g_winPage = EvPage(ev); }
+    else if (ev.rfind("{\"type\":\"preview\",\"on\":false", 0) == 0) { if (g_winH == h) { g_winH = 0; g_winPage.clear(); } }
+    else if (ev.rfind("{\"type\":\"page\"", 0) == 0) { if (g_winOpen && g_winH == h) g_winPage = EvPage(ev); }
+}
+// the core: the window opened / closed (side = docked in the menus)
+static void HostWindowState(int open, int side) {
+    if (!g_extCsInit) return;
+    ExtLock l; g_winOpen = open != 0; g_winSide = side != 0;
+    if (!g_winOpen) { g_winH = 0; g_winPage.clear(); }
+}
+static void HostInputCapture(int flags) { InterlockedExchange(&g_inCap, flags); }
+static void HostSettingsKey(int vk) { InterlockedExchange(&g_setVk, vk); }
+// the core stops (reload, game exit): what it reported is no longer true
+static void CoreGone() {
+    InterlockedExchange(&g_inCap, 0);
+    if (g_extCsInit) { ExtLock l; g_winOpen = false; g_winH = 0; g_winPage.clear(); for (auto& e : g_ext) { e.openReq = false; e.closeReq = false; } }
+}
+// before the plugins get their events: tell them when the window's state changed (one event for all the changes of a frame)
+static void WinNotify() {   // (ExtLock held)
+    const std::string pl = g_winOpen && g_winH ? [&] { ExtPlugin* e = ExtFind(g_winH); return e ? e->id : std::string(); }() : std::string();
+    const std::string pg = pl.empty() ? std::string() : g_winPage;
+    const int hh = pl.empty() ? 0 : g_winH;
+    // opened, but the page has not yet said whose page it shows (its "preview on" follows within a few frames): wait for it, so the plugins get one
+    // complete event - after 400 ms without an answer (MXB-UI's own pages) the event goes out with "plugin":""
+    static ULONGLONG waitSince = 0;
+    if (g_winOpen && pl.empty() && !(g_winSent.open && g_winSent.h == 0)) {
+        if (!waitSince) waitSince = GetTickCount64();
+        if (GetTickCount64() - waitSince < 400) return;
+    } else waitSince = 0;
+    if (g_winSent.open == g_winOpen && g_winSent.side == (g_winOpen && g_winSide) && g_winSent.h == hh && g_winSent.page == pg) return;
+    g_winSent.open = g_winOpen; g_winSent.side = g_winOpen && g_winSide; g_winSent.h = hh; g_winSent.page = pg;
+    std::string ev = std::string("{\"type\":\"window\",\"on\":") + (g_winOpen ? "true" : "false") + ",\"side\":" + (g_winSent.side ? "true" : "false") + ",\"plugin\":"; JsonStr(ev, pl);
+    ev += ",\"page\":"; JsonStr(ev, pg); ev += "}";
+    for (auto& e : g_ext) if (e.events.size() < 256) e.events.push_back(ev);
+    LogL("plugin window %s%s%s%s", g_winOpen ? (g_winSent.side ? "open (docked)" : "open") : "closed", pl.empty() ? "" : ": ", pl.c_str(), pg.empty() ? "" : (" / " + pg).c_str());
+}
 // API 3: the interface switch. One state (g_uiHidden); a change is queued as an event for EVERY registered plugin (callback or Poll).
 // by: "key" (the player's key, from the core) or the id of the plugin that asked ("" = no handle).
 static int UiSet(int hidden, const std::string& by) {
@@ -184,7 +285,7 @@ static int ExtSetUiHidden(int h, int hidden) { return UiSet(hidden, UiCaller(h))
 static int ExtToggleUiHidden(int h) { return UiSet(g_uiHidden ? 0 : 1, UiCaller(h)); }
 static int HostUiHidden(void) { return g_uiHidden ? 1 : 0; }
 static void HostSetUiHidden(int hidden, const char* by) { UiSet(hidden, by ? std::string(by).substr(0, 32) : std::string()); }
-static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener };
+static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener, ExtOpenWindow, ExtCloseWindow, ExtGetWindowState, ExtGetInputCapture, ExtGetSettingsKey };
 
 // page -> plugin: "plugin\t<handle>\t<event json>" (the page builds the JSON; only size and target are checked)
 static void HostExtFromPage(const char* msg) {
@@ -194,6 +295,7 @@ static void HostExtFromPage(const char* msg) {
     int h = atoi(s.c_str() + 7); std::string ev = s.substr(a + 1);
     if (ev.size() > 65536 || ev.empty() || ev[0] != '{') return;
     ExtLock l; ExtPlugin* e = ExtFind(h); if (!e) return;
+    WinTrack(h, ev);   // (API 4)
     if (ev.rfind("{\"type\":\"open\"", 0) == 0) { g_extShown = h; e->dirty = true; e->winPending = false; }   // send the description again
     // {"type":"lang","code":"de"}: the page's interface language - answered from the plugin's own language file (ExtLangFile, below);
     // the plugin gets the event too (it may want to know the language)
@@ -240,6 +342,7 @@ static void HostExtFlush(int pageReady, void (*post)(const char*, void*), void (
     std::vector<UiCall> uiCalls;
     {
         ExtLock l;
+        WinNotify();   // (API 4: a change of the plugin window)
         for (auto& e : g_ext) if (e.fn) for (int k = 0; k < 64 && !e.events.empty(); k++) { calls.push_back({ e.h, e.fn, e.user, e.events.front() }); e.events.pop_front(); }
         for (auto& ch : g_uiChanges) for (auto& u : g_uiListeners) uiCalls.push_back({ u.fn, u.user, ch.first, ch.second });   // (API 3: the interface switch)
         g_uiChanges.clear();
@@ -274,6 +377,13 @@ static void HostExtFlush(int pageReady, void (*post)(const char*, void*), void (
         for (auto& e : g_ext) if (e.winReq) {   // (after the description: the page knows the plugin's pages when it opens the window)
             std::string js = "{\"type\":\"plugwin\",\"h\":" + std::to_string(e.h) + ",\"id\":"; JsonStr(js, e.id); js += ",\"page\":"; JsonStr(js, e.win); js += "}";
             out.push_back(js); e.winReq = false;
+        }
+        for (auto& e : g_ext) {   // API 4: OpenWindow / CloseWindow
+            if (e.openReq) {
+                std::string js = "{\"type\":\"plugopen\",\"h\":" + std::to_string(e.h) + ",\"id\":"; JsonStr(js, e.id); js += ",\"page\":"; JsonStr(js, e.openPage); js += "}";
+                out.push_back(js); e.openReq = false;
+            }
+            if (e.closeReq) { out.push_back("{\"type\":\"plugclose\"}"); e.closeReq = false; }
         }
     }
     for (auto& js : out) post(js.c_str(), ctx);
@@ -413,6 +523,7 @@ static int HostSafePoint() {
     LogL("reload: core from %s", W2U(dir).c_str());
     g_coreGame = nullptr;
     if (g_coreStop) { MXBUI_CoreStopFn s = g_coreStop; g_coreStop = nullptr; s(); }
+    CoreGone();
     SetLogger(nullptr);
     if (!LoadCore(dir, true) && dir != prev) { LogL("reload failed - back to %s", W2U(prev).c_str()); LoadCore(prev, true); }
     return 1;
@@ -447,6 +558,7 @@ __declspec(dllexport) int Startup(char* savePath) {
     g_host.ExtFromPage = HostExtFromPage; g_host.ExtPageReady = HostExtPageReady; g_host.ExtFlush = HostExtFlush; g_host.ExtVersions = HostExtVersions;
     g_host.RequestReload = HostRequestReload; g_host.SafePoint = HostSafePoint;
     g_host.UiHidden = HostUiHidden; g_host.SetUiHidden = HostSetUiHidden;
+    g_host.WindowState = HostWindowState; g_host.InputCapture = HostInputCapture; g_host.SettingsKey = HostSettingsKey;
     CleanRunCopies();
     std::string v;
     std::wstring dir = ChooseCore(v);
@@ -480,6 +592,7 @@ __declspec(dllexport) void TrackCenterline(int num, void* seg, void* raceData) {
 __declspec(dllexport) void Shutdown() {
     g_coreGame = nullptr;
     if (g_coreStop) { MXBUI_CoreStopFn s = g_coreStop; g_coreStop = nullptr; s(); }
+    CoreGone();
     SetLogger(nullptr);
 }
 }

@@ -179,6 +179,11 @@ The example plugin's page as players see it (theme original):
 | `SetUiHidden(h, hidden)` | API 3: hides (1) / shows (0) the whole interface; `h` = your handle (named in the event) or 0; returns the state afterwards. Nothing (and no event) when it is already so |
 | `ToggleUiHidden(h)` | API 3: toggles it like the player's key; returns the new state |
 | `AddUiListener(fn, user)` / `RemoveUiListener(fn, user)` | API 3: `fn(hidden, by, user)` is called on the game thread whenever the interface is hidden / shown - no `Register` needed; up to 16 listeners; returns 1 if taken |
+| `OpenWindow(h, page)` | API 4 - check `api->version >= 4` first: opens MXB-UI's plugin window **now** on your plugin at that page id (`""` = your first page) - also while riding, in the replay and with the interface hidden, where `ShowWindow` opens nothing. Returns 1 if taken, 0 if refused (see "Plugin window from your plugin") |
+| `CloseWindow(h)` | API 4: closes the window if it shows your plugin; 1 = asked, 0 = nothing done |
+| `GetWindowState(h, &state)` | API 4: is the window open, docked or floating, whose page it shows (`MXBUI_WindowState`, set `size` first). Cheap, any thread |
+| `GetInputCapture()` | API 4: `MXBUI_CAPTURE_KEYS` / `MXBUI_CAPTURE_PAD` bits - MXB-UI has the keyboard / the controller for its own interface right now (chat line, plugin window, quick chat ...); ignore your own keys / pad meanwhile. Cheap, any thread - ask every frame |
+| `GetSettingsKey(name, size)` | API 4: the key that opens the plugin window as the player set it (default F8): returns its Windows key code (0 = none) and writes its name into `name` - for hints instead of a fixed "F8" |
 | `MXBUI_PLUGIN_INFO(name, version, author)` | macro: name/version for the version badge without `Register()` - see "Version badge" |
 | `MXBUI_DataDir(name, ...)` | `<folder of your .dlo>\<name>_data\` - see "Files and folders" |
 | `MXBUI_UserDir(savePath, name, ...)` | `<save path>\<name>\` (created) - see "Files and folders" |
@@ -441,6 +446,7 @@ Look values up by key (`"id":` can also appear inside a text value, so search fo
 {"type":"press","id":"reset"}                 button, link
 {"type":"bind","id":"key","key":"F5","vk":116}  key binding
 {"type":"ui","hidden":true,"by":"key"}        API 3: the interface was hidden / shown (sent to EVERY registered plugin)
+{"type":"window","on":true,"side":false,"plugin":"myplugin","page":"radar"}   API 4: MXB-UI's plugin window opened / closed / shows another page (sent to EVERY registered plugin)
 {"type":"profile","index":1}                  profile chooser
 {"type":"action","id":"reset_page","page":"general"}  footer button
 {"type":"preview","on":true,"page":"radar"}   floating window shows this page (below)
@@ -513,6 +519,60 @@ mouse is over the window. Every change reaches your plugin at once - your HUD up
 The event `preview` (`on`, `page`) tells you which page the window shows. Use it to show the HUD that page configures
 even if the player has switched it off, and to hide your own settings menu while the window is open - then hide or
 restore again with `"on":false`.
+
+## Plugin window from your plugin, input capture, settings key (API 4)
+
+Needs MXB-UI 1.2.20 or newer - check `api->version >= 4` before you call any of these (an older MXB-UI has a shorter table; `MXBUI_Load()`
+returns it for version 2 and up). They are for plugins that have their own menu or controls on the track - a drone, a camera, a HUD with a quick menu.
+
+**Open your settings from your own menu.** `api->OpenWindow(h, "page")` opens the plugin window on your plugin at once, riding or not:
+`ShowWindow` (API 2) waits for the main menu and does nothing on the track. Use it for an entry the player chose ("Advanced settings" in your quick
+menu), never unasked. It returns 1 when the request was taken - the window follows within a frame or two (watch the event `window` or `GetWindowState`) - and
+0 when refused: an unknown handle, a page id that is not `[A-Za-z0-9_-]{1,64}`, or MXB-UI's HTML layer is off (the player's F9 mode switch) or not ready yet.
+If the window is already open on another plugin or page it switches to yours (`preview off` + `close` for the old plugin, `open` + `preview on` for you,
+the same events as when the player chooses). It works on the track and in the replay while the interface is hidden (`SetUiHidden`) - the window is the player's own and stays visible. In the menus it opens the docked side window; with the interface hidden nothing is shown there, so nothing opens (the call still returns 1).
+`api->CloseWindow(h)` closes it again - only while it shows **your** plugin; the player closes it as always (key, Esc, Close button).
+
+**Know when it is open.** Every change reaches every registered plugin as the event
+
+```json
+{"type":"window","on":true,"side":false,"plugin":"myplugin","page":"radar"}
+```
+
+`on` = the window is open, `side` = docked (menus) instead of free over the picture, `plugin` / `page` = whose page it shows (`""` when it is closed, or when it shows
+MXB-UI's own pages; MXB-UI waits up to 0.4 s for the answer, so an opening normally brings one complete event, a change of plugin or page one more). Without `Register` ask `GetWindowState(h, &s)` once per frame (`s.size = sizeof s` first;
+`s.open`, `s.side`, `s.mine` = it shows the plugin of `h`, `s.plugin`, `s.page`). The event `preview` of API 1 stays what it was: *your* page is shown in the window.
+
+**Hand the input over.** On the track MXB-UI takes keyboard and controller for its own interface in several moments: a chat line is being typed,
+the plugin window is open (also while a key is being bound), the quick chat menu or the player view is open, a report is being written. A plugin
+with its own keys, pad buttons or menu must stand back meanwhile. `api->GetInputCapture()` returns the bits `MXBUI_CAPTURE_KEYS` and
+`MXBUI_CAPTURE_PAD`, 0 = free. It is valid on the track and in the replay (in the menus MXB-UI always has the input and the game does not call plugins).
+Ask every frame; do not open a menu of yours while a bit is set, and ignore your keys while it is. (`MXBUI_KeysBusy`, the keyboard-only
+export of older versions, stays as it was.)
+
+**Name the key.** `api->GetSettingsKey(name, size)` returns the Windows key code of the key that opens the plugin window - the player's `plugins_key` in
+`htmlui.ini`, default `F8` - and writes its name (`"F8"`, `"G"`; `""` when none) into `name`. `0` = no key (`plugins_key=off`): the pause menu entry
+"Plugin settings" remains. Use it for hints ("Press F8 for more settings") instead of a fixed key.
+
+```c
+static const MXBUI_Api* ui; static int uiH;
+static int WindowOpen(void) {                               // e.g. to dim your own HUD while the settings are open
+    MXBUI_WindowState s; s.size = sizeof s;
+    return ui && ui->version >= 4 && ui->GetWindowState(uiH, &s) && s.open;
+}
+static void MenuFrame(void) {                               // every frame while your own quick menu is open
+    if (ui && ui->version >= 4 && ui->GetInputCapture()) { CloseMyMenu(); return; }   // the player is typing / using MXB-UI's window
+    if (AdvancedSettingsChosen()) {
+        if (ui && ui->version >= 4) ui->OpenWindow(uiH, "advanced");
+        else if (ui) ShowHint("Pause menu > Plugin settings");                       // API 3: no way to open it on the track
+        else ShowHint("Advanced settings need MXB-UI");
+    }
+}
+static void ShowKeyHint(void) {                             // "Press F8 for more settings"
+    char key[16] = "";
+    if (ui && ui->version >= 4 && ui->GetSettingsKey(key, sizeof key) && *key) ShowHintF("Press %s for more settings", key);
+}
+```
 
 ## Details and limits
 

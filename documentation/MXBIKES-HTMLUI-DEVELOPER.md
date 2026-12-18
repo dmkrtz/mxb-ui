@@ -933,6 +933,7 @@ void Shutdown(void) { if (ui) ui->Unregister(h); }
 | `Unregister(h)` | in Shutdown |
 | `ShowWindow(h, page)` | API 2 (check `api->version >= 2`): asks MXB-UI to open its plugin window on your plugin at that page, e.g. a first-start setup page. MXB-UI opens it in the main menu once nothing else is in front (its welcome dialog, an update question). Use it rarely - MXB TrackTalk asks once, on a new installation |
 | `GetUiHidden()` / `SetUiHidden(h, hidden)` / `ToggleUiHidden(h)` / `AddUiListener(fn, user)` / `RemoveUiListener(fn, user)` | API 3 (check `api->version >= 3`): the interface switch - hides everything MXB-UI draws (key Ctrl+Shift+I, or a plugin). The state lives in the loader (survives a core reload), a change is queued as `{"type":"ui","hidden":true,"by":"key"}` for every registered plugin and as `fn(hidden, by, user)` for the listeners (no `Register` needed); the core polls the state every frame (`UiHiddenFrame`) and `HtmlOn()` (= mode switch F9 on and not hidden) replaces `g_htmlMode` in every place that decides about the HTML layer. See PLUGINS.md "The interface switch" |
+| `OpenWindow(h, page)` / `CloseWindow(h)` / `GetWindowState(h, &state)` / `GetInputCapture()` / `GetSettingsKey(name, size)` | API 4 (check `api->version >= 4`; loader 7): the plugin window from the plugin, the input capture and the key of the window - see "Plugin API 4" below and PLUGINS.md "Plugin window from your plugin, input capture, settings key" |
 | `MXBUI_DataDir(name, out, size)` | `<folder of your .dlo>\<name>_data\` - see "Where settings are stored" |
 
 **Optional by design - three ways to use it.** MXB-UI is never a requirement of the interface itself: without it
@@ -999,6 +1000,21 @@ plugin show the HUD being edited. The window is **not editable**: dialog `idd_mx
 dialog / popup look (`--modal-*`, the standard elements); only its measures are theme variables `--mxw-*`. The page reports
 the window's rectangle with `frect	...` (mouse routing while it is an overlay) and opens/closes it with
 `float	1`/`float	0`. Test hook: `float.req` ("1"/"0") in the data folder, test step `float:1`.
+**Plugin API 4 (loader 7, MXB-UI 1.2.20).** The table of the API (`MXBUI_Api`) lives in the loader, like the registry; the core reports to it,
+the plugins' calls are answered from the loader's state (it survives a core reload; `CoreGone()` clears it while a core is replaced).
+*Host table (`host.h`, `MXBUI_HOST_SIZE_V7`):* `WindowState(open, side)` - the core calls it at every change of `g_floatOpen` (`SetFloat`, `TeardownWebView`),
+`InputCapture(flags)` - every UI frame: `MXBUI_CAPTURE_KEYS` / `MXBUI_CAPTURE_PAD` (on the track and in the replay: the plugin window open, or - interface
+not hidden - a chat line, quick chat, player view, report window) plus `MXBUI_HOSTCAP_CAN_OPEN` (0x100: HTML layer on, page ready, WebView alive - what
+`OpenWindow` needs), `SettingsKey(vk)` - once after `LoadConfig` (`plugins_key`). A core with an older loader (size < `MXBUI_HOST_SIZE_V7`) simply
+reports nothing (`HostHasApi4()`); a loader 7 with an older core answers with the defaults (no capture, F8, `OpenWindow` refused).
+*Window.* `OpenWindow` checks the handle and the page id (`[A-Za-z0-9_-]`, up to 64) and `CAN_OPEN`, queues the request on the plugin entry, and the next `ExtFlush` posts
+`{"type":"plugopen","h","id","page"}` to the page (`plugins.js apiOpen`): closed - `want = {p, g}` and the page message `float\t2`, which the core answers with `SetFloat(true)`
+only while the HTML layer is on (otherwise it logs the refusal; the page forgets `want` after 1.5 s); open - the window switches plugin / page with the same event
+order as a choice of the player. `CloseWindow` is accepted only while the window shows that plugin (`plugclose` -> `closeFloat`). *State:* the loader tracks the plugin and the page
+of the window from the page's own events for it (`preview on` / `off`, `page`; `WinTrack`), the core tells open / side; `WinNotify` (start of each `ExtFlush`)
+compares with what the plugins were last told and queues ONE `{"type":"window","on","side","plugin","page"}` per frame for every registered plugin
+(`GetWindowState` gives the same data any time; `MXBUI_WindowState` carries its own `size`, so it can grow). `GetSettingsKey` names F1..F24 and a letter / digit.
+Test plugin: `test/api4-plugin` (commands in `api4test.cmd`, log `api4test.log`; `-OldHeader` builds it against the API 3 header).
 **Theming.** The page is the own dialog `idd_mxbui_plugins` (`web/plugins-dialog.js`, behaviour `web/plugins.js`).
 Its template `themes/original/dialogs/idd_mxbui_plugins.html` holds the fixed parts (plugin dropdown, profile
 dropdown, page list, footer) and the element `mx_items_area`: the plugin's rows are laid out inside its rectangle, so
