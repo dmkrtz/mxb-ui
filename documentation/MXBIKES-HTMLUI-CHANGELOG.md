@@ -96,6 +96,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.19 - 2026-12-18 - Preview
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged; the loader stays at 6.
+
+#### New
+- **Theme options.** A theme can offer the player a few choices - colours, a corner radius, a choice list and the pictures of its tiles - by declaring them in its `theme.json` (`"options"`). The player changes them in **Settings > Menus > Customize ...** (the button appears for the active theme when it declares options): colour fields with a chip of the current and the default colour, drop-down lists, a list of his own picture files (from `<save path>\mxb-ui\store\theme-images\<theme>\`, with an entry that opens the folder), "Reset all". Everything applies at once, is stored per theme (also in `store\ui-settings.js`) and survives a restart. The values reach the theme as CSS variables in the cascade layer `mxl.user` with `!important`, so they win over the theme's own rules. Safety: only options the theme declared, values are checked by type (colour pattern, number range, declared choices, plain picture file names), nothing typed is put into the CSS as text, pictures only from the player's folder, no external addresses. `original` and `original-html` offer no options. Details for theme makers: `web/themes/README.md`, "Theme options"; offline test: `node tools/theme-options-test.js` (part of `npm run theme:check`).
+
+Fixed issues: none
+
 ### 1.2.18 - 2026-12-18 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged; the loader stays at 6.
 
