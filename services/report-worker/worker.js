@@ -294,42 +294,83 @@ async function adminOverview(request, env) {
 }
 const ADMIN_PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MXB-UI reports - admin</title>
 <style>
-:root{--bg:#f3f4f6;--fg:#15181d;--mut:#5b6470;--line:#d5d9df;--card:#fff;--acc:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e8eaee;--mut:#98a1ad;--line:#2c333c;--card:#1b2027;--acc:#ff6b5e}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
-main{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}
-form{display:flex;gap:8px;flex-wrap:wrap;max-width:420px}input{flex:1;min-width:180px;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);font:inherit}
-button{padding:8px 14px;border:0;border-radius:4px;background:var(--acc);color:#fff;font:inherit;cursor:pointer}button.l{background:none;color:var(--mut);border:1px solid var(--line)}
-table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;white-space:nowrap}
-.n{font-variant-numeric:tabular-nums}.mut{color:var(--mut)}.err{color:var(--acc)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-a{color:inherit}
+:root{--bg:#eef0f3;--fg:#161a20;--mut:#5f6874;--line:#d9dde3;--card:#fff;--acc:#c0392b;--ok:#2e8b57;--warn:#b7791f;--bar:#c0392b;--chip:#eef0f3}
+@media (prefers-color-scheme:dark){:root{--bg:#12151a;--fg:#e9ecf0;--mut:#98a2ae;--line:#2a313a;--card:#1a1f26;--acc:#ff6f61;--ok:#4fc58a;--warn:#e0b04a;--bar:#ff6f61;--chip:#252c35}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "Inter",system-ui,"Segoe UI",Arial,sans-serif;padding:0 max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left)));padding:12px max(16px,env(safe-area-inset-left))}
+.top{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em;flex:1;min-width:200px}h1 small{font-weight:400;color:var(--mut);font-size:13px;margin-left:8px}
+h2{font-size:12px;margin:0 0 10px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+main{max-width:1200px;margin:20px auto 0;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}.kpi b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:12.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.bar{width:100%;max-width:34px;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}.bar.z{background:var(--line);opacity:1}
+.col i{font-style:normal;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}.col em{font-style:normal;font-size:11px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.col i{display:none}.chart{gap:3px}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;color:var(--mut);font-size:12.5px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}tr:hover td{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}.mut{color:var(--mut)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid currentColor}.pill.open{color:var(--warn)}.pill.closed{color:var(--ok)}
+.chip{display:inline-block;margin:0 6px 4px 0;padding:1px 8px;border-radius:5px;background:var(--chip);border:1px solid var(--line);font-size:12.5px;cursor:copy;word-break:break-all}.chip:hover{border-color:var(--acc)}
+.ev{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);align-items:baseline}.ev:last-child{border-bottom:0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none;transform:translateY(-1px)}.dot.g{background:var(--ok)}.dot.r{background:var(--acc)}.dot.y{background:var(--warn)}
+.ev time{color:var(--mut);font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}.ev span{min-width:0;overflow-wrap:anywhere}
+form{display:flex;gap:8px;flex-wrap:wrap;max-width:440px}input{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}input:focus{outline:2px solid var(--acc);outline-offset:1px}
+button{padding:9px 16px;border:0;border-radius:6px;background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer}button.l{background:none;color:var(--mut);border:1px solid var(--line);font-weight:500}button:hover{filter:brightness(1.08)}
+.err{color:var(--acc);margin:10px 0 0}.login{max-width:520px;margin:12vh auto 0}.login h2{font-size:15px;text-transform:none;letter-spacing:0;color:var(--fg)}
+a{color:inherit;text-underline-offset:2px}.upd{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
 </style>
-<main><div class="top"><h1>MXB-UI reports - admin</h1><button class="l" id="out" hidden>Log out</button></div>
-<div class="card" id="login"><form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Admin password" autofocus><button>Log in</button></form><p class="err" id="msg"></p></div>
-<div id="view" hidden>
-<div class="card"><h2>Activity (UTC days)</h2><table id="stats"></table></div>
-<div class="card"><h2>Newest reports (contact only for you)</h2><table id="reports"></table></div>
-<div class="card"><h2>Latest events</h2><table id="events"></table></div></div></main>
+<header><div class="top"><h1>MXB-UI reports <small>admin</small></h1><span class="upd" id="upd"></span><button class="l" id="rf" hidden>Refresh</button><button class="l" id="out" hidden>Log out</button></div></header>
+<main>
+<div class="card login" id="login"><h2>Admin login</h2><form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Admin password" autofocus><button>Log in</button></form><p class="err" id="msg"></p></div>
+<div id="view" hidden style="display:flex;flex-direction:column;gap:16px">
+<div class="kpis" id="kpis"></div>
+<div class="cols"><div class="card"><h2>Reports per day (last 14 days, UTC)</h2><div class="chart" id="chart"></div><div class="legend"><span>Bars: reports received</span><span id="lg"></span></div></div>
+<div class="card"><h2>Latest events</h2><div id="events"></div></div></div>
+<div class="card"><h2>Newest reports &middot; contact is only visible here</h2><div class="scroll"><table id="reports"></table></div></div>
+</div></main>
 <script>
 var KEY="mxbui-admin",tok="",timer=0;try{tok=sessionStorage.getItem(KEY)||""}catch(e){}
 function $(i){return document.getElementById(i)}
-function cell(tr,t,cls){var d=document.createElement("td");d.textContent=t==null?"":String(t);if(cls)d.className=cls;tr.appendChild(d);return d}
-function fill(id,head,rows,fn){var t=$(id);t.textContent="";var h=document.createElement("tr");head.forEach(function(x){var th=document.createElement("th");th.textContent=x;h.appendChild(th)});t.appendChild(h);rows.forEach(function(r){var tr=document.createElement("tr");fn(tr,r);t.appendChild(tr)})}
-function show(on){$("login").hidden=on;$("view").hidden=!on;$("out").hidden=!on}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=String(x);return e}
+function show(on){$("login").hidden=on;$("view").hidden=!on;$("out").hidden=!on;$("rf").hidden=!on}
+function ago(iso){var s=Math.max(0,(Date.now()-new Date(iso))/1000);if(s<90)return"just now";if(s<5400)return Math.round(s/60)+" min ago";if(s<129600)return Math.round(s/3600)+" h ago";return Math.round(s/86400)+" d ago"}
+function kpi(b,t){var k=el("div","kpi");k.appendChild(el("b",0,b));k.appendChild(el("span",0,t));$("kpis").appendChild(k)}
+function chip(t,tip){var c=el("span","chip",t);c.title="Click to copy";c.addEventListener("click",function(){try{navigator.clipboard.writeText(t)}catch(e){}c.style.borderColor="var(--ok)"});return c}
+function evDot(e){return/failed|error/i.test(e)?"r":/^report/i.test(e)?"g":/admin/i.test(e)?"y":""}
+function render(j){
+  var st=j.stats,sum=function(f,n){return st.slice(0,n).reduce(function(a,s){return a+(s[f]||0)},0)};
+  $("kpis").textContent="";kpi(sum("reports",1),"Reports today");kpi(sum("reports",7),"Reports, 7 days");kpi(sum("contacts",7),"With contact, 7 days");kpi(sum("mine",1)+sum("public",1),"Mailbox + list reads today");
+  var open=j.reports.filter(function(r){return r.state==="open"}).length;kpi(open,"Open of the newest "+j.reports.length);
+  var mx=Math.max(1,Math.max.apply(null,st.map(function(s){return s.reports||0})));$("chart").textContent="";
+  st.slice().reverse().forEach(function(s){var c=el("div","col");c.title=s.day+": "+(s.reports||0)+" reports, "+(s.contacts||0)+" with contact, "+(s.mine||0)+" mailbox reads, "+(s.public||0)+" list reads";
+    c.appendChild(el("em",0,s.reports||0));var b=el("div","bar"+(s.reports?"":" z"));b.style.height=(s.reports?Math.max(4,Math.round((s.reports||0)/mx*84)):2)+"px";c.appendChild(b);c.appendChild(el("i",0,s.day.slice(5)));$("chart").appendChild(c)});
+  $("lg").textContent="Reads today: mailbox "+(st[0].mine||0)+", public list "+(st[0].public||0);
+  var ev=$("events");ev.textContent="";if(!j.events.length)ev.appendChild(el("p","mut","No events yet."));
+  j.events.slice(0,14).forEach(function(e){var r=el("div","ev");r.appendChild(el("i","dot "+evDot(e.ev)));r.appendChild(el("time",0,String(e.t).slice(5,16).replace("T"," ")));var s=el("span",0,e.ev+(e.info?" - "+e.info:""));r.appendChild(s);ev.appendChild(r)});
+  var t=$("reports");t.textContent="";var h=el("tr");["#","State","When","Report","Replies","Contact (private)"].forEach(function(x){h.appendChild(el("th",0,x))});t.appendChild(h);
+  j.reports.forEach(function(r){var tr=el("tr"),c=el("td","n"),l=el("a",0,"#"+r.number);l.href=r.url;l.target="_blank";l.rel="noopener";c.appendChild(l);tr.appendChild(c);
+    var s=el("td");s.appendChild(el("span","pill "+(r.state==="open"?"open":"closed"),r.state));tr.appendChild(s);var w=el("td","n mut",ago(r.created));w.title=r.created;tr.appendChild(w);
+    tr.appendChild(el("td",0,r.title));tr.appendChild(el("td","n",r.comments));var k=el("td");
+    if(r.contact){[r.contact.name,r.contact.guid,r.contact.discord].filter(Boolean).forEach(function(x){k.appendChild(chip(x))})}else k.appendChild(el("span","mut","-"));tr.appendChild(k);t.appendChild(tr)});
+  $("upd").textContent="Updated "+new Date().toLocaleTimeString();
+}
 function load(){
   fetch("/admin/api/overview",{headers:{authorization:"Bearer "+tok},cache:"no-store"}).then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(a){
-    if(a[0]!==200){tok="";try{sessionStorage.removeItem(KEY)}catch(e){}clearInterval(timer);show(false);$("msg").textContent=a[0]===404?"The admin view is not set up (ADMIN_TOKEN missing or shorter than ${ADMIN_MIN} characters).":(a[1]&&a[1].error)||"Error";return}
-    var j=a[1];show(true);
-    fill("stats",["Day","Reports","With contact","Replies read (mine)","Public list reads"],j.stats,function(tr,s){cell(tr,s.day);cell(tr,s.reports||0,"n");cell(tr,s.contacts||0,"n");cell(tr,s.mine||0,"n");cell(tr,s.public||0,"n")});
-    fill("reports",["#","State","Created","Title","Replies","Contact (private)"],j.reports,function(tr,r){var c=cell(tr,"");var l=document.createElement("a");l.href=r.url;l.target="_blank";l.rel="noopener";l.textContent="#"+r.number;c.appendChild(l);cell(tr,r.state);cell(tr,String(r.created).replace("T"," ").slice(0,16),"n");cell(tr,r.title);cell(tr,r.comments,"n");
-      cell(tr,r.contact?[r.contact.name,r.contact.guid,r.contact.discord].filter(Boolean).join(" | "):"-",r.contact?"":"mut")});
-    fill("events",["Time (UTC)","Event","Info"],j.events,function(tr,e){cell(tr,String(e.t).replace("T"," ").slice(0,19),"n");cell(tr,e.ev);cell(tr,e.info,"mut")});
+    if(a[0]!==200){tok="";try{sessionStorage.removeItem(KEY)}catch(e){}clearInterval(timer);show(false);$("msg").textContent=a[0]===404?"The admin view is not set up (ADMIN_TOKEN missing or shorter than ${ADMIN_MIN} characters).":a[0]===401?"Wrong password.":(a[1]&&a[1].error)||"Error";return}
+    show(true);render(a[1]);
   }).catch(function(){$("msg").textContent="No connection."});
 }
 function start(){load();clearInterval(timer);timer=setInterval(load,30000)}
 $("f").addEventListener("submit",function(e){e.preventDefault();tok=$("pw").value;$("pw").value="";$("msg").textContent="";try{sessionStorage.setItem(KEY,tok)}catch(x){}start()});
 $("out").addEventListener("click",function(){tok="";try{sessionStorage.removeItem(KEY)}catch(e){}clearInterval(timer);show(false)});
+$("rf").addEventListener("click",load);
 if(tok)start();
 </script>`;
 function adminPage() { return new Response(ADMIN_PAGE, { status: 200, headers: ADMIN_HEADERS }); }
