@@ -278,11 +278,10 @@ async function contactOf(request, env, number) {
 }
 async function adminOverview(request, env) {
   const bad = await adminCheck(request, env); if (bad) return bad;
-  await event(env, "admin view", "");
   try {
     const days = []; for (let i = 0; i < 14; i++) days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
     const stats = await Promise.all(days.map(async (d) => ({ day: d, ...JSON.parse((await env.RATE.get("stat:" + d)) || "{}") })));
-    const events = JSON.parse((await env.RATE.get("events")) || "[]").slice(-60).reverse();
+    const events = JSON.parse((await env.RATE.get("events")) || "[]").filter((e) => e.ev !== "admin view").slice(-60).reverse();
     const list = (await github(env, "GET", "/issues?labels=report&state=all&sort=created&direction=desc&per_page=30")).filter((i) => !i.pull_request);
     const reports = await Promise.all(list.map(async (i) => {
       const c = await env.RATE.get("contact:" + i.number);
@@ -308,17 +307,23 @@ main{max-width:1200px;margin:20px auto 0;display:flex;flex-direction:column;gap:
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}.kpi b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:12.5px}
 .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
-.chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}
-.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
-.bar{width:100%;max-width:34px;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}.bar.z{background:var(--line);opacity:1}
-.col i{font-style:normal;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}.col em{font-style:normal;font-size:11px;font-variant-numeric:tabular-nums}
-@media(max-width:520px){.col i{display:none}.chart{gap:3px}}
-.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;color:var(--mut);font-size:12.5px}
+.chartcard{display:flex;flex-direction:column}
+.plot{position:relative;flex:1;min-height:220px;display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:1fr auto;gap:0 8px;margin-top:4px}
+.yax{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;padding-bottom:0}
+.area{position:relative;display:flex;align-items:flex-end;gap:5px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--line) calc(25% - 1px),var(--line) 25%)}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;position:relative}
+.pair{display:flex;align-items:flex-end;gap:2px;width:100%;justify-content:center;height:100%}
+.bar{width:38%;max-width:18px;border-radius:3px 3px 0 0;background:var(--bar);min-height:0}.bar.rd{background:var(--mut);opacity:.55}
+.col b{position:absolute;top:auto;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.xax{grid-column:2;min-width:0;overflow:hidden;display:flex;gap:5px;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;padding-top:6px}.xax i{flex:1;text-align:center;font-style:normal;min-width:0;white-space:nowrap}
+.none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:12px;pointer-events:none}
+@media(max-width:620px){.xax i:not(:nth-child(3n+1)){visibility:hidden}.area,.xax{gap:3px}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--mut);font-size:12.5px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--bar);vertical-align:-1px}.legend i.rd{background:var(--mut);opacity:.55}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}tr:hover td{background:color-mix(in srgb,var(--fg) 4%,transparent)}
 .n{font-variant-numeric:tabular-nums;white-space:nowrap}.mut{color:var(--mut)}
 .pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid currentColor}.pill.open{color:var(--warn)}.pill.closed{color:var(--ok)}
-.chip{display:inline-block;margin:0 6px 4px 0;padding:1px 8px;border-radius:5px;background:var(--chip);border:1px solid var(--line);font-size:12.5px;cursor:copy;word-break:break-all}.chip:hover{border-color:var(--acc)}
+.ct{display:flex;flex-direction:column;gap:4px;min-width:230px}.chip{display:flex;align-items:baseline;gap:8px;padding:2px 8px;border-radius:5px;background:var(--chip);border:1px solid var(--line);font-size:12.5px;cursor:copy;white-space:nowrap}.chip:hover{border-color:var(--acc)}.chip small{color:var(--mut);font-size:11px;min-width:44px;text-transform:uppercase;letter-spacing:.04em}.chip code{font:12px ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis}
 .ev{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);align-items:baseline}.ev:last-child{border-bottom:0}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none;transform:translateY(-1px)}.dot.g{background:var(--ok)}.dot.r{background:var(--acc)}.dot.y{background:var(--warn)}
 .ev time{color:var(--mut);font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}.ev span{min-width:0;overflow-wrap:anywhere}
@@ -332,7 +337,7 @@ a{color:inherit;text-underline-offset:2px}.upd{color:var(--mut);font-size:12.5px
 <div class="card login" id="login"><h2>Admin login</h2><form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Admin password" autofocus><button>Log in</button></form><p class="err" id="msg"></p></div>
 <div id="view" class="view" hidden>
 <div class="kpis" id="kpis"></div>
-<div class="cols"><div class="card"><h2>Reports per day (last 14 days, UTC)</h2><div class="chart" id="chart"></div><div class="legend"><span>Bars: reports received</span><span id="lg"></span></div></div>
+<div class="cols"><div class="card chartcard"><h2>Last 14 days (UTC)</h2><div class="plot"><div class="yax" id="yax"></div><div class="area" id="chart"><div class="none" id="none" hidden>No reports in the last 14 days</div></div><div class="xax" id="xax"></div></div><div class="legend"><span><i></i>Reports received</span><span><i class="rd"></i>Mailbox + list reads</span></div></div>
 <div class="card"><h2>Latest events</h2><div id="events"></div></div></div>
 <div class="card"><h2>Newest reports &middot; contact is only visible here</h2><div class="scroll"><table id="reports"></table></div></div>
 </div></main>
@@ -343,23 +348,27 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function show(on){$("login").hidden=on;$("view").hidden=!on;$("out").hidden=!on;$("rf").hidden=!on}
 function ago(iso){var s=Math.max(0,(Date.now()-new Date(iso))/1000);if(s<90)return"just now";if(s<5400)return Math.round(s/60)+" min ago";if(s<129600)return Math.round(s/3600)+" h ago";return Math.round(s/86400)+" d ago"}
 function kpi(b,t){var k=el("div","kpi");k.appendChild(el("b",0,b));k.appendChild(el("span",0,t));$("kpis").appendChild(k)}
-function chip(t,tip){var c=el("span","chip",t);c.title="Click to copy";c.addEventListener("click",function(){try{navigator.clipboard.writeText(t)}catch(e){}c.style.borderColor="var(--ok)"});return c}
+function chip(l,t){var c=el("span","chip");c.appendChild(el("small",0,l));c.appendChild(el("code",0,t));c.title="Click to copy";c.addEventListener("click",function(){try{navigator.clipboard.writeText(t)}catch(e){}c.style.borderColor="var(--ok)"});return c}
 function evDot(e){return/failed|error/i.test(e)?"r":/^report/i.test(e)?"g":/admin/i.test(e)?"y":""}
 function render(j){
   var st=j.stats,sum=function(f,n){return st.slice(0,n).reduce(function(a,s){return a+(s[f]||0)},0)};
   $("kpis").textContent="";kpi(sum("reports",1),"Reports today");kpi(sum("reports",7),"Reports, 7 days");kpi(sum("contacts",7),"With contact, 7 days");kpi(sum("mine",1)+sum("public",1),"Mailbox + list reads today");
   var open=j.reports.filter(function(r){return r.state==="open"}).length;kpi(open,"Open of the newest "+j.reports.length);
-  var mx=Math.max(1,Math.max.apply(null,st.map(function(s){return s.reports||0})));$("chart").textContent="";
-  st.slice().reverse().forEach(function(s){var c=el("div","col");c.title=s.day+": "+(s.reports||0)+" reports, "+(s.contacts||0)+" with contact, "+(s.mine||0)+" mailbox reads, "+(s.public||0)+" list reads";
-    c.appendChild(el("em",0,s.reports||0));var b=el("div","bar"+(s.reports?"":" z"));b.style.height=(s.reports?Math.max(4,Math.round((s.reports||0)/mx*84)):2)+"px";c.appendChild(b);c.appendChild(el("i",0,s.day.slice(5)));$("chart").appendChild(c)});
-  $("lg").textContent="Reads today: mailbox "+(st[0].mine||0)+", public list "+(st[0].public||0);
+  var days=st.slice().reverse(),mx=Math.max(4,Math.max.apply(null,days.map(function(s){return Math.max(s.reports||0,(s.mine||0)+(s.public||0))})));
+  mx=Math.ceil(mx/4)*4;var ch=$("chart");ch.querySelectorAll(".col").forEach(function(n){n.remove()});$("xax").textContent="";$("yax").textContent="";
+  [4,3,2,1,0].forEach(function(i){$("yax").appendChild(el("span",0,mx/4*i))});
+  var any=false;days.forEach(function(s){var rd=(s.mine||0)+(s.public||0);if(s.reports||rd)any=true;
+    var c=el("div","col");c.title=s.day+": "+(s.reports||0)+" reports, "+(s.contacts||0)+" with contact, "+(s.mine||0)+" mailbox reads, "+(s.public||0)+" list reads";
+    var p=el("div","pair"),b1=el("div","bar"),b2=el("div","bar rd");b1.style.height=(s.reports||0)/mx*100+"%";b2.style.height=rd/mx*100+"%";p.appendChild(b1);p.appendChild(b2);c.appendChild(p);ch.appendChild(c);
+    $("xax").appendChild(el("i",0,s.day.slice(8)+"."+s.day.slice(5,7)))});
+  $("none").hidden=any;
   var ev=$("events");ev.textContent="";if(!j.events.length)ev.appendChild(el("p","mut","No events yet."));
   j.events.slice(0,14).forEach(function(e){var r=el("div","ev");r.appendChild(el("i","dot "+evDot(e.ev)));r.appendChild(el("time",0,String(e.t).slice(5,16).replace("T"," ")));var s=el("span",0,e.ev+(e.info?" - "+e.info:""));r.appendChild(s);ev.appendChild(r)});
   var t=$("reports");t.textContent="";var h=el("tr");["#","State","When","Report","Replies","Contact (private)"].forEach(function(x){h.appendChild(el("th",0,x))});t.appendChild(h);
   j.reports.forEach(function(r){var tr=el("tr"),c=el("td","n"),l=el("a",0,"#"+r.number);l.href=r.url;l.target="_blank";l.rel="noopener";c.appendChild(l);tr.appendChild(c);
     var s=el("td");s.appendChild(el("span","pill "+(r.state==="open"?"open":"closed"),r.state));tr.appendChild(s);var w=el("td","n mut",ago(r.created));w.title=r.created;tr.appendChild(w);
     tr.appendChild(el("td",0,r.title));tr.appendChild(el("td","n",r.comments));var k=el("td");
-    if(r.contact){[r.contact.name,r.contact.guid,r.contact.discord].filter(Boolean).forEach(function(x){k.appendChild(chip(x))})}else k.appendChild(el("span","mut","-"));tr.appendChild(k);t.appendChild(tr)});
+    if(r.contact){k.className="ct";[["Name",r.contact.name],["GUID",r.contact.guid],["Discord",r.contact.discord]].filter(function(x){return x[1]}).forEach(function(x){k.appendChild(chip(x[0],x[1]))})}else k.appendChild(el("span","mut","-"));tr.appendChild(k);t.appendChild(tr)});
   $("upd").textContent="Updated "+new Date().toLocaleTimeString();
 }
 function load(){
