@@ -39,11 +39,14 @@
   function build(c, index) {
     c = c || {};
     var h = height(c), y0 = BOTTOM - h, x = X + PAD, cw = W - 2 * PAD, y = y0 + PAD;
-    var badge = c.badge || {}, items = [
+    var badge = c.badge || {};
+    // the badge text ("On", "Muted" ...) is translated alone, the symbol goes before it (a text with the symbol is no key of any pack)
+    var state = badge.text ? "\u25CF " + (root.MXB && root.MXB.tr ? root.MXB.tr(String(badge.text)) : badge.text) : "";
+    var items = [
       base({ type: T.BITMAP, name: "ID_BITMAP", sprite: "dialog440x470.tga", rect: R(X, y0, W, h) }),
       icon("phd_icon", c.key && c.key.active ? "ph-mic-on" : "ph-mic", x, y, 22),
       text("phd_title", c.title || "", x + 30, y + 1, cw - 130, BLACK),
-      text("phd_state", badge.text ? "● " + badge.text : "", x + cw - 100, y + 1, 100, TONE[badge.tone] || TONE.off, { align: 2 })
+      text("phd_state", state, x + cw - 100, y + 1, 100, TONE[badge.tone] || TONE.off, { align: 2, noTranslate: 1 })
     ];
     y += 26;
     if (c.slider) {

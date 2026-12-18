@@ -88,6 +88,12 @@ const tick = () => new Promise((r) => setTimeout(r, 20));
   const game = { own: false, items: [{ type: 1, text: "Apply" }, { type: 2, text: "Apply", own: 1 }] };
   M.localizeDialog(game);
   eq(game.items[0].text, "Apply", "game item kept"); eq(game.items[1].text, "Übernehmen", "own item in a game dialog");
+  // the plugin card's badge: the text is translated, the symbol stays in front of it
+  eval(fs.readFileSync(path.join(web, "pluginhud-dialog.js"), "utf8"));
+  const badgeOf = (t) => window.MXBPluginHudDialog.build({ title: "x", badge: { text: t, tone: "on" } }, 0).items.filter((i) => i.name === "phd_state")[0];
+  eq(badgeOf("On").text, "\u25CF An", "card badge translated"); eq(badgeOf("Unknown thing").text, "\u25CF Unknown thing", "card badge without translation");
+  eq(badgeOf("").text, "", "card badge empty");
+  M.localizeDialog({ items: [badgeOf("On")] }); 
   // real packs: valid JSON, placeholders as in the key
   for (const f of fs.readdirSync(path.join(web, "lang")).filter((f) => /^[a-z]{2}\.json$/.test(f))) {
     const p = JSON.parse(fs.readFileSync(path.join(web, "lang", f), "utf8"));
