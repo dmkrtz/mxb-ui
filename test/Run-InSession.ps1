@@ -3,6 +3,9 @@
 param([Parameter(Mandatory)][string]$Exe, [string]$Arguments = '', [int]$TimeoutSec = 120)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# Live-Explore.ps1 sets MXBUI_TEST_PID to the game it started: wintool then addresses exactly that process (pid:<n>), not whichever
+# mxbikes.exe has the biggest window (another MX Bikes - a dedicated server or a development game - may be running)
+if ($Exe -like '*wintool.exe' -and $env:MXBUI_TEST_PID) { $Arguments = $Arguments -replace 'mxbikes\.exe', ('pid:' + $env:MXBUI_TEST_PID) }
 $user = (Get-CimInstance Win32_ComputerSystem).UserName
 if (-not $user) {   # RDP: owner of explorer.exe
     $ex = Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" | Select-Object -First 1
