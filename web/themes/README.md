@@ -307,7 +307,8 @@ Everything works for every window shape: a theme reacts to the shape, it never a
 | `data-role` | every game item | `button tab spin slider progress check edit list pull text heading bitmap panel image monitor dim scroll unknown` (`heading` = text with its own back) |
 | `data-state` | every game item | space-separated: `on off active focus drag empty native stepped vertical has-back` - use `[data-state~="off"]` |
 | `data-slot` | `.mxl-head` / `.mxl-body` / `.mxl-foot` | `head` `body` `foot` - the three regions of a page of the fluid themes |
-| `data-content-fit` | `<html>` | `on` while the theme sets `--content-fit: on` |
+| `data-content-fit` | `<html>` | the theme's mode: `fit`, `fill`, `fixed` (empty = stretch) |
+| `data-fit` | `.mxl-body > .mxl-panel` | the panel's own mode (`fit`, `fill`, `fixed`; empty = stretch); the fixed height is in `--panel-fit-h` |
 | `.mx-unplaced` (class) | game item | the page's template has no placeholder for it (drawn at its old place unless `--unplaced: hide`) |
 
 ```css
@@ -324,7 +325,7 @@ one (all the older CSS), so layers are for soft defaults that a user's or a deri
 | Switch | Values | Effect |
 |---|---|---|
 | `--text-fit` | `on` | labels fit their fields: the field grows where there is room, else the font shrinks to 75 % (`textfit.js`) |
-| `--content-fit` | `on` | panels without a growing list / table take the height of their content (`html[data-content-fit="on"]`) instead of filling the body |
+| `--content-fit` | `stretch` (default), `fit`, `fill`, `<number>`, `<length>` | height of the panels (`.mxl-body > .mxl-panel`) of the fluid themes, see below. `on` = `fit` |
 | `--unplaced` | `hide` | game items without a placeholder (class `mx-unplaced`) are not drawn; backgrounds, dims, native views stay |
 | `--list-zebra` | colour | fill on every second row of the canvas lists |
 | `--list-line` | colour | 1 px line under every row of the canvas lists |
@@ -333,9 +334,30 @@ Together with the existing list tokens (`--list-back`, `--list-head-back`, `--li
 `--list-hover-back`, `--list-group-back`, `--list-font-scale`, `--list-row-scale` ... see "Tables (lists)").
 A bar (`.mxl-head`, `.mxl-foot`) that holds no game item is not drawn in `mxbui-original` / `mxbui-dark` (its dark fallback band would sit there empty).
 
+**Panel height: `--content-fit`.** Without a value the panels of the fluid themes behave as always: they fill their row (`stretch`, the original dialogs 1:1).
+A theme, a page or a single panel can choose another height - the variable is inherited, so set it where it should apply:
+
+| Value | Panel | Content |
+|---|---|---|
+| *(none)* / `stretch` | fills the row (top to bottom of the body) | stays at the top |
+| `fit` (or `on`) | the height of its content | as it is |
+| `fill` | fills the row | spread evenly over the whole height (`justify-content: space-evenly`) |
+| `<number>`, e.g. `520` | that many template pixels high (scales with `--u`) | at the top |
+| `<length>`, e.g. `60vh`, `calc(var(--u) * 400)` | that height (never higher than the body) | at the top |
+
+```css
+:root { --content-fit: fit; }                                          /* theme: all panels fit */
+.g-dlg[data-name="idd_host_setup" i] .mxl-panel { --content-fit: fill; }   /* one page */
+.mxl-panel.mxl-race-panel { --content-fit: 480; }                      /* one panel kind: fixed */
+```
+`fit` never applies to a panel whose content cannot tell its height (a list or scroll area, a growing item, items pinned to a corner of the panel);
+the theme `mxbui-original` also keeps the race info panels and the garage (its tab row hangs under the panel) at full height - use `fill` or a number there.
+The value is read once per panel (and again when the theme changes). Try a value without editing the theme:
+`node tools/theme-shots.js mxbui-original out --css ":root:root{--content-fit:fill}"` (`--size 1280x960` or `2560x1080` for other window shapes).
+
 **Tools** (developers, `npm i playwright-core` once; Edge is used):
 `npm run theme:preview -- <theme> <outDir>` renders every recorded state as PNG; `npm run theme:check` also measures the two mxbui themes
-(items without placeholder, bars without content, clipped texts, items outside the window) and fails on findings;
+(items without placeholder, bars without content, clipped texts, items outside the window or outside their panel) and fails on findings;
 `node tools/theme-diff.js <baseDir> <newDir>` compares two folders pixel by pixel - the themes `original` and `original-html` must stay at 0 differing images.
 `theme.flat.css` is generated (`npm run theme:build`, also run by the two scripts above): rebuild it after every change to a theme's CSS.
 
