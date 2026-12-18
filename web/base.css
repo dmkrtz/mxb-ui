@@ -579,6 +579,9 @@ body.mx-cursor-hidden #cursor { display: none; }
 .pop-row > .pop-item { flex: 0 0 auto; }
 /* a section of a popup (popup.js "heading"): more space above it - themes: --modal-section-gap (template pixels) */
 .pop-mode .pop-section { margin-top: calc(var(--modal-section-gap, 12) * var(--u)); }
+/* a separator line between parts of a popup (popup.js blocks): themes: --modal-sep-color */
+.pop-mode .pop-sep { height: calc(2 * var(--u)) !important; min-height: 0; background: var(--modal-sep-color, rgba(0, 0, 0, .3)); overflow: hidden; margin-block: calc(2 * var(--u)); }
+.pop-mode .pop-sep > * { display: none; }
 .pop-mode .pop-row.pop-checks + .pop-row.pop-checks { margin-top: calc(var(--modal-check-gap, 6) * var(--u)); }   /* rows of check boxes */
 .pop-mode.pop-sectioned .pop-buttons { margin-top: calc(var(--modal-section-gap, 12) * var(--u)); }   /* (own popups with sections only) */
 .pop-mode .w-text.pop-label, .pop-mode .w-text.pop-field { gap: 0; }

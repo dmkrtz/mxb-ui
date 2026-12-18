@@ -23,20 +23,32 @@
     d.onAct = function (name) { if (name === "mx_crash_guide_ok") { guide = false; rerender(); } return true; };
     return d;
   }
+  var open = false;   // "View report details" opened
   function dialogs(st) {
     if (!root.MXBPopup || !st || !/^home\/main_menu$/i.test(st.page || "")) return [];
     if (guide) return [guideDialog()];
     if (!cur) return [];
-    var h = cur.hint, ask = cur.ask !== false, get = h && !h.installed;
-    var lines = ask ? ["MXB-UI or MXB TrackTalk took part in it (" + (cur.at || "?") + ").", "Send an anonymous crash report? It becomes a public issue on GitHub."]
-                    : ["The game crashed last time (" + (cur.at || "?") + ")."];
-    var buttons = ask ? [{ name: "mx_crash_send", text: "Send" }, { name: "mx_crash_always", text: "Always send" }, { name: "mx_crash_no", text: "Don't send" }] : [{ name: "mx_crash_ok", text: "OK" }];
-    if (get) { if (ask) buttons.splice(1, 1); buttons.unshift({ name: "mx_crash_get", text: "Get here" }); }   // (a dialog has 3 buttons at most: with the download, "Always send" is left out)
-    var o = { name: NAME, handle: HANDLE, title: "MX Bikes crashed last time", lines: lines, after: hintText(h), buttons: buttons };
-    if (ask) o.memo = { name: "mx_crash_what", text: "What is sent (anonymized):\n" + String(cur.readable || ""), rows: 8 };
-    var d = root.MXBPopup.build(o);
+    var h = cur.hint, ask = cur.ask !== false, get = h && !h.installed, off = h && h.installed;
+    var bl = [{ title: "MX Bikes crashed during your last session" }];
+    if (get) {
+      bl.push({ sub: "A fix is available for this known crash." });
+      bl.push({ button: { name: "mx_crash_get", text: "Download MXB Runtime Fixes" }, caption: "Opens github.com/dmkrtz/mxb-runtime-fixes/releases in your browser" });
+    } else if (off) {
+      bl.push({ sub: "A fix for this known crash is installed, but switched off." });
+      bl.push({ small: "Enable it under Settings > Plugins > MXB Runtime Fixes." });
+    } else bl.push({ sub: ask ? "MXB-UI or MXB TrackTalk took part in the crash (" + (cur.at || "?") + ")." : "The game crashed at " + (cur.at || "?") + "." });
+    if (ask) {
+      bl.push({ sep: true });
+      bl.push({ head: "Send an anonymous crash report?" });
+      bl.push({ text: "Your report will be public on GitHub." });
+      bl.push({ fold: { name: "mx_crash_fold", text: open ? "Hide report details" : "View report details", open: open },
+                memo: { name: "mx_crash_what", text: "What is sent (anonymized):\n" + String(cur.readable || ""), rows: 8 } });
+      bl.push({ bar: [{ name: "mx_crash_send", text: "Send report" }, { name: "mx_crash_no", text: "Continue without sending" }] });
+    } else bl.push({ bar: [{ name: "mx_crash_ok", text: "Continue" }] });
+    var d = root.MXBPopup.blocks({ name: NAME, handle: HANDLE, blocks: bl });
     d.onAct = function (name) {
-      var a = { mx_crash_send: "send", mx_crash_always: "always", mx_crash_no: "no", mx_crash_ok: "ok", mx_crash_get: "get" }[name];
+      if (name === "mx_crash_fold") { open = !open; rerender(); return true; }
+      var a = { mx_crash_send: "send", mx_crash_no: "no", mx_crash_ok: "ok", mx_crash_get: "get" }[name];
       if (a) { send("crash\t" + a); cur = null; if (a === "get") guide = true; rerender(); }
       return true;
     };
