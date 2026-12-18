@@ -66,6 +66,21 @@ and the [Technical Reference](https://dmkrtz.github.io/mxb-ui/developer.html) (a
 | Full list with data, timing and switches | [Privacy & Safety](documentation/MXBIKES-HTMLUI-SAFETY.md) |
 | Untested setups (AMD / Intel graphics, Windows 10, other game builds) and known limitations | [Known issues](documentation/MXBIKES-HTMLUI-KNOWN-ISSUES.md) |
 
+## Updates
+
+Every plugin updates on its own: it lives in its own repository with its own releases and its own signed update channel (the release `updates`). MXB-UI only reads the channels and offers what is new in one window (Settings > Interface > Updates; the channel, Stable or Preview, can be chosen per plugin). Nothing is copied from one repository into another.
+
+| Plugin | Repository | Stable | Preview |
+|---|---|---|---|
+| MXB-UI | [dmkrtz/mxb-ui](https://github.com/dmkrtz/mxb-ui) | [update.json](https://github.com/dmkrtz/mxb-ui/releases/download/updates/update.json) | [update-preview.json](https://github.com/dmkrtz/mxb-ui/releases/download/updates/update-preview.json) |
+| MXB TrackTalk | [dmkrtz/mxb-tracktalk](https://github.com/dmkrtz/mxb-tracktalk) | [tracktalk-update.json](https://github.com/dmkrtz/mxb-tracktalk/releases/download/updates/tracktalk-update.json) | [tracktalk-update-preview.json](https://github.com/dmkrtz/mxb-tracktalk/releases/download/updates/tracktalk-update-preview.json) |
+| MXB Runtime Fixes | [dmkrtz/mxb-runtime-fixes](https://github.com/dmkrtz/mxb-runtime-fixes) | [fixes-update.json](https://github.com/dmkrtz/mxb-runtime-fixes/releases/download/updates/fixes-update.json) | [fixes-update-preview.json](https://github.com/dmkrtz/mxb-runtime-fixes/releases/download/updates/fixes-update-preview.json) |
+| MXB FPV Drone | [dmkrtz/mxb-fpvdrone](https://github.com/dmkrtz/mxb-fpvdrone) | [fpvdrone-update.json](https://github.com/dmkrtz/mxb-fpvdrone/releases/download/updates/fpvdrone-update.json) | (Stable only) |
+
+Each description is signed with the plugin's own key; its public key is compiled into the plugin (`MXBUI_UPDATE_INFO`), and MXB-UI installs nothing whose signature, SHA-256 or core hash does not match. The current version of a channel is the `version` in its `.json`. This release's `tools\Publish-Site.ps1` publishes only MXB-UI and the website; the plugins publish themselves (`tools\Publish-Update.ps1` in TrackTalk and Runtime Fixes, `release.ps1` in FPV Drone).
+
+The `tracktalk-*` / `fixes-*` files in MXB-UI's release `updates` are a frozen bridge for old installations (TrackTalk 1.0.25 and older, Runtime Fixes 1.0.8 and older still look there); they are no longer updated.
+
 ## Building
 
 Windows, MinGW-w64 g++ (winlibs, UCRT, posix-seh; GCC 16) – path in `MXBUI_GXX` or on `PATH`, Node.js and Python 3 for the

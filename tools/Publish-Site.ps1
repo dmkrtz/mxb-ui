@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Publishes MXB-UI on GitHub (repository dmkrtz/mxb-ui):
     https://dmkrtz.github.io/mxb-ui/                              - website: documentation + UI editor (branch gh-pages)
@@ -10,7 +10,8 @@
     2. the site as ONE commit on the branch gh-pages (replaced every time - the branch keeps no history)
     3. release v<version> with mxb-htmlui-latest.zip, mxb-ui-sdk.zip and SHA256SUMS.txt (replaced if it exists)
     4. the update channel: the pre-release "updates" with update.json / update-preview.json (+ .sig) and the update ZIPs
-       they name - also in every repository of -AlsoUpdates (installations of older versions still check there)
+       they name. Only MXB-UI itself: the plugins (TrackTalk, Runtime Fixes, FPV Drone) have update channels of their own in their own
+       repositories (tools\Publish-Update.ps1 there); the files they once had in this release stay as a frozen bridge for old installations
   Two update channels (Settings > Interface > Updates > Channel): Stable reads update.json, Preview update-preview.json - both
   in the release "updates". New versions go to Preview first; Stable only gets a version when it is released or promoted.
 .EXAMPLE
@@ -24,7 +25,7 @@
   .\tools\Publish-Site.ps1 -NoRelease     # only the site (documentation changes)
 #>
 [CmdletBinding(SupportsShouldProcess)]
-param([string]$Repo = 'dmkrtz/mxb-ui', [string[]]$AlsoUpdates = @(), [string]$Downloads = '', [string]$Editor = '', [switch]$NoRelease, [switch]$Preview, [switch]$UpdatesOnly)
+param([string]$Repo = 'dmkrtz/mxb-ui', [string]$Downloads = '', [string]$Editor = '', [switch]$NoRelease, [switch]$Preview, [switch]$UpdatesOnly)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -108,9 +109,8 @@ try {
 
 # ---- 4: the update channel (the ZIPs first, so no description points at a missing file; ZIPs no channel names are removed)
 $zips = @(); $descs = @()
-foreach ($n in 'update.json', 'update-preview.json', 'tracktalk-update.json', 'tracktalk-update-preview.json', 'fixes-update.json', 'fixes-update-preview.json') {
+foreach ($n in 'update.json', 'update-preview.json') {
     $j = Join-Path $Downloads $n
-    if (($n -like 'tracktalk-*' -or $n -like 'fixes-*') -and -not (Test-Path -LiteralPath $j)) { continue }   # (the plugins' own channels: once built)
     foreach ($f in $j, "$j.sig") { if (-not (Test-Path -LiteralPath $f)) { throw "missing $f (package\Build-Package.ps1)" } }
     if (-not $Preview -or $n -like '*update-preview.json') { $descs += $j, "$j.sig" }   # (a preview leaves Stable's description as it is)
     $file = [string](Get-Content -LiteralPath $j -Raw | ConvertFrom-Json).file
@@ -120,7 +120,7 @@ foreach ($n in 'update.json', 'update-preview.json', 'tracktalk-update.json', 't
     if ($zips -notcontains $z) { $zips += $z }
 }
 $keep = @($zips | ForEach-Object { Split-Path $_ -Leaf })
-foreach ($r in @($Repo) + $AlsoUpdates) {
+foreach ($r in @($Repo)) {
     $tags = @(& $gh release list --repo $r --limit 200 --json tagName --jq '.[].tagName')
     if ($tags -notcontains 'updates') {
         & $gh release create updates --repo $r --prerelease --title 'Update channel (used by the game)' --notes "The files MXB-UI checks for updates: update.json (Stable), update-preview.json (Preview), each signed (.sig), and the update packages they name. Players don't need to download anything here - the game updates itself. Downloads: https://github.com/$Repo/releases/latest" @zips
@@ -129,7 +129,8 @@ foreach ($r in @($Repo) + $AlsoUpdates) {
     & $gh release upload updates --repo $r --clobber @descs
     if ($LASTEXITCODE -ne 0) { throw "upload of the update descriptions failed ($r)" }
     foreach ($a in @(& $gh release view updates --repo $r --json assets --jq '.assets[].name')) {
-        if (($a -like 'mxb-ui-update-*.zip' -or $a -like 'tracktalk-update-*.zip' -or $a -like 'fixes-update-*.zip') -and $keep -notcontains $a) { & $gh release delete-asset updates $a --repo $r --yes | Out-Null }
+        # (only MXB-UI's own packages are tidied; tracktalk-* / fixes-* in this release are the frozen bridge for old installations - never touched)
+        if ($a -like 'mxb-ui-update-*.zip' -and $keep -notcontains $a) { & $gh release delete-asset updates $a --repo $r --yes | Out-Null }
     }
     "update channel ($(if ($Preview) { 'Preview only' } else { 'Stable + Preview' })): Stable $stableVer, Preview $previewVer - https://github.com/$r/releases/download/updates/ ($($keep -join ', '))"
 }
