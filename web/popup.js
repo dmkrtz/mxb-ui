@@ -196,7 +196,7 @@
       }
       y += hOf(b);
     });
-    return { h: o.handle, name: o.name, visible: 1, modal: 1, blocked: 0, own: true, popup: true, popOpts: {}, items: items };
+    return { h: o.handle, name: o.name, visible: 1, modal: 1, blocked: 0, own: true, popup: true, popOpts: { minHeight: 1 }, items: items };
   }
   root.MXBPopup = { build: build, blocks: blocks };
   if (typeof module !== "undefined") module.exports = root.MXBPopup;
