@@ -2,7 +2,7 @@
 # captures the page (HTML layer + OpenGL image + composite). -Pages controls which pages the HTML takes over.
 # -Steps: further clicks "ITEM" (position from the self-test report) one after another, each with a shot.
 # Settings are always restored at the end, the game is closed via WM_CLOSE.
-param([string]$Pages = 'home/*', [string]$Open = 'ID_SETTINGS', [string[]]$Steps = @(), [string]$Prefix = 'x', [switch]$KeepRunning, [switch]$StepTimes, [string]$Res = '', [switch]$Compare, [string]$Theme = '', [ValidateSet('steam','standalone')][string]$Edition = 'steam', [switch]$NoHtml, [int]$FullscreenValue = 0, [double]$Pause = 5, [double]$OpenWait = 9, [int]$RecordStart = 0, [string]$RecordScale = '', [string[]]$RecordCmds = @(), [int]$SlowCpu = 0, [switch]$PadServe, [switch]$FirstRun)
+param([string]$Pages = 'home/*', [string]$Open = 'ID_SETTINGS', [string[]]$Steps = @(), [string]$Prefix = 'x', [switch]$KeepRunning, [switch]$StepTimes, [string]$Res = '', [switch]$Compare, [string]$Theme = '', [ValidateSet('steam','standalone')][string]$Edition = 'steam', [switch]$NoHtml, [int]$FullscreenValue = 0, [double]$Pause = 5, [double]$OpenWait = 9, [int]$RecordStart = 0, [string]$RecordScale = '', [string[]]$RecordCmds = @(), [int]$SlowCpu = 0, [switch]$PadServe, [switch]$FirstRun, [int]$EarlyShots = 0)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $t = $PSScriptRoot; $out = Join-Path $t 'live'; $data = Join-Path $env:LOCALAPPDATA 'MXBikesHtmlUI'; $log = Join-Path $data 'htmlui.log'
@@ -57,6 +57,19 @@ function Compare-Native([string]$name) {
     $o.Save((Join-Path $out "$name-diff.png"), [Drawing.Imaging.ImageFormat]::Png)
     $o.Dispose(); $d.Dispose(); $a.Dispose(); $b.Dispose()
     "  Compare {0}: {1:N1} % pixels differ" -f $name, (100.0 * $bad / ($w * $h))
+}
+$script:burstN = 0
+function Burst([int]$n, [string]$tag) {   # n quick OpenGL pictures in a row (one every ~0.4 s, half size): <tag>-<nn>-<ms>.png - what the menu scene looks like while it builds up / changes
+    Add-Type -AssemblyName System.Drawing
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    for ($i = 0; $i -lt $n; $i++) {
+        $gl = Join-Path $data 'gl-shot.bmp'; Remove-Item $gl -ErrorAction SilentlyContinue
+        $ms = [int]$sw.ElapsedMilliseconds
+        Set-Content (Join-Path $data 'shot.req') 'x'
+        for ($j = 0; $j -lt 40 -and -not (Test-Path $gl); $j++) { Start-Sleep -Milliseconds 50 }
+        Start-Sleep -Milliseconds 120
+        if (Test-Path $gl) { try { $b = [Drawing.Bitmap]::new($gl); $sm = New-Object Drawing.Bitmap ([int]($b.Width / 2)), ([int]($b.Height / 2)); $g = [Drawing.Graphics]::FromImage($sm); $g.DrawImage($b, 0, 0, $sm.Width, $sm.Height); $g.Dispose(); $sm.Save((Join-Path $out ("{0}-{1:00}-{2}.png" -f $tag, $i, $ms)), [Drawing.Imaging.ImageFormat]::Png); $sm.Dispose(); $b.Dispose() } catch { } }
+    }
 }
 function Rect([string]$item) {
     $m = Select-String -LiteralPath $log -Pattern ("js: RECT " + [regex]::Escape($item) + " (\d+) (\d+)$") | Select-Object -Last 1
@@ -168,6 +181,7 @@ try {
             Tool "move mxbikes.exe $dx $dy"; Tool "click mxbikes.exe $dx $dy"; "  Standalone login -> Demo (client ${cw}x$ch, click $dx $dy)"
         }
     }
+    if ($EarlyShots -gt 0) { Burst $EarlyShots "early-$Prefix" }
     if ($NoHtml) { if (-not (LogHas 'Page: home/main_menu' 60)) { throw 'Main menu not reached' }; Start-Sleep 2 }   # -NoHtml: the HTML layer is not expected (e.g. compatibility mode test)
 elseif (-not (LogHas 'HTML layer ON' 60)) { throw 'Main menu/HTML not reached' }
     Tool 'restore mxbikes.exe'; Start-Sleep 6
@@ -198,6 +212,7 @@ elseif (-not (LogHas 'HTML layer ON' 60)) { throw 'Main menu/HTML not reached' }
             Start-Sleep -Milliseconds 300
             if ((Test-Path $hs) -and (Test-Path $glp)) { $gb = [Drawing.Bitmap]::new($glp); $wb = [Drawing.Image]::FromFile($hs); $gg = [Drawing.Graphics]::FromImage($gb); $gg.DrawImage($wb, 0, 0, $gb.Width, $gb.Height); $gg.Dispose(); $wb.Dispose(); $gb.Save((Join-Path $out "$nm-webview.png"), [Drawing.Imaging.ImageFormat]::Png); $gb.Dispose(); "  Tooltip shot $nm" }
         }
+        elseif ($s -like 'burst:*') { $q = $s.Substring(6).Split(':'); $script:burstN++; Burst ([int]$q[0]) ("burst-$Prefix-" + $script:burstN) }   # burst:N = N quick GL pictures in a row (no pause)
         elseif ($s -like 'mode:*') { SetUiMode $s.Substring(5) }   # mode:native / mode:html (classic UI or HTML, same game state)
         elseif ($s -like 'mod:*') { Set-Content (Join-Path $data 'modules.req') $s.Substring(4) -Encoding ASCII; Start-Sleep -Milliseconds 700 }   # an event of the MXB-UI settings page (optional modules), e.g. mod:{"type":"step","id":"cam_rot","dir":1}
         elseif ($s -like 'float:*') { Set-Content (Join-Path $data 'float.req') $s.Substring(6) -Encoding ASCII; "  Floating window $($s.Substring(6))"; Start-Sleep 2 }   # open (1) / close (0) the floating plugin window like its key

@@ -275,6 +275,7 @@ bool installNativeAnimation() {
 }
 bool nativeAnimationReady(){return installed;}
 bool nativePoseActive(){return wanted;}
+bool nativeMasterPosed(){std::lock_guard<std::mutex> lk(rigsMx);return !boneFrames.empty();}
 bool readStandingPose(std::vector<Point>& bones) {
     std::lock_guard<std::mutex> lk(rigsMx);bones.clear();
     for(const auto& [name,frame]:boneFrames)bones.push_back(Point{name,{frame.before[11],frame.before[7],frame.before[3]}});

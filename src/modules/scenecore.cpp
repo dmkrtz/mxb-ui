@@ -31,12 +31,20 @@ static std::string g_savePath;   // Documents\PiBoSo\MX Bikes
 static void musicOnTrack(bool) {}     // (music module: later)
 static void musicGameStart() {}
 
+static DWORD g_camTraceUntil = 0, g_camTraceFrom = 0;   // (test only: see tick())
+static bool g_camTrace = false;
 #include "scene_old.inc"
 static bool sceneCameraBusy() { return !g_focusPart.empty() || g_focusBusy || g_partOrbiting || g_showcaseSet >= 0 || g_introRunning; }
 
 // ---- entry points for MXB-UI (modhost.cpp) - what the old core's Startup, overlay and HTTP routes did
 namespace scenecore {
 static std::string ini() { return g_dataDir + "\\config.ini"; }
+// (test only: %LOCALAPPDATA%\MXBikesHtmlUI\scene-test.ini [test] nocurtain / camtrace / hiderider - kept apart from config.ini, which test runs restore)
+static int testFlag(const char* key) {
+    char la[MAX_PATH] = "";
+    if (!GetEnvironmentVariableA("LOCALAPPDATA", la, sizeof la)) return 0;
+    return GetPrivateProfileIntA("test", key, 0, (std::string(la) + "\\MXBikesHtmlUI\\scene-test.ini").c_str());
+}
 void setPaths(const std::string& dataDir, const std::string& savePath) {
     g_dataDir = dataDir; g_savePath = savePath;
     CreateDirectoryA(g_dataDir.c_str(), nullptr);
@@ -54,6 +62,7 @@ void start(bool reloaded) {
     GetPrivateProfileStringA("scene", "hiderider", "0", hide, sizeof hide, ini().c_str());
     g_menuBg = bg;
     updateMenuBackground();
+    if (testFlag("hiderider")) hide[0] = '1';   // (test only)
     g_hideRider = hide[0] == '1' && g_modRider;
     g_riderMenuHidden = hide[0] == '1';
     glcap::setFrameStart(frameStart);
@@ -62,8 +71,11 @@ void start(bool reloaded) {
     // nothing, introSwing() lifts the curtain at once)
     const bool noScene = false;
     if (reloaded || !g_modCamera || noScene) g_introDone = true;   // (the start intro only at a real game start, module on)
+    // (test only, scene-test.ini nocurtain=1: the intro runs, but the screen is not black before it - to see the menu scene early)
+    g_camTrace = testFlag("camtrace") != 0;
+    const bool noCurtain = testFlag("nocurtain") != 0;
     if (!reloaded && !noScene && (g_modCamera || g_modScene)) {      // game start: black until the menu looks right
-        setCurtainAll(true);
+        if (!noCurtain) setCurtainAll(true);
         g_introT0 = GetTickCount();
         logf("intro: start curtain on (camera module %d, scene module %d)", (int)g_modCamera, (int)g_modScene);
         life::spawn([] {
@@ -204,6 +216,17 @@ bool sunValue(float& el, float& az, float& k) { if (!g_hasSun) return false; el 
 int group() { return g_sceneGroup; }
 // every frame (game thread, from the frame hook)
 void tick() {
+    // (test only, scene-test.ini camtrace=1: for 3 s after a screen change every frame's camera values and the view are logged)
+    if ((int)(g_camTraceUntil - GetTickCount()) > 0) {
+        float v0[5] = {}, v1[5] = {}, ee[3] = {}, ff[3] = {};
+        camhack::Orbit o;
+        if (camhack::get(0, o)) { v0[0] = o.dist; v0[1] = o.ax; v0[2] = o.ay; v0[3] = o.sx; v0[4] = o.sy; }
+        if (camhack::get(1, o)) { v1[0] = o.dist; v1[1] = o.ax; v1[2] = o.ay; v1[3] = o.sx; v1[4] = o.sy; }
+        const bool view = glcap::sceneView(ee, ff, nullptr);
+        logf("camtrace t=%u grp=%d | set0 %.3f %.2f %.2f %.3f %.3f gl%d | set1 %.3f %.2f %.2f %.3f %.3f gl%d | view%d eye %.3f %.3f %.3f fwd %.3f %.3f %.3f",
+             (unsigned)(GetTickCount() - g_camTraceFrom), (int)g_sceneGroup, v0[0], v0[1], v0[2], v0[3], v0[4], (int)camhack::gliding(0),
+             v1[0], v1[1], v1[2], v1[3], v1[4], (int)camhack::gliding(1), (int)view, ee[0], ee[1], ee[2], ff[0], ff[1], ff[2]);
+    }
     // profile modify open in the main menu -> the camera on the rider's back (old pages.js: riderback on / off)
     // (route /api/scene/riderback; the dialog is passed in by modhost)
     // auto home (old bikes.js armHome): back to the own view after n idle seconds, not while circling a part / busy

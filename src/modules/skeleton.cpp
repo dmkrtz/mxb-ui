@@ -87,7 +87,7 @@ const char* findIn(const char* p, const char* end, const char* needle, size_t le
 // on all cores (regions are handed out one by one). onHit is called one at a
 // time; returning false stops the search.
 template <class Fn>
-void scanFor(const char* needle, size_t keyAt, Fn onHit) {
+void scanFor(const char* needle, size_t keyAt, Fn onHit, bool urgent = false) {
     const size_t len = strlen(needle) + 1;
     struct R { const char* b; size_t n; };
     std::vector<R> regs;
@@ -112,10 +112,14 @@ void scanFor(const char* needle, size_t keyAt, Fn onHit) {
     };
     unsigned n = std::thread::hardware_concurrency();
     n = n < 4 ? 1 : (n > 8 ? 3 : n / 3);   // leave the game its cores
+    // urgent (the rider's first search at a game start, he is shown meanwhile): about half of the cores at normal priority -
+    // a short burst (the menu is not moving much then) instead of 2+ s of a background search
+    const int prio = urgent ? THREAD_PRIORITY_NORMAL : THREAD_PRIORITY_BELOW_NORMAL;
+    if (urgent) { const unsigned hc = std::thread::hardware_concurrency(); n = hc < 4 ? 2 : hc / 2; }
     std::vector<std::thread> pool;
-    auto low = [&] { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL); work(); };
+    auto low = [&, prio] { SetThreadPriority(GetCurrentThread(), prio); work(); };
     for (unsigned k = 1; k < n; ++k) pool.emplace_back(low);
-    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+    SetThreadPriority(GetCurrentThread(), prio);
     work();
     for (auto& t : pool) t.join();
 }
@@ -222,7 +226,7 @@ void scan() {
         const bool live = moving(p);
         if (bones.empty() || live) bones = w;
         return !live;
-    });
+    }, !g_scanned);
     if (!quick) {
         std::vector<Point> bc;
         if (!bones.empty()) readList(bones, bc);

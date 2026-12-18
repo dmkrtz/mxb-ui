@@ -11,7 +11,7 @@ struct ScenePos {
     int set = -1;                     // which of the game's camera sets this screen uses
 };
 static const float kReceiverScale = 1.f;   // (a larger shadow ground piece flickered: off)
-static const float kScreenGlide = 0.9f;    // seconds for the camera move between menus
+static const float kScreenGlide = 0.5f;    // seconds for the camera move between menus (ease-out: starts at once)
 static const float kSunMinElevation = 30.f; // lower: the shadow outgrows the game's shadow map
 // Camera per screen group; the viewer shares the main menu's camera set but
 // keeps its own position.
@@ -209,6 +209,7 @@ static int setOf(int g) {   // the camera set a screen group uses (probed, else 
 static std::atomic<bool> g_hideRider{false};
 static std::atomic<bool> g_riderMenuHidden{false}; // user preference, independent of the mandatory Bike-menu entrance
 static std::atomic<bool> g_riderParked{false}; // completed exit remains physically offscreen until an entrance starts
+static std::atomic<DWORD> g_parkedAt{0};       // (when - see frameStart: the mounted models follow the parked rig only once the game updates the live rig)
 // MXB-UI: how the rider goes / comes: false = he just disappears / appears (default), true = he walks out / in
 // (experimental) -; config.ini [scene] riderwalk
 static std::atomic<bool> g_riderWalkMode{false};
@@ -259,7 +260,11 @@ static void frameStart() {
     // A walked-out rider is parked far off-screen (whole rig): nothing to hide then. The draw
     // suppression classifies parts by position and took the bike's steer (handlebar) for a
     // rider part during the camera orbit - it is only for a rider still standing at the bike.
-    const bool hide = g_hideRider && !g_riderParked && !(g_walk && g_walkReady) && !g_inEvent;
+    // Parked right after a game start: the mounted models (helmet, boots, protector) follow the parked rig only once the game updates the live
+    // rig (about 3 s after the menu appears) - until then they would stand there at the bike. The suppression by position stays on meanwhile
+    // (at most 10 s; the box it uses is the standing rider's, kept from before the parking).
+    const bool parkedSettling = g_riderParked && !skeleton::nativeMasterPosed() && GetTickCount() - g_parkedAt < 10000;
+    const bool hide = g_hideRider && (!g_riderParked || parkedSettling) && !(g_walk && g_walkReady) && !g_inEvent;
     glcap::setHideAnimated(hide);
     if(g_riderParked)return; // never turn the offscreen pose into a standing-rider mask covering the bike
     if(g_walk && g_walkReady)return; // native rig owns attachments; never expand the standing-rider mask across the bike
@@ -279,7 +284,7 @@ static void frameStart() {
         if (!g_walk) { static DWORD saved = 0; if (GetTickCount() - saved > 5000) { saved = GetTickCount(); saveRiderBox(mn, mx); } }
         fromBones = true;
         glcap::setRiderBox(true, mn, mx);
-    } else if (g_savedBoxOk && !g_walk) {   // bones not known yet: where he stood last time
+    } else if (g_savedBoxOk) {   // bones not known yet (also while a walk waits for them): where he stood last time
         fromBones = false;
         glcap::setRiderBox(true, g_savedBox, g_savedBox + 3);
     } else {
@@ -366,6 +371,7 @@ void sceneOnScreen(const std::string& screen) {
     // this glide then brings it to the destination menu's saved framing.
     if (g != 1) sceneFocusReset();   // (the bike selection's own view next time)
     if (g >= 0) last = g;
+    if (g_camTrace) { g_camTraceFrom = GetTickCount(); g_camTraceUntil = g_camTraceFrom + 3000; logf("camtrace: screen %s (group %d)", screen.c_str(), g); }
     applyScene(kScreenGlide);
     if(g!=previousGroup)riderMenuChanged(g);
 }
@@ -672,6 +678,7 @@ static void requestRiderWalk(bool out,bool stopShowcase) {
         float standingMin[3]={1e9f,1e9f,1e9f},standingMax[3]={-1e9f,-1e9f,-1e9f};
         for(const auto& p:walk::J0){const float v[3]={p.x,p.y,p.z};for(int k=0;k<3;++k){standingMin[k]=(std::min)(standingMin[k],v[k]-.15f);standingMax[k]=(std::max)(standingMax[k],v[k]+.15f);}}
         glcap::setRiderBox(true,standingMin,standingMax); // establish the unposed mask before parking, including at first startup
+        saveRiderBox(standingMin,standingMax); // (kept for the next game start: the boots / protector are hidden by this area from the first frame, before his bones are found)
         glcap::setRiderPose(false,0,nullptr,nullptr,0,nullptr); // no approximate vertex deformation
         glcap::setNativeRiderAnimation(true);
         const float speed=1.25f,cadence=2*3.14159265f*.9f,blend=.6f;
@@ -729,7 +736,7 @@ static void requestRiderWalk(bool out,bool stopShowcase) {
             const float parkedDistance=(std::max)(100.f,walkFar*4.f);
             walk::pose(parkedDistance,0,1,Jn);
             walk::send(Jn,parkedDistance,travel,turn);
-            g_riderParked=true;
+            g_parkedAt=GetTickCount();g_riderParked=true;
         } else {skeleton::clearBonePose();g_riderParked=false;}
         g_hideRider=hidden;glcap::setNativeRiderAnimation(false);g_walkReady=false;g_walk=0;g_menuSince=GetTickCount();
         server::broadcast("riderHidden",std::string("{\"type\":\"riderHidden\",\"hidden\":")+(hidden?"true":"false")+"}",true);
@@ -747,7 +754,12 @@ static bool viewNow(Vec& e, Vec& f, std::vector<float>* obj = nullptr) {
     e = {ee[0], ee[1], ee[2]}; f = {ff[0], ff[1], ff[2]};
     return true;
 }
-static void waitStill(int set) { for (int i = 0; i < 60 && camhack::gliding(set) && !life::quitting(); ++i) Sleep(40); Sleep(100); }
+static void waitStill(int set) {
+    for (int i = 0; i < 60 && camhack::gliding(set) && !life::quitting(); ++i) Sleep(40);
+    // (a few frames of the final view for the capture: counted in frames, not a fixed 100 ms - at 100 fps that was 10 frames, in a slow menu 3)
+    const unsigned long long f0 = glcap::swaps();
+    for (int i = 0; i < 40 && glcap::swaps() < f0 + 3 && !life::quitting(); ++i) Sleep(4);
+}
 
 // ---- the camera model, learnt from still views ----
 struct CamModel {
@@ -1150,27 +1162,46 @@ static bool swing(int set, Shot a, Shot b, float seconds, const std::function<bo
     const float dphi = wrap180(b.phi - a.phi);
     const float dir = dphi >= 0 ? 1.f : -1.f;
     // swings a bit past, then back (not in the showcase: there it flows on without turning back)
-    const float reach = breath > 0 ? std::clamp(fabsf(dphi) * 0.22f, 8.f, 22.f) * dir : 0.f;
-    LARGE_INTEGER f, t0, t;
-    QueryPerformanceFrequency(&f); QueryPerformanceCounter(&t0);
+    // MXB-UI: a part's view / the way back (breath > 0) is a quick, straight move - fast at once, soft landing, never past the
+    // target and no pulling back on the way (the swing past the target and back made the camera look sluggish and unsure)
+    const bool quick = breath > 0 && !driveIn;
+    const float reach = (breath > 0 && !quick) ? std::clamp(fabsf(dphi) * 0.22f, 8.f, 22.f) * dir : 0.f;
+    LARGE_INTEGER f, t0, t, tLast;
+    QueryPerformanceFrequency(&f); QueryPerformanceCounter(&t0); tLast = t0;
+    // The move advances per presented frame (a capped step): while the game is busy (a skin loads, a hitch) it waits, then goes on
+    // from where it stopped instead of jumping ahead by the wall clock. (Without frame counting - hooks off: the wall clock.)
+    const bool framed = glcap::swaps() > 0;
+    unsigned long long lastFrame = glcap::swaps();
+    float uAcc = 0;
     bool ok = true;
     for (;;) {
-        QueryPerformanceCounter(&t);
-        const float u = (std::min)(1.f, float(t.QuadPart - t0.QuadPart) / f.QuadPart / seconds);
+        float u;
+        if (framed) {
+            const unsigned long long fr = glcap::swaps();
+            if (fr == lastFrame) { if (life::quitting() || !keep()) { ok = false; break; } Sleep(1); continue; }
+            lastFrame = fr;
+            QueryPerformanceCounter(&t);
+            const float dt = float(t.QuadPart - tLast.QuadPart) / f.QuadPart; tLast = t;
+            uAcc = (std::min)(1.f, uAcc + (std::min)(dt, 0.033f) / seconds);
+            u = uAcc;
+        } else {
+            QueryPerformanceCounter(&t);
+            u = (std::min)(1.f, float(t.QuadPart - t0.QuadPart) / f.QuadPart / seconds);
+        }
         // smootherstep; the intro instead moves at once and rolls out long and soft (ease-out)
-        const float e = driveIn ? 1 - (1 - u) * (1 - u) * (1 - u) * (1 - u) : u * u * u * (u * (u * 6 - 15) + 10);
+        const float e = (driveIn || quick) ? 1 - (1 - u) * (1 - u) * (1 - u) * (quick ? 1.f : (1 - u)) : u * u * u * (u * (u * 6 - 15) + 10);
         const float arc = sinf(3.14159265f * e);
         const float uq = (std::min)(1.f, u * 1.45f);              // the focus point leads
-        const float eq = driveIn ? e : uq * uq * uq * (uq * (uq * 6 - 15) + 10);
+        const float eq = (driveIn || quick) ? e : uq * uq * uq * (uq * (uq * 6 - 15) + 10);
         // phi: cubic Hermite from (a.phi, v0) to (a.phi + dphi, v1)
         const float u2 = u * u, u3 = u2 * u;
         const float h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
         Shot s;
         s.q = vadd(a.q, vscl(vsub(b.q, a.q), eq));
-        s.phi = driveIn ? a.phi + dphi * e + reach * 0.5f * arc * (1 - e)
+        s.phi = (driveIn || quick) ? a.phi + dphi * e + reach * 0.5f * arc * (1 - e)
                         : a.phi + h10 * v0 * seconds + h01 * dphi + h11 * v1 * seconds + reach * arc * (1 - e);
-        s.el = a.el + (b.el - a.el) * e + 4.f * arc;
-        s.metres = breath > 0 ? (a.metres + (b.metres - a.metres) * e) * (1 + breath * arc)
+        s.el = a.el + (b.el - a.el) * e + (quick ? 0.f : 4.f * arc);
+        s.metres = (breath > 0 && !quick) ? (a.metres + (b.metres - a.metres) * e) * (1 + breath * arc)
                               : a.metres * powf(b.metres / (std::max)(0.05f, a.metres), e);   // straight in / out, no pulling back
         s.nx = a.nx + (b.nx - a.nx) * eq;
         s.ny = a.ny + (b.ny - a.ny) * eq;
@@ -1259,6 +1290,7 @@ static void partOrbit(int set, Shot base, std::string part, int g, bool autoTurn
 
 // part: a preset or a part; "" = back to the screen's own view.
 static void sceneFocus(const std::string& part) {
+    if (g_camTrace) { g_camTraceFrom = GetTickCount(); g_camTraceUntil = g_camTraceFrom + 4000; logf("camtrace: focus '%s'", part.c_str()); }
     ++g_partOrbitGen;   // (a running part orbit stops: a new jump or back to the own view)
     g_partOrbiting = false;
     dimouse::setCapture(false);   // (the mouse goes back to the game's camera)
@@ -1290,7 +1322,7 @@ static void sceneFocus(const std::string& part) {
             if (!g_focusPart.empty()) {
                 Shot to;
                 if (g_lastShotOk && homeShot(set, home, to))
-                    swing(set, g_lastShot, to, 1.5f, [&] { return g_sceneGroup == g; });
+                    swing(set, g_lastShot, to, 0.7f, [&] { return g_sceneGroup == g; });
                 camhack::glideTo(set, home, 0.35f);
             }
             g_focusPart.clear();
@@ -1328,8 +1360,8 @@ static void sceneFocus(const std::string& part) {
                 part=="helmet"||part=="goggles"||part=="gloves"||part=="boots"||part=="protection"||part=="back"?3:1);
             graphics::focusPoint(shot.q.x,shot.q.y,shot.q.z);
             g_focusCam = o;
-            if (fromKnown) swing(set, from, shot, 1.6f, [&] { return g_focusPart == part && g_sceneGroup == g; });
-            else camhack::glideTo(set, o, 1.3f);
+            if (fromKnown) swing(set, from, shot, 0.75f, [&] { return g_focusPart == part && g_sceneGroup == g; });
+            else camhack::glideTo(set, o, 0.6f);
             g_lastShot = shot; g_lastShotOk = true;
             if (partOrbits(part) && g_focusPart == part && g_sceneGroup == g) {   // helmet / goggles: circle it at once
                 camhack::Orbit nowCam;
@@ -1344,7 +1376,7 @@ static void sceneFocus(const std::string& part) {
             if (g_focusPart == part && g_sceneGroup == g && camhack::get(set, now) && solveShot(set, shot, now, o2)) {
                 const float change = fabsf(o2.sx - now.sx) + fabsf(o2.sy - now.sy) + fabsf(o2.dist - now.dist);
                 logf("smartcam: %s -> ax %.1f ay %.1f dist %.2f pan %.2f %.2f (model off by %.3f)", part.c_str(), o.ax, o.ay, o.dist, o.sx, o.sy, change);
-                if (change > 0.03f) { g_focusCam = o2; camhack::glideTo(set, o2, 0.5f); waitStill(set); addSample(set); }
+                if (change > 0.03f) { g_focusCam = o2; camhack::glideTo(set, o2, 0.25f); waitStill(set); addSample(set); }
             }
             { std::lock_guard<std::mutex> lk(g_modelMx); if (g_model[set].samples.size() >= 3) saveModel(set); }
             // bike parts / views: no turning of its own, but the mouse turns around the target
@@ -1539,6 +1571,12 @@ static void introStateLog(const char* what) {
          (int)glcap::menu3dSeen(), (int)glcap::backdropReady(), (int)glcap::riderBoxKnown(), (int)g_hideRider, (int)camhack::sunFound(), (int)g_hasSun,
          (int)glcap::extHooked(), (int)overlay::visible());
 }
+// The curtain / the swing wait until a hidden rider is really gone: parked, and the game updates the live rig (only then do the helmet, boots and
+// protector follow the parked rig - about 3.5 s after the menu appears; until then they stand at the bike). Without the native rig: his area known.
+static bool riderGoneForIntro() {
+    if (!g_modRider || !skeleton::nativeAnimationReady()) return glcap::riderBoxKnown();
+    return g_riderParked && (skeleton::nativeMasterPosed() || GetTickCount() - g_parkedAt > 6000);
+}
 static void introSwing() {
     if (g_introDone.exchange(true)) return;
     introStateLog("swing starts (main menu reached)");
@@ -1570,7 +1608,7 @@ static void introSwing() {
         for (int i = 0; i < 300 && !life::quitting(); ++i) {
             { bool known; { std::lock_guard<std::mutex> lk(g_modelMx); known = g_model[set].ok; } if (!known) loadModel(set); }
             if (g_hasSun && !g_inEvent && ensureSun()) applySun();   // (set at once, under the curtain)
-            ready = glcap::menu3dSeen() && glcap::backdropReady() && (!g_hideRider || glcap::riderBoxKnown()) &&
+            ready = glcap::menu3dSeen() && glcap::backdropReady() && (!g_hideRider || riderGoneForIntro()) &&
                     (!g_hasSun || camhack::sunFound());
             if (ready) break;
             Sleep(100);
