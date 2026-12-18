@@ -51,7 +51,7 @@ export default {
     }
     if (request.method !== "POST") return answer(405, { ok: false, error: "POST only" });
     if (/\/mine$/.test(path)) return mine(request, env);
-    const w = /\/admin\/api\/issue\/(\d{1,9})\/(state|label)$/.exec(path);
+    const w = /\/admin\/api\/issue\/(\d{1,9})\/(state|label|comment)$/.exec(path);
     if (w) return adminChange(request, env, +w[1], w[2]);
     const len = +(request.headers.get("content-length") || 0);
     const maxAll = MAX_BYTES + Math.ceil(SHOT_BYTES * 4 / 3) + 64;
@@ -246,7 +246,7 @@ const EVENTS_MAX = 200;   // events kept (KV key "events")
 const STAT_TTL = 7776000; // daily counters kept 90 days
 const ADMIN_HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, private", "cdn-cache-control": "no-store", "x-robots-tag": "noindex",
   "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
-  "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'" };
+  "content-security-policy": "default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'" };
 // best effort: a failing counter must never fail a request
 async function bump(env, field) {
   try {
@@ -318,10 +318,11 @@ async function adminIssue(request, env, number) {
     }
     const dlg = /<summary>Dialogs on the screen<\/summary>[\s\S]*?```[^\n]*\n([\s\S]*?)\n```/.exec(text);
     if (dlg) logs.unshift({ title: "Dialogs on the screen", text: dlg[1] });
+    const shotM = /!\[screenshot\]\(https:\/\/[^/)]+(\/shot\/[0-9a-f-]+\.jpg)\)/.exec(text);
     const c = await env.RATE.get("contact:" + number);
     const names = (issue.labels || []).map((l) => String(l.name || l));
     return answer(200, { ok: true, number, title: String(issue.title || "").replace(/^\[Report\]\s*/, ""), state: issue.state, url: issue.html_url, created: issue.created_at,
-      labels: names, cats: names.filter((n) => /^report: /.test(n)).map((n) => n.slice(8)).filter((n) => CATEGORIES[n]), description, environment: env2, logs, comments: thread, contact: c ? JSON.parse(c) : null });
+      labels: names, cats: names.filter((n) => /^report: /.test(n)).map((n) => n.slice(8)).filter((n) => CATEGORIES[n]), description, screenshot: shotM ? shotM[1] : "", environment: env2, logs, comments: thread, contact: c ? JSON.parse(c) : null });
   } catch (e) { return answer(502, { ok: false, error: "could not read the report" }); }
 }
 const FLAG_LABELS = ["game-related"];   // set by hand when the assessment says the fault is in the game (a candidate for MXB Runtime Fixes)
@@ -333,8 +334,13 @@ async function adminChange(request, env, number, what) {
     if (issue.pull_request || !(issue.labels || []).some((l) => (l.name || l) === "report")) return answer(404, { ok: false, error: "not a report" });
     if (what === "state") {
       if (input.state !== "open" && input.state !== "closed") return answer(400, { ok: false, error: "state: open or closed" });
-      await github(env, "PATCH", "/issues/" + number, input.state === "closed" ? { state: "closed", state_reason: "completed" } : { state: "open" });
+      await github(env, "PATCH", "/issues/" + number, input.state === "closed" ? { state: "closed", state_reason: input.reason === "not_planned" ? "not_planned" : "completed" } : { state: "open" });
       await event(env, "report " + (input.state === "closed" ? "closed" : "reopened"), "#" + number);
+    } else if (what === "comment") {
+      const text = typeof input.text === "string" ? input.text.replace(/\r/g, "").trim().slice(0, 6000) : "";
+      if (!text) return answer(400, { ok: false, error: "empty reply" });
+      await github(env, "POST", "/issues/" + number + "/comments", { body: text });
+      await event(env, "reply sent", "#" + number);
     } else {
       if (!FLAG_LABELS.includes(input.label) || typeof input.on !== "boolean") return answer(400, { ok: false, error: "label: game-related" });
       if (input.on) await github(env, "POST", "/issues/" + number + "/labels", { labels: [input.label] });
@@ -408,6 +414,7 @@ body.dr .wrap{padding-right:min(560px,100%)}@media(max-width:1250px){body.dr .wr
 .lg2{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}.lg2 summary{cursor:pointer;padding:8px 12px;display:flex;gap:8px;align-items:center}.lg2 summary small{color:var(--mut);margin-left:auto}
 .lg2 pre{margin:0;padding:10px 12px;max-height:300px;overflow:auto;background:var(--bg);border-top:1px solid var(--line);font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .cmt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}.cmt.staff{border-color:var(--acc)}.cmt header{all:unset;display:flex;gap:8px;align-items:baseline;margin-bottom:4px;font-size:13px;color:var(--mut)}.cmt header b{color:var(--fg)}.cmt div{white-space:pre-wrap;overflow-wrap:anywhere}
+.shot{max-width:100%;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}textarea.rt{width:100%;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}textarea.rt:focus{outline:2px solid var(--acc);outline-offset:1px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}.btn.d{border-color:var(--ok);color:var(--ok)}.btn.x{border-color:var(--acc);color:var(--acc)}.btn.on{background:var(--chip)}
 tr.sel td{background:var(--hov)}tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--acc)}body.dr .xax i:not(:nth-child(2n+1)){visibility:hidden}tbody tr{cursor:pointer}
 .login{max-width:520px;margin:12vh auto 0;padding:22px}.login h2{margin:0 0 12px;font-size:20px}form{display:flex;gap:8px;flex-wrap:wrap}
@@ -462,15 +469,19 @@ function drawDetail(r){
   var m=el("div","meta"),k=r.cats[0]||"other";m.innerHTML='<span class="st '+r.state+'">'+ic(r.state)+(r.state==="open"?"Open":"Closed")+'</span><span class="cat '+k+'">'+ic(k)+"<span></span></span>";
   m.querySelector(".cat span").textContent=r.cats.map(function(c){return CN[c]}).join(", ")||"Other";m.appendChild(el("span",0,"Received "+ago(r.created)));if(r.environment["MXB-UI"])m.appendChild(el("span",0,"MXB-UI "+r.environment["MXB-UI"]));
   r.labels.filter(function(l){return l==="game-related"}).forEach(function(l){m.appendChild(el("span","lbl",l))});b.appendChild(m);
-  sect(b,"Status");var a=el("div","acts"),sb=el("button","btn "+(r.state==="open"?"d":"x"));sb.innerHTML=ic(r.state==="open"?"closed":"open")+(r.state==="open"?"Close as completed":"Reopen");
-  sb.addEventListener("click",function(){sb.disabled=true;api("/admin/api/issue/"+r.number+"/state",{method:"POST",body:JSON.stringify({state:r.state==="open"?"closed":"open"})}).then(function(x){if(x[0]===200){load();openDrawer(r.number)}else{sb.disabled=false;sb.textContent=(x[1]&&x[1].error)||"Failed"}})});a.appendChild(sb);
+  sect(b,"Status");var a=el("div","acts");
+  function st(label,icn,cls,body){var x=el("button","btn "+cls);x.innerHTML=ic(icn)+label;x.addEventListener("click",function(){x.disabled=true;api("/admin/api/issue/"+r.number+"/state",{method:"POST",body:JSON.stringify(body)}).then(function(y){if(y[0]===200){load();openDrawer(r.number)}else{x.disabled=false;x.textContent=(y[1]&&y[1].error)||"Failed"}})});a.appendChild(x)}
+  if(r.state==="open"){st("Close as done","closed","d",{state:"closed"});st("Close, not planned","closed","",{state:"closed",reason:"not_planned"})}else st("Reopen","open","x",{state:"open"});
   ["game-related"].forEach(function(l){var on=r.labels.indexOf(l)>=0,lb=el("button","btn"+(on?" on":""),(on?"\\u2713 ":"")+l);lb.title="Fault is in the game (candidate for Runtime Fixes) - sets / removes the GitHub label";lb.addEventListener("click",function(){lb.disabled=true;api("/admin/api/issue/"+r.number+"/label",{method:"POST",body:JSON.stringify({label:l,on:!on})}).then(function(){load();openDrawer(r.number)})});a.appendChild(lb)});b.appendChild(a);
   sect(b,"Description");b.appendChild(el("div","desc",r.description||"(no description)"));
+  if(r.screenshot){sect(b,"Screenshot");var im=el("img","shot");im.src=r.screenshot;im.alt="Screenshot of the game";im.addEventListener("click",function(){window.open(r.screenshot,"_blank")});b.appendChild(im)}
   if(r.contact){sect(b,"Private contact");var v=el("div","rv");[["Name",r.contact.name],["GUID",r.contact.guid],["Discord",r.contact.discord]].filter(function(y){return y[1]}).forEach(function(y){v.appendChild(chip(y[0],y[1]))});b.appendChild(v)}
   var ks=Object.keys(r.environment);if(ks.length){sect(b,"Environment");var kv=el("div","kv");ks.forEach(function(x){kv.appendChild(el("span",0,x));kv.appendChild(el("span",0,r.environment[x]))});b.appendChild(kv)}
   if(r.logs.length){sect(b,"Crash log, state and dialogs");r.logs.forEach(function(x,i){var d=el("details","lg2"),s=el("summary",0,x.title);s.appendChild(el("small",0,x.text.length+" characters"));d.appendChild(s);if(i===0&&/^Log/.test(x.title)&&r.cats.indexOf("crash")>=0)d.open=true;var pr=el("pre",0,x.text);d.appendChild(pr);b.appendChild(d)})}
   sect(b,"GitHub comments ("+r.comments.length+")");if(!r.comments.length)b.appendChild(el("p","mut","No comments yet."));
   r.comments.forEach(function(c){var d=el("div","cmt"+(c.staff?" staff":"")),h=el("header");h.appendChild(el("b",0,c.author+(c.bot?" [bot]":"")));h.appendChild(el("span",0,(c.staff?"developer \\u00b7 ":"")+ago(c.created)));d.appendChild(h);d.appendChild(el("div",0,c.text));b.appendChild(d)});
+  sect(b,"Reply on GitHub");var ta=el("textarea","rt");ta.placeholder="Public comment under the issue - the player sees it in My Reports. Do not write anything private.";ta.rows=4;b.appendChild(ta);
+  var sr=el("button","btn p","Send reply"),sm=el("span","mut");sr.style.marginTop="8px";sr.addEventListener("click",function(){if(!ta.value.trim())return;sr.disabled=true;sm.textContent=" Sending ...";api("/admin/api/issue/"+r.number+"/comment",{method:"POST",body:JSON.stringify({text:ta.value})}).then(function(y){if(y[0]===200){load();openDrawer(r.number)}else{sr.disabled=false;sm.textContent=" "+((y[1]&&y[1].error)||"Failed")}})});b.appendChild(sr);b.appendChild(sm);
 }
 function drawTabs(){var t=$("tabs");t.textContent="";var n=D.reports,o=n.filter(function(x){return x.state==="open"}).length;
   [["all","All",n.length,null],["open","Open",o,"open"],["closed","Closed",n.length-o,"closed"]].forEach(function(x){var b=el("button","tab "+(x[0]==="open"?"o":x[0]==="closed"?"c":"")+(tab===x[0]?" on":""));

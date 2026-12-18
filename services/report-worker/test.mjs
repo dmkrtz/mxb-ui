@@ -129,7 +129,7 @@ env.ENABLED = "0"; r = await post(good); ok(r.status === 503, "switched off -> 5
   ok(ar.status === 200 && j.reports.length === 1 && j.reports[0].contact && j.reports[0].contact.discord === "rider#1234", "overview with the password: the report with its private contact");
   // one report in detail + status management
   reads["/issues/77"] = { number: 77, title: "[Report] Crash / freeze: Crash report", state: "open", created_at: "2026-12-18T09:00:00Z", html_url: "https://github.com/x/y/issues/77", comments: 3,
-    labels: [{ name: "report" }, { name: "report: crash" }], body: "Sent from the game\n\n**What happened:**\n\n> line one\n> line two\n\n| | |\n|---|---|\n| MXB-UI | 1.2.15 |\n| Page | home\\|x |\n" };
+    labels: [{ name: "report" }, { name: "report: crash" }], body: "Sent from the game\n\n**What happened:**\n\n> line one\n> line two\n\n| | |\n|---|---|\n| MXB-UI | 1.2.15 |\n| Page | home\\|x |\n\n![screenshot](https://reports.example/shot/20261218-090000-abcdef.jpg)\n" };
   reads["/issues/77/comments?per_page=100"] = [
     { id: 1, body: "<!-- mxbui:detail -->\n<details><summary>Log (part 1 of 1)</summary>\n\n```\nabc\ndef\n```\n\n</details>", user: { login: "app[bot]", type: "Bot" }, author_association: "NONE", created_at: "2026-12-18T09:00:01Z" },
     { id: 2, body: "Thanks, fixed in 1.2.16", user: { login: "dmkrtz", type: "User" }, author_association: "OWNER", created_at: "2026-12-18T10:00:00Z", html_url: "u" } ];
@@ -137,10 +137,13 @@ env.ENABLED = "0"; r = await post(good); ok(r.status === 503, "switched off -> 5
   ok((await gi(77)).status === 401, "issue detail without a password -> 401");
   ar = await gi(77, "Bearer " + env.ADMIN_TOKEN); const jd = await ar.json();
   ok(ar.status === 200 && jd.description === "line one\nline two" && jd.environment["MXB-UI"] === "1.2.15" && jd.environment.Page === "home|x" && jd.logs[0].text === "abc\ndef"
-    && jd.comments.length === 1 && jd.comments[0].staff && jd.cats.join() === "crash", "issue detail: description, environment, log, comments");
+    && jd.screenshot === "/shot/20261218-090000-abcdef.jpg" && jd.comments.length === 1 && jd.comments[0].staff && jd.cats.join() === "crash", "issue detail: description, environment, log, comments");
   calls.length = 0;
   const ch = (path, body) => worker.fetch(new Request("https://reports.example/admin/api/issue/77/" + path, { method: "POST", headers: { authorization: "Bearer " + env.ADMIN_TOKEN }, body: JSON.stringify(body) }), env);
   ar = await ch("state", { state: "closed" }); ok(ar.status === 200 && calls.some((c) => c.body && c.body.state === "closed"), "status: close");
+  calls.length = 0; ar = await ch("state", { state: "closed", reason: "not_planned" }); ok(ar.status === 200 && calls.some((c) => c.body && c.body.state_reason === "not_planned"), "status: close as not planned");
+  calls.length = 0; ar = await ch("comment", { text: "  Fixed in 1.2.16  " }); ok(ar.status === 200 && calls.some((c) => c.url.endsWith("/issues/77/comments") && c.body.body === "Fixed in 1.2.16"), "reply: a comment under the issue");
+  ar = await ch("comment", { text: "   " }); ok(ar.status === 400, "reply: empty -> 400");
   ar = await ch("state", { state: "bogus" }); ok(ar.status === 400, "status: only open / closed");
   ar = await ch("label", { label: "game-related", on: true }); ok(ar.status === 200 && calls.some((c) => c.body && c.body.labels && c.body.labels[0] === "game-related"), "label: set game-crash");
   ar = await ch("label", { label: "bug", on: true }); ok(ar.status === 400, "label: only the crash labels");
