@@ -15,5 +15,9 @@ for (const t of themes) for (const sz of sizes) for (const [m, css, only] of mod
   const r = spawnSync(process.execPath, a, { stdio: "inherit" });
   if (r.status) bad++;
 }
+if (!quick) {   // the theme options (web/themeopts.js): a temporary theme with every option type, good and bad values
+  console.log("== theme options");
+  if (spawnSync(process.execPath, [path.join(__dirname, "theme-options-test.js")], { stdio: "inherit" }).status) bad++;
+}
 console.log(bad ? `${bad} run(s) with findings` : "no findings");
 process.exit(bad ? 1 : 0);
