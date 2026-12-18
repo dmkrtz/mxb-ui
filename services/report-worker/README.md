@@ -28,6 +28,14 @@ A *reply* is a comment of the owner, a collaborator or a bot - not the worker's 
 `<!-- mxbui:detail -->`). `fixed_in` comes from a reply "Fixed in v1.2.15" (written by the release action,
 `.github/workflows/fixed-issues.yml`). Reads are limited to 120 per sender and hour. Answers are ASCII-only JSON.
 
+## Admin view
+
+`https://reports.mxb-mods.com/admin` - a password field (the password is the secret `ADMIN_TOKEN`, at least 8 characters; without it the page
+says it is not set up). After the login it shows the activity per day (reports, reports with contact, mailbox reads, public list reads), the newest
+reports with the **private contact** and the latest events (reports, admin logins, failures); it refreshes every 30 s. The password stays in the
+browser tab only (sessionStorage, "Log out" removes it); wrong passwords are limited to 10 an hour per sender; the page is never cached or indexed.
+The same password works for `GET /contact/<issue>` with `Authorization: Bearer <password>`.
+
 ## Setup
 
 ```
