@@ -16,14 +16,15 @@
  *   data-slot             the regions of a page of the fluid themes: head | body | foot (the .mxl-head / .mxl-body / .mxl-foot elements)
  * Theme switches the engine reads (set them on :root in theme.css):
  *   --text-fit: on        labels fit their fields (textfit.js)
- *   --content-fit: on     html[data-content-fit="on"]: panels without a growing list take the height of their content instead of the whole body
+ *   --content-fit: fit | fill | <number> | <length> | stretch (default)   height of the panels of the fluid themes, per theme, page or panel -
+ *                         html[data-content-fit] and panel[data-fit] (fit: the height of the content; fill: the whole row, content spread evenly; <number>: template pixels)
  *   --unplaced: hide      game items without a placeholder in the page's template are not drawn (class mx-unplaced marks them either way)
  *   --list-zebra / --list-line   a fill on every second row / a 1 px line under every row of the canvas lists (see "Tables (lists)")
  * Layers: base.css declares  @layer mxl.engine, mxl.theme, mxl.user;  (unlayered rules - all older CSS - still win over layered ones).
  */
 (function (root) {
   "use strict";
-  var doc = root.document, de = doc.documentElement, last = "", fitFor = null;
+  var doc = root.document, de = doc.documentElement, last = "", fitFor = null, fitSeen = new WeakSet();
   var ROLE = [["w-button", "button"], ["w-tab", "tab"], ["w-spin", "spin"], ["w-check", "check"], ["w-edit", "edit"], ["w-list", "list"], ["w-pull", "pull"],
     ["w-image", "image"], ["w-monitor", "monitor"], ["w-dark", "dim"], ["w-scroll", "scroll"], ["w-bitmap", "bitmap"], ["w-text", "text"], ["w-unknown", "unknown"]];
   var STATE = ["on", "off", "active", "nav-focus", "drag", "empty", "native", "stepped", "vertical", "has-back"];   // (class -> state token; "nav-focus" is written "focus")
@@ -51,10 +52,29 @@
     for (var i = 0; i < ROLE.length; i++) if (c.contains(ROLE[i][0])) return ROLE[i][1];
     return "";
   }
+  // --content-fit: (empty) | off | stretch = the panel fills its row (as before; the default) | fit (on) = the height of the content |
+  // fill = fills its row and spreads its content evenly | <number> = that many template pixels high | <length> (60vh, calc(...)) = that height
+  function fitMode(v) {
+    v = (v || "").trim();
+    if (v === "fit" || v === "on") return ["fit", ""];
+    if (v === "fill") return ["fill", ""];
+    if (/^-?\d+(\.\d+)?$/.test(v)) return ["fixed", "calc(" + v + " * var(--u))"];
+    if (/^\d*\.?\d+(px|vh|vw|em|rem|%)$/.test(v) || /^(calc|min|max|clamp)\(/.test(v)) return ["fixed", v];
+    return ["", ""];
+  }
   function token(n) { return getComputedStyle(de).getPropertyValue(n).trim(); }
   function stamp(scope) {
     env();
-    if (doc.readyState === "complete" && fitFor !== root.MXB_THEME) { fitFor = root.MXB_THEME; put(de, "data-content-fit", token("--content-fit") === "on" ? "on" : ""); }   // theme switch --content-fit: on -> html[data-content-fit="on"]; read once per theme, after all CSS is loaded (a style read on every render changed single pixels of the original themes)
+    if (doc.readyState === "complete" && fitFor !== root.MXB_THEME) { fitFor = root.MXB_THEME; fitSeen = new WeakSet(); put(de, "data-content-fit", fitMode(token("--content-fit"))[0]); }   // read once per theme, after all CSS is loaded (a style read on every render changed single pixels of the original themes)
+    if (fitFor !== null && doc.readyState === "complete") {   // the panels of the fluid themes: their own --content-fit (a page or panel may set another value than the theme)
+      var pn = (scope || doc).querySelectorAll(".mxl-body > .mxl-panel");
+      for (i = 0; i < pn.length; i++) {
+        el = pn[i]; if (fitSeen.has(el)) continue; fitSeen.add(el);
+        var fm = fitMode(getComputedStyle(el).getPropertyValue("--content-fit"));
+        put(el, "data-fit", fm[0]);
+        if (fm[1]) el.style.setProperty("--panel-fit-h", fm[1]); else el.style.removeProperty("--panel-fit-h");
+      }
+    }
     var all = (scope || doc).querySelectorAll('[class*="w-"]'), i, j, el, st;
     for (i = 0; i < all.length; i++) {
       el = all[i]; var r = roleOf(el); if (!r) continue;

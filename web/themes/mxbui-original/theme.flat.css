@@ -789,8 +789,10 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
 .w-list { --list-sprite-back: 1; }
 
 /* ---- Design engine switches (see web/themeenv.js) ---- */
-:root { --unplaced: hide; --content-fit: on; }
+:root { --unplaced: hide; --content-fit: fit; }   /* fit | fill | stretch | <number> | <length>, also per page / panel (web/themes/README.md) */
 /* a bar without any game item in it is not drawn (its own dark fallback band would sit there empty) */
 .mxl-head:not(:has([item].bound:not([hidden]))), .mxl-foot:not(:has([item].bound:not([hidden]))) { background: none; }
 /* panels without a growing list / table (and without items pinned to the panel's corner / bottom: class *-abs, the race info panels; not the garage, whose tab row hangs under the panel) take the height of their content (at tall window shapes they no longer stretch empty) */
-html[data-content-fit="on"] .mxl-body:not(.mxl-garage-body) > .mxl-panel:not(.mxl-race-panel):not(:has(.w-list, .w-scroll, .mxl-grow.mxl-tall, [class*="-abs"])) { align-self: start; }
+.mxl-body:not(.mxl-garage-body) > .mxl-panel[data-fit="fit"]:not(.mxl-race-panel):not(:has(.w-list, .w-scroll, .mxl-grow.mxl-tall, [class*="-abs"])) { align-self: start; }
+.mxl-body > .mxl-panel[data-fit="fill"] { justify-content: space-evenly; }                          /* fill: the panel fills its row, the content is spread evenly */
+.mxl-body > .mxl-panel[data-fit="fixed"] { align-self: start; height: var(--panel-fit-h); max-height: 100%; }   /* fixed height (a number = template pixels, or a length) */
