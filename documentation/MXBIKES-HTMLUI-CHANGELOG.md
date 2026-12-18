@@ -93,6 +93,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.17 - 2026-12-18 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.11 are unchanged; the loader stays at 6.
+
+#### New
+- **The crash window points to MXB Runtime Fixes.** When the game crashed in a place that MXB Runtime Fixes fixes (joining a server, a texture without pixels, an unknown tyre type, leaving or cancelling a server join), the window at the next start adds "This pattern is known, mxb-runtime-fixes could fix it (Download here)" with a button that opens the release page. It only appears when Runtime Fixes is not installed or that fix is switched off in its settings, and also when the game alone crashed (then only the hint and OK, nothing is sent). The places are known for the Steam and the standalone build of beta21g; another build shows no hint.
+
+Fixed issues: none
+
 ### 1.2.16 - 2026-12-18 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 
