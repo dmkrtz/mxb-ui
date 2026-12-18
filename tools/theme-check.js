@@ -5,7 +5,7 @@ const { spawnSync } = require("child_process"), path = require("path");
 const quick = process.argv.includes("--quick");
 const ti = process.argv.indexOf("--themes"), themes = ti > 0 ? process.argv[ti + 1].split(",") : ["mxbui-original", "mxbui-dark"], sizes = quick ? ["1920x1080"] : ["1920x1080", "1280x960", "2560x1080"];
 // every state in the theme's own settings; the other switches on the pages where they matter (panels, confirmation cards, main menu, pit pages)
-const SUBSET = "01-home-main-menu,02-home-profiles,22-pit-setup-idd-garage-general,32-home-hostsetup,34-chat-pit-multi-pit-idd-race-info,75-,76-,77-,78-,79-,95-pit-time-trial-idd-trainer-overwrite,19-pit-time-trial-idd-laps,140-home";
+const SUBSET = "01-home-main-menu,02-home-profiles,22-pit-setup-idd-garage-general,32-home-hostsetup,34-chat-pit-multi-pit-idd-race-info,75-,76-,77-,78-,79-,95-pit-time-trial-idd-trainer-overwrite,19-pit-time-trial-idd-laps,140-home,07-home-main-menu-exit-confirm,143-home,145-home,146-home";
 const modes = quick ? [["theme", "", ""]] : [["theme", "", ""], ["fill", ":root:root{--content-fit:fill}", SUBSET], ["anchor-block", ":root:root{--anchor:block}", SUBSET]];
 let bad = 0;
 for (const t of themes) for (const sz of sizes) for (const [m, css, only] of modes) {
