@@ -129,6 +129,24 @@ env.ENABLED = "0"; r = await post(good); ok(r.status === 503, "switched off -> 5
   ar = await ov(); ok(ar.status === 401, "overview without a password -> 401");
   ar = await ov("Bearer " + env.ADMIN_TOKEN); j = await ar.json();
   ok(ar.status === 200 && j.reports.length === 1 && j.reports[0].contact && j.reports[0].contact.discord === "rider#1234", "overview with the password: the report with its private contact");
+  // one report in detail + status management
+  reads["/issues/77"] = { number: 77, title: "[Report] Crash / freeze: Crash report", state: "open", created_at: "2026-12-18T09:00:00Z", html_url: "https://github.com/x/y/issues/77", comments: 3,
+    labels: [{ name: "report" }, { name: "report: crash" }], body: "Sent from the game\n\n**What happened:**\n\n> line one\n> line two\n\n| | |\n|---|---|\n| MXB-UI | 1.2.15 |\n| Page | home\\|x |\n" };
+  reads["/issues/77/comments?per_page=100"] = [
+    { id: 1, body: "<!-- mxbui:detail -->\n<details><summary>Log (part 1 of 1)</summary>\n\n```\nabc\ndef\n```\n\n</details>", user: { login: "app[bot]", type: "Bot" }, author_association: "NONE", created_at: "2026-12-18T09:00:01Z" },
+    { id: 2, body: "Thanks, fixed in 1.2.16", user: { login: "dmkrtz", type: "User" }, author_association: "OWNER", created_at: "2026-12-18T10:00:00Z", html_url: "u" } ];
+  const gi = (n, a) => worker.fetch(new Request("https://reports.example/admin/api/issue/" + n, { headers: { authorization: a || "" } }), env);
+  ok((await gi(77)).status === 401, "issue detail without a password -> 401");
+  ar = await gi(77, "Bearer " + env.ADMIN_TOKEN); const jd = await ar.json();
+  ok(ar.status === 200 && jd.description === "line one\nline two" && jd.environment["MXB-UI"] === "1.2.15" && jd.environment.Page === "home|x" && jd.logs[0].text === "abc\ndef"
+    && jd.comments.length === 1 && jd.comments[0].staff && jd.cats.join() === "crash", "issue detail: description, environment, log, comments");
+  calls.length = 0;
+  const ch = (path, body) => worker.fetch(new Request("https://reports.example/admin/api/issue/77/" + path, { method: "POST", headers: { authorization: "Bearer " + env.ADMIN_TOKEN }, body: JSON.stringify(body) }), env);
+  ar = await ch("state", { state: "closed" }); ok(ar.status === 200 && calls.some((c) => c.body && c.body.state === "closed"), "status: close");
+  ar = await ch("state", { state: "bogus" }); ok(ar.status === 400, "status: only open / closed");
+  ar = await ch("label", { label: "game-crash", on: true }); ok(ar.status === 200 && calls.some((c) => c.body && c.body.labels && c.body.labels[0] === "game-crash"), "label: set game-crash");
+  ar = await ch("label", { label: "bug", on: true }); ok(ar.status === 400, "label: only the crash labels");
+  ar = await worker.fetch(new Request("https://reports.example/admin/api/issue/77/state", { method: "POST", body: "{}" }), env); ok(ar.status === 401, "status change without a password -> 401");
   ok(j.stats.length === 14 && j.stats[0].reports >= 1 && j.events.some((e) => /^report #/.test(e.ev)), "overview: activity per day and events (reports counted)");
   ok(j.reports[0].cats.join() === "sound" && j.reports[0].flags.join() === "game-crash" && j.reports[0].title === "x", "overview: category, crash flag and a title without the category prefix");
   ok(j.events.some((e) => e.ev === "admin login failed"), "a wrong password is an event");

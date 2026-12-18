@@ -44,12 +44,16 @@ export default {
       if (/\/public$/.test(path)) return publicList(request, env);
       if (/\/admin$/.test(path)) return adminPage();
       if (/\/admin\/api\/overview$/.test(path)) return adminOverview(request, env);
+      const d = /\/admin\/api\/issue\/(\d{1,9})$/.exec(path);
+      if (d) return adminIssue(request, env, +d[1]);
       const c = /\/contact\/(\d{1,9})$/.exec(path);
       if (c) return contactOf(request, env, +c[1]);
       return shot(request, env);
     }
     if (request.method !== "POST") return answer(405, { ok: false, error: "POST only" });
     if (/\/mine$/.test(path)) return mine(request, env);
+    const w = /\/admin\/api\/issue\/(\d{1,9})\/(state|label)$/.exec(path);
+    if (w) return adminChange(request, env, +w[1], w[2]);
     const len = +(request.headers.get("content-length") || 0);
     const maxAll = MAX_BYTES + Math.ceil(SHOT_BYTES * 4 / 3) + 64;
     if (len > maxAll) return answer(413, { ok: false, error: "too large" });
@@ -303,6 +307,52 @@ async function adminOverview(request, env) {
     return answer(200, { ok: true, stats, events, reports, contactsOn: true });
   } catch (e) { return answer(502, { ok: false, error: "could not read the reports" }); }
 }
+
+// ---- admin: one report in detail (description, environment, log, comments) and the status management (open / close, the crash labels)
+function unfence(t) { const m = /```[^\n]*\n([\s\S]*?)\n```/.exec(t); return m ? m[1].replace(/`\u200b``/g, "```") : ""; }
+async function adminIssue(request, env, number) {
+  const bad = await adminCheck(request, env); if (bad) return bad;
+  try {
+    const issue = await github(env, "GET", "/issues/" + number);
+    if (issue.pull_request || !(issue.labels || []).some((l) => (l.name || l) === "report")) return answer(404, { ok: false, error: "not a report" });
+    const comments = issue.comments ? await github(env, "GET", "/issues/" + number + "/comments?per_page=100") : [];
+    const text = String(issue.body || "");
+    const description = text.split("\n").filter((l) => l.startsWith("> ")).map((l) => l.slice(2)).join("\n").replace(/^\(no description\)$/, "");
+    const env2 = {}; for (const m of text.matchAll(/^\| ([^|\n]+?) \| (.*?) \|$/gm)) if (m[1] !== "---" && m[1].trim()) env2[m[1].trim()] = m[2].replace(/\\\|/g, "|").replace(/\u200b/g, "");
+    const logs = [], thread = [];
+    for (const c of comments) {
+      const body = String(c.body || "");
+      if (body.startsWith(DETAIL)) { const sum = /<summary>([\s\S]*?)<\/summary>/.exec(body); logs.push({ title: sum ? sum[1] : "Details", text: unfence(body).slice(0, 70000) }); continue; }
+      thread.push({ id: c.id, author: (c.user && c.user.login) || "?", bot: !!(c.user && c.user.type === "Bot"), staff: isReply(c), created: c.created_at, url: c.html_url, text: String(body).replace(/<!--[\s\S]*?-->/g, "").trim().slice(0, 4000) });
+    }
+    const dlg = /<summary>Dialogs on the screen<\/summary>[\s\S]*?```[^\n]*\n([\s\S]*?)\n```/.exec(text);
+    if (dlg) logs.unshift({ title: "Dialogs on the screen", text: dlg[1] });
+    const c = await env.RATE.get("contact:" + number);
+    const names = (issue.labels || []).map((l) => String(l.name || l));
+    return answer(200, { ok: true, number, title: String(issue.title || "").replace(/^\[Report\]\s*/, ""), state: issue.state, url: issue.html_url, created: issue.created_at,
+      labels: names, cats: names.filter((n) => /^report: /.test(n)).map((n) => n.slice(8)).filter((n) => CATEGORIES[n]), description, environment: env2, logs, comments: thread, contact: c ? JSON.parse(c) : null });
+  } catch (e) { return answer(502, { ok: false, error: "could not read the report" }); }
+}
+const FLAG_LABELS = ["game-crash", "plugin-crash"];
+async function adminChange(request, env, number, what) {
+  const bad = await adminCheck(request, env); if (bad) return bad;
+  let input; try { input = await request.json(); } catch (e) { return answer(400, { ok: false, error: "not JSON" }); }
+  try {
+    const issue = await github(env, "GET", "/issues/" + number);
+    if (issue.pull_request || !(issue.labels || []).some((l) => (l.name || l) === "report")) return answer(404, { ok: false, error: "not a report" });
+    if (what === "state") {
+      if (input.state !== "open" && input.state !== "closed") return answer(400, { ok: false, error: "state: open or closed" });
+      await github(env, "PATCH", "/issues/" + number, input.state === "closed" ? { state: "closed", state_reason: "completed" } : { state: "open" });
+      await event(env, "report " + (input.state === "closed" ? "closed" : "reopened"), "#" + number);
+    } else {
+      if (!FLAG_LABELS.includes(input.label) || typeof input.on !== "boolean") return answer(400, { ok: false, error: "label: game-crash or plugin-crash" });
+      if (input.on) await github(env, "POST", "/issues/" + number + "/labels", { labels: [input.label] });
+      else { try { await github(env, "DELETE", "/issues/" + number + "/labels/" + input.label, {}); } catch (e) { /* not set */ } }
+      await event(env, "label " + (input.on ? "set" : "removed"), "#" + number + " " + input.label);
+    }
+    return answer(200, { ok: true });
+  } catch (e) { return answer(502, { ok: false, error: "GitHub did not accept the change" }); }
+}
 const ADMIN_PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MXB-UI reports - admin</title>
 <style>
 :root{color-scheme:dark;--bg:#07090d;--fg:#f3f5f8;--mut:#9aa4b2;--line:#252b34;--card:#0c0f14;--acc:#ff5a4d;--ok:#3ddc84;--blue:#4aa3ff;--warn:#f0b13c;--chip:#151a21;--hov:#11151b}
@@ -357,6 +407,18 @@ td a{color:var(--fg);font-weight:600;text-underline-offset:3px}.st{display:inlin
 .lg{display:flex;gap:24px;margin-top:12px}.lg span{display:flex;align-items:center;gap:8px}.lg i{width:16px;height:16px;border-radius:3px;background:var(--acc)}.lg i.rd{background:var(--mut)}
 .ev{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}.ev:last-child{border-bottom:0}.dot{width:12px;height:12px;border-radius:50%;background:var(--mut);flex:none}.dot.g{background:var(--ok)}.dot.r{background:var(--acc)}
 .ev time{color:var(--fg);font-variant-numeric:tabular-nums;font-size:14px;min-width:42px}.ev span{min-width:0;overflow-wrap:anywhere}
+body.dr .wrap{padding-right:min(560px,100%)}@media(max-width:1250px){body.dr .wrap{padding-right:16px}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--card);border-left:1px solid var(--line);z-index:20;display:flex;flex-direction:column;box-shadow:-16px 0 40px #0006}
+.dh{display:flex;gap:10px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}.dh h3{margin:0;font-size:18px;line-height:1.3;flex:1;overflow-wrap:anywhere}.dh .btn{padding:6px 10px}
+.db{flex:1;overflow-y:auto;padding:4px 18px 24px}.db h4{margin:18px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);display:flex;align-items:center;gap:8px}
+.meta{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;margin-top:14px;color:var(--mut);font-size:14px}.meta .cat{color:var(--fg)}
+.desc{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:14px}.kv span:nth-child(odd){color:var(--mut)}.kv span:nth-child(even){overflow-wrap:anywhere}
+.lg2{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}.lg2 summary{cursor:pointer;padding:8px 12px;display:flex;gap:8px;align-items:center}.lg2 summary small{color:var(--mut);margin-left:auto}
+.lg2 pre{margin:0;padding:10px 12px;max-height:300px;overflow:auto;background:var(--bg);border-top:1px solid var(--line);font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}.cmt.staff{border-color:var(--acc)}.cmt header{all:unset;display:flex;gap:8px;align-items:baseline;margin-bottom:4px;font-size:13px;color:var(--mut)}.cmt header b{color:var(--fg)}.cmt div{white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.btn.d{border-color:var(--ok);color:var(--ok)}.btn.x{border-color:var(--acc);color:var(--acc)}.btn.on{background:var(--chip)}
+tr.sel td{background:var(--hov)}tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--acc)}body.dr .xax i:not(:nth-child(2n+1)){visibility:hidden}tbody tr{cursor:pointer}
 .login{max-width:520px;margin:12vh auto 0;padding:22px}.login h2{margin:0 0 12px;font-size:20px}form{display:flex;gap:8px;flex-wrap:wrap}
 .login input{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}.login input:focus{outline:2px solid var(--acc);outline-offset:1px}.err{color:var(--acc);margin:10px 0 0}
 </style>
@@ -374,6 +436,7 @@ td a{color:var(--fg);font-weight:600;text-underline-offset:3px}.st{display:inlin
 <div class="cols"><div class="card pad"><h2>Activity <span>&middot; Last 14 days (UTC)</span></h2><div class="plot"><div class="yax" id="yax"></div><div class="area" id="chart"><div class="none" id="none" hidden>No activity in the last 14 days</div></div><div class="xax" id="xax"></div></div><div class="lg"><span><i></i>Reports</span><span><i class="rd"></i>Plugin checks</span></div></div>
 <div class="card pad"><h2>Latest events</h2><div id="events"></div></div></div>
 </div></div>
+<aside class="drawer" id="dr" hidden><div class="dh"><h3 id="dtitle"></h3><a class="btn" id="dext" target="_blank" rel="noopener" title="Open on GitHub"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a><button class="btn" id="dx" title="Close">\u2715</button></div><div class="db" id="dbody"></div></aside>
 <script>
 var KEY="mxbui-admin",tok="",timer=0,D=null,tab="all",page=1,PER=8,cats={},contactOnly=false;try{tok=sessionStorage.getItem(KEY)||""}catch(e){}
 var IC={open:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.1"/>',closed:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
@@ -397,6 +460,27 @@ function list(){
     var on=Object.keys(cats).filter(function(k){return cats[k]});if(on.length&&!on.some(function(k){return x.cats.indexOf(k)>=0}))return false;
     return!q||(x.title+" #"+x.number+" "+x.cats.join(" ")).toLowerCase().indexOf(q)>=0});
   var s=$("so").value;r.sort(function(a,b){return s==="old"?a.number-b.number:s==="rep"?b.comments-a.comments||b.number-a.number:b.number-a.number});return r}
+var cur=0;
+function closeDrawer(){cur=0;document.body.classList.remove("dr");$("dr").hidden=true;drawTable()}
+function api(path,opt){opt=opt||{};opt.headers={authorization:"Bearer "+tok,"content-type":"application/json"};opt.cache="no-store";return fetch(path,opt).then(function(r){return r.json().then(function(j){return[r.status,j]})})}
+function openDrawer(n){cur=n;document.body.classList.add("dr");var d=$("dr");d.hidden=false;$("dbody").textContent="Loading ...";$("dtitle").textContent="#"+n;drawTable();
+  api("/admin/api/issue/"+n).then(function(a){if(cur!==n)return;if(a[0]!==200){$("dbody").textContent=(a[1]&&a[1].error)||"Error";return}drawDetail(a[1])}).catch(function(){$("dbody").textContent="No connection."})}
+function sect(b,t){var h=el("h4",0,t);b.appendChild(h);return h}
+function drawDetail(r){
+  $("dtitle").textContent="#"+r.number+"  "+r.title;var ext=$("dext");ext.href=r.url;var b=$("dbody");b.textContent="";
+  var m=el("div","meta"),k=r.cats[0]||"other";m.innerHTML='<span class="st '+r.state+'">'+ic(r.state)+(r.state==="open"?"Open":"Closed")+'</span><span class="cat '+k+'">'+ic(k)+"<span></span></span>";
+  m.querySelector(".cat span").textContent=r.cats.map(function(c){return CN[c]}).join(", ")||"Other";m.appendChild(el("span",0,"Received "+ago(r.created)));if(r.environment["MXB-UI"])m.appendChild(el("span",0,"MXB-UI "+r.environment["MXB-UI"]));
+  r.labels.filter(function(l){return/-crash$/.test(l)}).forEach(function(l){m.appendChild(el("span","lbl",l))});b.appendChild(m);
+  sect(b,"Status");var a=el("div","acts"),sb=el("button","btn "+(r.state==="open"?"d":"x"));sb.innerHTML=ic(r.state==="open"?"closed":"open")+(r.state==="open"?"Close as completed":"Reopen");
+  sb.addEventListener("click",function(){sb.disabled=true;api("/admin/api/issue/"+r.number+"/state",{method:"POST",body:JSON.stringify({state:r.state==="open"?"closed":"open"})}).then(function(x){if(x[0]===200){load();openDrawer(r.number)}else{sb.disabled=false;sb.textContent=(x[1]&&x[1].error)||"Failed"}})});a.appendChild(sb);
+  ["game-crash","plugin-crash"].forEach(function(l){var on=r.labels.indexOf(l)>=0,lb=el("button","btn"+(on?" on":""),(on?"\\u2713 ":"")+l);lb.title="Toggle the label on GitHub";lb.addEventListener("click",function(){lb.disabled=true;api("/admin/api/issue/"+r.number+"/label",{method:"POST",body:JSON.stringify({label:l,on:!on})}).then(function(){load();openDrawer(r.number)})});a.appendChild(lb)});b.appendChild(a);
+  sect(b,"Description");b.appendChild(el("div","desc",r.description||"(no description)"));
+  if(r.contact){sect(b,"Private contact");var v=el("div","rv");[["Name",r.contact.name],["GUID",r.contact.guid],["Discord",r.contact.discord]].filter(function(y){return y[1]}).forEach(function(y){v.appendChild(chip(y[0],y[1]))});b.appendChild(v)}
+  var ks=Object.keys(r.environment);if(ks.length){sect(b,"Environment");var kv=el("div","kv");ks.forEach(function(x){kv.appendChild(el("span",0,x));kv.appendChild(el("span",0,r.environment[x]))});b.appendChild(kv)}
+  if(r.logs.length){sect(b,"Crash log, state and dialogs");r.logs.forEach(function(x,i){var d=el("details","lg2"),s=el("summary",0,x.title);s.appendChild(el("small",0,x.text.length+" characters"));d.appendChild(s);if(i===0&&/^Log/.test(x.title)&&r.cats.indexOf("crash")>=0)d.open=true;var pr=el("pre",0,x.text);d.appendChild(pr);b.appendChild(d)})}
+  sect(b,"GitHub comments ("+r.comments.length+")");if(!r.comments.length)b.appendChild(el("p","mut","No comments yet."));
+  r.comments.forEach(function(c){var d=el("div","cmt"+(c.staff?" staff":"")),h=el("header");h.appendChild(el("b",0,c.author+(c.bot?" [bot]":"")));h.appendChild(el("span",0,(c.staff?"developer \\u00b7 ":"")+ago(c.created)));d.appendChild(h);d.appendChild(el("div",0,c.text));b.appendChild(d)});
+}
 function drawTabs(){var t=$("tabs");t.textContent="";var n=D.reports,o=n.filter(function(x){return x.state==="open"}).length;
   [["all","All",n.length,null],["open","Open",o,"open"],["closed","Closed",n.length-o,"closed"]].forEach(function(x){var b=el("button","tab "+(x[0]==="open"?"o":x[0]==="closed"?"c":"")+(tab===x[0]?" on":""));
     b.innerHTML=(x[3]?ic(x[3]):"")+"<span>"+x[1]+"</span> <b>"+x[2]+"</b>";b.addEventListener("click",function(){tab=x[0];page=1;drawTabs();drawTable()});t.appendChild(b)})}
@@ -404,7 +488,7 @@ function drawTable(){
   var r=list(),pages=Math.max(1,Math.ceil(r.length/PER));if(page>pages)page=pages;var from=(page-1)*PER,rows=r.slice(from,from+PER),t=$("tb");t.textContent="";
   var h=el("tr");[["ID",0],["Status",0],["Category",0],["Report",0],["Replies",0],["Private contact","lock"],["Received",0],["",0]].forEach(function(x){var th=el("th");th.innerHTML=(x[1]?ic(x[1])+" ":"")+x[0];h.appendChild(th)});t.appendChild(h);
   if(!rows.length){var e=el("tr"),c=el("td",0,"No reports match.");c.colSpan=8;c.style.padding="18px 20px";c.style.color="var(--mut)";e.appendChild(c);t.appendChild(e)}
-  rows.forEach(function(x){var tr=el("tr"),c=el("td"),a=el("a",0,"#"+x.number);a.href=x.url;a.target="_blank";a.rel="noopener";c.appendChild(a);tr.appendChild(c);
+  rows.forEach(function(x){var tr=el("tr",x.number===cur?"sel":""),c=el("td"),a=el("a",0,"#"+x.number);a.href=x.url;a.target="_blank";a.rel="noopener";c.appendChild(a);tr.appendChild(c);
     c=el("td");c.innerHTML='<span class="st '+x.state+'">'+ic(x.state)+(x.state==="open"?"Open":"Closed")+"</span>";tr.appendChild(c);
     var k=x.cats[0]||"other";c=el("td");c.innerHTML='<span class="cat '+k+'">'+ic(k)+"<span></span></span>";c.querySelector("span span").textContent=x.cats.length>1?CN[k]+" +"+(x.cats.length-1):CN[k];tr.appendChild(c);
     c=el("td");var d=el("div","ttl2",x.title);d.title=x.title;c.appendChild(d);x.flags.forEach(function(f){c.appendChild(el("span","lbl",f))});tr.appendChild(c);
@@ -412,7 +496,7 @@ function drawTable(){
     c=el("td");var cc=c;if(x.contact){var w=el("div","ct");if(x.contact.discord)w.innerHTML='<svg class="dc" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M19.300 5.300A16 16 0 0 0 15.400 4l-.5 1a14.500 14.500 0 0 0-5.800 0L8.600 4a16 16 0 0 0-3.900 1.300C2.200 9 1.500 12.600 1.900 16.200A16 16 0 0 0 6.700 18.600l1-1.600c-.6-.2-1.100-.5-1.600-.8l.4-.3c3.100 1.400 6.500 1.400 9.600 0l.4.300c-.5.300-1 .6-1.600.8l1 1.600a16 16 0 0 0 4.800-2.400c.5-4.200-.8-7.800-2.400-10.900zM9.300 14c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800S10.200 14 9.300 14zm5.400 0c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800z"/></svg>';
       var b=el("button","btn");b.innerHTML=ic("eye")+"Reveal";b.addEventListener("click",function(){var v=el("div","rv");[["Name",x.contact.name],["GUID",x.contact.guid],["Discord",x.contact.discord]].filter(function(y){return y[1]}).forEach(function(y){v.appendChild(chip(y[0],y[1]))});cc.textContent="";cc.appendChild(v)});w.appendChild(b);cc.appendChild(w)}else c.appendChild(el("span","mut","-"));tr.appendChild(c);
     c=el("td",0,ago(x.created));c.title=x.created;c.style.whiteSpace="nowrap";tr.appendChild(c);
-    c=el("td");a=el("a");a.href=x.url;a.target="_blank";a.rel="noopener";a.innerHTML=ic("ext");a.title="Open on GitHub";a.style.fontSize="20px";c.appendChild(a);tr.appendChild(c);t.appendChild(tr)});
+    c=el("td");a=el("a");a.href=x.url;a.target="_blank";a.rel="noopener";a.innerHTML=ic("ext");a.title="Open on GitHub";a.style.fontSize="20px";c.appendChild(a);tr.appendChild(c);tr.addEventListener("click",function(e){if(e.target.closest("a,button,.chip"))return;openDrawer(x.number)});t.appendChild(tr)});
   $("info").textContent=r.length?"Showing "+(from+1)+"\\u2013"+(from+rows.length)+" of "+r.length:"Showing 0 of 0";
   var pn=$("pn");pn.textContent="";var pv=el("button");pv.innerHTML=ic("chev");pv.disabled=page<=1;pv.addEventListener("click",function(){page--;drawTable()});pn.appendChild(pv);
   var lo=Math.max(1,Math.min(page-2,pages-4)),hi=Math.min(pages,lo+4);for(var i=lo;i<=hi;i++)(function(i){var b=el("button",i===page?"on":"",i);b.addEventListener("click",function(){page=i;drawTable()});pn.appendChild(b)})(i);
@@ -434,7 +518,7 @@ function render(j){
     var b1=el("div","bar"),b2=el("div","bar rd");b1.style.height=(s.reports||0)/mx*100+"%";b2.style.height=rd/mx*100+"%";c.appendChild(b1);c.appendChild(b2);ch.appendChild(c);$("xax").appendChild(el("i",0,mon(s.day)))});
   $("none").hidden=any;
   var ev=$("events");ev.textContent="";if(!j.events.length)ev.appendChild(el("p","mut","No events yet."));
-  j.events.slice(0,7).forEach(function(e){var r=el("div","ev"),bad=/failed|error/i.test(e.ev),good=/^report/i.test(e.ev),d=new Date(e.t);r.appendChild(el("i","dot "+(bad?"r":good?"g":"")));
+  j.events.slice(0,7).forEach(function(e){var r=el("div","ev"),bad=/failed|error/i.test(e.ev),good=/^report received/i.test(e.ev),d=new Date(e.t);r.appendChild(el("i","dot "+(bad?"r":good?"g":"")));
     r.appendChild(el("time",0,pad(d.getHours())+":"+pad(d.getMinutes())));var txt=e.ev.charAt(0).toUpperCase()+e.ev.slice(1);
     if(good){var m=/#(\\d+)/.exec(e.info||""),rep=m&&j.reports.filter(function(x){return x.number==m[1]})[0];txt="Report "+(m?"#"+m[1]:"")+(rep?" \\u00b7 "+CN[rep.cats[0]||"other"]:"")}else if(e.info)txt+=" - "+e.info;
     r.appendChild(el("span",0,txt));ev.appendChild(r)});
@@ -449,7 +533,7 @@ function load(){
 function start(){load();clearInterval(timer);timer=setInterval(function(){if(!document.hidden)load()},30000)}
 $("f").addEventListener("submit",function(e){e.preventDefault();tok=$("pw").value;$("pw").value="";$("msg").textContent="";try{sessionStorage.setItem(KEY,tok)}catch(x){}start()});
 $("out").addEventListener("click",function(){tok="";D=null;try{sessionStorage.removeItem(KEY)}catch(e){}clearInterval(timer);show(false)});
-$("rf").addEventListener("click",load);
+$("rf").addEventListener("click",load);$("dx").addEventListener("click",closeDrawer);document.addEventListener("keydown",function(e){if(e.key==="Escape"&&cur)closeDrawer()});
 $("q").addEventListener("input",function(){page=1;drawTable()});$("so").addEventListener("change",function(){page=1;drawTable()});
 $("fb").addEventListener("click",function(e){e.stopPropagation();$("fl").hidden=!$("fl").hidden});document.addEventListener("click",function(e){if(!$("fl").contains(e.target))$("fl").hidden=true});
 if(tok)start();
