@@ -147,14 +147,14 @@
   //   { button: {name, text}, caption }               - one button over the full width (inline: not in the button bar), a caption under it
   //   { sep: true }                                   - a separator line
   //   { fold: {name, text, open}, memo: {name, text, rows} }   - a button that opens / closes a read-only text box (the page keeps "open")
-  //   { bar: [{name, text}, ...] }                    - the button bar at the bottom
+  //   { bar: [{name, text}, ...] }                    - buttons side by side at the bottom (inline buttons, like the others)
   function blocks(o) {
     var W = 600, X = 500, bl = o.blocks || [], rowsOf = function (b) { return Math.max(4, Math.min(24, (b.memo && b.memo.rows) || 8)); };
     var hOf = function (b) {
       if (b.title) return 35; if (b.sub) return 30; if (b.head) return 30; if (b.text) return 28; if (b.small) return 22;
-      if (b.button) return 50 + (b.caption ? 24 : 0); if (b.sep) return 18;
-      if (b.fold) return 36 + (b.fold.open && b.memo ? rowsOf(b) * 20 + 14 : 0);
-      if (b.bar) return 50; return 0;
+      if (b.button) return 38 + (b.caption ? 24 : 0); if (b.sep) return 18;
+      if (b.fold) return 38 + (b.fold.open && b.memo ? rowsOf(b) * 20 + 14 : 0);
+      if (b.bar) return 38; return 0;
     };
     var H = 20; bl.forEach(function (b) { H += hOf(b); });
     var Y = Math.round(450 - H / 2), y = Y + 10, n = 0;
@@ -173,8 +173,8 @@
       else if (b.small) text(b.small, 2, 0xFF282828, 18, { fs: 0.0167 });
       else if (b.button) {
         items.push(base({ type: T.BUTTON, name: b.button.name, text: b.button.text, inline: 1, on: 0, s1: "button1.tga", s2: "button2.tga", s3: "button3.tga",
-          c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: 2, disabled: b.button.disabled ? 1 : 0, rect: R(X + 10, y + 4, W - 20, 40) }));
-        if (b.caption) { y += 50; text(b.caption, 2, 0xFF282828, 18, { fs: 0.0167 }); y -= 50; }
+          c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: 2, disabled: b.button.disabled ? 1 : 0, rect: R(X + 10, y + 3, W - 20, 30) }));
+        if (b.caption) { y += 38; text(b.caption, 2, 0xFF282828, 18, { fs: 0.0167 }); y -= 38; }
       }
       else if (b.sep) text("", 2, 0xFF282828, 8, { sep: 1 });
       else if (b.fold) {
@@ -184,17 +184,14 @@
           var mt = String(b.memo.text || "").split("\n");
           items.push(base({ type: T.EDIT, name: b.memo.name || "mx_pop_memo", text: mt.join("\n"), readonly: 1, multiline: 1, scrollTop: 1,
             lineText: mt.map(function (l) { return [null, l]; }), maxlen: 0, focused: 0, c1: 0xFF282828, c2: 0xFF282828, back: 0xFFF0F0F0,
-            px: 0.00313, py: 0, fs: 0.018, rect: R(X + 10, y + 40, W - 20, rowsOf(b) * 20 + 4) }));
+            px: 0.00313, py: 0, fs: 0.018, rect: R(X + 10, y + 38, W - 20, rowsOf(b) * 20 + 4) }));
         }
       }
-      else if (b.bar) {
-        var btns = b.bar.slice(0, 3);
-        items.push(base({ type: T.DARKBOX, name: "mx_pop_bar", color: 0x7F000000, rect: R(X + 10, y + 8, W - 20, 30) }));
-        var bw = btns.length === 1 ? 200 : Math.floor((W - 20) / btns.length);
+      else if (b.bar) {   // the same buttons as above, side by side (one row): equal size, same look in every theme
+        var btns = b.bar.slice(0, 3), gap = 10, bw = Math.floor((W - 20 - gap * (btns.length - 1)) / btns.length);
         btns.forEach(function (c, i) {
-          var last = i === btns.length - 1, one = btns.length === 1, bx = one ? X + Math.round((W - bw) / 2) : i === 0 ? X + 10 : last ? X + W - 10 - bw : X + 10 + i * bw;
-          items.push(base({ type: T.BUTTON, name: c.name, text: c.text, on: 0, s2: "b_button2.tga", s3: "b_button3.tga",
-            c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: one ? 2 : i === 0 ? 0 : last ? 1 : 2, disabled: c.disabled ? 1 : 0, rect: R(bx, y + 8, bw, 30) }));
+          items.push(base({ type: T.BUTTON, name: c.name, text: c.text, inline: 1, on: 0, s1: "button1.tga", s2: "button2.tga", s3: "button3.tga",
+            c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: 2, disabled: c.disabled ? 1 : 0, rect: R(X + 10 + i * (bw + gap), y + 3, bw, 30) }));
         });
       }
       y += hOf(b);
