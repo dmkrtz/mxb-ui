@@ -38,3 +38,4 @@ mxbmods_key.h
 
 # local development output (editor build with recorded states, screenshots)
 /_dev/
+/test/updtest/*.exe

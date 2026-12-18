@@ -192,7 +192,14 @@ typedef struct MXBUI_PluginInfo {
                        "\"key\":\"<128 hex digits: your ECDSA P-256 public key, x then y>\","
                        "\"files\":[\"myplugin.dlo\",\"myplugin_data\"]}");
    id [a-z0-9_-]{1,32}; version x.y.z (the running version); stable / preview: https; preview optional (then Stable for
-   both channels); key: required for every plugin but MXB-UI's own (empty = signed with MXB-UI's key).
+   both channels); key: your public key = SIGNED updates. Leave "key" out = UNSIGNED: no key, no .sig, any https host - MXB-UI
+   then trusts the host (pinned at first sight: settings.ini update_host_<id>; another host later = "update source changed -
+   update blocked"; Stable and Preview on the same host), the SHA-256 of the description still has to match the ZIP, and the
+   update window says "Not signed: <plugin> (source: <host>)". An unsigned plugin may not list the files of MXB TrackTalk, MXB
+   Runtime Fixes, MXB FPV Drone or MXB-UI and may not use their ids. ("key":"" = MXB-UI's own key, only for the official plugins.)
+   NO CODE AT ALL: the same JSON (compact or written by hand) as a text file <plugin>.update next to <plugin>.dlo in the plugins
+   folder is read like the export (put the .update file into "files" so an update brings the new "version" along).
+   The tool in the browser (https://dmkrtz.github.io/mxb-ui/update-tool.html) writes that file and the description for you.
    The first key MXB-UI sees for an id is pinned (the player's settings.ini, [htmlui] update_key_<id>): a later .dlo naming
    another key is refused ("signing key changed - update blocked") - keep your key. "hotFiles" (optional, up to 16): names from
    "files" (or "folder/name" inside one of them) that your plugin takes over itself while the game runs: replacing such a loaded
@@ -202,7 +209,10 @@ typedef struct MXBUI_PluginInfo {
    SHA-256 signature (r then s) over the exact bytes of update.json:
      {"version":"1.2.1","file":"myplugin-1.2.1.zip","sha256":"<hex of the ZIP>","size":123456,"notes":"What changed",
       "restart":true}
-   "file" lies next to update.json. The ZIP holds the entries of "files" at its top level (myplugin.dlo, myplugin_data\...).
+   "file" lies next to update.json, or is a whole https address (the ZIP may be anywhere; redirects are followed). The signature
+   may sit inside the description instead of the .sig file: the LAST member "sig":"<base64>" written exactly as  ,"sig":"..."  before
+   the closing brace; what is signed = the text before that comma + "}" (the tool and Sign-PluginUpdate-style .sig files both work).
+   The ZIP holds the entries of "files" at its top level (myplugin.dlo, myplugin_data\...).
    "notes": what changed in this version - one point per line ("\n", or " | " between points). The update window lists them
    under your plugin's name and version ("What's new"), next to MXB-UI's own and other plugins' points: write them for players,
    short, and keep them in your own changelog (e.g. the points of the version's section in your CHANGELOG.md).

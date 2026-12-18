@@ -218,7 +218,7 @@
   function offers(u) {
     var o = [];
     if (u.state === "available" && u.version) o.push({ id: "mxb-ui", name: "MXB-UI", version: u.version, current: u.current, notes: u.notes });
-    (u.plugins || []).forEach(function (p) { if (p.version) o.push({ id: p.id, name: p.name, version: p.version, current: p.current, notes: p.notes, restart: !!p.restart }); });
+    (u.plugins || []).forEach(function (p) { if (p.version) o.push({ id: p.id, name: p.name, version: p.version, current: p.current, notes: p.notes, restart: !!p.restart, unsigned: p.signed === false, host: p.host || "" }); });
     return o;
   }
   // the question: one window for all updates, a tick per plugin (sel: id -> false when the player unticked it)
@@ -237,6 +237,8 @@
       var own = root.MXBMyReports && root.MXBMyReports.numbers ? root.MXBMyReports.numbers() : [];
       lines.push(tr("Fixed issues:") + " " + fixed.map(function (k) { return own.indexOf(+k.slice(1)) >= 0 ? k + " (" + tr("your report") + ")" : k; }).join(", "));
     }
+    var us = o.filter(function (x) { return x.unsigned; });   // (updates without a signature: the source is the only thing that vouches for them)
+    if (us.length) lines.push(tr("Not signed:") + " " + us.map(function (x) { return x.name + " (" + tr("source:") + " " + x.host + ")"; }).join(", "));
     var rs = o.filter(function (x) { return x.restart; });
     lines.push(rs.length ? tr("The game must be restarted for:") + " " + rs.map(function (x) { return x.name; }).join(", ")
                          : ui ? tr("MXB-UI is installed and reloaded without restarting the game") : tr("A plugin the game has loaded is used from the next game start"));
@@ -246,7 +248,7 @@
     var all = tr("What's new:") + "\n" + notes.join("\n\n");
     return root.MXBPopup.build({ name: PROMPT, handle: PROMPT_HANDLE, title: one ? "Update available" : "Updates available",
       lines: lines,
-      checks: one ? null : { cols: 1, items: o.map(function (x) { return { name: "mx_upd_ck_" + x.id, text: x.name + " " + x.version + "  (" + tr("installed:") + " " + (x.current || "?") + ")" + (x.restart ? "  - " + tr("restart needed") : ""), checked: sel ? !!sel(x.id) : true }; }) },
+      checks: one ? null : { cols: 1, items: o.map(function (x) { return { name: "mx_upd_ck_" + x.id, text: x.name + " " + x.version + "  (" + tr("installed:") + " " + (x.current || "?") + ")" + (x.restart ? "  - " + tr("restart needed") : "") + (x.unsigned ? "  - " + tr("not signed") : ""), checked: sel ? !!sel(x.id) : true }; }) },
       // the changelog: a box of its own with one point per line, so it reads as what is new
       // the window grows with what is new (at least 4 lines, at most 16 - then the box scrolls), never smaller than 300 px;
       // long points wrap in the box: counted as the lines they take (about 85 characters per line)

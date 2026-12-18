@@ -194,6 +194,49 @@ game exits (protection against being unloaded with a callback registered).
 Your plugin can be updated from MXB-UI's update window (one window for MXB-UI and every plugin; the player ticks what to install).
 You need no MXB-UI release for it: the plugin describes its own update source.
 
+### The easy way: no GitHub, no key, no code
+
+You publish on your own website, a site builder page, a file host - anywhere that serves a file at a **fixed https address** - and
+MXB-UI's update window still offers your update. No signing key is needed; nothing has to be built into your plugin.
+
+1. **Open the update tool** (<https://dmkrtz.github.io/mxb-ui/update-tool.html>; everything runs in your browser, nothing is uploaded).
+   Enter your plugin's id, name and the files your update may replace (`myplugin.dlo`, `myplugin_data`, and the `.update` file itself),
+   and where the description will lie. Pick your update ZIP: the tool calculates its SHA-256 and size and writes
+   * `myplugin.update` - the small text file that goes **next to `myplugin.dlo`** in the game's `plugins` folder (ship it with your
+     plugin; no code in the plugin is needed - MXB-UI reads it), and
+   * the **description** of this version (`myplugin-update.json`): version, file, SHA-256, size, notes.
+2. **Upload two files**: the ZIP and the description. The description must stay at the same address for every release (you replace its
+   content); the ZIP's address goes into the description's `"file"` - a bare name (next to the description) or a whole `https://` address
+   (the ZIP may lie somewhere else, e.g. a direct-download link). A host that gives every upload a new address is fine for the ZIP, not for
+   the description.
+3. **Every release**: build the ZIP (with the new `myplugin.update`, whose `version` is the new one), run the tool again, upload both.
+
+MXB-UI then offers it like any other update. What the player sees: **"Not signed: My Plugin (source: example.com)"** in the question
+and a "not signed" mark next to the plugin. Because nothing signs it, the player's trust rests on the web address:
+MXB-UI remembers the host it saw **first** for your plugin id and refuses a different one later ("update source changed - update
+blocked"), the SHA-256 in the description must match the ZIP, and only the names in `files` are ever written (never `mxb_htmlui*`, never
+the files of MXB TrackTalk, MXB Runtime Fixes or MXB FPV Drone). Keep the host (Stable and Preview on the same one) and keep your account on it safe:
+whoever can change the files there can send your players a new version.
+
+**Restart or not.** Replacing a plugin file that the game has loaded (your `.dlo`) is done by moving the old one aside; the new one is
+used from the next game start and MXB-UI tells the player. Say `"restart":true` in the description if this version needs the restart
+anyway. A plugin **with code** can take over its new files while the game runs: list them in `hotFiles` and export
+`MXBUI_UpdateApplied(version)` (0 = taken over, 1 = restart needed) - see step 4 below. A `.update` file alone cannot do that.
+
+### Signed updates (recommended when you can)
+
+A signature proves that the update comes from the holder of your key, wherever it is hosted - so a hacked web space cannot send harm.
+Add `"key"` (128 hex digits) to the `.update` file (or to `MXBUI_UPDATE_INFO`) and let the update tool sign the description: it puts the
+signature into the description itself as the last member `"sig"` - no `.sig` file to upload. The tool makes a key pair for you in the browser
+(save the private key file; you need it for every release, and you cannot recover it). The first key MXB-UI sees for your id is
+pinned. The classic way with `tools\Sign-PluginUpdate.ps1` and a separate `.sig` file stays supported.
+
+What exactly is signed: the description as written, **without** the last member. The last member must be `,"sig":"<base64 of the 64-byte
+r|s ECDSA P-256 / SHA-256 signature>"` right before the closing brace; the signed bytes are the text up to (not including) that comma,
+followed by `}`. (Details: Technical Reference, section 15.)
+
+### With code (`MXBUI_UpdateInfo`), step by step
+
 1. **Key pair (once).** `tools\Sign-PluginUpdate.ps1 -NewKey myplugin-signing.key` creates an ECDSA P-256 key pair: the private
    key lies in the file (keep it secret, not in a repository), the script prints the 128 hex digits of the public key.
 2. **Export.** Add to your plugin (C/C++, `mxbui_plugin_api.h`):
@@ -204,7 +247,7 @@ You need no MXB-UI release for it: the plugin describes its own update source.
                      "\"files\":[\"myplugin.dlo\",\"myplugin_data\"],\"hotFiles\":[\"myplugin_data/core.dll\"]}");
    ```
    `id` `[a-z0-9_-]{1,32}` (the id of `Register`), `version` the running x.y.z (keep it equal to your build), `stable` (and optional
-   `preview`, a second channel the player can choose) https addresses of your `update.json`, `key` required, `files` the names in
+   `preview`, a second channel the player can choose) https addresses of your `update.json`, `key` for a signed plugin (leave it out and the plugin is unsigned: see above), `files` the names in
    the plugins folder the ZIP may write (a name, or a folder with everything in it; max. 16), `hotFiles` optional (see below).
 3. **Release.** ZIP with the entries of `files` at its top level (`myplugin.dlo`, `myplugin_data\...`), then
    `tools\Sign-PluginUpdate.ps1 -Zip myplugin-1.2.1.zip -Version 1.2.1 -Key myplugin-signing.key -Notes "Fixed X`nNew Y" -Name myplugin-update`
@@ -215,7 +258,7 @@ You need no MXB-UI release for it: the plugin describes its own update source.
    asks for no restart; do the reload in the optional export `int MXBUI_UpdateApplied(const char* version)` (0 = taken over,
    1 = restart needed). Files in folders are always replaced in place (a loaded one is moved aside); `hotFiles` only decides
    whether a loaded `.dlo` needs the restart.
-5. **Key pinning.** MXB-UI keeps the first `key` it sees for your id (settings.ini `update_key_<id>`). A different key later is
+5. **Key pinning.** MXB-UI keeps the first `key` it sees for your id (settings.ini `update_key_<id>`; an unsigned plugin: `update_host_<id>`, the host). A different key (or host) later is
    refused ("signing key changed - update blocked"), so keep your private key. A deliberate change: the player deletes that line.
 
 ## Adding it to an existing plugin (step by step)

@@ -373,6 +373,14 @@ def main():
                 grouped(slug), html.escape(group), actions, tocm, body, "<h4>On this page</h4>" + toc if toc else "")
             io.open(os.path.join(a.out, slug + ".html"), "w", encoding="utf-8", newline="\n").write(page(title + " - MXB-UI", slug, content, stamp, desc))
             print("  %s.html  <- %s" % (slug, os.path.basename(src)))
+    # the plugin update tool (tools/update-tool): one page, the logic inline - everything runs in the visitor's browser
+    ut = os.path.join(ROOT, "tools", "update-tool")
+    if os.path.isdir(ut):
+        rd = lambda n: io.open(os.path.join(ut, n), encoding="utf-8").read()
+        body = rd("update-tool.html") + "<script>" + rd("update-core.js").replace("</", "<\\/") + "</script><script>" + rd("update-tool.js").replace("</", "<\\/") + "</script>"
+        io.open(os.path.join(a.out, "update-tool.html"), "w", encoding="utf-8", newline="\n").write(page("Plugin update tool - MXB-UI", "plugins", body, stamp,
+            "Make the files a plugin needs to be updated through MXB-UI - without GitHub, without code, optional signature; everything runs in your browser."))
+        print("  update-tool.html")
     io.open(os.path.join(a.out, "index.html"), "w", encoding="utf-8", newline="\n").write(
         page("MXB-UI - The MX Bikes UI total overhaul mod", "", landing(), stamp,
              "MXB-UI replaces the complete MX Bikes user interface with HTML, CSS and JavaScript - themes, UI editor, plugin API, proximity voice chat."))

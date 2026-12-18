@@ -1054,6 +1054,21 @@ the same files signed with MXB-UI's key as a bridge for 1.0.25 / 1.0.8 and older
 keeps its reason for the session (`plugFail`, shown even after the next check), and a write-protected plugins folder is reported
 before downloading. Every plugin's check result is logged ("up to date (url, its own key)").
 
+**Unsigned plugins, `.update` files, embedded signatures (since 1.2.18).** `ParsePlugin` reads a description with its whitespace
+removed (`JsonCompact`: a hand-written file with spaces, line breaks or a BOM works). A plugin whose description has **no `"key"`**
+is *unsigned* (`PlugSrc::unsig`); `"key":""` stays MXB-UI's own key for the official plugins before their own keys (the built-in
+fallback list adds it explicitly - a missing key never means MXB-UI's key). Unsigned plugins: the https host of the description
+(`UrlHost`, Stable and Preview must share it) is pinned at first sight in settings.ini `update_host_<id>`; another host later, or an id
+that ever had `update_key_<id>` pinned, gives "update source changed - update blocked" (`PinHost`, before anything is fetched). The
+SHA-256 and size of the description are always checked. Reserved: the ids `tracktalk`, `runtime-fixes`, `fpvdrone` and the file
+names `mxb_tracktalk*`, `mxb_fixes*`, `mxb_fpvdrone*` (plus the old `mxb_htmlui*` rule) cannot be used by an unsigned plugin; an unsigned
+entry never replaces a signed entry of the same id (`MergePlug`). Signature: besides `<description>.sig`, the **last member** may be
+`,"sig":"<base64>"` before the closing brace (`SplitSig`: signed bytes = the text up to that comma + `}`; no other form is accepted).
+`"file"` may be a whole https address (`SafeHttpsUrl`: no blanks, quotes, user info; redirects as before). `<plugin>.update` (the same
+JSON, at most 16 KB, next to a loaded `.dlo` of the plugins folder) is read in addition to the `MXBUI_UpdateInfo` export in
+`ScanPlugins`. The update window gets `signed` and `host` per plugin and shows "Not signed: <name> (source: <host>)". Tested offline by
+`test/updtest/Run-UpdTest.ps1` (update.h compiled into a small program; real https, signed by the browser tool own code).
+
 The plugin has two parts:
 
 | File | Role |

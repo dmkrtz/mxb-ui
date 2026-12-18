@@ -61,6 +61,9 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Website & documentation
 
+### 2026-12-18
+- New page **Plugin update tool**: makes the `<plugin>.update` file and the signed or unsigned description of a release in the browser (nothing is uploaded); the Plugin API document starts the update chapter with the easy way (no GitHub, no key, no code), the signed way and the restart rules.
+
 ### 2026-12-16 (3)
 - Texts checked against the code: TrackTalk's installer text, the Privacy & Safety page and the guide now say that STUN is contacted only with "Direct connections" on and that the voice service writes anonymous relay usage sums (numbers only) to disk; the status line lists all its fields; the channel list is called "Standard" like in the game.
 
@@ -92,6 +95,15 @@ All notable changes to MXB-UI, newest first, in three parts:
 - The changelog is split into Plugin, UI Editor and Website & documentation.
 
 ## Plugin
+
+### 1.2.18 - 2026-12-18 - Preview
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged; the loader stays at 6.
+
+#### New
+- **Updates for plugins without GitHub, without a key, without code.** A plugin author can publish on any https address (own website, file host) and still be offered in the update window: a text file `<plugin>.update` next to the plugin's `.dlo` is read like the `MXBUI_UpdateInfo` export, a description without `"key"` is *unsigned*, `"file"` may be a whole https address, and the signature may sit inside the description as its last member `"sig"`. The window says **"Not signed: <plugin> (source: <host>)"** (all 7 languages). An unsigned plugin is held by its host: MXB-UI remembers the host it saw first and blocks a different one ("update source changed - update blocked"); the SHA-256 of the description must always match the ZIP; the files and ids of MXB TrackTalk, MXB Runtime Fixes and MXB FPV Drone are reserved. Signed plugins work as before (own key, pinned at first sight).
+- Hand-written descriptions work: spaces, line breaks and a BOM are ignored.
+
+Fixed issues: none
 
 ### 1.2.17 - 2026-12-18 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.11 are unchanged; the loader stays at 6.
