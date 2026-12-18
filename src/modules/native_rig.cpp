@@ -47,6 +47,7 @@ std::map<std::pair<void*,void*>,Rig> rigs;
 struct BoneFrame { rigpose::Mat before,after,delta; };
 std::unordered_map<std::string,BoneFrame> boneFrames;
 std::atomic<void*> masterObject{nullptr};
+std::atomic<uint64_t> masterFrame{0};   // the frame (nativetext::frameNumber) in which the master rider object was last handed to the hook
 struct Mount {
     char* object=nullptr;char* rig=nullptr;
     rigpose::Mat baseline{},written{};
@@ -198,11 +199,16 @@ int hooked(void* object) {
         anchor=c.anchor;
         if(!c.kind)return original(object);
     }
-    if(master)masterObject=object;
+    if(master){masterObject=object;masterFrame=nativetext::frameNumber();}
     else if(wanted) {
         // Attachments may be evaluated BEFORE the rider draw. Make the native
         // master pose current first, rather than following last frame's bones.
+        // The remembered master object is used only when the game handed it to this hook in the current or the previous frame. After a
+        // track / scene change the game frees the menu rider; the pointer (and its bone array, which can still look valid in the
+        // freed memory) must not be called into any more (crash mxbikes.exe+0x243548 with two core frames above it, issue #34).
         char* source=(char*)masterObject.load();int slod=0,sn=0;char* sr=nullptr;char* sb=nullptr;
+        {const uint64_t seen=masterFrame.load(),now=nativetext::frameNumber();
+         if(source && (now<seen || now-seen>1)){masterObject.store(nullptr);source=nullptr;}}
         if(source && read(source+0x1e8,slod) && slod>=0 && slod<=8 && read(source+0x1f0+slod*8,sr) && sr &&
            read(sr+0x10,sn) && read(sr+0x18,sb) && ownsBoneArray(sb,sn))hooked(source);
     }
@@ -291,5 +297,5 @@ void setBonePose(int n,const char* const* names,const float* before,const float*
     {std::lock_guard<std::mutex> lk(poseMx);pose=std::move(p);}wanted=true;
 }
 void clearBonePose(){wanted=false;}
-void stopNativeAnimation(){wanted=false;std::lock_guard<std::mutex> lk(rigsMx);for(auto& entry:rigs)restore(entry.second);for(auto& entry:mounts)restoreMount(entry.second);boneFrames.clear();}
+void stopNativeAnimation(){wanted=false;masterObject.store(nullptr);std::lock_guard<std::mutex> lk(rigsMx);for(auto& entry:rigs)restore(entry.second);for(auto& entry:mounts)restoreMount(entry.second);boneFrames.clear();}
 }
