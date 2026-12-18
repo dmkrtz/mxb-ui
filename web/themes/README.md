@@ -378,7 +378,7 @@ active theme when it declares options); MXB-UI writes the chosen values as CSS v
 | `id` | unique name (`a-z 0-9 _ -`, up to 40); a child theme (`extends`) overrides an option of the same `id`, options of parent themes are inherited |
 | `type` | `color` (`#RGB`, `#RRGGBB`, `#RRGGBBAA`), `number` (`min`, `max`, `step`, `unit` = `u` (template units, scales with the window), `px`, `%`, `em`, `s`, `deg` or none), `choice` (`choices`: `value` + `label`), `image` (a picture file of the player) |
 | `var` | the CSS variable the value is written to (`--name`); the theme uses it with `var(--name)` |
-| `label`, `group` | text in the dialog; options with the same `group` stand under one heading |
+| `label`, `group` | text in the dialog (English; options with the same `group` stand under one heading). Labels, groups and choice labels are translated like every MXB-UI text: add them as keys to `web/lang/<code>.json` (MXB-UI's `tools/i18n/extra.json` lists them for the catalogue) |
 | `default` | what the theme uses without a choice (shown in the dialog as a colour chip / as the preselected entry). The engine never writes the default: the theme's own CSS stays in charge until the player chooses |
 
 **Using them in the theme's CSS** - give every option a normal default in your CSS and read it with `var()`; images need a fallback:
