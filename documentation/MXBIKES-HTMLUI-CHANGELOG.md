@@ -96,6 +96,19 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.20 - 2026-12-19 - Preview
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged. The loader goes to 7 (installed with the update).
+
+#### New
+- **Plugin API 4:** plugins can open the plugin window themselves (also on the track), learn when it opens or closes, ask whether MXB-UI has taken keyboard or controller for its own interface, and read the key that opens the window. Needs the new loader (installed with the update). Details: `documentation/MXBIKES-HTMLUI-PLUGINS.md`.
+- **Translations complete in all 8 languages:** crash report, Runtime Fixes, update guide, Heading and plugin updates; the texts of theme options are translatable; the plugin API docs describe the language system for plugin authors.
+
+#### Fixed
+- The badge on a plugin card (e.g. MIC OFF) is translated in every language; the symbol stands in front of the text.
+- Heading is named after the game's own term in German, Italian, Portuguese and Finnish.
+
+Fixed issues: none
+
 ### 1.2.19 - 2026-12-18 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged; the loader stays at 6.
 
