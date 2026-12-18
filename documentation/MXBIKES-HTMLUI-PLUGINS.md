@@ -193,6 +193,7 @@ game exits (protection against being unloaded with a callback registered).
 
 Your plugin can be updated from MXB-UI's update window (one window for MXB-UI and every plugin; the player ticks what to install).
 You need no MXB-UI release for it: the plugin describes its own update source.
+Short version for authors: [PLUGIN-UPDATES-FOR-AUTHORS.md](https://github.com/dmkrtz/mxb-ui/blob/main/documentation/PLUGIN-UPDATES-FOR-AUTHORS.md).
 
 ### The easy way: no GitHub, no key, no code
 

@@ -1,4 +1,6 @@
-# MXB-Mods update service - specification (draft, 2026-12-18)
+# MXB-Mods update service - specification (draft, 2026-12-18; status updated 2026-12-18)
+
+**Status (what exists today).** Only the first two ways exist in MXB-UI: (1) own key + own https address (`MXBUI_UpdateInfo` or a `<plugin>.update` file, signature as `.sig` file or `"sig"` member), (2) unsigned, trusted by the pinned https host (MXB-UI 1.2.18+), with the browser tool `update-tool.html`. All four official plugins use way 1 with their own repository and key; MXB-UI keeps only a frozen fallback for TrackTalk <= 1.0.25 and Runtime Fixes <= 1.0.8. Author guide: `PLUGIN-UPDATES-FOR-AUTHORS.md`. **This service (way 3: `mods` source, service key list, `key_id`, `yanked`, source pinning) is NOT built** - neither on mxb-mods.com nor in MXB-UI; sections 1-6 below are the plan, not the current behaviour.
 
 Goal: a plugin author who has no GitHub, no signing key and no server of their own can still deliver updates through
 MXB-UI's update window. They upload (or link) their ZIP on mxb-mods.com; mxb-mods.com checks it, **signs** the update description
