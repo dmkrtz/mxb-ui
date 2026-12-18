@@ -93,6 +93,15 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.16 - 2026-12-18 - Preview
+MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
+
+#### Fixed
+- **Hide Rider hides the rider completely from the first frame.** After a game start the helmet, boots and chest protector stayed visible for 2 to 3 seconds, and sometimes floated at the bike until the game updated the rider's rig. The rider's area is now kept from the last start, his bones are found in about half the time (1.1 s instead of 2.1 s), and the start curtain and the intro swing wait until he is really gone.
+- **The menu camera is quick again.** A move between menus takes 0.5 s and starts at once (0.9 s with a slow start before). Looking at a part (skin, helmet ...) and going back take 0.7 s straight to the target; the swing past the target and back and the second correction move are gone. The move advances per drawn frame, so it waits while the game is busy (a skin loads) and goes on from where it stopped instead of jumping ahead.
+
+Fixed issues: none
+
 ### 1.2.15 - 2026-12-17 - Preview
 MXB TrackTalk 1.0.29 and MXB Runtime Fixes 1.0.10 are unchanged; the loader stays at 6.
 
