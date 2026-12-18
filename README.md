@@ -79,6 +79,8 @@ Every plugin updates on its own: it lives in its own repository with its own rel
 
 Each description is signed with the plugin's own key; its public key is compiled into the plugin (`MXBUI_UPDATE_INFO`), and MXB-UI installs nothing whose signature, SHA-256 or core hash does not match. The current version of a channel is the `version` in its `.json`. This release's `tools\Publish-Site.ps1` publishes only MXB-UI and the website; the plugins publish themselves (`tools\Publish-Update.ps1` in TrackTalk and Runtime Fixes, `release.ps1` in FPV Drone).
 
+Each plugin repository has an `UPDATES.md` (channel addresses, what is checked, installing by hand). Plugin authors: [Plugin updates for authors](documentation/PLUGIN-UPDATES-FOR-AUTHORS.md).
+
 The `tracktalk-*` / `fixes-*` files in MXB-UI's release `updates` are a frozen bridge for old installations (TrackTalk 1.0.25 and older, Runtime Fixes 1.0.8 and older still look there); they are no longer updated.
 
 ## Building
