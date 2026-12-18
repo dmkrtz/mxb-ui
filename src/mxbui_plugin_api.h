@@ -88,8 +88,8 @@
  *                                    (its id): sent to EVERY registered plugin. A plugin without settings needs no Register for it:
  *                                    AddUiListener(), or just GetUiHidden() once per frame. Ignore event types you do not know.
  *   {"type":"window","on":true,"side":false,"plugin":"fpvdrone","page":"general"}   (API 4) MXB-UI's plugin window opened / closed ("on"), or
- *                                    shows another plugin / page: sent to EVERY registered plugin; "plugin" / "page" = what it shows ("" = nothing
- *                                    yet - it follows with the next event). Several events can come for one opening. Same data: GetWindowState().
+ *                                    shows another plugin / page: sent to EVERY registered plugin; "plugin" / "page" = what it shows ("" = closed, or
+ *                                    MXB-UI's own pages). One event per opening, one more per change of plugin or page. Same data: GetWindowState().
  *   {"type":"profile","index":1}                 profile chooser
  *   {"type":"action","id":"reset_page","page":"general"}   footer button
  *   {"type":"preview","on":true,"page":"radar"}   the floating window (riding, see below) shows this page: show the HUD it

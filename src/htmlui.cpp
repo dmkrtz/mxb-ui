@@ -212,7 +212,7 @@ static std::wstring g_reportUrlCfg;   // htmlui.ini report_url ("Report a proble
 static void TrackTalkNotes();
 static void ReportsMessage(const std::string& m); static void ReportMailboxStep();
 static void ReportOpen(bool open, bool inboxOnly = false); static void ReportMessage(const std::string& m); static void ReportOpenStep(); static void ReportShotStep(); static void RestartGame();
-static void PostJs(const wchar_t* json); static void PostThemes(); static void SetTheme(const std::wstring& name);   static void ThemeImagesMessage(const std::string& m);   // "Menus" page (below)
+static bool FloatSide(); static void PostJs(const wchar_t* json); static void PostThemes(); static void SetTheme(const std::wstring& name);   static void ThemeImagesMessage(const std::string& m);   // "Menus" page (below)
 static void SyncThemes(const char* why);   // (update.h: the player's themes of the installation into an update's folder)
 static void ExtPageReady(); static void ExtFromPage(const std::string& s);   // other plugins' settings (below)
 static void UpdateFromPage(const std::string& s); static void UpdatePageReady();   // self-update (update.h)
@@ -1283,7 +1283,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("togglekey\t", 0) == 0) ToggleKeyFromPage(s.substr(10));
             else if (s.rfind("uikey\t", 0) == 0) UiKeyFromPage(s.substr(6));
             else if (s == "float\t1" || s == "float\t0") SetFloat(s[6] == '1', "page");
-            else if (s == "float\t2") { if (g_htmlMode && g_pageReady && !g_wvFailed) SetFloat(true, "plugin (API 4)"); else Log("Floating plugin window: a plugin's request (API 4) refused - HTML layer off"); }   // OpenWindow of a plugin
+            else if (s == "float\t2") { if (g_htmlMode && g_pageReady && !g_wvFailed && !(UiHidden() && FloatSide())) SetFloat(true, "plugin (API 4)"); else Log("Floating plugin window: a plugin's request (API 4) refused - HTML layer off"); }   // OpenWindow of a plugin
             else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) { const bool had = g_hudRect.right > g_hudRect.left; g_hudRect = { x, y, x + w, y + hh }; if (had != (w > 0)) Log("plugin card: %s (%d,%d %dx%d)", w > 0 ? "shown - the mouse over it belongs to the card" : "gone", x, y, w, hh); } }
             else if (s.rfind("joined\t", 0) == 0) { online::s_joined = s.substr(7); Log("server list: joining the server '%s' (picked in the server browser)", online::s_joined.c_str()); }   // (server names are public)
             else if (s.rfind("frect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) g_floatRect = { x, y, x + w, y + hh }; }
@@ -1445,7 +1445,11 @@ static void SetTheme(const std::wstring& name) {
 static const MXBUI_Host* g_hostp = nullptr;
 static void ExtFromPage(const std::string& s) { if (g_hostp) g_hostp->ExtFromPage(s.c_str()); }
 static void ExtPageReady() { if (g_hostp) g_hostp->ExtPageReady(); }
-static void ExtPost(const char* json, void*) { PostJs(U2W(json).c_str()); }
+static void ResumeWebView();
+static void ExtPost(const char* json, void*) {
+    if (strstr(json, "\"type\":\"plugopen\"")) ResumeWebView();   // (plugin API 4: the page may be frozen - the interface is hidden - and must see the request)
+    PostJs(U2W(json).c_str());
+}
 static void ExtDump(const char* id, const char* json, size_t n, void*) {   // tests: the description as a file
     FILE* f = _wfopen((g_dataDir + L"plugin-" + U2W(id) + L".json").c_str(), L"wb"); if (f) { fwrite(json, 1, n, f); fclose(f); }
 }
