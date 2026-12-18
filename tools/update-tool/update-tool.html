@@ -1,0 +1,57 @@
+<div class="docs"><article class="ut">
+<div class="crumb">Docs / Plugin API</div>
+<h1>Plugin update tool</h1>
+<p>Makes the two small files a plugin needs to be updated through MXB-UI's update window - <b>without GitHub, without code</b>:
+the <code>&lt;plugin&gt;.update</code> file (goes next to your <code>.dlo</code>) and the <b>description</b> of one release (goes next
+to your ZIP on your web space). Everything happens in your browser; <b>nothing is uploaded</b>. How it works:
+<a href="plugins.html#the-easy-way-no-github-no-key-no-code">Plugin API &rarr; Updates through MXB-UI</a>.</p>
+<form id="f" onsubmit="return false">
+<h2>1. Your plugin</h2>
+<div class="g">
+<label>Plugin id <small>a-z 0-9 - _, max. 32 (the id you register)</small><input id="id" placeholder="mycoolplugin" maxlength="32"></label>
+<label>Name <small>shown in the update window</small><input id="name" placeholder="My Cool Plugin"></label>
+</div>
+<label>Files the update may replace <small>one per line, names in the game's plugins folder (a folder name = everything in it). Add the <code>.update</code> file itself.</small>
+<textarea id="files" rows="4" placeholder="mycool.dlo&#10;mycool_data&#10;mycool.update"></textarea></label>
+<label>Files you reload yourself while the game runs <small>optional ("hotFiles"); needs code in your plugin (<code>MXBUI_UpdateApplied</code>)</small><textarea id="hot" rows="2"></textarea></label>
+<h2>2. Where the description lies</h2>
+<div class="g">
+<label>Stable address <small>https; keep it the same for every release</small><input id="stable" placeholder="https://example.com/mods/mycool-update.json"></label>
+<label>Preview address <small>optional, same host as Stable</small><input id="preview" placeholder="https://example.com/mods/mycool-update-preview.json"></label>
+</div>
+<h2>3. This release</h2>
+<div class="g">
+<label>Update ZIP <small>holds the files above at its top level. Not ready yet? Leave it out: you get the .update file now, for the ZIP</small><input id="zip" type="file" accept=".zip"></label>
+<label>Version of this release <small>x.y.z - the .update file made here carries it, so it must go into the update ZIP</small><input id="ver" placeholder="1.2.1"></label>
+<label>Address of the ZIP <small>a name next to the description, or a whole https address</small><input id="zurl" placeholder="mycool-1.2.1.zip"></label>
+</div>
+<label>What changed <small>one point per line - players read this in the game</small><textarea id="notes" rows="3"></textarea></label>
+<label class="ck"><input id="restart" type="checkbox"> This version needs the game restarted</label>
+<h2>4. Signature <small>optional</small></h2>
+<label class="ck"><input id="sg" type="checkbox"> Sign the description (recommended: a hacked web space then cannot send harm)</label>
+<div id="sgbox" hidden>
+<p>The private key never leaves your browser. Keep the key file safe - you need it for every release, and it cannot be recovered. The public key goes into the <code>.update</code> file.</p>
+<div class="row"><button id="newkey" type="button">Make a new key pair</button> <button id="dlkey" type="button" hidden>Save the private key file</button></div>
+<label>Private key <small>made here, or paste / load a saved one</small><textarea id="priv" rows="3" placeholder='{"kty":"EC", ...}'></textarea></label>
+<label>Load a saved key file <input id="keyfile" type="file"></label>
+<p>Public key: <code id="pub">(none yet)</code></p>
+</div>
+<div class="row"><button id="go" type="button" class="primary">Make the files</button> <span id="msg" role="status"></span></div>
+</form>
+<div id="out" hidden>
+<h2><code id="n1">plugin.update</code> <small>next to your .dlo in the plugins folder, and inside the update ZIP</small></h2>
+<textarea id="o1" rows="10" readonly></textarea><div class="row"><button type="button" data-copy="o1">Copy</button> <button type="button" data-save="o1" data-name="n1">Save as file</button></div>
+<div id="d2"><h2><code id="n2">plugin-update.json</code> <small>upload next to / instead of the old one, at the Stable address</small></h2>
+<textarea id="o2" rows="7" readonly></textarea><div class="row"><button type="button" data-copy="o2">Copy</button> <button type="button" data-save="o2" data-name="n2">Save as file</button></div></div>
+<p id="sum"></p>
+</div>
+<style>
+.ut{max-width:760px;margin:0 auto;padding:24px 16px} .ut h2{margin-top:1.6em} .ut h2 small,.ut label small{display:block;font-weight:400;color:var(--muted);font-size:.85em}
+.ut h2 small{display:inline;margin-left:.4em}
+.ut .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px} .ut label{display:block;margin:10px 0;font-weight:600}
+.ut input[type=text],.ut input:not([type]),.ut textarea{width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);font:inherit;font-weight:400}
+.ut textarea{font-family:ui-monospace,Consolas,monospace;font-size:.88em} .ut input[type=file]{margin-top:4px;font-weight:400} .ut label.ck{font-weight:400}
+.ut .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0} .ut button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--fg);font:inherit;cursor:pointer}
+.ut button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)} #msg{color:var(--muted)} #msg.err{color:#d63a26;font-weight:600}
+</style>
+</article></div>

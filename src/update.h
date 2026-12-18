@@ -123,6 +123,48 @@ static bool SafeName(const std::string& s) {
     return s.find("..") == std::string::npos;
 }
 
+// --- plugin descriptions written by hand or by a tool (not only by toolsSign-Update.ps1)
+// JSON without the insignificant whitespace (and without a UTF-8 BOM that an editor adds), so the loose field lookups
+// (upd::JsonStr / JsonNum) also work for a hand-written .update file or an unsigned description
+static std::string JsonCompact(const std::string& j) {
+    std::string o; o.reserve(j.size()); size_t i = 0;
+    if (j.size() >= 3 && (unsigned char)j[0] == 0xEF && (unsigned char)j[1] == 0xBB && (unsigned char)j[2] == 0xBF) i = 3;
+    bool str = false;
+    for (; i < j.size(); i++) {
+        const char c = j[i];
+        if (str) { o += c; if (c == '\\' && i + 1 < j.size()) o += j[++i]; else if (c == '"') str = false; }
+        else if (c == '"') { str = true; o += c; }
+        else if (c != ' ' && c != '\t' && c != '\r' && c != '\n') o += c;
+    }
+    return o;
+}
+// "https://host[:port]/path" -> "host" (lower case, no port); empty = not a usable address
+static std::string UrlHost(const std::string& u) {
+    if (u.rfind("https://", 0) != 0) return "";
+    size_t e = u.find_first_of("/?#", 8); std::string h = u.substr(8, e == std::string::npos ? e : e - 8);
+    const size_t c = h.find(':'); if (c != std::string::npos) h.resize(c);
+    for (auto& ch : h) { if (ch >= 'A' && ch <= 'Z') ch = (char)(ch + 32); if (!(isalnum((unsigned char)ch) || ch == '.' || ch == '-')) return ""; }
+    if (h.empty() || h.front() == '.' || h.back() == '.' || h.find("..") != std::string::npos) return "";
+    return h;
+}
+static bool SafeHttpsUrl(const std::string& u) {   // an address a description may name: https, no blanks / quotes / control characters / user info
+    if (u.size() > 512 || UrlHost(u).empty()) return false;
+    for (unsigned char c : u) if (c <= 0x20 || c >= 0x7f || c == '"' || c == '\\' || c == '<' || c == '>' || c == '`') return false;
+    const size_t e = u.find_first_of("/?#", 8); return u.substr(8, e == std::string::npos ? e : e - 8).find('@') == std::string::npos;
+}
+// A description may carry its signature itself: the LAST member is "sig":"<base64 of r|s>" written exactly as ,"sig":"..." before
+// the closing brace. What is signed: the text up to (not including) that comma, followed by "}". Without it the signature lies next to
+// the description as <name>.json.sig (over the whole file), as before.
+static bool SplitSig(const std::string& raw, std::string& signedPart, std::string& sig) {
+    size_t e = raw.size(); while (e && (raw[e - 1] == ' ' || raw[e - 1] == '\t' || raw[e - 1] == '\r' || raw[e - 1] == '\n')) e--;
+    if (e < 2 || raw[e - 1] != '}' || raw[e - 2] != '"') return false;
+    const size_t at = raw.rfind(",\"sig\":\"", e); if (at == std::string::npos) return false;
+    const std::string b = raw.substr(at + 8, e - 2 - (at + 8));
+    if (b.empty() || b.size() > 200) return false;
+    for (char c : b) if (!(isalnum((unsigned char)c) || c == '+' || c == '/' || c == '=')) return false;
+    signedPart = raw.substr(0, at) + "}"; sig = b; return true;
+}
+
 // --- worker: check (and with install=true also download + install)
 static bool Fetch(std::string& json, std::string& sig, std::string& err) {
     std::vector<unsigned char> j, s;
@@ -334,7 +376,7 @@ static bool Install(const std::string& json, const std::string& sig, std::string
 // point; a file the game has loaded is moved aside (<name>.old) and the new one is used from the next game start. Afterwards it
 // calls the plugin's optional export MXBUI_UpdateApplied(version) (e.g. MXB TrackTalk takes its new core at once).
 struct PlugSrc {
-    std::string id, name, version, stable, preview; std::vector<unsigned char> key; std::vector<std::wstring> files, hot; std::wstring module;
+    std::string id, name, version, stable, preview; bool unsig = false; std::string host; std::vector<unsigned char> key; std::vector<std::wstring> files, hot; std::wstring module;
     std::string offer, notes, json, sig, url, status;
 };
 static std::vector<PlugSrc> plugs;          // (Lock) the plugins found at the last check
@@ -374,22 +416,34 @@ static bool KeyFromHex(const std::string& h, std::vector<unsigned char>& out) {
     if (b.size() == 72 && b[0] == 0x45 && b[1] == 0x43 && b[2] == 0x53 && b[3] == 0x31) { out = b; return true; }
     return false;
 }
-static bool ParsePlugin(const std::string& j, const std::wstring& module, PlugSrc& p, std::string& why) {
+// A plugin's own description (MXBUI_UpdateInfo or a <plugin>.update file; compact or written by hand). "key" present = signed: the
+// description must carry a valid signature of that key ("key":"" = MXB-UI's own key, only the official plugins before their own
+// keys). No "key" at all = UNSIGNED: trusted by its https host (pinned on first sight, see PinHost), the SHA-256 in the
+// description still decides what is installed. A missing "key" never means MXB-UI's key.
+static bool ParsePlugin(const std::string& jraw, const std::wstring& module, PlugSrc& p, std::string& why) {
+    const std::string j = JsonCompact(jraw);
+    p.unsig = j.find("\"key\":") == std::string::npos;
     p.id = upd::JsonStr(j, "id"); p.name = upd::JsonStr(j, "name"); p.version = upd::JsonStr(j, "version");
     p.stable = upd::JsonStr(j, "stable"); p.preview = upd::JsonStr(j, "preview"); p.module = module;
     if (p.id.empty() || p.id.size() > 32) { why = "id"; return false; }
     for (char c : p.id) if (!(islower((unsigned char)c) || isdigit((unsigned char)c) || c == '-' || c == '_')) { why = "id"; return false; }
     if (p.id == "mxb-ui") { why = "id"; return false; }
+    if (p.unsig && (p.id == "tracktalk" || p.id == "runtime-fixes" || p.id == "fpvdrone")) { why = "id reserved"; return false; }   // (names of the official plugins)
     if (p.name.empty()) p.name = p.id; if (p.name.size() > 64) p.name.resize(64);
     if (upd::VersionKey(p.version) < 0) { why = "version"; return false; }
-    if (p.stable.rfind("https://", 0) != 0 || (!p.preview.empty() && p.preview.rfind("https://", 0) != 0)) { why = "https"; return false; }
-    if (!KeyFromHex(upd::JsonStr(j, "key"), p.key)) { why = "key"; return false; }
+    if (!SafeHttpsUrl(p.stable) || (!p.preview.empty() && !SafeHttpsUrl(p.preview))) { why = "https"; return false; }
+    if (!p.unsig && !KeyFromHex(upd::JsonStr(j, "key"), p.key)) { why = "key"; return false; }
+    if (p.unsig) { p.key.clear(); if (UrlHost(p.preview.empty() ? p.stable : p.preview) != UrlHost(p.stable)) { why = "one host for Stable and Preview"; return false; } }
     size_t a = j.find("\"files\":["), e = a == std::string::npos ? a : j.find(']', a);
     if (e == std::string::npos) { why = "files"; return false; }
     for (size_t q = j.find('"', a + 9); q != std::string::npos && q < e; ) {
         size_t r = j.find('"', q + 1); if (r == std::string::npos || r > e) break;
         const std::wstring f = U2W(j.substr(q + 1, r - q - 1));
         if (!PlugName(f)) { why = "file name"; return false; }
+        if (p.unsig) {   // an unsigned plugin never takes over the files of the official plugins (their names are reserved)
+            std::wstring l = f; for (auto& c : l) c = towlower(c);
+            if (l.rfind(L"mxb_tracktalk", 0) == 0 || l.rfind(L"mxb_fixes", 0) == 0 || l.rfind(L"mxb_fpvdrone", 0) == 0) { why = "file name reserved"; return false; }
+        }
         p.files.push_back(f); q = j.find('"', r + 1);
     }
     if (p.files.empty() || p.files.size() > 16) { why = "files"; return false; }
@@ -412,6 +466,12 @@ static bool ParsePlugin(const std::string& j, const std::wstring& module, PlugSr
     }
     return true;
 }
+// one entry per id, the highest version; an unsigned description never replaces a signed one of the same id (a plugin that names no key
+// cannot shadow another plugin's entry)
+static void MergePlug(std::vector<PlugSrc>& out, const PlugSrc& p) {
+    for (auto& o : out) if (o.id == p.id) { if (p.unsig && !o.unsig) return; if ((!p.unsig && o.unsig) || upd::VersionKey(p.version) > upd::VersionKey(o.version)) o = p; return; }
+    out.push_back(p);
+}
 // every loaded module that exports MXBUI_UpdateInfo (a 0-terminated UTF-8 JSON text); one entry per id, the highest version
 // (a plugin that swaps its code while the game runs may keep an older module loaded)
 static std::vector<PlugSrc> ScanPlugins() {
@@ -428,9 +488,26 @@ static std::vector<PlugSrc> ScanPlugins() {
         std::wstring mod = path; mod = mod.substr(mod.find_last_of(L"\\/") + 1);
         PlugSrc p; std::string why;
         if (!ParsePlugin(j, mod, p, why)) { static std::set<std::string> said; if (said.insert(W2U(mod) + why).second) Log("update: %s - MXBUI_UpdateInfo not usable (%s)", W2U(mod).c_str(), why.c_str()); continue; }
-        bool merged = false;
-        for (auto& o : out) if (o.id == p.id) { if (upd::VersionKey(p.version) > upd::VersionKey(o.version)) o = p; merged = true; }
-        if (!merged) out.push_back(p);
+        MergePlug(out, p);
+    }
+    // Plugins without code for this: a text file <plugin>.update (the same JSON as MXBUI_UpdateInfo) next to the plugin's .dlo in the
+    // game's plugins folder. Read for every loaded .dlo of that folder; the same checks as for MXBUI_UpdateInfo. Its "files" should
+    // name the .update file itself, so an update brings the new version number along.
+    {
+        std::wstring pd = g_pluginDir; while (!pd.empty() && (pd.back() == L'\\' || pd.back() == L'/')) pd.pop_back();
+        for (DWORD i = 0; i < need / sizeof(HMODULE) && i < 512 && !pd.empty(); i++) {
+            wchar_t path[MAX_PATH] = L""; if (!GetModuleFileNameW(mods[i], path, MAX_PATH)) continue;
+            std::wstring full = path; const size_t sl = full.find_last_of(L"\\/");
+            if (sl == std::wstring::npos || _wcsicmp(full.substr(0, sl).c_str(), pd.c_str()) != 0) continue;
+            const std::wstring mod = full.substr(sl + 1);
+            if (mod.size() < 5 || _wcsicmp(mod.c_str() + mod.size() - 4, L".dlo") != 0) continue;
+            const std::wstring uf = full.substr(0, full.size() - 3) + L"update";
+            std::vector<unsigned char> raw; if (GetFileAttributesW(uf.c_str()) == INVALID_FILE_ATTRIBUTES || (GetFileAttributesW(uf.c_str()) & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
+            if (!upd::ReadFile(uf, raw, 16384)) { Log("update: %s - its .update file is unreadable or larger than 16 KB", W2U(mod).c_str()); continue; }
+            PlugSrc p; std::string why;
+            if (!ParsePlugin(std::string(raw.begin(), raw.end()), mod, p, why)) { static std::set<std::string> said; if (said.insert(W2U(mod) + "u" + why).second) Log("update: %s - its .update file is not usable (%s)", W2U(mod).c_str(), why.c_str()); continue; }
+            MergePlug(out, p);
+        }
     }
     // MXB-UI's own plugins from before this interface (MXB TrackTalk up to 1.0.14, MXB Runtime Fixes up to 1.0.3): they export no
     // MXBUI_UpdateInfo and were never offered - stuck on their version for good. Loaded but not found above: their known
@@ -455,7 +532,7 @@ static std::vector<PlugSrc> ScanPlugins() {
         // own channel and key in MXBUI_UpdateInfo and are found by the scan above; when the bridge files are taken down, this
         // fallback must point to the plugins' own releases WITH their public keys)
         const std::string base = "https://github.com/dmkrtz/mxb-ui/releases/download/updates/";
-        const std::string j = std::string("{\"id\":\"") + k.id + "\",\"name\":\"" + k.name + "\",\"version\":\"" + ver + "\",\"stable\":\"" + base + k.stable +
+        const std::string j = std::string("{\"id\":\"") + k.id + "\",\"name\":\"" + k.name + "\",\"version\":\"" + ver + "\",\"key\":\"\",\"stable\":\"" + base + k.stable +
                               "\",\"preview\":\"" + base + k.preview + "\",\"files\":" + k.files + "}";
         PlugSrc p; std::string why;
         if (ParsePlugin(j, k.dlo, p, why)) {
@@ -491,6 +568,21 @@ static bool PinKey(const PlugSrc& p) {
     if (pinned.empty()) { WritePrivateProfileStringW(L"htmlui", name.c_str(), U2W(now).c_str(), g_userIni.c_str()); return true; }
     return pinned == now;
 }
+// Host pinning for UNSIGNED plugins: the https host of the description is kept at the first sight (settings.ini [htmlui]
+// update_host_<id>); another host later ("source changed") is refused - a replaced .dlo cannot redirect the updates unnoticed. An
+// id that once had a signing key pinned (update_key_<id>) is never accepted unsigned afterwards. A deliberate change: the player
+// removes that line. (A signed plugin is held by its key, not by its host.)
+static bool PinHost(const PlugSrc& p) {
+    if (!p.unsig) return true;
+    if (g_userIni.empty()) return true;
+    wchar_t k[256]; GetPrivateProfileStringW(L"htmlui", U2W("update_key_" + p.id).c_str(), L"", k, 256, g_userIni.c_str());
+    if (k[0]) return false;
+    const std::wstring name = U2W("update_host_" + p.id);
+    wchar_t b[256]; GetPrivateProfileStringW(L"htmlui", name.c_str(), L"", b, 256, g_userIni.c_str());
+    const std::string pinned = W2U(b);
+    if (pinned.empty()) { WritePrivateProfileStringW(L"htmlui", name.c_str(), U2W(p.host).c_str(), g_userIni.c_str()); return true; }
+    return pinned == p.host;
+}
 static void CheckPlugins() {
     { static bool loaded = false; if (!loaded) { loaded = true; PlugDoneLoad(); } }
     std::vector<PlugSrc> list = ScanPlugins();
@@ -499,21 +591,36 @@ static void CheckPlugins() {
     for (auto& p : list) {
         const bool pre = PlugChannel(p.id) == "preview";   // (the player's choice for this plugin, else the global channel)
         p.url = pre && !p.preview.empty() ? p.preview : p.stable;
+        p.host = UrlHost(p.url);
+        if (p.unsig && !PinHost(p)) {
+            p.status = "update source changed - update blocked";
+            Log("update: %s - unsigned, and its source (%s) is not the one seen first (settings.ini update_host_%s) or it had a signing key before - update blocked", p.id.c_str(), p.host.c_str(), p.id.c_str());
+            continue;
+        }
         if (!p.key.empty() && !PinKey(p)) {   // a plugin with its own key: that key is pinned on first sight, a different one is refused
             p.status = "signing key changed - update blocked";
             Log("update: %s - its signing key is not the one seen first (settings.ini update_key_%s) - update blocked", p.id.c_str(), p.id.c_str());
             continue;
         }
         std::vector<unsigned char> j, s; std::string err;
-        if (!HttpGet(U2W(p.url) + bust, j, 1 << 20, false, err) || !HttpGet(U2W(p.url) + L".sig" + bust, s, 4096, false, err)) {
+        // the description; signed ones carry the signature as the last member "sig" or in <description>.sig next to it (not fetched for an unsigned plugin)
+        bool got = HttpGet(U2W(p.url) + bust, j, 1 << 20, false, err);
+        std::string raw(j.begin(), j.end()), signedPart, sig;
+        if (got && !p.unsig) {
+            if (SplitSig(raw, signedPart, sig)) { /* signature inside */ }
+            else { got = HttpGet(U2W(p.url) + L".sig" + bust, s, 4096, false, err); signedPart = raw; sig.assign(s.begin(), s.end()); }
+        }
+        if (!got) {
             p.status = err.find("404") != std::string::npos ? "no " + std::string(pre ? "Preview" : "Stable") + " release" : "not reachable";
             Log("update: %s %s - %s (%s)", p.id.c_str(), p.version.c_str(), p.status.c_str(), p.url.c_str());
             continue;
         }
-        std::string json(j.begin(), j.end()), sig(s.begin(), s.end());
-        const bool ok = p.key.empty() ? upd::VerifySignature(json.data(), json.size(), sig.c_str())
-                                      : upd::VerifySignatureKey(json.data(), json.size(), sig.c_str(), p.key.data(), p.key.size());
+        if (p.unsig) { std::string ignoredSig; if (SplitSig(raw, signedPart, ignoredSig)) raw = signedPart; }   // (a "sig" an unsigned plugin does not ask for is not part of the description)
+        const bool ok = p.unsig ? true
+                      : p.key.empty() ? upd::VerifySignature(signedPart.data(), signedPart.size(), sig.c_str())
+                                      : upd::VerifySignatureKey(signedPart.data(), signedPart.size(), sig.c_str(), p.key.data(), p.key.size());
         if (!ok) { p.status = "signature invalid"; Log("update: %s - signature invalid, ignored", p.id.c_str()); continue; }
+        const std::string json = JsonCompact(p.unsig ? raw : signedPart);   // (what is installed from: the checked text, compact)
         const std::string v = upd::JsonStr(json, "version");
         std::string done; { Lock l; auto it = plugDone.find(p.id); if (it != plugDone.end()) done = it->second; }
         const long long have = (std::max)(upd::VersionKey(p.version), upd::VersionKey(done));
@@ -525,7 +632,7 @@ static void CheckPlugins() {
         }
         else p.status = done.empty() ? "up to date" : "installed " + done;
         // (every plugin's result in the log - also "up to date": which channel it asked, signed with which key)
-        if (p.status != "available") Log("update: %s %s - %s (%s, %s key)", p.id.c_str(), p.version.c_str(), p.status.c_str(), p.url.c_str(), p.key.empty() ? "MXB-UI's" : "its own");
+        if (p.status != "available") Log("update: %s %s - %s (%s, %s key)", p.id.c_str(), p.version.c_str(), p.status.c_str(), p.url.c_str(), p.unsig ? "no (unsigned, source pinned)" : p.key.empty() ? "MXB-UI's" : "its own");
     }
     Lock l; plugs = list; changed = true;
 }
@@ -537,7 +644,8 @@ static bool PlugSelected(const std::string& sel, const std::string& id) {
 static bool InstallPlugin(const PlugSrc& p, std::string& err, bool& restart) {
     const std::string file = upd::JsonStr(p.json, "file"), sha = upd::JsonStr(p.json, "sha256");
     const long long size = upd::JsonNum(p.json, "size");
-    if (!SafeName(file) || sha.size() != 64 || size <= 0 || size > (64ll << 20)) { err = "update description incomplete"; return false; }
+    const bool absUrl = file.rfind("https://", 0) == 0;   // "file" may be a whole https address (a download elsewhere than next to the description)
+    if (!(absUrl ? SafeHttpsUrl(file) : SafeName(file)) || sha.size() != 64 || size <= 0 || size > (64ll << 20)) { err = "update description incomplete"; return false; }
     {   // a game in a protected folder (C:\Program Files) without administrator rights cannot take new plugin files: say so before
         // downloading (it failed later as "could not replace ...")
         std::wstring pd = g_pluginDir; while (!pd.empty() && (pd.back() == L'\\' || pd.back() == L'/')) pd.pop_back();
@@ -551,7 +659,7 @@ static bool InstallPlugin(const PlugSrc& p, std::string& err, bool& restart) {
         CloseHandle(t);
     }
     std::vector<unsigned char> zip;
-    if (!HttpGet(Sibling(U2W(p.url), file), zip, (size_t)size + 1, false, err)) return false;
+    if (!HttpGet(absUrl ? U2W(file) : Sibling(U2W(p.url), file), zip, (size_t)size + 1, false, err)) return false;
     unsigned char h[32];
     if ((long long)zip.size() != size || !upd::Sha256(zip.data(), zip.size(), h) || upd::Hex(h, 32) != sha) { err = "download damaged (checksum)"; return false; }
     std::wstring plug = g_pluginDir; while (!plug.empty() && (plug.back() == L'\\' || plug.back() == L'/')) plug.pop_back();
@@ -744,7 +852,7 @@ static void Post() {
     const std::string key = OfferKey();
     bool prompt = !key.empty() && s != "downloading" && s != "installing" && s != "ready" && key != Skipped() && key != W2U(later);
     std::string pl = "[";
-    { Lock l; for (auto& p : plugs) { if (pl.size() > 1) pl += ","; pl += "{\"id\":" + js(p.id) + ",\"name\":" + js(p.name) + ",\"current\":" + js(p.version) + ",\"version\":" + js(p.offer) + ",\"notes\":" + js(p.notes) + ",\"status\":" + js(p.status) + ",\"restart\":" + (p.json.find("\"restart\":true") != std::string::npos ? "true" : "false") + ",\"channel\":" + js(PlugChannel(p.id)) + ",\"set\":" + js(PlugChannelSet(p.id)) + ",\"hasPreview\":" + (p.preview.empty() ? "false" : "true") + "}"; } }
+    { Lock l; for (auto& p : plugs) { if (pl.size() > 1) pl += ","; pl += "{\"id\":" + js(p.id) + ",\"name\":" + js(p.name) + ",\"current\":" + js(p.version) + ",\"version\":" + js(p.offer) + ",\"notes\":" + js(p.notes) + ",\"status\":" + js(p.status) + ",\"restart\":" + (p.json.find("\"restart\":true") != std::string::npos ? "true" : "false") + ",\"channel\":" + js(PlugChannel(p.id)) + ",\"set\":" + js(PlugChannelSet(p.id)) + ",\"hasPreview\":" + (p.preview.empty() ? "false" : "true") + ",\"signed\":" + (p.unsig ? "false" : "true") + ",\"host\":" + js(p.host) + "}"; } }
     pl += "]";
     std::string m = "{\"type\":\"update\",\"state\":" + js(s) + ",\"current\":" + js(MXBUI_VERSION) + ",\"version\":" + js(v) +
                     ",\"notes\":" + js(n) + ",\"error\":" + js(e) + ",\"progress\":" + std::to_string(pr) + ",\"mode\":" + js(mode) + ",\"interval\":" + std::to_string(IntervalMin()) + ",\"channel\":" + js(Channel()) +
