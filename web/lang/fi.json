@@ -965,7 +965,7 @@
  "3. Close MX Bikes and start it again.": "3. Sulje MX Bikes ja käynnistä se uudelleen.",
  "A fix for this known crash is installed, but switched off.": "Tähän tunnettuun kaatumiseen on asennettu korjaus, mutta se on pois päältä.",
  "A fix is available for this known crash.": "Tähän tunnettuun kaatumiseen on saatavilla korjaus.",
- "Adds Heading to the Advanced list on Settings > Input with its own dead zone, linearity and smoothing - for Heading on a stick axis (e.g. right stick left / right) that reacts while you lean forward / back. Off by default": "Lisää Headingin Asetukset > Syöte -sivun Lisäasetukset-luetteloon omalla kuolleella alueella, lineaarisuudella ja pehmennyksellä - Headingille, joka on tatin akselilla (esim. oikea tatti vasen / oikea) ja reagoi, kun nojaat eteen / taakse. Oletuksena pois",
+ "Adds Heading to the Advanced list on Settings > Input with its own dead zone, linearity and smoothing - for Heading on a stick axis (e.g. right stick left / right) that reacts while you lean forward / back. Off by default": "Lisää Suunnan Asetukset > Syöte -sivun Lisäasetukset-luetteloon omalla kuolleella alueella, lineaarisuudella ja pehmennyksellä - Suunnalle, joka on tatin akselilla (esim. oikea tatti vasen / oikea) ja reagoi, kun nojaat eteen / taakse. Oletuksena pois",
  "Continue": "Jatka",
  "Continue without sending": "Jatka lähettämättä",
  "Controller: Select + Options = cancel": "Ohjain: Select + Options = peruuta",
@@ -977,12 +977,12 @@
  "Download MXB Runtime Fixes": "Lataa MXB Runtime Fixes",
  "Enable it under Settings > Plugins > MXB Runtime Fixes.": "Ota se käyttöön kohdassa Asetukset > Lisäosat > MXB Runtime Fixes.",
  "file name reserved": "tiedostonimi on varattu",
- "Filtering the axis Heading is bound to. Set the dead zone on Settings > Input > Advanced > Heading.": "Suodattaa akselin, johon Heading on sidottu. Aseta kuollut alue kohdassa Asetukset > Syöte > Lisäasetukset > Heading.",
+ "Filtering the axis Heading is bound to. Set the dead zone on Settings > Input > Advanced > Heading.": "Suodattaa akselin, johon Suunta on sidottu. Aseta kuollut alue kohdassa Asetukset > Syöte > Lisäasetukset > Suunta.",
  "graphics card": "näytönohjain",
- "Heading": "Heading",
- "Heading dead zone": "Headingin kuollut alue",
- "Heading is not on a stick or trigger axis (Settings > Input) - nothing to filter.": "Heading ei ole tatin tai liipaisimen akselilla (Asetukset > Syöte) - ei mitään suodatettavaa.",
- "Heading shares its axis with another control (e.g. Lean) - a dead zone would change that one too, so nothing is filtered. Bind Heading to its own axis.": "Heading jakaa akselin toisen ohjaimen kanssa (esim. Lean) - kuollut alue muuttaisi myös sitä, joten mitään ei suodateta. Sido Heading omalle akselilleen.",
+ "Heading": "Suunta",
+ "Heading dead zone": "Suunnan kuollut alue",
+ "Heading is not on a stick or trigger axis (Settings > Input) - nothing to filter.": "Suunta ei ole tatin tai liipaisimen akselilla (Asetukset > Syöte) - ei mitään suodatettavaa.",
+ "Heading shares its axis with another control (e.g. Lean) - a dead zone would change that one too, so nothing is filtered. Bind Heading to its own axis.": "Suunta jakaa akselin toisen ohjaimen kanssa (esim. Lean) - kuollut alue muuttaisi myös sitä, joten mitään ei suodateta. Sido Suunta omalle akselilleen.",
  "Hide report details": "Piilota raportin tiedot",
  "id reserved": "tunnus varattu",
  "Install MXB Runtime Fixes": "Asenna MXB Runtime Fixes",
@@ -1025,5 +1025,5 @@
  "htmlui.to_reset": "Palauta kaikki",
  "htmlui.to_page": "Sivu",
  "htmlui.to_close": "Sulje",
- "htmlui.input.heading": "Heading"
+ "htmlui.input.heading": "Suunta"
 }
