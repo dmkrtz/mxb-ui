@@ -4152,7 +4152,8 @@ static report::Job* CrashJob(bool send) {
     j->send = send; j->quiet = true; j->category = "crash"; j->url = g_reportUrlCfg;
     j->logFile = g_dataDir + L"htmlui.prev.log";   // (the session that crashed)
     j->page = "(after a crash, at the next start)"; j->dialogs.clear();
-    j->text = "Crash report (sent by MXB-UI after the game crashed; MXB-UI or MXB TrackTalk took part)\n\n" + g_crashNote.note;
+    j->text = std::string(g_crashNote.ours ? "Crash report (sent by MXB-UI after the game crashed; MXB-UI or MXB TrackTalk took part)"
+                                           : "Crash report (sent by MXB-UI after the game crashed; MXB-UI and MXB TrackTalk did not take part)") + "\n\n" + g_crashNote.note;
     if (j->text.size() > 3900) j->text.resize(3900);
     return j;
 }
@@ -4176,12 +4177,13 @@ static void CrashStep() {
         Log("crash: the last crash (%s) is a known pattern (%s, MXB-UI issue %s) - MXB Runtime Fixes %s", g_crashNote.at.c_str(), known->id, known->issue, fxState == crash::Fix::Missing ? "is not installed" : "has that fix switched off");
     } else if (known) Log("crash: the last crash (%s) matches a pattern MXB Runtime Fixes fixes (%s) - and that fix was on", g_crashNote.at.c_str(), known->id);
     const int mode = modhost::crashReports();
-    const bool ask = g_crashNote.ours && mode == 0;
+    // MXB-UI / TrackTalk took part: ask (default), send automatically (setting) or off. A crash of the game alone can be sent too (so it can be
+    // collected and fixed in MXB Runtime Fixes): it is always ASKED (never sent automatically - the automatic setting is for MXB-UI's own crashes), unless reports are off
+    const bool ask = mode == 0 || (!g_crashNote.ours && mode == 1);
     if (g_crashNote.ours && mode == 1) CrashSend();   // (the report goes out; the hint, if any, is shown below)
-    else if (!g_crashNote.ours) Log("crash: the last crash (%s) happened outside MXB-UI / TrackTalk - not reported", g_crashNote.at.c_str());
     else if (mode == 2) Log("crash: the last crash (%s) - crash reports are off", g_crashNote.at.c_str());
     if (!ask && hint.empty()) { if (!(g_crashNote.ours && mode == 1)) crash::Forget(); return; }
-    std::string m = "{\"type\":\"crash\",\"ask\":" + std::string(ask ? "true" : "false") + ",\"at\":"; report::JsonEsc(m, g_crashNote.at);
+    std::string m = "{\"type\":\"crash\",\"ask\":" + std::string(ask ? "true" : "false") + ",\"ours\":" + std::string(g_crashNote.ours ? "true" : "false") + ",\"at\":"; report::JsonEsc(m, g_crashNote.at);
     if (ask) {
         std::unique_ptr<report::Job> j(CrashJob(false));   // the question shows what would be sent
         std::string readable; report::BuildPayload(*j, readable);
@@ -4191,7 +4193,7 @@ static void CrashStep() {
     m += "}";
     PostJs(U2W(m).c_str());
     g_crashStage = 1; g_crashAsk = ask;
-    Log("crash: the last crash (%s) - %s", g_crashNote.at.c_str(), ask ? "asking whether to send a report" : "showing the hint (nothing to send)");
+    Log("crash: the last crash (%s, MXB-UI / TrackTalk %s) - %s", g_crashNote.at.c_str(), g_crashNote.ours ? "took part" : "did not take part", ask ? "asking whether to send a report" : "showing the hint (nothing to send)");
 }
 static void CrashAnswer(const std::string& a) {
     if (g_crashStage != 1) return;
