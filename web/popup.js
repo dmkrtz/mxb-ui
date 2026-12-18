@@ -37,6 +37,7 @@
     var text = o.text !== undefined ? o.text : o.lines;   // "lines" = older name
     var lines = (Array.isArray(text) ? text : [text]).map(function (l) { return clean(l, 400); }).filter(Boolean).slice(0, 8);
     var inputs = (o.inputs || []).slice(0, 4), btns = (o.buttons || []).slice(0, 3), selects = (o.selects || []).slice(0, 4);
+    var after = (Array.isArray(o.after) ? o.after : o.after ? [o.after] : []).map(function (l) { return clean(l, 400); }).filter(Boolean).slice(0, 4);   // text lines UNDER the memo
     var memoRows = o.memo ? Math.max(4, Math.min(24, o.memo.rows || 12)) : 0, memoH = memoRows * 20;
     var checks = o.checks && o.checks.items ? o.checks.items.slice(0, 24) : [], cols = Math.max(1, Math.min(4, (o.checks && o.checks.cols) || 3));
     var checkRows = Math.ceil(checks.length / cols);
@@ -50,7 +51,7 @@
       items.push(base({ type: T.TEXT, name: name, text: clean(t, 120), color: 0xFF000000, back: 0, align: 0, px: 0, py: 0, section: 1, rect: R(X + 10, y, W - 20, 20) }));
       y += 25;
     };
-    var X = 500, W = 600, H = Math.max(200, 40 + (lines.length + inputs.length + selects.length + checkRows + heads + options.length + (tabs.length ? 1 : 0)) * 25 + inputExtra + (memoRows ? memoH + 10 : 0) + imgH + 60), Y = Math.round(450 - H / 2);
+    var X = 500, W = 600, H = Math.max(200, 40 + (lines.length + after.length + inputs.length + selects.length + checkRows + heads + options.length + (tabs.length ? 1 : 0)) * 25 + inputExtra + (memoRows ? memoH + 10 : 0) + imgH + 60), Y = Math.round(450 - H / 2);
     var items = [
       base({ type: T.DARKBOX, name: "mx_pop_dim", color: 0x7F000000, rect: R(0, 0, 1600, 900) }),
       base({ type: T.BITMAP, name: "mx_pop_box", sprite: "dialog600x200.tga", rect: R(X, Y, W, H) })
@@ -120,6 +121,10 @@
         px: 0.00313, py: 0, fs: 0.018, rect: R(X + 10, y + 5, W - 20, memoH) }));
       y += memoH + 10;
     }
+    after.forEach(function (l, i) {
+      items.push(base({ type: T.TEXT, name: "mx_pop_after" + (i + 1), text: l, color: 0xFF282828, back: 0, align: 2, px: 0, py: 0, rect: R(X + 10, y, W - 20, 20) }));
+      y += 25;
+    });
     if (btns.length === 1) {   // like "Close" in idd_error
       items.push(base({ type: T.BUTTON, name: btns[0].name, text: btns[0].text, on: 0, s1: "button1.tga", s2: "button2.tga", s3: "button3.tga",
         c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: 2, disabled: btns[0].disabled ? 1 : 0, rect: R(X + 200, Y + H - 40, 200, 30) }));
