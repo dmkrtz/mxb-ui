@@ -212,7 +212,7 @@ static std::wstring g_reportUrlCfg;   // htmlui.ini report_url ("Report a proble
 static void TrackTalkNotes();
 static void ReportsMessage(const std::string& m); static void ReportMailboxStep();
 static void ReportOpen(bool open, bool inboxOnly = false); static void ReportMessage(const std::string& m); static void ReportOpenStep(); static void ReportShotStep(); static void RestartGame();
-static void PostJs(const wchar_t* json); static void PostThemes(); static void SetTheme(const std::wstring& name);   // "Menus" page (below)
+static void PostJs(const wchar_t* json); static void PostThemes(); static void SetTheme(const std::wstring& name);   static void ThemeImagesMessage(const std::string& m);   // "Menus" page (below)
 static void SyncThemes(const char* why);   // (update.h: the player's themes of the installation into an update's folder)
 static void ExtPageReady(); static void ExtFromPage(const std::string& s);   // other plugins' settings (below)
 static void UpdateFromPage(const std::string& s); static void UpdatePageReady();   // self-update (update.h)
@@ -1270,6 +1270,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s == "ready") { sprites::Forget(); g_pageReady = true; g_lastState.clear(); g_strKey = 1; Log("HTML page ready"); PostThemes(); ExtPageReady(); pluginhud::PageReady(); UpdatePageReady(); WelcomePost(); modhost::pageReady(); ModFlushPending(); betterchat::PageReloaded(); g_pvOpen = false; if (g_floatOpen) PostJs(FloatMsg(true).c_str()); }
             else if (s.rfind("theme\t", 0) == 0) SetTheme(U2W(s.substr(6)));
             else if (s.rfind("modal\t", 0) == 0) { g_ownModal = s.substr(6); if (g_ownModal.size() > 60) g_ownModal.resize(60); }   // one of our popups on top (update, notice, welcome ...) or none
+            else if (s.rfind("themeimgs\t", 0) == 0) ThemeImagesMessage(s.substr(10));   // theme options (themeopts.js): the player's picture files of a theme
             else if (s == "themes") { SyncThemes("theme list"); PostThemes(); }
             else if (s == "themesfolder") {   // "Open theme folder" (Settings > Interface): where the player puts his themes - the installation's
                 const std::wstring dir = g_assetDir + L"web\\themes";
@@ -1379,6 +1380,49 @@ static void PostThemes() {
         FindClose(h);
     }
     js += L"],\"current\":\"" + g_theme + L"\"}";
+    PostJs(js.c_str());
+}
+// ---------------------------------------------------------------------------
+// Theme options (web/themeopts.js): a player may use his own pictures for the options of type "image" of a theme. They live in
+// <save path>\mxb-ui\store\theme-images\<theme>\ (the page reaches that folder as https://mxbuser.example/theme-images/<theme>/<file>:
+// the virtual host maps only <save path>\mxb-ui\store). The page asks for the list ("themeimgs\tlist\t<theme>") and for the folder to be
+// opened in Explorer ("themeimgs\tfolder\t<theme>"). Only picture files (png, jpg, jpeg, webp, gif) up to 8 MB are offered.
+// ---------------------------------------------------------------------------
+static std::wstring ThemeImagesDir(const std::wstring& theme, bool create) {
+    if (g_userIni.empty() || !ValidThemeName(theme)) return L"";
+    const std::wstring ui = g_userIni.substr(0, g_userIni.find_last_of(L"\\/"));
+    const std::wstring base = ui + L"\\store\\theme-images", dir = base + L"\\" + theme;
+    if (create) { CreateDirectoryW(ui.c_str(), nullptr); CreateDirectoryW((ui + L"\\store").c_str(), nullptr); CreateDirectoryW(base.c_str(), nullptr); CreateDirectoryW(dir.c_str(), nullptr); }
+    return dir;
+}
+static bool PictureFileName(const std::wstring& n) {
+    const size_t dot = n.find_last_of(L'.');
+    if (dot == std::wstring::npos || n.size() > 80 || n.find(L"..") != std::wstring::npos) return false;
+    std::wstring e = n.substr(dot + 1); for (auto& ch : e) ch = (wchar_t)towlower(ch);
+    return e == L"png" || e == L"jpg" || e == L"jpeg" || e == L"webp" || e == L"gif";
+}
+static void ThemeImagesMessage(const std::string& m) {
+    const size_t tab = m.find('\t'); if (tab == std::string::npos) return;
+    const std::string cmd = m.substr(0, tab); const std::wstring theme = U2W(m.substr(tab + 1));
+    if (!ValidThemeName(theme)) { Log("theme images: invalid theme name ignored"); return; }
+    const std::wstring dir = ThemeImagesDir(theme, true);
+    if (dir.empty()) return;
+    if (cmd == "folder") { detached::Open(dir); Log("theme images: folder of '%s' opened", W2U(theme).c_str()); return; }
+    if (cmd != "list") return;
+    std::wstring js = L"{\"type\":\"themeimgs\",\"theme\":\"" + theme + L"\",\"files\":[";
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((dir + L"\\*").c_str(), &fd); int n = 0;
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            const std::wstring f = fd.cFileName;
+            if ((fd.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) || !PictureFileName(f) || fd.nFileSizeHigh || fd.nFileSizeLow > 8u * 1024 * 1024) continue;
+            if (n >= 200) break;
+            std::wstring e; for (wchar_t ch : f) { if (ch == L'"' || ch == L'\\') { e += L'\\'; e += ch; } else if (ch < 0x20) continue; else e += ch; }
+            wchar_t sz[24]; swprintf(sz, 24, L"%lu", (unsigned long)fd.nFileSizeLow);
+            js += (n ? L",{\"name\":\"" : L"{\"name\":\"") + e + L"\",\"size\":" + sz + L"}"; n++;
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
+    }
+    js += L"]}";
     PostJs(js.c_str());
 }
 static void SetTheme(const std::wstring& name) {

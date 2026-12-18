@@ -15,7 +15,7 @@
  */
 (function (root) {
   "use strict";
-  var KEEP = /^mxbui\.(favorites|lang|osk\.|pad\.icons|ratio|sb\.|soundRoute|sort\.|ui\.)/;
+  var KEEP = /^mxbui\.(favorites|lang|osk\.|pad\.icons|ratio|sb\.|soundRoute|sort\.|ui\.|theme\.opt\.)/;
   var ls, nativeSet, nativeRemove;
   try { ls = root.localStorage; nativeSet = Storage.prototype.setItem; nativeRemove = Storage.prototype.removeItem; } catch (e) { return; }
   var user = root.__MXB_USER, hasFile = !!user && typeof user === "object";

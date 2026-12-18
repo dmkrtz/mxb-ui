@@ -357,6 +357,54 @@ the theme `mxbui-original` also keeps the race info panels and the garage (its t
 The value is read once per panel (and again when the theme changes). Try a value without editing the theme:
 `node tools/theme-shots.js mxbui-original out --css ":root:root{--content-fit:fill}"` (`--size 1280x960` or `2560x1080` for other window shapes).
 
+## Theme options (the player's own colours and pictures)
+
+A theme can let the player change a few things - an accent colour, the tile pictures of the main menu, a corner radius - without editing any file.
+The theme **declares** the options in its `theme.json`; the player changes them in **Settings > Menus > Customize ...** (the button appears for the
+active theme when it declares options); MXB-UI writes the chosen values as CSS variables. `original` and `original-html` declare none.
+
+```json
+"options": [
+  { "id": "accent", "type": "color",  "label": "Accent colour", "group": "Colours", "var": "--tl-accent", "default": "#e0102b" },
+  { "id": "tile-race", "type": "image", "label": "Race tile", "group": "Pictures", "var": "--tl-img-race" },
+  { "id": "radius", "type": "number", "label": "Corner radius", "group": "Shape", "var": "--tl-r", "min": 0, "max": 16, "step": 2, "unit": "u", "default": 6 },
+  { "id": "density", "type": "choice", "label": "Density", "var": "--tl-density",
+    "choices": [ { "value": "cosy", "label": "Cosy" }, { "value": "tight", "label": "Tight" } ], "default": "cosy" }
+]
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | unique name (`a-z 0-9 _ -`, up to 40); a child theme (`extends`) overrides an option of the same `id`, options of parent themes are inherited |
+| `type` | `color` (`#RGB`, `#RRGGBB`, `#RRGGBBAA`), `number` (`min`, `max`, `step`, `unit` = `u` (template units, scales with the window), `px`, `%`, `em`, `s`, `deg` or none), `choice` (`choices`: `value` + `label`), `image` (a picture file of the player) |
+| `var` | the CSS variable the value is written to (`--name`); the theme uses it with `var(--name)` |
+| `label`, `group` | text in the dialog; options with the same `group` stand under one heading |
+| `default` | what the theme uses without a choice (shown in the dialog as a colour chip / as the preselected entry). The engine never writes the default: the theme's own CSS stays in charge until the player chooses |
+
+**Using them in the theme's CSS** - give every option a normal default in your CSS and read it with `var()`; images need a fallback:
+```css
+:root { --tl-accent: #e0102b; --tl-r: calc(6 * var(--u)); }
+.tl-tile.race { background-image: var(--tl-img-race, url("img/tile-race.jpg")); }
+```
+
+**How it is applied.** `<style id="mx-user-theme">` holds `@layer mxl.user { :root { --tl-accent: #ff00aa !important; ... } }`. An `!important`
+declaration in a cascade layer beats every normal declaration of the theme and, because layers are compared the other way round for
+`!important`, also the theme's own `!important` ones. Declare the variable on `:root` (a rule on another element that sets the same variable
+wins for that element). The choices are stored per theme in `mxbui.theme.opt.<theme>` (mirrored into `<save path>\mxb-ui\store\ui-settings.js`, so
+they survive a reinstall); the generated CSS is cached and applied before the first frame at the next start. Reset: "Reset all" in the dialog (an
+empty colour field or the first entry "(theme default)" resets one option).
+
+**Pictures.** The player puts picture files (`png`, `jpg`, `jpeg`, `webp`, `gif`, up to 8 MB, a plain file name) into
+`<save path>\mxb-ui\store\theme-images\<theme>\` - the entry "Open the pictures folder ..." in the drop-down opens it. The plugin lists the files
+(`themeimgs` message), the page builds the address `https://mxbuser.example/theme-images/<theme>/<file>` itself (that host maps only the store folder).
+
+**Safety.** Only options the theme declared are applied, only variables named `--...`; a value must pass the check of its type (colour pattern, number
+within its range, one of the declared choices, a file name from the list); nothing the player types is ever put into the CSS as text. Pictures are
+never addressed by a free URL: no external addresses, no `data:` addresses, no paths.
+
+Test without the game: `node tools/theme-options-test.js` creates a temporary theme with every option type, applies good and bad values and
+checks what reaches the CSS (it must reject `red;}`, `../x.png`, `http://...`, unknown ids and an option with a bad variable name).
+
 **Tools** (developers, `npm i playwright-core` once; Edge is used):
 `npm run theme:preview -- <theme> <outDir>` renders every recorded state as PNG; `npm run theme:check` also measures the two mxbui themes
 (items without placeholder, bars without content, clipped texts, items outside the window or outside their panel) and fails on findings;
