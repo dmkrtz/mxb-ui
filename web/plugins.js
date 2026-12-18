@@ -160,6 +160,28 @@
     }
     want = { p: pluginId, g: pageId }; openFloat();
   }
+  // a plugin's own request for its window NOW (mxbui_plugin_api.h OpenWindow, API 4): riding, in the replay and in the menus - no waiting for the main
+  // menu like ShowWindow. Closed: the core opens it (float 2: it refuses while the HTML layer is off). Open: it switches to the plugin / page, in the
+  // same order of events as the player's choice (preview off, close for the old plugin; open, preview on for the new one).
+  function apiOpen(id, pg) {
+    id = String(id || ""); pg = String(pg || "");
+    var k = plugins.findIndex(function (p) { return p.id === id && !p.demo; });
+    if (k < 0 || (riding() && trackList().indexOf(plugins[k]) < 0)) return;   // (a menu-only plugin has no page in the window on the track)
+    if (!floating) {
+      want = { p: id, g: pg };
+      setTimeout(function () { if (!floating) want = null; }, 1500);   // (the core refused: the next F8 must not open on this plugin)
+      sendFn("float\t2");
+      return;
+    }
+    if (k !== cur) {
+      send({ type: "preview", on: false, page: page }); send({ type: "close" });
+      cur = k; page = pg; scroll = 0; capture = confirm = null; fixPage(); send({ type: "open", page: page }); send({ type: "preview", on: true, page: page });
+    } else if (pg && pg !== page) {
+      page = pg; scroll = 0; capture = confirm = null; fixPage(); send({ type: "page", page: page }); send({ type: "preview", on: true, page: page });
+    }
+    rerender();
+  }
+  function apiClose() { if (floating) closeFloat(); }
   function closeFloat() { if (hasWebview) sendFn("float\t0"); else setFloat(false); }
   // a plugin's own request for its window (mxbui_plugin_api.h ShowWindow): waits for the main menu with nothing of ours in front
   var wanted = null;
@@ -523,6 +545,7 @@
     isSide: function () { return floating && side; },
     floatDialog: floatDialog,
     openFor: openFor,
+    apiOpen: apiOpen, apiClose: apiClose,
     want: wantWindow,
     tryWanted: tryWanted,
     padCapture: padCapture,
