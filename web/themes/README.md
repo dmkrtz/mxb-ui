@@ -327,6 +327,7 @@ one (all the older CSS), so layers are for soft defaults that a user's or a deri
 | `--text-fit` | `on` | labels fit their fields: the field grows where there is room, else the font shrinks to 75 % (`textfit.js`) |
 | `--content-fit` | `stretch` (default), `fit`, `fill`, `<number>`, `<length>` | height of the panels (`.mxl-body > .mxl-panel`) of the fluid themes, see below. `on` = `fit` |
 | `--unplaced` | `hide` | game items without a placeholder (class `mx-unplaced`) are not drawn; backgrounds, dims, native views stay |
+| `--anchor` | `block` | a dialog of the 16:9 stage (not a fluid template) is anchored as ONE block: to the top or bottom edge only when all of it lies in one band, its top and bottom parts are never moved separately (default: the main menu's logo goes to the top edge and the viewer to the bottom edge of a taller window, separately). Dims and full-screen pictures still cover the window. Use it where the page is laid out with its own CSS (translate: none) |
 | `--list-zebra` | colour | fill on every second row of the canvas lists |
 | `--list-line` | colour | 1 px line under every row of the canvas lists |
 

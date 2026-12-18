@@ -19,6 +19,7 @@
  *   --content-fit: fit | fill | <number> | <length> | stretch (default)   height of the panels of the fluid themes, per theme, page or panel -
  *                         html[data-content-fit] and panel[data-fit] (fit: the height of the content; fill: the whole row, content spread evenly; <number>: template pixels)
  *   --unplaced: hide      game items without a placeholder in the page's template are not drawn (class mx-unplaced marks them either way)
+ *   --anchor: block       a dialog of the 16:9 stage is anchored as one block (no separate top / bottom anchoring of its parts), see widgets.js anchorFluid
  *   --list-zebra / --list-line   a fill on every second row / a 1 px line under every row of the canvas lists (see "Tables (lists)")
  * Layers: base.css declares  @layer mxl.engine, mxl.theme, mxl.user;  (unlayered rules - all older CSS - still win over layered ones).
  */

@@ -2089,12 +2089,14 @@
       (d._mxc || []).forEach(function (t) { t.style.transform = t._mxcOld || ""; t.style.transformOrigin = t._mxcOrg || ""; });
       d._mxc = [];
       if (!d.matches(MODAL_SEL) || d.hidden || d.offsetParent === null) return;
-      var box = [];
+      var box = [], fluidTpl = !!d.querySelector(".mxl-screen");
       d.querySelectorAll(".g-item").forEach(function (e) {
         if (e.closest(".pop-outside, .mx-ab-screen") || e.matches(".screen")) return;
         var q = e.getBoundingClientRect();
         if (q.width < 2 || q.height < 2 || (e.matches(".w-dark") && q.width >= W * 0.95 && q.height >= H * 0.95)) return;   // (a dim)
-        if (q.top < H * 0.06 && q.bottom <= H * 0.2) return;   // (the page header: logo, title)
+        // (the page header: logo, title - in a fluid template (mxl-screen) the header is the template's own .mxl-head: a confirmation card that sits in the top band
+        // before it is centred - small windows, 4:3 - is no header, else only its buttons moved and the card stayed at the top)
+        if (q.top < H * 0.06 && q.bottom <= H * 0.2 && (fluidTpl ? !!e.closest(".mxl-head") : true)) return;
         if (getComputedStyle(e).visibility === "hidden") return;
         box.push({ e: e.closest("[item]") || e, q: q });
       });
@@ -2126,6 +2128,16 @@
     if (rt) { rt.style.transform = sh ? "translate(" + sh.dx + "px, " + sh.dy + "px)" : ""; }
   }
   window.addEventListener("resize", function () { requestAnimationFrame(centerModals); });
+  // theme switch --anchor: block - a dialog of the 16:9 stage is anchored as ONE block (to the top / bottom edge only when all of it lies in one band), its top and
+  // bottom parts are never moved separately (the main menu's logo to the top edge and the viewer to the bottom edge: they stay together on the stage)
+  var anchorFor = null, anchorVal = false;
+  function anchorBlock() {
+    var t = window.MXB_THEME || "";
+    if (anchorFor === t) return anchorVal;
+    var v = getComputedStyle(document.documentElement).getPropertyValue("--anchor").trim() === "block";
+    if (document.readyState === "complete") { anchorFor = t; anchorVal = v; }   // (before the theme's CSS is in: read again)
+    return v;
+  }
   function anchorFluid(D, dlg, list, perItem) {
     var old = D.anchored || [];
     old.forEach(function (e) { e.classList.remove("mx-ab-top", "mx-ab-bottom", "mx-ab-fill", "mx-ab-screen"); e.style.removeProperty("--ab-h"); });
@@ -2146,10 +2158,12 @@
     if (!list.length || fluidTpl || D.root.matches(MODAL_SEL)) return;
     var top = 1, bot = 0;
     list.forEach(function (a) { top = Math.min(top, a.r[2]); bot = Math.max(bot, a.r[3]); });
-    if (!perItem && bot - top < 0.45) {   // a small group: as a whole
+    var blockMode = fluidBody && anchorBlock();   // (fluid themes only: the original themes never read the switch)
+    if ((!perItem || blockMode) && bot - top < 0.45) {   // a small group: as a whole
       if (top < 0.12) D.root.classList.add("mx-ab-top"); else if (bot > 0.93) D.root.classList.add("mx-ab-bottom");
       return;
     }
+    if (blockMode) return;   // --anchor: block: no separate anchoring of single parts
     list.forEach(function (a) {
       var r = a.r, cls = r[2] <= 0.01 && r[3] >= 0.99 ? "mx-ab-fill" : r[2] < 0.12 && r[3] < 0.5 ? "mx-ab-top" : r[3] > 0.93 && r[2] > 0.5 ? "mx-ab-bottom" : "";
       if (!cls) return;
