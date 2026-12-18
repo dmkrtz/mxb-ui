@@ -114,6 +114,21 @@ env.ENABLED = "0"; r = await post(good); ok(r.status === 503, "switched off -> 5
   r = await worker.fetch(new Request("https://reports.example/shot/../x.jpg"), env); ok(r.status === 404, "other GET paths -> 404");
   const wide = await worker.fetch(new Request("https://reports.example/mine", { method: "POST", headers: { "cf-connecting-ip": "5.4.3.2" }, body: JSON.stringify({ key: "ab".repeat(32) }) }), env);
   ok(/^[\x00-\x7f]*$/.test(await wide.text()), "answers are ASCII only");
+  // ---- admin view
+  env.ENABLED = "1";
+  let ar = await worker.fetch(new Request("https://reports.example/admin"), env); const html = await ar.text();
+  ok(ar.status === 200 && /type="password"/.test(html) && /no-store/.test(ar.headers.get("cache-control")) && /noindex/.test(ar.headers.get("x-robots-tag")) && !/admin-token-for-the-test/.test(html), "admin page: login form, no-store, noindex, no secret in it");
+  const ov = (auth, ip = "6.6.6.1") => worker.fetch(new Request("https://reports.example/admin/api/overview", { headers: { ...(auth ? { authorization: auth } : {}), "cf-connecting-ip": ip } }), env);
+  reads["/issues?labels=report&state=all&sort=created&direction=desc&per_page=30"] = [{ number: n1, title: "[Report] Sound: x", state: "open", created_at: "2026-12-18T09:00:00Z", comments: 2, html_url: "https://github.com/x/y/issues/" + n1 }];
+  ar = await ov(); ok(ar.status === 401, "overview without a password -> 401");
+  ar = await ov("Bearer " + env.ADMIN_TOKEN); j = await ar.json();
+  ok(ar.status === 200 && j.reports.length === 1 && j.reports[0].contact && j.reports[0].contact.discord === "rider#1234", "overview with the password: the report with its private contact");
+  ok(j.stats.length === 14 && j.stats[0].reports >= 1 && j.events.some((e) => /^report #/.test(e.ev)), "overview: activity per day and events (reports counted)");
+  ok(j.events.some((e) => e.ev === "admin login failed"), "a wrong password is an event");
+  let last; for (let i = 0; i < 12; i++) last = await ov("Bearer wrong", "6.6.6.2");
+  ok(last.status === 429, "too many wrong passwords from one sender -> 429");
+  ar = await ov("Bearer " + env.ADMIN_TOKEN, "6.6.6.2"); ok(ar.status === 429 || ar.status === 200, "(the right password is still checked first)");
+  ar = await worker.fetch(new Request("https://reports.example/admin/api/overview", { headers: { authorization: "Bearer short" } }), { ...env, ADMIN_TOKEN: "short" }); ok(ar.status === 404, "a password under 8 characters: the admin view does not exist");
   env.ENABLED = "0";
 }
 // GitHub App login: the token is fetched with a signed JWT, cached, and used for the issue

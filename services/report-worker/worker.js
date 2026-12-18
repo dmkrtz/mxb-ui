@@ -41,6 +41,8 @@ export default {
     const path = new URL(request.url).pathname;
     if (request.method === "GET") {
       if (/\/public$/.test(path)) return publicList(request, env);
+      if (/\/admin$/.test(path)) return adminPage();
+      if (/\/admin\/api\/overview$/.test(path)) return adminOverview(request, env);
       const c = /\/contact\/(\d{1,9})$/.exec(path);
       if (c) return contactOf(request, env, +c[1]);
       return shot(request, env);
@@ -103,8 +105,11 @@ export default {
       if (r.state) comments.push(details("Game state (" + r.state.length + " characters)", r.state, "json"));
       chunks(r.log, COMMENT_MAX - 200).forEach((part, i, all) => comments.push(details("Log" + (all.length > 1 ? " (part " + (i + 1) + " of " + all.length + ")" : ""), part, "")));
       for (const c of comments) await github(env, "POST", "/issues/" + issue.number + "/comments", { body: c });
+      await bump(env, "reports"); if (hasContact) await bump(env, "contacts");
+      await event(env, "report #" + issue.number, cats.join(",") + (hasContact ? " +contact" : "") + (inbox ? " +mailbox" : "") + (jpeg ? " +screenshot" : ""));
       return answer(200, { ok: true, id: id + " #" + issue.number, issue: issue.number });
     } catch (e) {
+      await event(env, "report failed", String(e && e.message));
       return answer(502, { ok: false, error: "could not store the report" });
     }
   },
@@ -226,17 +231,106 @@ async function sha256(t) {
 }
 
 // ---- contact (private, for the maintainer): GET contact/<issue> with Authorization: Bearer <ADMIN_TOKEN>
-async function contactOf(request, env, number) {
+
+// ---- admin view: GET admin (the page, a password field) and GET admin/api/overview (Bearer <ADMIN_TOKEN> = the password)
+// Shows the activity (reports per day, reads, logins), the last events and the newest reports with the private contact.
+// Wrong passwords are limited per sender (10 an hour). Nothing here is cached (no-store); the page is never indexed.
+const ADMIN_MIN = 8;      // shortest accepted ADMIN_TOKEN (below it the admin view does not exist)
+const EVENTS_MAX = 200;   // events kept (KV key "events")
+const STAT_TTL = 7776000; // daily counters kept 90 days
+const ADMIN_HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, private", "cdn-cache-control": "no-store", "x-robots-tag": "noindex",
+  "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
+  "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'" };
+// best effort: a failing counter must never fail a request
+async function bump(env, field) {
+  try {
+    const key = "stat:" + new Date().toISOString().slice(0, 10);
+    const s = JSON.parse((await env.RATE.get(key)) || "{}"); s[field] = (s[field] || 0) + 1;
+    await env.RATE.put(key, JSON.stringify(s), { expirationTtl: STAT_TTL });
+  } catch (e) { /* no statistic */ }
+}
+async function event(env, ev, info) {
+  try {
+    const list = JSON.parse((await env.RATE.get("events")) || "[]");
+    list.push({ t: new Date().toISOString(), ev, info: String(info || "").slice(0, 160) });
+    await env.RATE.put("events", JSON.stringify(list.slice(-EVENTS_MAX)));
+  } catch (e) { /* no event */ }
+}
+// null = the password is right, else the answer to send
+async function adminCheck(request, env) {
   const token = String(env.ADMIN_TOKEN || "");
-  if (token.length < 16) return answer(404, { ok: false, error: "not found" });   // (not set up: the route does not exist)
+  if (token.length < ADMIN_MIN) return answer(404, { ok: false, error: "not found" });   // (not set up: the route does not exist)
   const given = (request.headers.get("authorization") || "").replace(/^Bearer /i, "");
   const [a, b] = [await sha256("admin|" + given), await sha256("admin|" + token)];
   let diff = 0; for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);   // (constant time)
-  if (diff) return answer(401, { ok: false, error: "unauthorized" });
+  if (!diff) return null;
+  if (await limit(request, env, "adm:", "", 10, 0)) return answer(429, { ok: false, error: "too many wrong passwords - try again later" });
+  await event(env, "admin login failed", "");
+  return answer(401, { ok: false, error: "wrong password" });
+}
+async function contactOf(request, env, number) {
+  const bad = await adminCheck(request, env); if (bad) return bad;
   const c = await env.RATE.get("contact:" + number);
   if (!c) return answer(404, { ok: false, error: "no contact for this issue" });
   return answer(200, { ok: true, issue: number, contact: JSON.parse(c) });
 }
+async function adminOverview(request, env) {
+  const bad = await adminCheck(request, env); if (bad) return bad;
+  await event(env, "admin view", "");
+  try {
+    const days = []; for (let i = 0; i < 14; i++) days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+    const stats = await Promise.all(days.map(async (d) => ({ day: d, ...JSON.parse((await env.RATE.get("stat:" + d)) || "{}") })));
+    const events = JSON.parse((await env.RATE.get("events")) || "[]").slice(-60).reverse();
+    const list = (await github(env, "GET", "/issues?labels=report&state=all&sort=created&direction=desc&per_page=30")).filter((i) => !i.pull_request);
+    const reports = await Promise.all(list.map(async (i) => {
+      const c = await env.RATE.get("contact:" + i.number);
+      return { number: i.number, title: String(i.title || "").replace(/^\[Report\]\s*/, "").slice(0, 160), state: i.state, created: i.created_at, comments: i.comments,
+        url: i.html_url, contact: c ? JSON.parse(c) : null };
+    }));
+    return answer(200, { ok: true, stats, events, reports, contactsOn: true });
+  } catch (e) { return answer(502, { ok: false, error: "could not read the reports" }); }
+}
+const ADMIN_PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MXB-UI reports - admin</title>
+<style>
+:root{--bg:#f3f4f6;--fg:#15181d;--mut:#5b6470;--line:#d5d9df;--card:#fff;--acc:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e8eaee;--mut:#98a1ad;--line:#2c333c;--card:#1b2027;--acc:#ff6b5e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}
+form{display:flex;gap:8px;flex-wrap:wrap;max-width:420px}input{flex:1;min-width:180px;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);font:inherit}
+button{padding:8px 14px;border:0;border-radius:4px;background:var(--acc);color:#fff;font:inherit;cursor:pointer}button.l{background:none;color:var(--mut);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;white-space:nowrap}
+.n{font-variant-numeric:tabular-nums}.mut{color:var(--mut)}.err{color:var(--acc)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+a{color:inherit}
+</style>
+<main><div class="top"><h1>MXB-UI reports - admin</h1><button class="l" id="out" hidden>Log out</button></div>
+<div class="card" id="login"><form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Admin password" autofocus><button>Log in</button></form><p class="err" id="msg"></p></div>
+<div id="view" hidden>
+<div class="card"><h2>Activity (UTC days)</h2><table id="stats"></table></div>
+<div class="card"><h2>Newest reports (contact only for you)</h2><table id="reports"></table></div>
+<div class="card"><h2>Latest events</h2><table id="events"></table></div></div></main>
+<script>
+var KEY="mxbui-admin",tok="",timer=0;try{tok=sessionStorage.getItem(KEY)||""}catch(e){}
+function $(i){return document.getElementById(i)}
+function cell(tr,t,cls){var d=document.createElement("td");d.textContent=t==null?"":String(t);if(cls)d.className=cls;tr.appendChild(d);return d}
+function fill(id,head,rows,fn){var t=$(id);t.textContent="";var h=document.createElement("tr");head.forEach(function(x){var th=document.createElement("th");th.textContent=x;h.appendChild(th)});t.appendChild(h);rows.forEach(function(r){var tr=document.createElement("tr");fn(tr,r);t.appendChild(tr)})}
+function show(on){$("login").hidden=on;$("view").hidden=!on;$("out").hidden=!on}
+function load(){
+  fetch("/admin/api/overview",{headers:{authorization:"Bearer "+tok},cache:"no-store"}).then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(a){
+    if(a[0]!==200){tok="";try{sessionStorage.removeItem(KEY)}catch(e){}clearInterval(timer);show(false);$("msg").textContent=a[0]===404?"The admin view is not set up (ADMIN_TOKEN missing or shorter than ${ADMIN_MIN} characters).":(a[1]&&a[1].error)||"Error";return}
+    var j=a[1];show(true);
+    fill("stats",["Day","Reports","With contact","Replies read (mine)","Public list reads"],j.stats,function(tr,s){cell(tr,s.day);cell(tr,s.reports||0,"n");cell(tr,s.contacts||0,"n");cell(tr,s.mine||0,"n");cell(tr,s.public||0,"n")});
+    fill("reports",["#","State","Created","Title","Replies","Contact (private)"],j.reports,function(tr,r){var c=cell(tr,"");var l=document.createElement("a");l.href=r.url;l.target="_blank";l.rel="noopener";l.textContent="#"+r.number;c.appendChild(l);cell(tr,r.state);cell(tr,String(r.created).replace("T"," ").slice(0,16),"n");cell(tr,r.title);cell(tr,r.comments,"n");
+      cell(tr,r.contact?[r.contact.name,r.contact.guid,r.contact.discord].filter(Boolean).join(" | "):"-",r.contact?"":"mut")});
+    fill("events",["Time (UTC)","Event","Info"],j.events,function(tr,e){cell(tr,String(e.t).replace("T"," ").slice(0,19),"n");cell(tr,e.ev);cell(tr,e.info,"mut")});
+  }).catch(function(){$("msg").textContent="No connection."});
+}
+function start(){load();clearInterval(timer);timer=setInterval(load,30000)}
+$("f").addEventListener("submit",function(e){e.preventDefault();tok=$("pw").value;$("pw").value="";$("msg").textContent="";try{sessionStorage.setItem(KEY,tok)}catch(x){}start()});
+$("out").addEventListener("click",function(){tok="";try{sessionStorage.removeItem(KEY)}catch(e){}clearInterval(timer);show(false)});
+if(tok)start();
+</script>`;
+function adminPage() { return new Response(ADMIN_PAGE, { status: 200, headers: ADMIN_HEADERS }); }
 
 // ---- the mailbox: the player's own reports with the replies; the public list in the same shape
 // a reply = a comment of the owner / a collaborator / a bot - not the worker's own state / log comments
@@ -272,6 +366,7 @@ async function mine(request, env) {
   if (!key) return answer(400, { ok: false, error: "no mailbox key" });
   if (await readLimited(request, env)) return answer(429, { ok: false, error: "too many requests - try again later" });
   const hash = await sha256(key), cache = "mine:" + hash;
+  await bump(env, "mine");
   const hit = await env.RATE.get(cache);
   if (hit) return answer(200, JSON.parse(hit));
   try {
@@ -284,6 +379,7 @@ async function mine(request, env) {
 }
 async function publicList(request, env) {
   if (await readLimited(request, env)) return answer(429, { ok: false, error: "too many requests - try again later" });
+  await bump(env, "public");
   const hit = await env.RATE.get("public");
   if (hit) return answer(200, JSON.parse(hit));
   try {
