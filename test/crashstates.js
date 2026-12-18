@@ -16,6 +16,8 @@ function make(name, msg, act) {
   ds.forEach(function (d) { var c = Object.assign({}, d); delete c.onAct; s.dialogs.push(c); });
   fs.writeFileSync("state-crash-" + name + ".json", JSON.stringify(s));
 }
+make("unk", { ask: true });
+make("unkgame", { ask: false });
 make("std", { ask: true, hint: hint });
 make("open", { ask: true, hint: hint }, ["mx_crash_fold"]);
 make("game", { ask: false, hint: hint });
