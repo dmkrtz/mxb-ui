@@ -233,6 +233,13 @@ static void WinNotify() {   // (ExtLock held)
     const std::string pl = g_winOpen && g_winH ? [&] { ExtPlugin* e = ExtFind(g_winH); return e ? e->id : std::string(); }() : std::string();
     const std::string pg = pl.empty() ? std::string() : g_winPage;
     const int hh = pl.empty() ? 0 : g_winH;
+    // opened, but the page has not yet said whose page it shows (its "preview on" follows within a few frames): wait for it, so the plugins get one
+    // complete event - after 400 ms without an answer (MXB-UI's own pages) the event goes out with "plugin":""
+    static ULONGLONG waitSince = 0;
+    if (g_winOpen && pl.empty() && !(g_winSent.open && g_winSent.h == 0)) {
+        if (!waitSince) waitSince = GetTickCount64();
+        if (GetTickCount64() - waitSince < 400) return;
+    } else waitSince = 0;
     if (g_winSent.open == g_winOpen && g_winSent.side == (g_winOpen && g_winSide) && g_winSent.h == hh && g_winSent.page == pg) return;
     g_winSent.open = g_winOpen; g_winSent.side = g_winOpen && g_winSide; g_winSent.h = hh; g_winSent.page = pg;
     std::string ev = std::string("{\"type\":\"window\",\"on\":") + (g_winOpen ? "true" : "false") + ",\"side\":" + (g_winSent.side ? "true" : "false") + ",\"plugin\":"; JsonStr(ev, pl);

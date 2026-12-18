@@ -490,7 +490,7 @@ returns it for version 2 and up). They are for plugins that have their own menu 
 menu), never unasked. It returns 1 when the request was taken - the window follows within a frame or two (watch the event `window` or `GetWindowState`) - and
 0 when refused: an unknown handle, a page id that is not `[A-Za-z0-9_-]{1,64}`, or MXB-UI's HTML layer is off (the player's F9 mode switch) or not ready yet.
 If the window is already open on another plugin or page it switches to yours (`preview off` + `close` for the old plugin, `open` + `preview on` for you,
-the same events as when the player chooses). It works while the interface is hidden (`SetUiHidden`). In the menus it opens the docked side window.
+the same events as when the player chooses). It works on the track and in the replay while the interface is hidden (`SetUiHidden`) - the window is the player's own and stays visible. In the menus it opens the docked side window; with the interface hidden nothing is shown there, so nothing opens (the call still returns 1).
 `api->CloseWindow(h)` closes it again - only while it shows **your** plugin; the player closes it as always (key, Esc, Close button).
 
 **Know when it is open.** Every change reaches every registered plugin as the event
@@ -499,8 +499,8 @@ the same events as when the player chooses). It works while the interface is hid
 {"type":"window","on":true,"side":false,"plugin":"myplugin","page":"radar"}
 ```
 
-`on` = the window is open, `side` = docked (menus) instead of free over the picture, `plugin` / `page` = whose page it shows (`""` while unknown - it
-follows with the next event; one opening can bring two or three events). Without `Register` ask `GetWindowState(h, &s)` once per frame (`s.size = sizeof s` first;
+`on` = the window is open, `side` = docked (menus) instead of free over the picture, `plugin` / `page` = whose page it shows (`""` when it is closed, or when it shows
+MXB-UI's own pages; MXB-UI waits up to 0.4 s for the answer, so an opening normally brings one complete event, a change of plugin or page one more). Without `Register` ask `GetWindowState(h, &s)` once per frame (`s.size = sizeof s` first;
 `s.open`, `s.side`, `s.mine` = it shows the plugin of `h`, `s.plugin`, `s.page`). The event `preview` of API 1 stays what it was: *your* page is shown in the window.
 
 **Hand the input over.** On the track MXB-UI takes keyboard and controller for its own interface in several moments: a chat line is being typed,
