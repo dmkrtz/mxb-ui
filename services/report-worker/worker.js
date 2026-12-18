@@ -1,6 +1,7 @@
 // MXB-UI problem reports -> GitHub issues (Cloudflare Worker).
 // The plugin's "Report a problem" posts one JSON report, already anonymised in the plugin. This worker checks it (size,
 // fields, categories, spam limit) and opens an issue in the MXB-UI repository: label "report" + one label per category.
+// Crash reports of the plugin also get "game-crash" (the fault is in the game / a system DLL: a candidate for MXB Runtime Fixes) or "plugin-crash".
 // The body carries the player's text and the environment; the game state and the log follow as collapsed comments.
 // The GitHub token (secret GITHUB_TOKEN) can only write issues of that repository. No IP address is stored: the spam limit
 // counts a hash of the address with a salt that changes every day (KV namespace RATE).
@@ -89,7 +90,7 @@ export default {
       const issue = await github(env, "POST", "/issues", {
         title: title(cats, r),
         body: body(id, cats, r, shotUrl, hasContact),
-        labels: ["report", ...cats.map((c) => "report: " + c)],
+        labels: ["report", ...cats.map((c) => "report: " + c), ...crashLabels(cats, r.text)],
       });
       // the private parts: kept next to the issue, never in it (a failure here must not lose the report)
       try {
@@ -131,6 +132,14 @@ function fence(t, lang) { const f = "```"; return f + lang + "\n" + t.replace(/`
 function details(summary, t, lang) { return DETAIL + "\n<details><summary>" + summary + "</summary>\n\n" + fence(t, lang) + "\n\n</details>"; }
 function chunks(t, size) { const out = []; for (let i = 0; i < t.length; i += size) out.push(t.slice(i, i + size)); return out; }
 
+// A crash report from the plugin (text "Crash report ...", line "at=<module>+0x..") is sorted by where the game stopped:
+// in the game itself or a system DLL -> "game-crash" (a candidate for a fix in MXB Runtime Fixes), in our own DLL -> "plugin-crash".
+function crashLabels(cats, text) {
+  if (!cats.includes("crash") || !/^Crash report/m.test(text)) return [];
+  const m = /^at=([^+\s]+)\+0x/m.exec(text);
+  if (!m) return [];
+  return [/^(mxbui_core|tracktalk_core|mxb_htmlui|mxb_tracktalk)/i.test(m[1]) ? "plugin-crash" : "game-crash"];
+}
 function title(cats, r) {
   const first = (r.text.split("\n").find((l) => l.trim()) || r.page || "no description").trim();
   const head = cats.map((c) => CATEGORIES[c]).join(", ");

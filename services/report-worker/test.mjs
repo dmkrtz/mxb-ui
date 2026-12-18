@@ -25,6 +25,12 @@ ok(!/@someone/.test(issue.body) && /@\u200bsomeone/.test(issue.body) && !/ #5/.t
 ok(issue.body.length < 65536 && calls.slice(1).every((c) => c.body.body.length < 65536), "body and comments under GitHub's limit");
 ok(calls.length === 1 + 1 + 3, "comments: state + log in 3 parts (" + (calls.length - 1) + ")");
 ok(!calls.slice(1).some((c) => /```end/.test(c.body.body)), "a ``` in the log cannot close the code block");
+for (const [at, want] of [["mxbikes.exe+0x45b0", "game-crash"], ["MSVCR90.dll+0x36ede", "game-crash"], ["mxbui_core-3248-1.dll+0x55e7b", "plugin-crash"], ["mxb_tracktalk.dlo+0x10", "plugin-crash"]]) {
+  calls.length = 0; await post({ ...good, category: "crash", text: "Crash report (sent by MXB-UI after the game crashed)\n\ncode=0xc0000005\nat=" + at + "\nours=1", log: "" }, "5.5.5.5");
+  ok(calls[0].body.labels.join() === "report,report: crash," + want, "crash at " + at + " -> " + calls[0].body.labels.join());
+}
+calls.length = 0; await post({ ...good, category: "crash", text: "it froze", log: "" }, "5.5.5.6");
+ok(calls[0].body.labels.join() === "report,report: crash", "a hand-written crash report gets no game/plugin label");
 r = await post({ ...good, category: "hacking" }); ok(r.status === 400, "unknown category -> 400");
 r = await post(null, "1.2.3.4", "not json"); ok(r.status === 400, "not JSON -> 400");
 r = await post({ ...good, log: "y".repeat(600000) }); ok(r.status === 413, "over 512 KB -> 413");
