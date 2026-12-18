@@ -36,7 +36,7 @@
     } else if (off) {
       bl.push({ sub: "A fix for this known crash is installed, but switched off." });
       bl.push({ small: "Enable it under Settings > Plugins > MXB Runtime Fixes." });
-    } else bl.push({ sub: ask ? "MXB-UI or MXB TrackTalk took part in the crash (" + (cur.at || "?") + ")." : "The game crashed at " + (cur.at || "?") + "." });
+    } else bl.push({ sub: cur.ours === false ? "MXB-UI was not involved, but you can send the report so we can look into a fix." : "MXB-UI or MXB TrackTalk took part in the crash (" + (cur.at || "?") + ")." });
     if (ask) {
       bl.push({ sep: true });
       bl.push({ head: "Send an anonymous crash report?" });

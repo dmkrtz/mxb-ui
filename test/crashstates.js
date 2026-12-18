@@ -17,7 +17,8 @@ function make(name, msg, act) {
   fs.writeFileSync("state-crash-" + name + ".json", JSON.stringify(s));
 }
 make("unk", { ask: true });
-make("unkgame", { ask: false });
+make("unkgame", { ask: true, ours: false });
+make("gamehint", { ask: true, ours: false, hint: hint });
 make("std", { ask: true, hint: hint });
 make("open", { ask: true, hint: hint }, ["mx_crash_fold"]);
 make("game", { ask: false, hint: hint });
