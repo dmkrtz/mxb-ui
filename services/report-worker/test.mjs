@@ -25,12 +25,10 @@ ok(!/@someone/.test(issue.body) && /@\u200bsomeone/.test(issue.body) && !/ #5/.t
 ok(issue.body.length < 65536 && calls.slice(1).every((c) => c.body.body.length < 65536), "body and comments under GitHub's limit");
 ok(calls.length === 1 + 1 + 3, "comments: state + log in 3 parts (" + (calls.length - 1) + ")");
 ok(!calls.slice(1).some((c) => /```end/.test(c.body.body)), "a ``` in the log cannot close the code block");
-for (const [at, want] of [["mxbikes.exe+0x45b0", "game-crash"], ["MSVCR90.dll+0x36ede", "game-crash"], ["mxbui_core-3248-1.dll+0x55e7b", "plugin-crash"], ["mxb_tracktalk.dlo+0x10", "plugin-crash"]]) {
+for (const at of ["mxbikes.exe+0x45b0", "mxbui_core-3248-1.dll+0x55e7b"]) {   // a crash report gets no label of its own: "game-related" is set by hand after the assessment
   calls.length = 0; await post({ ...good, category: "crash", text: "Crash report (sent by MXB-UI after the game crashed)\n\ncode=0xc0000005\nat=" + at + "\nours=1", log: "" }, "5.5.5.5");
-  ok(calls[0].body.labels.join() === "report,report: crash," + want, "crash at " + at + " -> " + calls[0].body.labels.join());
+  ok(calls[0].body.labels.join() === "report,report: crash", "crash at " + at + " -> no automatic label: " + calls[0].body.labels.join());
 }
-calls.length = 0; await post({ ...good, category: "crash", text: "it froze", log: "" }, "5.5.5.6");
-ok(calls[0].body.labels.join() === "report,report: crash", "a hand-written crash report gets no game/plugin label");
 r = await post({ ...good, category: "hacking" }); ok(r.status === 400, "unknown category -> 400");
 r = await post(null, "1.2.3.4", "not json"); ok(r.status === 400, "not JSON -> 400");
 r = await post({ ...good, log: "y".repeat(600000) }); ok(r.status === 413, "over 512 KB -> 413");
@@ -125,7 +123,7 @@ env.ENABLED = "0"; r = await post(good); ok(r.status === 503, "switched off -> 5
   let ar = await worker.fetch(new Request("https://reports.example/admin"), env); const html = await ar.text();
   ok(ar.status === 200 && /type="password"/.test(html) && /no-store/.test(ar.headers.get("cache-control")) && /noindex/.test(ar.headers.get("x-robots-tag")) && !/admin-token-for-the-test/.test(html), "admin page: login form, no-store, noindex, no secret in it");
   const ov = (auth, ip = "6.6.6.1") => worker.fetch(new Request("https://reports.example/admin/api/overview", { headers: { ...(auth ? { authorization: auth } : {}), "cf-connecting-ip": ip } }), env);
-  reads["/issues?labels=report&state=all&sort=created&direction=desc&per_page=100"] = [{ number: n1, title: "[Report] Sound: x", state: "open", created_at: "2026-12-18T09:00:00Z", comments: 2, labels: [{ name: "report" }, { name: "report: sound" }, { name: "game-crash" }], html_url: "https://github.com/x/y/issues/" + n1 }];
+  reads["/issues?labels=report&state=all&sort=created&direction=desc&per_page=100"] = [{ number: n1, title: "[Report] Sound: x", state: "open", created_at: "2026-12-18T09:00:00Z", comments: 2, labels: [{ name: "report" }, { name: "report: sound" }, { name: "game-related" }], html_url: "https://github.com/x/y/issues/" + n1 }];
   ar = await ov(); ok(ar.status === 401, "overview without a password -> 401");
   ar = await ov("Bearer " + env.ADMIN_TOKEN); j = await ar.json();
   ok(ar.status === 200 && j.reports.length === 1 && j.reports[0].contact && j.reports[0].contact.discord === "rider#1234", "overview with the password: the report with its private contact");
@@ -144,11 +142,11 @@ env.ENABLED = "0"; r = await post(good); ok(r.status === 503, "switched off -> 5
   const ch = (path, body) => worker.fetch(new Request("https://reports.example/admin/api/issue/77/" + path, { method: "POST", headers: { authorization: "Bearer " + env.ADMIN_TOKEN }, body: JSON.stringify(body) }), env);
   ar = await ch("state", { state: "closed" }); ok(ar.status === 200 && calls.some((c) => c.body && c.body.state === "closed"), "status: close");
   ar = await ch("state", { state: "bogus" }); ok(ar.status === 400, "status: only open / closed");
-  ar = await ch("label", { label: "game-crash", on: true }); ok(ar.status === 200 && calls.some((c) => c.body && c.body.labels && c.body.labels[0] === "game-crash"), "label: set game-crash");
+  ar = await ch("label", { label: "game-related", on: true }); ok(ar.status === 200 && calls.some((c) => c.body && c.body.labels && c.body.labels[0] === "game-related"), "label: set game-crash");
   ar = await ch("label", { label: "bug", on: true }); ok(ar.status === 400, "label: only the crash labels");
   ar = await worker.fetch(new Request("https://reports.example/admin/api/issue/77/state", { method: "POST", body: "{}" }), env); ok(ar.status === 401, "status change without a password -> 401");
   ok(j.stats.length === 14 && j.stats[0].reports >= 1 && j.events.some((e) => /^report #/.test(e.ev)), "overview: activity per day and events (reports counted)");
-  ok(j.reports[0].cats.join() === "sound" && j.reports[0].flags.join() === "game-crash" && j.reports[0].title === "x", "overview: category, crash flag and a title without the category prefix");
+  ok(j.reports[0].cats.join() === "sound" && j.reports[0].flags.join() === "game-related" && j.reports[0].title === "x", "overview: category, crash flag and a title without the category prefix");
   ok(j.events.some((e) => e.ev === "admin login failed"), "a wrong password is an event");
   let last; for (let i = 0; i < 12; i++) last = await ov("Bearer wrong", "6.6.6.2");
   ok(last.status === 429, "too many wrong passwords from one sender -> 429");
