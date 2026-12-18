@@ -141,6 +141,66 @@
     ["width", "minWidth", "maxWidth", "minHeight"].forEach(function (k) { if (o[k]) opts[k] = o[k]; });
     return { h: o.handle, name: o.name, visible: 1, modal: 1, blocked: 0, own: true, popup: true, popOpts: opts, items: items };
   }
-  root.MXBPopup = { build: build };
+  // A stack of blocks for the popup layout of the theme (widgets.js renderPopup lays the items out - width, spacing, colours, button
+  // style all come from the theme; the positions here only keep the order). o = { name, handle, blocks: [ ... ] }:
+  //   { title } { sub } { head } { text } { small }   - text lines (title / sub centred, head / text left, small = a caption)
+  //   { button: {name, text}, caption }               - one button over the full width (inline: not in the button bar), a caption under it
+  //   { sep: true }                                   - a separator line
+  //   { fold: {name, text, open}, memo: {name, text, rows} }   - a button that opens / closes a read-only text box (the page keeps "open")
+  //   { bar: [{name, text}, ...] }                    - the button bar at the bottom
+  function blocks(o) {
+    var W = 600, X = 500, bl = o.blocks || [], rowsOf = function (b) { return Math.max(4, Math.min(24, (b.memo && b.memo.rows) || 8)); };
+    var hOf = function (b) {
+      if (b.title) return 35; if (b.sub) return 30; if (b.head) return 30; if (b.text) return 28; if (b.small) return 22;
+      if (b.button) return 50 + (b.caption ? 24 : 0); if (b.sep) return 18;
+      if (b.fold) return 36 + (b.fold.open && b.memo ? rowsOf(b) * 20 + 14 : 0);
+      if (b.bar) return 50; return 0;
+    };
+    var H = 20; bl.forEach(function (b) { H += hOf(b); });
+    var Y = Math.round(450 - H / 2), y = Y + 10, n = 0;
+    var items = [
+      base({ type: T.DARKBOX, name: "mx_pop_dim", color: 0x7F000000, rect: R(0, 0, 1600, 900) }),
+      base({ type: T.BITMAP, name: "mx_pop_box", sprite: "dialog600x200.tga", rect: R(X, Y, W, H) })
+    ];
+    var text = function (s, align, color, h, extra) {
+      items.push(base(Object.assign({ type: T.TEXT, name: "mx_pop_t" + (++n), text: clean(s, 200), color: color, back: 0, align: align, px: 0, py: 0, rect: R(X + 10, y, W - 20, h) }, extra || {})));
+    };
+    bl.forEach(function (b) {
+      if (b.title) text(b.title, 2, 0xFF000000, 25);
+      else if (b.sub) text(b.sub, 2, 0xFF282828, 22);
+      else if (b.head) text(b.head, 0, 0xFF000000, 22, { section: 1 });
+      else if (b.text) text(b.text, 0, 0xFF282828, 22);
+      else if (b.small) text(b.small, 2, 0xFF282828, 18, { fs: 0.0167 });
+      else if (b.button) {
+        items.push(base({ type: T.BUTTON, name: b.button.name, text: b.button.text, inline: 1, on: 0, s1: "button1.tga", s2: "button2.tga", s3: "button3.tga",
+          c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: 2, disabled: b.button.disabled ? 1 : 0, rect: R(X + 10, y + 4, W - 20, 40) }));
+        if (b.caption) { y += 50; text(b.caption, 2, 0xFF282828, 18, { fs: 0.0167 }); y -= 50; }
+      }
+      else if (b.sep) text("", 2, 0xFF282828, 8, { sep: 1 });
+      else if (b.fold) {
+        items.push(base({ type: T.BUTTON, name: b.fold.name, text: b.fold.text, inline: 1, on: 0, s1: "button1.tga", s2: "button2.tga", s3: "button3.tga",
+          c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: 2, rect: R(X + 10, y + 3, W - 20, 30) }));
+        if (b.fold.open && b.memo) {
+          var mt = String(b.memo.text || "").split("\n");
+          items.push(base({ type: T.EDIT, name: b.memo.name || "mx_pop_memo", text: mt.join("\n"), readonly: 1, multiline: 1, scrollTop: 1,
+            lineText: mt.map(function (l) { return [null, l]; }), maxlen: 0, focused: 0, c1: 0xFF282828, c2: 0xFF282828, back: 0xFFF0F0F0,
+            px: 0.00313, py: 0, fs: 0.018, rect: R(X + 10, y + 40, W - 20, rowsOf(b) * 20 + 4) }));
+        }
+      }
+      else if (b.bar) {
+        var btns = b.bar.slice(0, 3);
+        items.push(base({ type: T.DARKBOX, name: "mx_pop_bar", color: 0x7F000000, rect: R(X + 10, y + 8, W - 20, 30) }));
+        var bw = btns.length === 1 ? 200 : Math.floor((W - 20) / btns.length);
+        btns.forEach(function (c, i) {
+          var last = i === btns.length - 1, one = btns.length === 1, bx = one ? X + Math.round((W - bw) / 2) : i === 0 ? X + 10 : last ? X + W - 10 - bw : X + 10 + i * bw;
+          items.push(base({ type: T.BUTTON, name: c.name, text: c.text, on: 0, s2: "b_button2.tga", s3: "b_button3.tga",
+            c1: 0xFFF0F0F0, c2: 0xFFF0F0F0, c3: 0xFFF0F0F0, px: 0.00625, py: 0.00556, align: one ? 2 : i === 0 ? 0 : last ? 1 : 2, disabled: c.disabled ? 1 : 0, rect: R(bx, y + 8, bw, 30) }));
+        });
+      }
+      y += hOf(b);
+    });
+    return { h: o.handle, name: o.name, visible: 1, modal: 1, blocked: 0, own: true, popup: true, popOpts: {}, items: items };
+  }
+  root.MXBPopup = { build: build, blocks: blocks };
   if (typeof module !== "undefined") module.exports = root.MXBPopup;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -2223,7 +2223,7 @@
       var inside = r[0] >= b[0] - e && r[1] <= b[1] + e && r[2] >= b[2] - e && r[3] <= b[3] + e;
       if (!inside) { P.outside.push(it); continue; }
       if (POP_INSIDE.indexOf(it.type) < 0) return null;   // e.g. radio buttons, lists: not a simple popup
-      if (it.type === T.BUTTON) P.buttons.push(it);
+      if (it.type === T.BUTTON && !it.inline) P.buttons.push(it);   // (inline: a button in the body, over the full width - popup.js blocks)
       else if (it.type === T.DARKBOX) darks.push(it);   // the dark button bar (or a content background - see below)
       else if (it.type === T.BITMAP) P.extra.push(it);
       else body.push(it);
@@ -2355,6 +2355,7 @@
       if (r.texts) {
         var el = put(r.texts[0], slot, n0 + i); el.classList.add("pop-item"); el.classList.remove("pop-label");
         el.classList.toggle("pop-section", !!r.texts[0].section);
+        el.classList.toggle("pop-sep", !!r.texts[0].sep);   // a separator line (popup.js blocks)
         textLines(el, r.texts[0], textOf(r.texts[0]), true);
         return;
       }
