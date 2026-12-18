@@ -7,6 +7,7 @@
     "theme:preview": "python tools/theme_index.py && node tools/theme-shots.js",
     "theme:check": "python tools/theme_index.py && node tools/theme-check.js",
     "theme:diff": "node tools/theme-diff.js",
-    "theme:check:quick": "python tools/theme_index.py && node tools/theme-check.js --quick"
+    "theme:check:quick": "python tools/theme_index.py && node tools/theme-check.js --quick",
+    "theme:options": "node tools/theme-options-test.js"
   }
 }

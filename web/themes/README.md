@@ -399,7 +399,8 @@ empty colour field or the first entry "(theme default)" resets one option).
 (`themeimgs` message), the page builds the address `https://mxbuser.example/theme-images/<theme>/<file>` itself (that host maps only the store folder).
 
 **Safety.** Only options the theme declared are applied, only variables named `--...`; a value must pass the check of its type (colour pattern, number
-within its range, one of the declared choices, a file name from the list); nothing the player types is ever put into the CSS as text. Pictures are
+within its range, one of the declared choices, a file name from the list); a value that fails its check is ignored (the previous value stays, an
+empty value means "the theme's own"); nothing the player types is ever put into the CSS as text. Pictures are
 never addressed by a free URL: no external addresses, no `data:` addresses, no paths.
 
 Test without the game: `node tools/theme-options-test.js` creates a temporary theme with every option type, applies good and bad values and

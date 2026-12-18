@@ -19,6 +19,13 @@
  "htmlui.sq_save": "Save",
  "htmlui.sq_discard": "Discard",
  "htmlui.sq_back": "Back",
+ "htmlui.to_title": "Customize",
+ "htmlui.to_text": "Changes apply at once. An empty colour field or \"(theme default)\" uses the theme's own value.",
+ "htmlui.to_default": "(theme default)",
+ "htmlui.to_folder": "Open the pictures folder ...",
+ "htmlui.to_reset": "Reset all",
+ "htmlui.to_page": "Page",
+ "htmlui.to_close": "Close",
  "htmlui.tab_interface": "Interface",
  "htmlui.tab_plugins": "Plugins",
  "htmlui.poll": "Poll"

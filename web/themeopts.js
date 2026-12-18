@@ -109,10 +109,11 @@
     if (styleEl.textContent !== css) { styleEl.textContent = css; try { root.dispatchEvent(new Event("resize")); } catch (e) {} }   // (the lists and the text fit measure again)
   }
   function apply() { var css = buildCss(); ls(CSSKEY + theme, css || null); setStyle(css); }
-  function setValue(d, v) {
-    var ok = validValue(d, v);
-    if (ok === null) delete values[d.id]; else values[d.id] = ok;
+  function setValue(d, v) {   // "" / null / undefined = back to the theme's own value; a value that fails its check changes nothing (returns false)
+    if (v === "" || v === null || v === undefined) delete values[d.id];
+    else { var ok = validValue(d, v); if (ok === null) return false; values[d.id] = ok; }
     saveValues(); apply();
+    return true;
   }
 
   // ---- the dialog ----
@@ -204,8 +205,8 @@
 
   root.MXBThemeOpts = {
     NAME: NAME, HANDLE: HANDLE, dialogs: dialogs, msg: msg, open: open, init: function (r) { rerender = r || rerender; },
-    options: function () { return defs.slice(); }, has: function () { return defs.length > 0; }, ready: function () { return loaded; },
-    value: function (id) { return values[id]; }, set: function (id, v) { for (var i = 0; i < defs.length; i++) if (defs[i].id === id) { setValue(defs[i], v); return true; } return false; },
+    files: function () { return (files || []).slice(); }, options: function () { return defs.slice(); }, has: function () { return defs.length > 0; }, ready: function () { return loaded; },
+    value: function (id) { return values[id]; }, set: function (id, v) { for (var i = 0; i < defs.length; i++) if (defs[i].id === id) return setValue(defs[i], v); return false; },
     reset: function () { values = {}; saveValues(); apply(); }, css: buildCss
   };
 })(window);
