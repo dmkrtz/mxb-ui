@@ -128,4 +128,65 @@ static Pending ReadPending() {
 }
 static void Forget() { if (s_file[0]) DeleteFileW(s_file); }
 
+// ---- known patterns: crashes that MXB Runtime Fixes (mxb_fixes.dlo, repo dmkrtz/mxb-runtime-fixes) fixes
+// A pattern = a game build (the EXE's link time, "game_build=" of the note) + where the crash is: a function range of mxbikes.exe
+// ("at=" - the first frame) or a return address anywhere on the stack ("frame<N>="). The offsets are the ones of the fixes (analysis\crash-2026-12-18):
+// the same code sits at other offsets in the Steam and in the standalone build. Another game build = no known pattern (nothing is guessed).
+// "id" is the module's key in mxb_fixes.ini [modules] (all four are on by default).
+struct Known { const char* id; const char* title; const char* issue; unsigned long build; bool anyFrame; unsigned long lo, hi; };
+static const Known kKnown[] = {
+    // Steam beta21g (0x6b09c7ba)
+    { "crash_join_bike",       "joining a server (bike check of the Join button)", "#18", 0x6b09c7ba, false, 0x4580,   0x4652 },
+    { "crash_texture_null",    "a texture without pixel data (while loading)",     "#20", 0x6b09c7ba, false, 0x256120, 0x256220 },
+    { "crash_tyre_lookup",     "an unknown tyre type (loading a bike)",            "#30", 0x6b09c7ba, true,  0x41b78,  0x41b79 },
+    { "crash_trainer_cleanup", "leaving or cancelling a server join",              "#33", 0x6b09c7ba, false, 0x11d6cf, 0x11d6e0 },
+    // standalone beta21g (0x6b09d01a)
+    { "crash_join_bike",       "joining a server (bike check of the Join button)", "#18", 0x6b09d01a, false, 0x45c0,   0x4692 },
+    { "crash_texture_null",    "a texture without pixel data (while loading)",     "#20", 0x6b09d01a, false, 0x256670, 0x256770 },
+    { "crash_tyre_lookup",     "an unknown tyre type (loading a bike)",            "#30", 0x6b09d01a, true,  0x42088,  0x42089 },
+    { "crash_trainer_cleanup", "leaving or cancelling a server join",              "#33", 0x6b09d01a, false, 0x11e17b, 0x11e1be },
+};
+// the offset of a "mxbikes.exe+0x1234" value (the game's own EXE only), or -1
+static long long GameOffset(const std::string& v) {
+    if (v.size() < 15 || _strnicmp(v.c_str(), "mxbikes.exe+0x", 14) != 0) return -1;
+    return (long long)strtoull(v.c_str() + 14, nullptr, 16);
+}
+static std::string NoteValue(const std::string& note, const std::string& key) {   // "key=value" at the start of a line
+    size_t p = 0;
+    while ((p = note.find(key, p)) != std::string::npos) {
+        if (p == 0 || note[p - 1] == '\n') { size_t e = note.find('\n', p + key.size()); return note.substr(p + key.size(), e == std::string::npos ? std::string::npos : e - p - key.size()); }
+        p += key.size();
+    }
+    return "";
+}
+// the known pattern of a crash note, or nullptr
+static const Known* Match(const std::string& note) {
+    const std::string gb = NoteValue(note, "game_build=");
+    if (gb.empty()) return nullptr;
+    const unsigned long build = strtoul(gb.c_str(), nullptr, 16);
+    for (const Known& k : kKnown) {
+        if (k.build != build) continue;
+        if (!k.anyFrame) { const long long o = GameOffset(NoteValue(note, "at=")); if (o >= (long long)k.lo && o < (long long)k.hi) return &k; continue; }
+        for (int i = 0; i < 32; i++) {
+            const long long o = GameOffset(NoteValue(note, "frame" + std::to_string(i) + "="));
+            if (o >= (long long)k.lo && o < (long long)k.hi) return &k;
+        }
+    }
+    return nullptr;
+}
+// MXB Runtime Fixes is in the plugins folder and the module is on (config: the plugins folder's mxb_fixes\mxb_fixes.ini, or - when that
+// folder is not writable - %LOCALAPPDATA%\MXBRuntimeFixes\mxb_fixes.ini; a key that is not there = the module's default: on)
+enum class Fix { Missing, Off, On };
+static Fix FixState(const std::wstring& pluginDir, const char* id) {
+    std::wstring plug = pluginDir; while (!plug.empty() && (plug.back() == L'\\' || plug.back() == L'/')) plug.pop_back();
+    if (plug.empty() || GetFileAttributesW((plug + L"\\mxb_fixes.dlo").c_str()) == INVALID_FILE_ATTRIBUTES) return Fix::Missing;
+    std::wstring ini = plug + L"\\mxb_fixes\\mxb_fixes.ini";
+    if (GetFileAttributesW(ini.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        wchar_t la[MAX_PATH] = {};
+        if (GetEnvironmentVariableW(L"LOCALAPPDATA", la, MAX_PATH)) ini = std::wstring(la) + L"\\MXBRuntimeFixes\\mxb_fixes.ini";
+    }
+    wchar_t w[64] = {}; MultiByteToWideChar(CP_UTF8, 0, id, -1, w, 63);
+    return GetPrivateProfileIntW(L"modules", w, 1, ini.c_str()) ? Fix::On : Fix::Off;
+}
+
 }  // namespace crash

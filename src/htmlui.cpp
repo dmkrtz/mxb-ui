@@ -4145,6 +4145,7 @@ static void ReportMessage(const std::string& m) {
 // ---- crash reports (crash.h): at the start, in the main menu - the note of the last crash, if MXB-UI / TrackTalk took part
 static int g_crashStage = 0;            // 0 not looked yet, 1 the question is shown, 2 done
 static crash::Pending g_crashNote;
+static bool g_crashAsk = false;          // the dialog asks about a report (else: only the hint, OK)
 static report::Job* CrashJob(bool send) {
     auto* j = new report::Job();
     ReportFill(j);
@@ -4165,20 +4166,38 @@ static void CrashStep() {
     g_crashStage = 2;
     g_crashNote = crash::ReadPending();
     if (!g_crashNote.have) return;
-    if (!g_crashNote.ours) { Log("crash: the last crash (%s) happened outside MXB-UI / TrackTalk - not reported", g_crashNote.at.c_str()); crash::Forget(); return; }
+    // a pattern MXB Runtime Fixes fixes (crash.h kKnown): the dialog adds a hint - when the fixes are not installed or that fix is switched off
+    const crash::Known* known = crash::Match(g_crashNote.note);
+    const crash::Fix fxState = known ? crash::FixState(g_pluginDir, known->id) : crash::Fix::On;
+    std::string hint;
+    if (known && fxState != crash::Fix::On) {
+        hint = "{\"title\":"; report::JsonEsc(hint, known->title); hint += ",\"issue\":"; report::JsonEsc(hint, known->issue);
+        hint += fxState == crash::Fix::Missing ? ",\"installed\":false}" : ",\"installed\":true}";
+        Log("crash: the last crash (%s) is a known pattern (%s, MXB-UI issue %s) - MXB Runtime Fixes %s", g_crashNote.at.c_str(), known->id, known->issue, fxState == crash::Fix::Missing ? "is not installed" : "has that fix switched off");
+    } else if (known) Log("crash: the last crash (%s) matches a pattern MXB Runtime Fixes fixes (%s) - and that fix was on", g_crashNote.at.c_str(), known->id);
     const int mode = modhost::crashReports();
-    if (mode == 2) { Log("crash: the last crash (%s) - crash reports are off", g_crashNote.at.c_str()); crash::Forget(); return; }
-    if (mode == 1) { CrashSend(); return; }
-    std::unique_ptr<report::Job> j(CrashJob(false));   // the question shows what would be sent
-    std::string readable; report::BuildPayload(*j, readable);
-    std::string m = "{\"type\":\"crash\",\"at\":"; report::JsonEsc(m, g_crashNote.at); m += ",\"readable\":"; report::JsonEsc(m, readable.size() > 60000 ? readable.substr(0, 60000) + "\n..." : readable); m += "}";
+    const bool ask = g_crashNote.ours && mode == 0;
+    if (g_crashNote.ours && mode == 1) CrashSend();   // (the report goes out; the hint, if any, is shown below)
+    else if (!g_crashNote.ours) Log("crash: the last crash (%s) happened outside MXB-UI / TrackTalk - not reported", g_crashNote.at.c_str());
+    else if (mode == 2) Log("crash: the last crash (%s) - crash reports are off", g_crashNote.at.c_str());
+    if (!ask && hint.empty()) { if (!(g_crashNote.ours && mode == 1)) crash::Forget(); return; }
+    std::string m = "{\"type\":\"crash\",\"ask\":" + std::string(ask ? "true" : "false") + ",\"at\":"; report::JsonEsc(m, g_crashNote.at);
+    if (ask) {
+        std::unique_ptr<report::Job> j(CrashJob(false));   // the question shows what would be sent
+        std::string readable; report::BuildPayload(*j, readable);
+        m += ",\"readable\":"; report::JsonEsc(m, readable.size() > 60000 ? readable.substr(0, 60000) + "\n..." : readable);
+    }
+    if (!hint.empty()) m += ",\"hint\":" + hint;
+    m += "}";
     PostJs(U2W(m).c_str());
-    g_crashStage = 1;
-    Log("crash: the last crash (%s) - asking whether to send a report", g_crashNote.at.c_str());
+    g_crashStage = 1; g_crashAsk = ask;
+    Log("crash: the last crash (%s) - %s", g_crashNote.at.c_str(), ask ? "asking whether to send a report" : "showing the hint (nothing to send)");
 }
 static void CrashAnswer(const std::string& a) {
     if (g_crashStage != 1) return;
+    if (a == "download") { detached::Open(L"https://github.com/dmkrtz/mxb-runtime-fixes/releases"); Log("crash: Runtime Fixes download page opened"); return; }   // (the dialog stays)
     g_crashStage = 2;
+    if (!g_crashAsk) { crash::Forget(); return; }   // (a hint only: OK)
     if (a == "always") { modhost::setCrashReports(1); Log("crash: reports are sent automatically from now on"); }
     if (a == "send" || a == "always") CrashSend();
     else { Log("crash: not sent (the player said no)"); crash::Forget(); }
