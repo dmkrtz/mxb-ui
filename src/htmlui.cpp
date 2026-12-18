@@ -4195,7 +4195,7 @@ static void CrashStep() {
 }
 static void CrashAnswer(const std::string& a) {
     if (g_crashStage != 1) return;
-    if (a == "download") { detached::Open(L"https://github.com/dmkrtz/mxb-runtime-fixes/releases"); Log("crash: Runtime Fixes download page opened"); return; }   // (the dialog stays)
+    if (a == "get") { detached::Open(L"https://github.com/dmkrtz/mxb-runtime-fixes/releases"); Log("crash: Runtime Fixes download page opened - the question is closed, nothing is sent"); }   // (like "no": the dialog closes; the page shows the install help)
     g_crashStage = 2;
     if (!g_crashAsk) { crash::Forget(); return; }   // (a hint only: OK)
     if (a == "always") { modhost::setCrashReports(1); Log("crash: reports are sent automatically from now on"); }
