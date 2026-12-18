@@ -266,6 +266,7 @@ async function adminCheck(request, env) {
   const [a, b] = [await sha256("admin|" + given), await sha256("admin|" + token)];
   let diff = 0; for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);   // (constant time)
   if (!diff) return null;
+  if (!given) return answer(401, { ok: false, error: "password needed" });   // (no password sent at all - a check or a bot - is no failed login)
   if (await limit(request, env, "adm:", "", 10, 0)) return answer(429, { ok: false, error: "too many wrong passwords - try again later" });
   await event(env, "admin login failed", "");
   return answer(401, { ok: false, error: "wrong password" });
@@ -337,7 +338,7 @@ a{color:inherit;text-underline-offset:2px}.upd{color:var(--mut);font-size:12.5px
 <div class="card login" id="login"><h2>Admin login</h2><form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Admin password" autofocus><button>Log in</button></form><p class="err" id="msg"></p></div>
 <div id="view" class="view" hidden>
 <div class="kpis" id="kpis"></div>
-<div class="cols"><div class="card chartcard"><h2>Last 14 days (UTC)</h2><div class="plot"><div class="yax" id="yax"></div><div class="area" id="chart"><div class="none" id="none" hidden>No reports in the last 14 days</div></div><div class="xax" id="xax"></div></div><div class="legend"><span><i></i>Reports received</span><span><i class="rd"></i>Mailbox + list reads</span></div></div>
+<div class="cols"><div class="card chartcard"><h2>Last 14 days (UTC)</h2><div class="plot"><div class="yax" id="yax"></div><div class="area" id="chart"><div class="none" id="none" hidden>No reports in the last 14 days</div></div><div class="xax" id="xax"></div></div><div class="legend"><span><i></i>Reports received</span><span><i class="rd"></i>Plugin checks (mailbox + list)</span></div></div>
 <div class="card"><h2>Latest events</h2><div id="events"></div></div></div>
 <div class="card"><h2>Newest reports &middot; contact is only visible here</h2><div class="scroll"><table id="reports"></table></div></div>
 </div></main>
@@ -351,8 +352,12 @@ function kpi(b,t){var k=el("div","kpi");k.appendChild(el("b",0,b));k.appendChild
 function chip(l,t){var c=el("span","chip");c.appendChild(el("small",0,l));c.appendChild(el("code",0,t));c.title="Click to copy";c.addEventListener("click",function(){try{navigator.clipboard.writeText(t)}catch(e){}c.style.borderColor="var(--ok)"});return c}
 function evDot(e){return/failed|error/i.test(e)?"r":/^report/i.test(e)?"g":/admin/i.test(e)?"y":""}
 function render(j){
-  var st=j.stats,sum=function(f,n){return st.slice(0,n).reduce(function(a,s){return a+(s[f]||0)},0)};
-  $("kpis").textContent="";kpi(sum("reports",1),"Reports today");kpi(sum("reports",7),"Reports, 7 days");kpi(sum("contacts",7),"With contact, 7 days");kpi(sum("mine",1)+sum("public",1),"Mailbox + list reads today");
+  // reports and contacts per day from the GitHub issues themselves (the worker's own counters only exist since it counts;
+  // the higher of both wins, so older reports and reports from before an update show too)
+  var st=j.stats.map(function(s){var o={};for(var k in s)o[k]=s[k];var rs=j.reports.filter(function(r){return String(r.created).slice(0,10)===s.day});
+    o.reports=Math.max(o.reports||0,rs.length);o.contacts=Math.max(o.contacts||0,rs.filter(function(r){return r.contact}).length);return o});
+  var sum=function(f,n){return st.slice(0,n).reduce(function(a,s){return a+(s[f]||0)},0)};
+  $("kpis").textContent="";kpi(sum("reports",1),"Reports today");kpi(sum("reports",7),"Reports, 7 days");kpi(sum("contacts",7),"With contact, 7 days");kpi(sum("mine",1)+sum("public",1),"Plugin checks today (mailbox + list)");
   var open=j.reports.filter(function(r){return r.state==="open"}).length;kpi(open,"Open of the newest "+j.reports.length);
   var days=st.slice().reverse(),mx=Math.max(4,Math.max.apply(null,days.map(function(s){return Math.max(s.reports||0,(s.mine||0)+(s.public||0))})));
   mx=Math.ceil(mx/4)*4;var ch=$("chart");ch.querySelectorAll(".col").forEach(function(n){n.remove()});$("xax").textContent="";$("yax").textContent="";
@@ -368,7 +373,7 @@ function render(j){
   j.reports.forEach(function(r){var tr=el("tr"),c=el("td","n"),l=el("a",0,"#"+r.number);l.href=r.url;l.target="_blank";l.rel="noopener";c.appendChild(l);tr.appendChild(c);
     var s=el("td");s.appendChild(el("span","pill "+(r.state==="open"?"open":"closed"),r.state));tr.appendChild(s);var w=el("td","n mut",ago(r.created));w.title=r.created;tr.appendChild(w);
     tr.appendChild(el("td",0,r.title));tr.appendChild(el("td","n",r.comments));var k=el("td");
-    if(r.contact){k.className="ct";[["Name",r.contact.name],["GUID",r.contact.guid],["Discord",r.contact.discord]].filter(function(x){return x[1]}).forEach(function(x){k.appendChild(chip(x[0],x[1]))})}else k.appendChild(el("span","mut","-"));tr.appendChild(k);t.appendChild(tr)});
+    if(r.contact){var ct=el("div","ct");[["Name",r.contact.name],["GUID",r.contact.guid],["Discord",r.contact.discord]].filter(function(x){return x[1]}).forEach(function(x){ct.appendChild(chip(x[0],x[1]))});k.appendChild(ct)}else k.appendChild(el("span","mut","-"));tr.appendChild(k);t.appendChild(tr)});
   $("upd").textContent="Updated "+new Date().toLocaleTimeString();
 }
 function load(){
