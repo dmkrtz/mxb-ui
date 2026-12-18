@@ -45,7 +45,7 @@
     if (root.document.body.classList.contains("mx-showcase")) return [];
     var ds = (st.dialogs || []).filter(function (d) { return d.visible; });
     if (ds.some(function (d) { return d.name === NAME; })) return [];   // already in the state (UI editor: its own copy, editable there)
-    if (ds.some(function (d) { return d.modal; })) return [];
+    if (ds.some(function (d) { return d.modal; }) && !(root.MXBThemeEnv && root.MXBThemeEnv.keepWidgets())) return [];
     var screen = null;
     SCREENS.forEach(function (s) { if (!screen && ds.some(function (d) { return s[1].test(d.name || ""); })) screen = s[0]; });
     if (!screen) return [];

@@ -69,7 +69,7 @@
     if (!on || !haveKey || !st || !root.MXBModsDialog || !root.document) return [];
     if (!/^home\/main_menu$/i.test(st.page || "")) { shownBefore = false; return []; }
     var ds = (st.dialogs || []).filter(function (d) { return d.visible; });
-    if (!ds.some(function (d) { return /^main_menu$/i.test(d.name || ""); }) || ds.some(function (d) { return d.modal; })) return [];
+    if (!ds.some(function (d) { return /^main_menu$/i.test(d.name || ""); }) || (ds.some(function (d) { return d.modal; }) && !(root.MXBThemeEnv && root.MXBThemeEnv.keepWidgets()))) return [];
     if (ds.some(function (d) { return d.name === root.MXBModsDialog.NAME; })) return [];   // (UI editor: its own copy)
     if (root.document.body.classList.contains("mx-showcase")) return [];
     // (MXB-UI's side menu or window open: the widget stays as it is - the window lies over it, app.js draws it on top)
