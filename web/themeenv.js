@@ -18,6 +18,7 @@
  *   --text-fit: on        labels fit their fields (textfit.js)
  *   --content-fit: fit | fill | <number> | <length> | stretch (default)   height of the panels of the fluid themes, per theme, page or panel -
  *                         html[data-content-fit] and panel[data-fit] (fit: the height of the content; fill: the whole row, content spread evenly; <number>: template pixels)
+ *   --modal-widgets: keep  the widgets of the main menu (bar, Mods row, Scene button) stay while a modal is open
  *   --unplaced: hide      game items without a placeholder in the page's template are not drawn (class mx-unplaced marks them either way)
  *   --anchor: block       a dialog of the 16:9 stage is anchored as one block (no separate top / bottom anchoring of its parts), see widgets.js anchorFluid
  *   --list-zebra / --list-line   a fill on every second row / a 1 px line under every row of the canvas lists (see "Tables (lists)")
@@ -63,6 +64,16 @@
     if (/^\d*\.?\d+(px|vh|vw|em|rem|%)$/.test(v) || /^(calc|min|max|clamp)\(/.test(v)) return ["fixed", v];
     return ["", ""];
   }
+  // --modal-widgets: keep - the widgets of the main menu (MXB-UI bar, MXB-Mods row, Scene button) stay on the page while a modal is open (dimmed with the page) instead
+  // of disappearing; default: they go away (the original behaviour). Read once per theme, after all CSS is loaded.
+  var keepFor = null, keepVal = false;
+  function keepWidgets() {
+    var t = root.MXB_THEME || "";
+    if (keepFor === t) return keepVal;
+    var v = getComputedStyle(de).getPropertyValue("--modal-widgets").trim() === "keep";
+    if (doc.readyState === "complete") { keepFor = t; keepVal = v; }
+    return v;
+  }
   function token(n) { return getComputedStyle(de).getPropertyValue(n).trim(); }
   function stamp(scope) {
     env();
@@ -93,5 +104,5 @@
   }
   root.addEventListener("resize", env);
   env();
-  root.MXBThemeEnv = { env: env, stamp: stamp };
+  root.MXBThemeEnv = { env: env, stamp: stamp, keepWidgets: keepWidgets };
 })(window);

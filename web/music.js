@@ -147,7 +147,7 @@
   function mainMenu(st) {
     if (!st || !root.document || root.document.body.classList.contains("mx-showcase")) return false;
     var ds = (st.dialogs || []).filter(function (d) { return d.visible; });
-    return ds.some(function (d) { return /^main_menu$/i.test(d.name || ""); }) && !ds.some(function (d) { return d.modal; });
+    return ds.some(function (d) { return /^main_menu$/i.test(d.name || ""); }) && (!ds.some(function (d) { return d.modal; }) || (root.MXBThemeEnv && root.MXBThemeEnv.keepWidgets()));
   }
   // ---- the MXB-UI settings bar of the main menu: real HTML (flex) in the look of the theme - its modal surface (--m-back, --m-round,
   // --m-shadow, --m-border, --m-text-color) and the game's table font; base.css #mx-bar. Fits its content: a long title is cut with "...",
