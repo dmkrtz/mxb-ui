@@ -7,7 +7,7 @@ const env = { ENABLED: "1", REPO: "dmkrtz/mxb-ui", GITHUB_TOKEN: "test", RATE };
 let issueNo = 0;
 const reads = {};   // GET path (after /repos/dmkrtz/mxb-ui) -> the answer of the mocked GitHub
 globalThis.fetch = async (url, init) => {
-  if (init.method === "GET") { calls.push({ url, get: true }); const k = url.replace("https://api.github.com/repos/dmkrtz/mxb-ui", ""); return { ok: k in reads, status: k in reads ? 200 : 404, json: async () => reads[k] }; }
+  if (init.method === "GET") { calls.push({ url, get: true }); const k = url.replace("https://api.github.com/repos/dmkrtz/mxb-ui", "").replace(/[?&]_=\d+$/, ""); return { ok: k in reads, status: k in reads ? 200 : 404, json: async () => reads[k] }; }
   calls.push({ url, body: JSON.parse(init.body) });
   return { ok: true, json: async () => (url.endsWith("/issues") ? { number: ++issueNo } : {}) };
 };
