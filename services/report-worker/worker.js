@@ -1,7 +1,6 @@
 // MXB-UI problem reports -> GitHub issues (Cloudflare Worker).
 // The plugin's "Report a problem" posts one JSON report, already anonymised in the plugin. This worker checks it (size,
 // fields, categories, spam limit) and opens an issue in the MXB-UI repository: label "report" + one label per category.
-// Crash reports of the plugin also get "game-crash" (the fault is in the game / a system DLL: a candidate for MXB Runtime Fixes) or "plugin-crash".
 // The body carries the player's text and the environment; the game state and the log follow as collapsed comments.
 // The GitHub token (secret GITHUB_TOKEN) can only write issues of that repository. No IP address is stored: the spam limit
 // counts a hash of the address with a salt that changes every day (KV namespace RATE).
@@ -94,7 +93,7 @@ export default {
       const issue = await github(env, "POST", "/issues", {
         title: title(cats, r),
         body: body(id, cats, r, shotUrl, hasContact),
-        labels: ["report", ...cats.map((c) => "report: " + c), ...crashLabels(cats, r.text)],
+        labels: ["report", ...cats.map((c) => "report: " + c)],
       });
       // the private parts: kept next to the issue, never in it (a failure here must not lose the report)
       try {
@@ -136,14 +135,6 @@ function fence(t, lang) { const f = "```"; return f + lang + "\n" + t.replace(/`
 function details(summary, t, lang) { return DETAIL + "\n<details><summary>" + summary + "</summary>\n\n" + fence(t, lang) + "\n\n</details>"; }
 function chunks(t, size) { const out = []; for (let i = 0; i < t.length; i += size) out.push(t.slice(i, i + size)); return out; }
 
-// A crash report from the plugin (text "Crash report ...", line "at=<module>+0x..") is sorted by where the game stopped:
-// in the game itself or a system DLL -> "game-crash" (a candidate for a fix in MXB Runtime Fixes), in our own DLL -> "plugin-crash".
-function crashLabels(cats, text) {
-  if (!cats.includes("crash") || !/^Crash report/m.test(text)) return [];
-  const m = /^at=([^+\s]+)\+0x/m.exec(text);
-  if (!m) return [];
-  return [/^(mxbui_core|tracktalk_core|mxb_htmlui|mxb_tracktalk)/i.test(m[1]) ? "plugin-crash" : "game-crash"];
-}
 function title(cats, r) {
   const first = (r.text.split("\n").find((l) => l.trim()) || r.page || "no description").trim();
   const head = cats.map((c) => CATEGORIES[c]).join(", ");
@@ -302,13 +293,13 @@ async function adminOverview(request, env) {
       const names = (i.labels || []).map((l) => String(l.name || l));
       const cats = names.filter((n) => /^report: /.test(n)).map((n) => n.slice(8)).filter((n) => CATEGORIES[n]);
       return { number: i.number, title: String(i.title || "").replace(/^\[Report\]\s*/, "").replace(/^[^:]{2,60}:\s+/, "").slice(0, 160), state: i.state, created: i.created_at, comments: i.comments,
-        url: i.html_url, cats, flags: names.filter((n) => /^(game|plugin)-crash$/.test(n)), contact: c ? JSON.parse(c) : null };
+        url: i.html_url, cats, flags: names.filter((n) => n === "game-related"), contact: c ? JSON.parse(c) : null };
     }));
     return answer(200, { ok: true, stats, events, reports, contactsOn: true });
   } catch (e) { return answer(502, { ok: false, error: "could not read the reports" }); }
 }
 
-// ---- admin: one report in detail (description, environment, log, comments) and the status management (open / close, the crash labels)
+// ---- admin: one report in detail (description, environment, log, comments) and the status management (open / close, the game-related label)
 function unfence(t) { const m = /```[^\n]*\n([\s\S]*?)\n```/.exec(t); return m ? m[1].replace(/`\u200b``/g, "```") : ""; }
 async function adminIssue(request, env, number) {
   const bad = await adminCheck(request, env); if (bad) return bad;
@@ -333,7 +324,7 @@ async function adminIssue(request, env, number) {
       labels: names, cats: names.filter((n) => /^report: /.test(n)).map((n) => n.slice(8)).filter((n) => CATEGORIES[n]), description, environment: env2, logs, comments: thread, contact: c ? JSON.parse(c) : null });
   } catch (e) { return answer(502, { ok: false, error: "could not read the report" }); }
 }
-const FLAG_LABELS = ["game-crash", "plugin-crash"];
+const FLAG_LABELS = ["game-related"];   // set by hand when the assessment says the fault is in the game (a candidate for MXB Runtime Fixes)
 async function adminChange(request, env, number, what) {
   const bad = await adminCheck(request, env); if (bad) return bad;
   let input; try { input = await request.json(); } catch (e) { return answer(400, { ok: false, error: "not JSON" }); }
@@ -345,7 +336,7 @@ async function adminChange(request, env, number, what) {
       await github(env, "PATCH", "/issues/" + number, input.state === "closed" ? { state: "closed", state_reason: "completed" } : { state: "open" });
       await event(env, "report " + (input.state === "closed" ? "closed" : "reopened"), "#" + number);
     } else {
-      if (!FLAG_LABELS.includes(input.label) || typeof input.on !== "boolean") return answer(400, { ok: false, error: "label: game-crash or plugin-crash" });
+      if (!FLAG_LABELS.includes(input.label) || typeof input.on !== "boolean") return answer(400, { ok: false, error: "label: game-related" });
       if (input.on) await github(env, "POST", "/issues/" + number + "/labels", { labels: [input.label] });
       else { try { await github(env, "DELETE", "/issues/" + number + "/labels/" + input.label, {}); } catch (e) { /* not set */ } }
       await event(env, "label " + (input.on ? "set" : "removed"), "#" + number + " " + input.label);
@@ -470,10 +461,10 @@ function drawDetail(r){
   $("dtitle").textContent="#"+r.number+"  "+r.title;var ext=$("dext");ext.href=r.url;var b=$("dbody");b.textContent="";
   var m=el("div","meta"),k=r.cats[0]||"other";m.innerHTML='<span class="st '+r.state+'">'+ic(r.state)+(r.state==="open"?"Open":"Closed")+'</span><span class="cat '+k+'">'+ic(k)+"<span></span></span>";
   m.querySelector(".cat span").textContent=r.cats.map(function(c){return CN[c]}).join(", ")||"Other";m.appendChild(el("span",0,"Received "+ago(r.created)));if(r.environment["MXB-UI"])m.appendChild(el("span",0,"MXB-UI "+r.environment["MXB-UI"]));
-  r.labels.filter(function(l){return/-crash$/.test(l)}).forEach(function(l){m.appendChild(el("span","lbl",l))});b.appendChild(m);
+  r.labels.filter(function(l){return l==="game-related"}).forEach(function(l){m.appendChild(el("span","lbl",l))});b.appendChild(m);
   sect(b,"Status");var a=el("div","acts"),sb=el("button","btn "+(r.state==="open"?"d":"x"));sb.innerHTML=ic(r.state==="open"?"closed":"open")+(r.state==="open"?"Close as completed":"Reopen");
   sb.addEventListener("click",function(){sb.disabled=true;api("/admin/api/issue/"+r.number+"/state",{method:"POST",body:JSON.stringify({state:r.state==="open"?"closed":"open"})}).then(function(x){if(x[0]===200){load();openDrawer(r.number)}else{sb.disabled=false;sb.textContent=(x[1]&&x[1].error)||"Failed"}})});a.appendChild(sb);
-  ["game-crash","plugin-crash"].forEach(function(l){var on=r.labels.indexOf(l)>=0,lb=el("button","btn"+(on?" on":""),(on?"\\u2713 ":"")+l);lb.title="Toggle the label on GitHub";lb.addEventListener("click",function(){lb.disabled=true;api("/admin/api/issue/"+r.number+"/label",{method:"POST",body:JSON.stringify({label:l,on:!on})}).then(function(){load();openDrawer(r.number)})});a.appendChild(lb)});b.appendChild(a);
+  ["game-related"].forEach(function(l){var on=r.labels.indexOf(l)>=0,lb=el("button","btn"+(on?" on":""),(on?"\\u2713 ":"")+l);lb.title="Fault is in the game (candidate for Runtime Fixes) - sets / removes the GitHub label";lb.addEventListener("click",function(){lb.disabled=true;api("/admin/api/issue/"+r.number+"/label",{method:"POST",body:JSON.stringify({label:l,on:!on})}).then(function(){load();openDrawer(r.number)})});a.appendChild(lb)});b.appendChild(a);
   sect(b,"Description");b.appendChild(el("div","desc",r.description||"(no description)"));
   if(r.contact){sect(b,"Private contact");var v=el("div","rv");[["Name",r.contact.name],["GUID",r.contact.guid],["Discord",r.contact.discord]].filter(function(y){return y[1]}).forEach(function(y){v.appendChild(chip(y[0],y[1]))});b.appendChild(v)}
   var ks=Object.keys(r.environment);if(ks.length){sect(b,"Environment");var kv=el("div","kv");ks.forEach(function(x){kv.appendChild(el("span",0,x));kv.appendChild(el("span",0,r.environment[x]))});b.appendChild(kv)}
