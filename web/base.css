@@ -573,6 +573,7 @@ body.mx-cursor-hidden #cursor { display: none; }
 .pop-mode .w-bitmap.w-image.pop-item { align-self: center; }   /* a picture in a popup (popup.js image, e.g. the welcome dialog's theme preview): centred */
 .pop-buttons { margin-top: auto; display: flex; justify-content: space-between; gap: calc(var(--m-button-gap, 10) * var(--u));
   background: var(--m-bar-back, var(--back, transparent)); border-radius: var(--m-bar-round, 0); }
+.pop-buttons:empty { display: none; }
 .pop-buttons.single { justify-content: center; background: var(--m-single-back, none); }
 .pop-buttons > .w-button { flex: 0 0 auto; }
 .pop-row { display: flex; align-items: center; gap: calc(var(--m-col-gap, 10) * var(--u)); flex: 0 0 auto; }   /* form row: label + field(s) */

@@ -2228,10 +2228,10 @@
       else if (it.type === T.BITMAP) P.extra.push(it);
       else body.push(it);
     }
-    if (!P.buttons.length || !body.length) return null;
+    if ((!P.buttons.length && !body.some(function (x) { return x.type === T.BUTTON; })) || !body.length) return null;   // (a popup of inline buttons only: popup.js blocks)
     P.buttons.sort(function (a, c) { return a.rect[0] - c.rect[0]; });
     // the bar = the dark box at the height of the buttons; other dark boxes are content backgrounds (the layout draws its own)
-    var by = (P.buttons[0].rect[2] + P.buttons[0].rect[3]) / 2;
+    var by = P.buttons.length ? (P.buttons[0].rect[2] + P.buttons[0].rect[3]) / 2 : -1;
     darks.forEach(function (d) { if (!P.bar && d.rect[2] <= by && d.rect[3] >= by) P.bar = d; });
     // rows: items whose vertical centres are close
     var mid = function (it) { return (it.rect[2] + it.rect[3]) / 2; };
@@ -2390,6 +2390,7 @@
     // buttons: one centred (like "Close"), several in the dark bar at the left / centre / right edge
     var nb = P.buttons.length;
     D.slots.buttons.classList.toggle("single", nb === 1);
+    D.slots.buttons.style.display = nb ? "" : "none";   // (a popup of inline buttons only: no empty bar)
     if (P.bar) setVar(D.slots.buttons, "--back", argb(P.bar.color, "")); else D.slots.buttons.style.removeProperty("--back");
     P.buttons.forEach(function (it, i) {
       var el = put(it, D.slots.buttons, i); el.classList.add("pop-item");

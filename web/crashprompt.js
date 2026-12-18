@@ -44,7 +44,7 @@
       bl.push({ fold: { name: "mx_crash_fold", text: open ? "Hide report details" : "View report details", open: open },
                 memo: { name: "mx_crash_what", text: "What is sent (anonymized):\n" + String(cur.readable || ""), rows: 8 } });
       bl.push({ bar: [{ name: "mx_crash_send", text: "Send report" }, { name: "mx_crash_no", text: "Continue without sending" }] });
-    } else bl.push({ bar: [{ name: "mx_crash_ok", text: "Continue" }] });
+    } else { bl.push({ sep: true }); bl.push({ bar: [{ name: "mx_crash_ok", text: "Continue" }] }); }
     var d = root.MXBPopup.blocks({ name: NAME, handle: HANDLE, blocks: bl });
     d.onAct = function (name) {
       if (name === "mx_crash_fold") { open = !open; rerender(); return true; }
