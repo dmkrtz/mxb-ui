@@ -304,6 +304,7 @@ h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em;flex:1;min-widt
 h2{font-size:12px;margin:0 0 10px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
 main{max-width:1200px;margin:20px auto 0;display:flex;flex-direction:column;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.view{display:flex;flex-direction:column;gap:16px}.view[hidden],[hidden]{display:none!important}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}.kpi b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:12.5px}
 .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
@@ -329,7 +330,7 @@ a{color:inherit;text-underline-offset:2px}.upd{color:var(--mut);font-size:12.5px
 <header><div class="top"><h1>MXB-UI reports <small>admin</small></h1><span class="upd" id="upd"></span><button class="l" id="rf" hidden>Refresh</button><button class="l" id="out" hidden>Log out</button></div></header>
 <main>
 <div class="card login" id="login"><h2>Admin login</h2><form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Admin password" autofocus><button>Log in</button></form><p class="err" id="msg"></p></div>
-<div id="view" hidden style="display:flex;flex-direction:column;gap:16px">
+<div id="view" class="view" hidden>
 <div class="kpis" id="kpis"></div>
 <div class="cols"><div class="card"><h2>Reports per day (last 14 days, UTC)</h2><div class="chart" id="chart"></div><div class="legend"><span>Bars: reports received</span><span id="lg"></span></div></div>
 <div class="card"><h2>Latest events</h2><div id="events"></div></div></div>
