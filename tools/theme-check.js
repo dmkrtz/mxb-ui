@@ -1,14 +1,16 @@
 // npm run theme:check - measures the two mxbui themes in three window shapes (16:9, 4:3, 21:9) and in the theme's own panel mode plus `fill`
-// (items without placeholder, bars without content, clipped texts, items outside the window or their panel). Exit code 1 on any finding.
-//   node tools/theme-check.js [--quick]      --quick: 16:9 and the theme's own mode only
+// (items without placeholder, bars without content, clipped texts, items outside the window or their panel); `--anchor: block` and `fill` on the pages where they matter. Exit code 1 on any finding.
+//   node tools/theme-check.js [--quick] [--themes a,b]      --quick: 16:9 and the theme's own mode only
 const { spawnSync } = require("child_process"), path = require("path");
 const quick = process.argv.includes("--quick");
-const themes = ["mxbui-original", "mxbui-dark"], sizes = quick ? ["1920x1080"] : ["1920x1080", "1280x960", "2560x1080"];
-const modes = quick ? [["theme", ""]] : [["theme", ""], ["fill", ":root:root{--content-fit:fill}"]];
+const ti = process.argv.indexOf("--themes"), themes = ti > 0 ? process.argv[ti + 1].split(",") : ["mxbui-original", "mxbui-dark"], sizes = quick ? ["1920x1080"] : ["1920x1080", "1280x960", "2560x1080"];
+// every state in the theme's own settings; the other switches on the pages where they matter (panels, confirmation cards, main menu, pit pages)
+const SUBSET = "01-home-main-menu,02-home-profiles,22-pit-setup-idd-garage-general,32-home-hostsetup,34-chat-pit-multi-pit-idd-race-info,75-,76-,77-,78-,79-,95-pit-time-trial-idd-trainer-overwrite,19-pit-time-trial-idd-laps,140-home";
+const modes = quick ? [["theme", "", ""]] : [["theme", "", ""], ["fill", ":root:root{--content-fit:fill}", SUBSET], ["anchor-block", ":root:root{--anchor:block}", SUBSET]];
 let bad = 0;
-for (const t of themes) for (const sz of sizes) for (const [m, css] of modes) {
+for (const t of themes) for (const sz of sizes) for (const [m, css, only] of modes) {
   const out = path.join(__dirname, "..", "_dev", "shots", "check", t, sz, m);
-  const a = [path.join(__dirname, "theme-shots.js"), t, out, "--check", "--size", sz].concat(css ? ["--css", css] : []);
+  const a = [path.join(__dirname, "theme-shots.js"), t, out, "--check", "--size", sz].concat(css ? ["--css", css] : [], only ? ["--only", only] : []);
   console.log(`== ${t} ${sz} ${m}`);
   const r = spawnSync(process.execPath, a, { stdio: "inherit" });
   if (r.status) bad++;
