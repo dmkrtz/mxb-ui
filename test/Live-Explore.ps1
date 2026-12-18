@@ -122,8 +122,10 @@ function Shot([string]$name) {
     "  Shot $name"
 }
 
-if (Get-Process mxbikes -ErrorAction SilentlyContinue | Where-Object { $_.Path -notlike '*\MCSManager\*' -and $_.Path -notlike '*\GameServers\*' }) { throw 'MX Bikes is already running' }   # (a dedicated server on this PC is also mxbikes.exe)
 $game = if ($env:MXBUI_TEST_GAME) { $env:MXBUI_TEST_GAME } elseif ($Edition -eq 'standalone') { 'C:\Program Files\MX Bikes' } else { 'C:\Program Files (x86)\Steam\steamapps\common\MX Bikes' }
+function Get-MyGame { Get-Process mxbikes -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -like ($game.TrimEnd('\') + '\*') } }   # only the game of this edition (not a dedicated server, not another installation)
+if (Get-MyGame) { throw 'MX Bikes (' + $game + ') is already running' }
+$env:MXBUI_TEST_PID = ''
 $gIni = Join-Path $game 'mxbikes.ini'; $hIni = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PiBoSo\MX Bikes\mxb-ui\htmlui.ini'   # (since 0.10.28 in the save folder, like settings.ini)
 $gOrig = [IO.File]::ReadAllBytes($gIni); $hOrig = if (Test-Path -LiteralPath $hIni) { [IO.File]::ReadAllBytes($hIni) } else { $null }   # (htmlui.ini: written by the plugin itself since 0.10.26 - may be missing)
 # Back up game settings (the test may change values, everything is restored at the end)
@@ -169,6 +171,10 @@ try {
         $rd = Join-Path $out "rec-$Prefix-start"; Remove-Item $rd -Recurse -Force -ErrorAction SilentlyContinue
         & (Join-Path $t 'Run-InSession.ps1') -Exe (Join-Path $t 'dupcap.exe') -Arguments ("$rd $RecordStart$RecordScale 300 `"cmd /c $startCmd`" " + (($RecordCmds | ForEach-Object { $d = $_.Split('=', 2); $d[0] + ' "' + $d[1] + '"' }) -join ' ')) -TimeoutSec ([int]($RecordStart / 1000) + 30) | Select-Object -Last 1
     } else { & (Join-Path $t 'Run-InSession.ps1') -Exe $startCmd -TimeoutSec 10 | Out-Null }
+    $gp = $null; for ($i = 0; $i -lt 180 -and -not $gp; $i++) { $gp = @(Get-MyGame); if ($gp.Count -eq 0) { $gp = $null; Start-Sleep -Milliseconds 500 } }
+    if (-not $gp) { throw 'The game did not start' }
+    if ($gp.Count -ne 1) { throw 'More than one MX Bikes of this installation - not guessing which one to use' }
+    $env:MXBUI_TEST_PID = [string]$gp[0].Id; "  Game: PID $($gp[0].Id) $($gp[0].Path)"
     if ($Edition -eq 'standalone') {
         # an unregistered standalone starts with "Login" (nickname / license key): continue with "Demo", enter nothing
         # "Demo" sits at 50 % / 63.6 % of the client area (measured in a 528x297 window: 264,189) - computed from the real
@@ -257,7 +263,7 @@ elseif (-not (LogHas 'HTML layer ON' 60)) { throw 'Main menu/HTML not reached' }
 } finally {
     if ($PadServe) { Set-Content $padCmd 'quit' -Encoding ASCII }
     if (-not $KeepRunning) {
-        if (Get-Process mxbikes -ErrorAction SilentlyContinue | Where-Object { $_.Path -notlike '*\MCSManager\*' -and $_.Path -notlike '*\GameServers\*' }) { Tool 'close mxbikes.exe'; Start-Sleep 8 }
+        $mine = @(Get-MyGame); if ($mine.Count -eq 1) { $env:MXBUI_TEST_PID = [string]$mine[0].Id; Tool 'close mxbikes.exe'; Start-Sleep 8 } elseif ($mine.Count -gt 1) { 'More than one MX Bikes of this installation - not closed' }
         [IO.File]::WriteAllBytes($gIni, $gOrig); if ($FirstRun) { } elseif ($null -ne $hOrig) { [IO.File]::WriteAllBytes($hIni, $hOrig) } else { Remove-Item -LiteralPath $hIni -ErrorAction SilentlyContinue }
         if ($null -ne $pOrig) { [IO.File]::WriteAllBytes($pIni, $pOrig) }
         if ($null -ne $mOrig) { [IO.File]::WriteAllBytes($mIni, $mOrig) }
