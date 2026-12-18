@@ -198,10 +198,12 @@ async function githubToken(env, fresh) {
   return token;
 }
 async function github(env, method, path, data, retry = true) {
-  const res = await fetch("https://api.github.com/repos/" + env.REPO + path, {
-    method,
+  // reads are never taken from a cache (a reply written a minute ago must show): no-cache request, no Cloudflare caching, a changing query
+  const url = "https://api.github.com/repos/" + env.REPO + path + (data === undefined ? (path.includes("?") ? "&" : "?") + "_=" + Date.now() : "");
+  const res = await fetch(url, {
+    method, ...(data === undefined ? { cf: { cacheTtl: -1, cacheEverything: false } } : {}),
     headers: { authorization: "Bearer " + await githubToken(env, !retry), accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28",
-      "user-agent": "mxb-ui-report-worker", ...(data === undefined ? {} : { "content-type": "application/json" }) },
+      "user-agent": "mxb-ui-report-worker", ...(data === undefined ? { "cache-control": "no-cache" } : { "content-type": "application/json" }) },
     body: data === undefined ? undefined : JSON.stringify(data),
   });
   if (res.status === 401 && retry && env.APP_ID) return github(env, method, path, data, false);   // the cached token ran out early
