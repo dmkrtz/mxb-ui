@@ -58,6 +58,7 @@
     else if (item === "mx_togglekey" && action === "click") { tkCapture = !tkCapture; tkNote = ""; if (tkCapture && ukCapture) { ukCapture = false; sendFn("uikey\tcancel"); } sendFn(tkCapture ? "togglekey\tcapture" : "togglekey\tcancel"); request(); }   // "Switch interface key": the next key (below)
     else if (item === "mx_uikey" && action === "click") { ukCapture = !ukCapture; ukNote = ""; if (ukCapture && tkCapture) { tkCapture = false; sendFn("togglekey\tcancel"); } sendFn(ukCapture ? "uikey\tcapture" : "uikey\tcancel"); request(); }   // "Hide interface key" (below)
     else if (item === "mx_theme_folder") { sendFn("themesfolder"); themesPoll(); }
+    else if (item === "mx_customize" && (action === "click" || action === "select") && window.MXBThemeOpts) window.MXBThemeOpts.open();   // theme options (themeopts.js)
     else if (item === "mx_snd_route" && action === "pick" && window.MXBSound) { window.MXBSound.setRoute(+value === 1 ? "page" : "game"); request(); }
     else if (item === "mx_uiscale" && action === "pick" && window.MXBRatio) { var sv = window.MXBRatio.SCALES[+value]; if (sv) window.MXBRatio.setScale(sv); request(); }
     else if (item === "mx_ratio" && action === "pick" && window.MXBRatio) { var rv = window.MXBRatio.LIST[+value]; if (rv) window.MXBRatio.set(rv[0]); request(); }
@@ -235,7 +236,7 @@
     var flow = false; try { flow = getComputedStyle(document.documentElement).getPropertyValue("--own-flow").trim() === "1"; } catch (e) {}   // (themes with the fluid layout)
     var d = window.MXBMenusDialog.build({ toggleKey: window.MXBToggleKey || "F9", toggleCapture: tkCapture, toggleNote: tkNote, uiKey: window.MXBUiKey || "Ctrl+Shift+I", uiCapture: ukCapture, uiNote: ukNote, ratio: flow && window.MXBRatio ? { list: window.MXBRatio.LIST.map(function (e) { return e[1] || e[0]; }), sel: window.MXBRatio.index(),
              scales: !window.MXBRatio.scaleOffered ? null : window.MXBRatio.SCALES.map(function (v) { var mx = Math.floor(window.MXBRatio.maxScale() * 100); return v > 100 && v > mx ? v + " % (" + mx + " % fits)" : v + " %"; }), scaleSel: Math.max(0, window.MXBRatio.scaleIndex()),
-             scaleNote: window.MXBRatio.scale() > 100 && window.MXBRatio.maxScale() < window.MXBRatio.scale() / 100 ? "This window has room for " + Math.floor(window.MXBRatio.maxScale() * 100) + " % at most - a wider window shape allows more" : "Size of the menu pages (above 100 % only as far as the window has room)" } : null, themes: names, current: current, desc: desc, info: info[names[sel]] || null, sel: sel, update: upd, area: menusArea, soundRoute: window.MXBSound && window.MXBSound.route ? window.MXBSound.route() : "game",
+             scaleNote: window.MXBRatio.scale() > 100 && window.MXBRatio.maxScale() < window.MXBRatio.scale() / 100 ? "This window has room for " + Math.floor(window.MXBRatio.maxScale() * 100) + " % at most - a wider window shape allows more" : "Size of the menu pages (above 100 % only as far as the window has room)" } : null, customize: !!(window.MXBThemeOpts && window.MXBThemeOpts.has() && names[sel] === current), themes: names, current: current, desc: desc, info: info[names[sel]] || null, sel: sel, update: upd, area: menusArea, soundRoute: window.MXBSound && window.MXBSound.route ? window.MXBSound.route() : "game",
       lang: window.MXB && window.MXB.uiLangs ? { choice: window.MXB.uiLangChoice(), list: window.MXB.uiLangs(), ui: window.MXB.uiLang() } : null,
       osk: window.MXBOsk ? { on: window.MXBOsk.enabled(), layout: window.MXBOsk.layout(), eff: window.MXBOsk.effectiveLayout(), icons: window.MXBPad ? window.MXBPad.get() : "xbox", iconMode: window.MXBPad ? window.MXBPad.mode() : "auto" } : null });
     d.onAct = menusAct;
@@ -474,7 +475,7 @@
       var n = (d.dataset.name || "").toLowerCase();
       // (popups stay: "Report a problem" opened by the page's button, a notice of the plugin - the report window
       // only appeared after Done)
-      d.style.visibility = shownKey && keep.indexOf(n) < 0 && !/^idd_mxbui_(report|notice|waitkey|updating)/.test(n) ? "hidden" : "";
+      d.style.visibility = shownKey && keep.indexOf(n) < 0 && !/^idd_mxbui_(report|notice|waitkey|updating|themeopts)/.test(n) ? "hidden" : "";
     });
   }
   // clicks: our tabs open their page, any game tab closes it again

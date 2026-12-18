@@ -57,6 +57,8 @@
       base({ type: T.TEXT, name: "mx_theme_title", text: t, color: 0xFF000000, back: 0, px: 0.00125, py: 0, rect: R(x, y, w, 30), fs: 0.03 }),
       Object.assign(text("mx_theme_desc", i.description || "", x0, y + ph + 8, w0, 0xFF505050), { hidden: 1 })
     ].concat(line("mx_theme_author", "Author", i.author, 0), line("mx_theme_version", "Version", i.version, 1), line("mx_theme_game", "Made for", i.game, 2), [
+      // theme options (themeopts.js): only for the active theme, when its theme.json declares options (the item always exists: a theme places it)
+      Object.assign(button("mx_customize", "Customize ...", x, y + ph - 30, w), { align: 2, disabled: o.customize ? 0 : 1, hidden: o.customize ? 0 : 1 }),
       Object.assign(button("mx_apply", "Apply", x0, y + 200, bw), { align: 2 }),   // (bottom edge = the theme list's: y + 230)
       // your own themes: copy a theme's folder there - the list follows by itself (while this page is open)
       Object.assign(button("mx_theme_folder", "Open theme folder", x0 + bw + 20, y + 200, w0 - bw - 20), { align: 2 })
