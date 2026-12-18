@@ -5,6 +5,8 @@
  *                             { "id": "tile-race", "type": "image", "label": "Race tile", "var": "--tl-img-race" },
  *                             { "id": "radius", "type": "number", "label": "Corner radius", "var": "--tl-r", "min": 0, "max": 16, "step": 1, "unit": "u", "default": 6 },
  *                             { "id": "density", "type": "choice", "label": "Density", "var": "--tl-density", "choices": [ { "value": "cosy", "label": "Cosy" } ], "default": "cosy" } ]
+ *   Labels, groups and choice labels are English texts: a language pack translates them like every MXB-UI text (the English text is the key;
+ *   a theme that brings its own option texts adds them to tools/i18n/extra.json so they are in the catalogue).
  *   The options of the parent themes ("extends") are inherited, a child overrides an option of the same id.
  *
  * Applying: <style id="mx-user-theme"> with  @layer mxl.user { :root { --var: value !important; } }  - an !important declaration in a layer beats
@@ -124,13 +126,14 @@
       var cur = validValue(d, values[d.id]), def = validValue(d, d.def) || "#808080", x = i * cw + 4;
       svg += '<rect x="' + x + '" y="2" width="' + (cw - 12) + '" height="34" rx="5" fill="' + (cur || def) + '" stroke="#00000055"/>' +
              '<rect x="' + (x + cw - 36) + '" y="26" width="16" height="16" rx="3" fill="' + def + '" stroke="#00000066"/>' +
-             '<text x="' + x + '" y="55" font-family="Arial, sans-serif" font-size="12" fill="#303030">' + String(d.label).replace(/[<>&"]/g, "").slice(0, 18) + (cur ? "" : " (default)") + "</text>";
+             '<text x="' + x + '" y="55" font-family="Arial, sans-serif" font-size="12" fill="#303030">' + String(tr(d.label, d.label)).replace(/[<>&"]/g, "").slice(0, 18) + (cur ? "" : defTxt()) + "</text>";
     });
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg + "</svg>");
   }
+  function defTxt() { return " " + tr("htmlui.to_default", "(theme default)"); }
   function entriesOf(d) {
     var def = tr("htmlui.to_default", "(theme default)");
-    if (d.type === "choice") return [def].concat(d.choices.map(function (c) { return c.label; }));
+    if (d.type === "choice") return [def].concat(d.choices.map(function (c) { return tr(c.label, c.label); }));
     if (d.type === "number") { var a = [def], n = 0; for (var v = d.min; v <= d.max + 1e-9 && n < 401; v += d.step, n++) a.push(numStr(v) + (d.unit && d.unit !== "u" ? d.unit : "")); return a; }
     if (d.type === "image") return [def].concat((files || []).map(function (f) { return f.name; })).concat([tr("htmlui.to_folder", "Open the pictures folder ...")]);
     return [def];
@@ -147,9 +150,9 @@
     page = Math.max(0, Math.min(pages() - 1, page));
     var list = defs.slice(page * PER, page * PER + PER), inputs = [], selects = [], lastGroup = null, colors = [];
     list.forEach(function (d) {
-      var head = d.group && d.group !== lastGroup ? d.group : undefined; lastGroup = d.group || lastGroup;
-      if (d.type === "color") { colors.push(d); inputs.push({ name: "mx_to_" + d.id, label: d.label, value: values[d.id] || "", maxlen: 9, heading: head }); }
-      else selects.push({ name: "mx_to_" + d.id, label: d.label, entries: entriesOf(d), sel: selOf(d), heading: head });
+      var head = d.group && d.group !== lastGroup ? tr(d.group, d.group) : undefined; lastGroup = d.group || lastGroup;
+      if (d.type === "color") { colors.push(d); inputs.push({ name: "mx_to_" + d.id, label: tr(d.label, d.label), value: values[d.id] || "", maxlen: 9, heading: head }); }
+      else selects.push({ name: "mx_to_" + d.id, label: tr(d.label, d.label), entries: entriesOf(d), sel: selOf(d), heading: head });
     });
     var btns = [{ name: "mx_to_reset", text: tr("htmlui.to_reset", "Reset all") }];
     if (pages() > 1) btns.push({ name: "mx_to_page", text: tr("htmlui.to_page", "Page") + " " + (page + 1) + " / " + pages() });

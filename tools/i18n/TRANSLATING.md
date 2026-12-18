@@ -44,3 +44,7 @@ Also translate these interface ids (they are in `web/lang/en.json`) and add them
 own server"), `htmlui.sub.id_viewreplays` ("Watch recordings"), `htmlui.sub.id_bestlaps` ("Your fastest laps"),
 `htmlui.sub.id_profiles` ("Rider profile"), `htmlui.sub.id_bike` ("Bike and gear"), `htmlui.sub.id_settings`
 ("Graphics, controls, sound"), `htmlui.pad_cancel_binding` ("Controller: Xbox button = cancel").
+
+Plugin authors: the same file format (`lang/<code>.json`, English text = key, `{0}` placeholders) is how every other plugin brings
+its translations to MXB-UI - see `documentation/MXBIKES-HTMLUI-PLUGINS.md`, section "Translations". Texts of theme options
+(`label`, `group`, choice labels in a theme's `theme.json`) are translated through the same packs.

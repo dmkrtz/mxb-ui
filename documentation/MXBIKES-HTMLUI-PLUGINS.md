@@ -330,17 +330,29 @@ couch.
 
 ## Translations
 
-MXB-UI shows its pages in the player's language (Settings > Interface > Language; "Auto" follows the game). **Every plugin translates
-its own texts** - MXB-UI only knows its own and a few common words ("General", "On", "Off", "Reset page" ...). You write English in
-your description; **the English text is the key** of its translation.
+MXB-UI speaks **eight languages**: English, Deutsch (`de`), Español (`es`), Suomi (`fi`), Français (`fr`), Italiano (`it`),
+Português (`pt`) and Русский (`ru`). The player picks one in Settings > Interface > Language; "Auto" follows the game's language.
+**Every plugin translates its own texts** - MXB-UI only knows its own and a few common words ("General", "On", "Off",
+"Reset page" ...). You write English in your description; **the English text is the key** of its translation. English needs no
+file: a text without a translation is shown as you wrote it, so a plugin works in every language from the first day.
+
+### How your plugin takes over the player's language
+
+MXB-UI tells every plugin the language it is showing - you do not have to read the game's or Windows' language yourself:
+
+1. When the page is built (and again after it was reloaded, or when the player switches the language) MXB-UI sends the event
+   `{"type":"lang","code":"de"}` to your plugin (callback or `Poll()`). `code` is the two-letter code from the list above; it is
+   not sent for English. Use it if your own code needs to know the language (e.g. text you draw yourself in a game overlay).
+2. MXB-UI looks for your translation of that language - in your files (way 1: MXB-UI reads them for you) or in your next
+   description (way 2: you answer the event). English players cost nothing, no event is sent.
+3. Everything you publish is then shown translated: you keep publishing English; MXB-UI replaces the texts when it draws them.
 
 Two ways to bring your translations - use one:
 
-1. **Language files** (no code): put `lang\<code>.json` into your data folder, each `{ "English text": "translation" }`. MXB-UI reads
-   the file of its interface language by itself. It looks next to the module that registered: `<folder>\lang\`,
-   `plugins\<module name>_data\lang\` and `plugins\<module name>\lang\`. UTF-8, at most 512 KB.
-2. **In your description**: when the interface language is known, MXB-UI sends the event `{"type":"lang","code":"de"}` (again after
-   the page was reloaded). Answer by adding `lang` to your next description, once:
+1. **Language files** (no code): put `lang\<code>.json` into your data folder. MXB-UI reads the file of its interface language by
+   itself when the event above is due. It looks next to the module that registered: `<folder>\lang\`,
+   `plugins\<module name>_data\lang\` and `plugins\<module name>\lang\`. UTF-8, at most 512 KB, a flat JSON object.
+2. **In your description**: answer the event by adding `lang` to your next description, once:
 
 ```json
 {
@@ -352,14 +364,42 @@ Two ways to bring your translations - use one:
    Use this when your plugin is a single file (build the translations into it - MXB Runtime Fixes does) or does not run from its
    data folder (MXB TrackTalk reads its `lang\<code>.json` itself and sends it this way).
 
-Rules for both:
+### The `lang/<code>.json` format
+
+One file per language, named with the language code: `de.json`, `es.json`, `fi.json`, `fr.json`, `it.json`, `pt.json`, `ru.json`.
+A flat object, **the English text is the key** (exactly as it appears in your description, same spaces and punctuation), the value
+the translation:
+
+```json
+{
+  "Show ghost rider": "Geisterfahrer zeigen",
+  "Saved to {0}": "Gespeichert in {0}",
+  "Volume:": "Lautstärke:"
+}
+```
+
+* `{0}`, `{1}` are placeholders for values your plugin puts into a text. Keep every placeholder of the key in the translation
+  (the order may change). The key `"Saved to {0}"` also matches `"Saved to settings.ini"`, and the parts in braces are
+  translated themselves when they are known texts. Use placeholders instead of one key per value.
+* Short texts, like all game menus: a translation should be about as long as the English text.
+* Names (your plugin's name, key names like `F8`, file names, versions) stay as they are.
+* Use the words riders of that language know from the game's menus ("Settings" = the game's settings, "lap", "rider", "track").
+  MXB-UI's own packs (`web/lang/<code>.json`) are a good reference for common words: a text MXB-UI knows itself keeps MXB-UI's
+  translation, so one word reads the same on every page.
+* Start from your English texts: copy them as keys with an empty or English value, translate, and test by switching the
+  language in Settings > Interface. Untranslated keys simply stay English.
+* The same format is used by MXB-UI, MXB TrackTalk and MXB Runtime Fixes. How MXB-UI's own packs are made and checked
+  (`node tools/i18n.js check`, quality rules for translators): [TRANSLATING.md](https://github.com/dmkrtz/mxb-ui/blob/main/tools/i18n/TRANSLATING.md).
+  Plugin authors can reuse its rules and, for a quick completeness check of their own files, compare the key lists of
+  `de.json` ... `ru.json` with the English texts of their description.
+
+### Rules
 
 * Languages: `de`, `fr`, `es`, `it`, `pt`, `ru`, `fi` (the ones MXB-UI has; another code is ignored, English needs none). A language
-  or a text you leave out stays English.
+  or a text you leave out stays English. When MXB-UI gets a new language, the same files named with the new code work without a
+  change to your plugin.
 * Everything a player reads is looked up: labels, headings, notes, tooltips, the options of a choice, button texts, page and group
   names, `status`. Not looked up: what the player typed (text fields) and list cells.
-* `{0}`, `{1}` are placeholders: the key `"Saved to {0}"` also matches `"Saved to settings.ini"`, and the parts in braces are
-  translated themselves when they are known texts. Use them for texts with a value in them instead of one key per value.
 * A label with a colon at its end (`"Volume:"`) finds the key without it.
 * `"[page] Talking"` translates a page name apart from the same word elsewhere ("Talking" as a status).
 * A text MXB-UI knows itself keeps MXB-UI's translation (one word reads the same on every page); yours fill in the rest.
