@@ -965,7 +965,7 @@
  "3. Close MX Bikes and start it again.": "3. Feche o MX Bikes e inicie-o novamente.",
  "A fix for this known crash is installed, but switched off.": "Uma correção para esta falha conhecida está instalada, mas desativada.",
  "A fix is available for this known crash.": "Existe uma correção para esta falha conhecida.",
- "Adds Heading to the Advanced list on Settings > Input with its own dead zone, linearity and smoothing - for Heading on a stick axis (e.g. right stick left / right) that reacts while you lean forward / back. Off by default": "Adiciona Heading à lista Avançado em Configurações > Entrada, com zona morta, linearidade e suavização próprias - para Heading em um eixo de stick (p. ex. stick direito esquerda / direita) que reage quando você se inclina para frente / trás. Desativado por padrão",
+ "Adds Heading to the Advanced list on Settings > Input with its own dead zone, linearity and smoothing - for Heading on a stick axis (e.g. right stick left / right) that reacts while you lean forward / back. Off by default": "Adiciona Olhar para os Lados à lista Avançado em Configurações > Entrada, com zona morta, linearidade e suavização próprias - para Olhar para os Lados em um eixo de stick (p. ex. stick direito esquerda / direita) que reage quando você se inclina para frente / trás. Desativado por padrão",
  "Continue": "Continuar",
  "Continue without sending": "Continuar sem enviar",
  "Controller: Select + Options = cancel": "Controle: Select + Options = cancelar",
@@ -977,12 +977,12 @@
  "Download MXB Runtime Fixes": "Baixar MXB Runtime Fixes",
  "Enable it under Settings > Plugins > MXB Runtime Fixes.": "Ative-a em Configurações > Plugins > MXB Runtime Fixes.",
  "file name reserved": "nome de arquivo reservado",
- "Filtering the axis Heading is bound to. Set the dead zone on Settings > Input > Advanced > Heading.": "Filtra o eixo ao qual Heading está atribuído. Ajuste a zona morta em Configurações > Entrada > Avançado > Heading.",
+ "Filtering the axis Heading is bound to. Set the dead zone on Settings > Input > Advanced > Heading.": "Filtra o eixo ao qual Olhar para os Lados está atribuído. Ajuste a zona morta em Configurações > Entrada > Avançado > Olhar para os Lados.",
  "graphics card": "placa de vídeo",
- "Heading": "Heading",
- "Heading dead zone": "Zona morta do Heading",
- "Heading is not on a stick or trigger axis (Settings > Input) - nothing to filter.": "Heading não está em um eixo de stick ou gatilho (Configurações > Entrada) - nada a filtrar.",
- "Heading shares its axis with another control (e.g. Lean) - a dead zone would change that one too, so nothing is filtered. Bind Heading to its own axis.": "Heading compartilha o eixo com outro controle (p. ex. Lean): uma zona morta mudaria esse também, então nada é filtrado. Atribua Heading a um eixo próprio.",
+ "Heading": "Olhar para os Lados",
+ "Heading dead zone": "Zona morta de Olhar para os Lados",
+ "Heading is not on a stick or trigger axis (Settings > Input) - nothing to filter.": "Olhar para os Lados não está em um eixo de stick ou gatilho (Configurações > Entrada) - nada a filtrar.",
+ "Heading shares its axis with another control (e.g. Lean) - a dead zone would change that one too, so nothing is filtered. Bind Heading to its own axis.": "Olhar para os Lados compartilha o eixo com outro controle (p. ex. Lean): uma zona morta mudaria esse também, então nada é filtrado. Atribua Olhar para os Lados a um eixo próprio.",
  "Hide report details": "Ocultar detalhes do relatório",
  "id reserved": "ID reservado",
  "Install MXB Runtime Fixes": "Instalar MXB Runtime Fixes",
@@ -1025,5 +1025,5 @@
  "htmlui.to_reset": "Redefinir tudo",
  "htmlui.to_page": "Página",
  "htmlui.to_close": "Fechar",
- "htmlui.input.heading": "Heading"
+ "htmlui.input.heading": "Olhar para os Lados"
 }

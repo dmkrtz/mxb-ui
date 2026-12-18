@@ -965,7 +965,7 @@
  "3. Close MX Bikes and start it again.": "3. Chiudi MX Bikes e riavvialo.",
  "A fix for this known crash is installed, but switched off.": "Una correzione per questo crash noto è installata, ma disattivata.",
  "A fix is available for this known crash.": "Esiste una correzione per questo crash noto.",
- "Adds Heading to the Advanced list on Settings > Input with its own dead zone, linearity and smoothing - for Heading on a stick axis (e.g. right stick left / right) that reacts while you lean forward / back. Off by default": "Aggiunge Heading all'elenco Avanzate in Impostazioni > Input, con zona morta, linearità e smussamento propri - per Heading su un asse dello stick (es. stick destro sinistra / destra) che reagisce quando ti pieghi avanti / indietro. Disattivato di default",
+ "Adds Heading to the Advanced list on Settings > Input with its own dead zone, linearity and smoothing - for Heading on a stick axis (e.g. right stick left / right) that reacts while you lean forward / back. Off by default": "Aggiunge Direzione all'elenco Avanzate in Impostazioni > Input, con zona morta, linearità e smussamento propri - per Direzione su un asse dello stick (es. stick destro sinistra / destra) che reagisce quando ti pieghi avanti / indietro. Disattivato di default",
  "Continue": "Continua",
  "Continue without sending": "Continua senza inviare",
  "Controller: Select + Options = cancel": "Controller: Select + Options = annulla",
@@ -977,12 +977,12 @@
  "Download MXB Runtime Fixes": "Scarica MXB Runtime Fixes",
  "Enable it under Settings > Plugins > MXB Runtime Fixes.": "Attivala in Impostazioni > Plugin > MXB Runtime Fixes.",
  "file name reserved": "nome file riservato",
- "Filtering the axis Heading is bound to. Set the dead zone on Settings > Input > Advanced > Heading.": "Filtra l'asse a cui è assegnato Heading. Imposta la zona morta in Impostazioni > Input > Avanzate > Heading.",
+ "Filtering the axis Heading is bound to. Set the dead zone on Settings > Input > Advanced > Heading.": "Filtra l'asse a cui è assegnato Direzione. Imposta la zona morta in Impostazioni > Input > Avanzate > Direzione.",
  "graphics card": "scheda video",
- "Heading": "Heading",
- "Heading dead zone": "Zona morta di Heading",
- "Heading is not on a stick or trigger axis (Settings > Input) - nothing to filter.": "Heading non è su un asse di stick o grilletto (Impostazioni > Input) - niente da filtrare.",
- "Heading shares its axis with another control (e.g. Lean) - a dead zone would change that one too, so nothing is filtered. Bind Heading to its own axis.": "Heading condivide l'asse con un altro comando (es. Lean): una zona morta cambierebbe anche quello, quindi non viene filtrato nulla. Assegna Heading a un asse proprio.",
+ "Heading": "Direzione",
+ "Heading dead zone": "Zona morta della Direzione",
+ "Heading is not on a stick or trigger axis (Settings > Input) - nothing to filter.": "Direzione non è su un asse di stick o grilletto (Impostazioni > Input) - niente da filtrare.",
+ "Heading shares its axis with another control (e.g. Lean) - a dead zone would change that one too, so nothing is filtered. Bind Heading to its own axis.": "Direzione condivide l'asse con un altro comando (es. Lean): una zona morta cambierebbe anche quello, quindi non viene filtrato nulla. Assegna Direzione a un asse proprio.",
  "Hide report details": "Nascondi dettagli del rapporto",
  "id reserved": "ID riservato",
  "Install MXB Runtime Fixes": "Installa MXB Runtime Fixes",
@@ -1025,5 +1025,5 @@
  "htmlui.to_reset": "Ripristina tutto",
  "htmlui.to_page": "Pagina",
  "htmlui.to_close": "Chiudi",
- "htmlui.input.heading": "Heading"
+ "htmlui.input.heading": "Direzione"
 }

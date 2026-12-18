@@ -979,7 +979,7 @@
  "3. Close MX Bikes and start it again.": "3. Schließe MX Bikes und starte es neu.",
  "A fix for this known crash is installed, but switched off.": "Ein Fix für diesen bekannten Absturz ist installiert, aber ausgeschaltet.",
  "A fix is available for this known crash.": "Für diesen bekannten Absturz gibt es einen Fix.",
- "Adds Heading to the Advanced list on Settings > Input with its own dead zone, linearity and smoothing - for Heading on a stick axis (e.g. right stick left / right) that reacts while you lean forward / back. Off by default": "Fügt Heading unter Einstellungen > Eingabe zur Liste Erweitert hinzu, mit eigener Totzone, Linearität und Glättung - für Heading auf einer Stick-Achse (z. B. rechter Stick links / rechts), die beim Vor- / Zurücklehnen mitreagiert. Standardmäßig aus",
+ "Adds Heading to the Advanced list on Settings > Input with its own dead zone, linearity and smoothing - for Heading on a stick axis (e.g. right stick left / right) that reacts while you lean forward / back. Off by default": "Fügt Blickrichtung unter Einstellungen > Eingabe zur Liste Erweitert hinzu, mit eigener Totzone, Linearität und Glättung - für Blickrichtung auf einer Stick-Achse (z. B. rechter Stick links / rechts), die beim Vor- / Zurücklehnen mitreagiert. Standardmäßig aus",
  "Continue": "Weiter",
  "Continue without sending": "Ohne Senden fortfahren",
  "Controller: Select + Options = cancel": "Controller: Select + Options = Abbrechen",
@@ -990,12 +990,12 @@
  "Download MXB Runtime Fixes": "MXB Runtime Fixes herunterladen",
  "Enable it under Settings > Plugins > MXB Runtime Fixes.": "Schalte ihn unter Einstellungen > Plugins > MXB Runtime Fixes ein.",
  "file name reserved": "Dateiname reserviert",
- "Filtering the axis Heading is bound to. Set the dead zone on Settings > Input > Advanced > Heading.": "Filtert die Achse, auf die Heading gelegt ist. Die Totzone stellst du unter Einstellungen > Eingabe > Erweitert > Heading ein.",
+ "Filtering the axis Heading is bound to. Set the dead zone on Settings > Input > Advanced > Heading.": "Filtert die Achse, auf die Blickrichtung gelegt ist. Die Totzone stellst du unter Einstellungen > Eingabe > Erweitert > Blickrichtung ein.",
  "graphics card": "Grafikkarte",
- "Heading": "Heading",
- "Heading dead zone": "Heading-Totzone",
- "Heading is not on a stick or trigger axis (Settings > Input) - nothing to filter.": "Heading liegt nicht auf einer Stick- oder Trigger-Achse (Einstellungen > Eingabe) - nichts zu filtern.",
- "Heading shares its axis with another control (e.g. Lean) - a dead zone would change that one too, so nothing is filtered. Bind Heading to its own axis.": "Heading teilt sich die Achse mit einer anderen Steuerung (z. B. Lean) - eine Totzone würde auch diese verändern, daher wird nichts gefiltert. Lege Heading auf eine eigene Achse.",
+ "Heading": "Blickrichtung",
+ "Heading dead zone": "Totzone der Blickrichtung",
+ "Heading is not on a stick or trigger axis (Settings > Input) - nothing to filter.": "Blickrichtung liegt nicht auf einer Stick- oder Trigger-Achse (Einstellungen > Eingabe) - nichts zu filtern.",
+ "Heading shares its axis with another control (e.g. Lean) - a dead zone would change that one too, so nothing is filtered. Bind Heading to its own axis.": "Blickrichtung teilt sich die Achse mit einer anderen Steuerung (z. B. Lean) - eine Totzone würde auch diese verändern, daher wird nichts gefiltert. Lege Blickrichtung auf eine eigene Achse.",
  "Hide report details": "Berichtsdetails ausblenden",
  "id reserved": "ID reserviert",
  "Install MXB Runtime Fixes": "MXB Runtime Fixes installieren",
@@ -1025,5 +1025,5 @@
  "Waiting for key ...": "Warte auf Taste ...",
  "You changed settings. Save them, or discard the changes?": "Du hast Einstellungen geändert. Speichern oder die Änderungen verwerfen?",
  "Your report will be public on GitHub.": "Dein Bericht wird öffentlich auf GitHub stehen.",
- "htmlui.input.heading": "Heading"
+ "htmlui.input.heading": "Blickrichtung"
 }
