@@ -1226,7 +1226,7 @@
           var sp = it.sortSprites || ["sort1", "sort2"], z = headH * 0.45, sx = colX[i] + colW[i] - z - 2, sy = (headH - z) / 2;
           var dcs = getComputedStyle(d);
           if (dcs.getPropertyValue("--sort-arrow").trim() === "triangle") {   // theme draws the arrow itself (CSS color)
-            z = Math.min(z, hfs * 0.7); sx = colX[i] + colW[i] - z - hfs * 0.3; sy = (headH - z) / 2;   // (the triangle is as big as the label's letters, not as the header band)
+            z = Math.min(z, hfs * 0.7); sx = colX[i] + colW[i] - z - hfs * 0.3; sy = (hs.py || 0) * sh + hyOff + hfs * 0.5 - z / 2;   // (the triangle is as big as the label's letters, not as the header band)
             g.fillStyle = dcs.getPropertyValue("--sort-color").trim() || "#282828"; g.beginPath();
             if (it.sortDesc) { g.moveTo(sx, sy + z * 0.1); g.lineTo(sx + z, sy + z * 0.1); g.lineTo(sx + z / 2, sy + z * 0.9); }
             else { g.moveTo(sx + z / 2, sy + z * 0.1); g.lineTo(sx + z, sy + z * 0.9); g.lineTo(sx, sy + z * 0.9); }
