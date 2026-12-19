@@ -96,6 +96,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.22 - 2026-12-19 - Preview
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged; the loader stays at 7.
+
+#### Fixed
+- Themes copied, installed or changed while the game runs are picked up without a restart: the web cache is emptied on every page load, a stale `theme.flat.css` (older than the theme's CSS files) is ignored, the active theme's files are watched and the page reloads itself when they change.
+
+Fixed issues: none
+
 ### 1.2.21 - 2026-12-19 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged; the loader stays at 7.
 
