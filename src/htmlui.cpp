@@ -213,6 +213,8 @@ static void TrackTalkNotes();
 static void ReportsMessage(const std::string& m); static void ReportMailboxStep();
 static void ReportOpen(bool open, bool inboxOnly = false); static void ReportMessage(const std::string& m); static void ReportOpenStep(); static void ReportShotStep(); static void RestartGame();
 static bool FloatSide(); static void PostJs(const wchar_t* json); static void PostThemes(); static void SetTheme(const std::wstring& name);   static void ThemeImagesMessage(const std::string& m);   // "Menus" page (below)
+static void LoadPage(const char* why);   // clears the web cache, then loads g_cfg.url again (reload / theme switch / changed theme files)
+static void ThemeWatchFrame();
 static void SyncThemes(const char* why);   // (update.h: the player's themes of the installation into an update's folder)
 static void ExtPageReady(); static void ExtFromPage(const std::string& s);   // other plugins' settings (below)
 static void UpdateFromPage(const std::string& s); static void UpdatePageReady();   // self-update (update.h)
@@ -1287,7 +1289,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) { const bool had = g_hudRect.right > g_hudRect.left; g_hudRect = { x, y, x + w, y + hh }; if (had != (w > 0)) Log("plugin card: %s (%d,%d %dx%d)", w > 0 ? "shown - the mouse over it belongs to the card" : "gone", x, y, w, hh); } }
             else if (s.rfind("joined\t", 0) == 0) { online::s_joined = s.substr(7); Log("server list: joining the server '%s' (picked in the server browser)", online::s_joined.c_str()); }   // (server names are public)
             else if (s.rfind("frect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) g_floatRect = { x, y, x + w, y + hh }; }
-            else if (s == "reload") { SyncThemes("reload"); Log("interface reload requested"); if (g_wv) { g_pageReady = false; g_holdUntil = GetTickCount64() + 5000; g_wv->Reload(); } }
+            else if (s == "reload") { SyncThemes("reload"); Log("interface reload requested"); LoadPage("reload"); }
             else if (s == "kbd\t1") {   // HTML input field focused -> keyboard to WebView2
                 g_pageKbd = true;
                 if (g_ctrl) g_ctrl->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
@@ -1435,7 +1437,7 @@ static void SetTheme(const std::wstring& name) {
     if (u.find(L"theme=") == std::wstring::npos) u += (u.find(L'?') == std::wstring::npos ? L"?theme=" : L"&theme=") + name;
     g_cfg.url = u; g_theme = name;
     Log("theme -> %s (saved in mxb-ui\\settings.ini), reloading the interface", W2U(name).c_str());
-    if (g_wv) { g_pageReady = false; g_holdUntil = GetTickCount64() + 5000; g_wv->Navigate(u.c_str()); }   // hold: no classic menu meanwhile
+    LoadPage("theme switch");   // hold: no classic menu meanwhile
 }
 
 // ---------------------------------------------------------------------------
@@ -1460,6 +1462,98 @@ static void ExtFlush() {
     g_hostp->ExtFlush(g_pageReady ? 1 : 0, ExtPost, dump ? ExtDump : nullptr, nullptr);
 }
 #include "update.h"
+
+// ---------------------------------------------------------------------------
+// Themes without a game restart: every load of the page (reload, theme switch, changed theme files) first empties WebView2's HTTP
+// cache - theme.flat.css, the dialog templates and manifest.json are plain files and were taken from the cache - and the combined CSS
+// theme.flat.css is used only while it is not older than the CSS files of its theme (a hand-edited theme.css wins, ?flat=0).
+// ---------------------------------------------------------------------------
+static ULONGLONG FileStamp(const FILETIME& t) { return ((ULONGLONG)t.dwHighDateTime << 32) | t.dwLowDateTime; }
+// newest write time, number and total size of the files below a theme folder (depth 3, 2000 files at most); cssOnly: the .css files only,
+// without the generated theme.flat.css
+static bool ThemeTreeStamp(const std::wstring& dir, int depth, bool cssOnly, ULONGLONG* newest, ULONGLONG* sum, int* count) {
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((dir + L"*").c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE) return false;
+    do {
+        const std::wstring n = fd.cFileName;
+        if (n == L"." || n == L".." || (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { if (depth > 0 && *count < 2000) ThemeTreeStamp(dir + n + L"\\", depth - 1, cssOnly, newest, sum, count); continue; }
+        if (n == L".from-installation" || (cssOnly && n == L"theme.flat.css")) continue;
+        if (cssOnly && (n.size() < 4 || _wcsicmp(n.c_str() + n.size() - 4, L".css") != 0)) continue;
+        const ULONGLONG t = FileStamp(fd.ftLastWriteTime); if (t > *newest) *newest = t;
+        *sum += ((ULONGLONG)fd.nFileSizeHigh << 32) | fd.nFileSizeLow; (*count)++;
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+    return true;
+}
+static bool FlatCssStale() {   // theme.flat.css older than a CSS file of the theme: the generated file is out of date
+    if (g_theme.empty() || !ValidThemeName(g_theme)) return false;
+    const std::wstring dir = g_webDir + L"themes\\" + g_theme + L"\\";
+    WIN32_FILE_ATTRIBUTE_DATA fa;
+    if (!GetFileAttributesExW((dir + L"theme.flat.css").c_str(), GetFileExInfoStandard, &fa)) return false;   // (none: theme.css is used anyway)
+    ULONGLONG newest = 0, sum = 0; int n = 0;
+    ThemeTreeStamp(dir, 3, true, &newest, &sum, &n);
+    return newest > FileStamp(fa.ftLastWriteTime) + 20000000ULL;   // (2 s tolerance: files copied together)
+}
+static std::wstring PageUrl() {
+    std::wstring u = g_cfg.url;
+    const size_t at = u.find(L"&flat=0"); if (at != std::wstring::npos) u.erase(at, 7);
+    if (FlatCssStale()) { u += L"&flat=0"; Log("theme %s: theme.flat.css is older than its CSS files - the CSS files are used (run tools/theme_index.py to rebuild it)", W2U(g_theme).c_str()); }
+    return u;
+}
+struct CacheCleared : HandlerBase<ICoreWebView2ClearBrowsingDataCompletedHandler> {
+    CacheCleared() : HandlerBase(IID_ICoreWebView2ClearBrowsingDataCompletedHandler) {}
+    HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr) override {
+        if (FAILED(hr)) Log("web cache could not be emptied: 0x%08lx", hr);
+        if (g_wv) g_wv->Navigate(PageUrl().c_str());
+        return S_OK;
+    }
+};
+static void LoadPage(const char* why) {
+    if (!g_wv) return;
+    g_pageReady = false; g_holdUntil = GetTickCount64() + 5000;   // (no classic menu while the page loads)
+    ICoreWebView2_13* w13 = nullptr; ICoreWebView2Profile* pr = nullptr; ICoreWebView2Profile2* p2 = nullptr; bool started = false;
+    if (SUCCEEDED(g_wv->QueryInterface(kIID_WV2_13, (void**)&w13)) && w13) {
+        if (SUCCEEDED(w13->get_Profile(&pr)) && pr && SUCCEEDED(pr->QueryInterface(IID_ICoreWebView2Profile2, (void**)&p2)) && p2) {
+            CacheCleared* h = new CacheCleared();
+            started = SUCCEEDED(p2->ClearBrowsingData(COREWEBVIEW2_BROWSING_DATA_KINDS_DISK_CACHE, h));   // (cache only: no cookies, no local storage)
+            h->Release();
+            p2->Release();
+        }
+        if (pr) pr->Release();
+        w13->Release();
+    }
+    Log("interface load (%s)%s", why, started ? ", web cache emptied first" : "");
+    if (!started) g_wv->Navigate(PageUrl().c_str());
+}
+// the active theme's files (and the installation's copy of them, when this core runs from an update) are watched: a change - after it
+// has been quiet for a second - takes over the installation's files and loads the page again
+static bool ThemeWatchStamp(ULONGLONG* key) {
+    if (g_theme.empty() || !ValidThemeName(g_theme)) return false;
+    ULONGLONG newest = 0, sum = 0; int n = 0;
+    bool ok = ThemeTreeStamp(g_webDir + L"themes\\" + g_theme + L"\\", 3, false, &newest, &sum, &n);
+    if (g_coreDir != g_assetDir || g_webCopy) ok = ThemeTreeStamp(g_assetDir + L"web\\themes\\" + g_theme + L"\\", 3, false, &newest, &sum, &n) || ok;
+    *key = newest ^ (sum * 1099511628211ULL) ^ ((ULONGLONG)n << 52);
+    return ok;
+}
+static void ThemeWatchFrame() {
+    static ULONGLONG next = 0, seen = 0, pending = 0, since = 0; static std::wstring theme;
+    const ULONGLONG now = GetTickCount64();
+    if (now < next) return;
+    next = now + 1000;
+    if (!g_pageReady || !g_htmlMode || g_wvFailed) return;
+    ULONGLONG key = 0;
+    if (!ThemeWatchStamp(&key)) return;
+    if (theme != g_theme) { theme = g_theme; seen = key; pending = 0; return; }   // (a theme switch / the start: this is the state the page has)
+    if (key != seen) {
+        if (key != pending) { pending = key; since = now; return; }   // (still changing: wait)
+        if (now - since < 1000) return;
+        seen = key; pending = 0;
+        Log("theme %s: its files changed - loading the page again", W2U(g_theme).c_str());
+        SyncThemes("files changed");
+        LoadPage("theme files changed");
+    }
+}
 #include "modules/modhost.h"   // optional modules from the old UI (camera, sun, rider ...): src/modules/
 #include "modules/headingmod.h"   // module "Heading dead zone": the axis filter
 // ---- the interface switch (plugin API 3, src/mxbui_plugin_api.h): "hidden" = MXB-UI draws nothing over the game and takes no key and no
@@ -1825,7 +1919,7 @@ struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControll
 
         UpdateBounds(true);
         SetLayer(false, false);
-        g_wv->Navigate(g_cfg.url.c_str());
+        g_wv->Navigate(PageUrl().c_str());
         Log("WebView2 ready, loading %s", W2U(g_cfg.url).c_str());
         return S_OK;
     }
@@ -2995,6 +3089,7 @@ static void PerFrame() {
     }
     if (inframe::Failed() && g_comp && !g_dcDev) { const bool ok = AttachDComp(); inframe::Shutdown(); if (!ok) g_wvFailed = true; }
     BadgeFrame(); MARK("badge");    // version badge (Ctrl+V)
+    ThemeWatchFrame();   // changed files of the active theme: the page loads them again (no game restart)
     static ULONGLONG nextReq = 0;
     if (g_hostp && GetTickCount64() >= nextReq) {
         nextReq = GetTickCount64() + 1000;   // reload.req: load the core again (development: after Deploy, without a game restart)
