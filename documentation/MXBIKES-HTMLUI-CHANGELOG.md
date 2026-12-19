@@ -96,6 +96,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.21 - 2026-12-19 - Preview
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged; the loader stays at 7.
+
+#### Fixed
+- Themes with their own list row size (--list-row-scale): the table header is centred in its band, the rows are whole pixels so all lines and zebra rows are the same height, and the sort triangle is as big as the header text. The original themes are pixel-identical.
+
+Fixed issues: none
+
 ### 1.2.20 - 2026-12-19 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged. The loader goes to 7 (installed with the update).
 

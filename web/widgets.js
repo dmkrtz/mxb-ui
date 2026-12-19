@@ -1169,7 +1169,8 @@
     // If all rows fit, the scrollbar gets .inactive - the original then hides it completely and the
     // list uses the full width (theme: .scrollbar.inactive { display: none }). Set before measuring.
     var rs0 = (d._css && d._css.rowScale) || 1;   // (the theme's --list-row-scale)
-    var headH0 = it.sortbar ? (it.sortbarH || 0.03) * sh * rs0 : 0, rowH0 = (it.rowH || 0.022) * sh * rs0;
+    var rnd0 = rs0 !== 1 ? Math.round : function (x) { return x; };   // (a theme's row scale: whole pixels, so the lines / zebra rows are all the same height)
+    var headH0 = it.sortbar ? rnd0((it.sortbarH || 0.03) * sh * rs0) : 0, rowH0 = rnd0((it.rowH || 0.022) * sh * rs0);
     d._sb.classList.toggle("inactive", it.rows.length <= Math.max(1, Math.floor((H0 - headH0) / rowH0)));
     // row area next to the scrollbar (right: up to it, left: from it); everything after that is drawn relative to x0
     var sbOn = d._sb.style.display !== "none" && d._sb.offsetWidth > 0, sbLeft = d.getAttribute("data-scrollbar") === "left";
@@ -1179,7 +1180,8 @@
     if (!d._css && d.isConnected) d._css = listCss(d);   // (update ran while the list was not on the page)
     var C = d._css || {};   // colors from the theme (--list-*), read in update()
     var rowScale = C.rowScale || 1, fontScale = C.fontScale || 1;   // (a theme's --list-row-scale / --list-font-scale; without them 1)
-    var headH = it.sortbar ? (it.sortbarH || 0.03) * sh * rowScale : 0, rowH = (it.rowH || 0.022) * sh * rowScale;
+    var rnd = rowScale !== 1 ? Math.round : function (x) { return x; };
+    var headH = it.sortbar ? rnd((it.sortbarH || 0.03) * sh * rowScale) : 0, rowH = rnd((it.rowH || 0.022) * sh * rowScale);
     var vis = Math.max(1, Math.floor((H0 - headH) / rowH)), maxTop = Math.max(0, it.rows.length - vis);
     // the selection changed (keyboard/gamepad in edit mode, or the game): keep the selected row in view
     if (d._seenSel !== it.sel) {
@@ -1213,7 +1215,9 @@
       it.cols.forEach(function (c, i) {
         var col = i === d._hhover ? (C.headHover || "#000") : (C.head || "#000");
         var label = c.label !== undefined ? c.label : window.MXB.t(c.head, "");   // own lists (plugin pages) bring their header text
-        window.MXBFont.draw(g, hs.font, window.MXBFont.fit(hs.font, label, hfs, colW[i] - (hs.px || 0) * sw - hfs * 0.35).text, colX[i] + (hs.px || 0) * sw, (hs.py || 0) * sh, hfs, col, 0);
+        // a theme's bigger header (--list-row-scale): the text sits in the middle of it; a theme's own sort triangle (--sort-arrow: triangle) takes room from the label
+        var hyOff = rowScale !== 1 ? (headH - (it.sortbarH || 0.03) * sh) / 2 : 0, arrowRoom = it.sortFlag && it.sortCol === i && getComputedStyle(d).getPropertyValue("--sort-arrow").trim() === "triangle" ? Math.min(headH * 0.45, hfs * 0.7) + hfs * 0.3 + 4 : 0;
+        window.MXBFont.draw(g, hs.font, window.MXBFont.fit(hs.font, label, hfs, colW[i] - (hs.px || 0) * sw - hfs * 0.35 - arrowRoom).text, colX[i] + (hs.px || 0) * sw, (hs.py || 0) * sh + hyOff, hfs, col, 0);
         if (d._padHead === i) {   // keyboard / pad: the column header chosen to sort by (nav.js) - in the focus ring's colour
           var rc = getComputedStyle(d).getPropertyValue("--nav-ring").trim() || "#ffcc33";
           g.save(); g.strokeStyle = rc; g.lineWidth = Math.max(2, headH * 0.08); g.strokeRect(colX[i] + 1, 1, colW[i] - 2, headH - 2); g.restore();
@@ -1222,6 +1226,7 @@
           var sp = it.sortSprites || ["sort1", "sort2"], z = headH * 0.45, sx = colX[i] + colW[i] - z - 2, sy = (headH - z) / 2;
           var dcs = getComputedStyle(d);
           if (dcs.getPropertyValue("--sort-arrow").trim() === "triangle") {   // theme draws the arrow itself (CSS color)
+            z = Math.min(z, hfs * 0.7); sx = colX[i] + colW[i] - z - hfs * 0.3; sy = (headH - z) / 2;   // (the triangle is as big as the label's letters, not as the header band)
             g.fillStyle = dcs.getPropertyValue("--sort-color").trim() || "#282828"; g.beginPath();
             if (it.sortDesc) { g.moveTo(sx, sy + z * 0.1); g.lineTo(sx + z, sy + z * 0.1); g.lineTo(sx + z / 2, sy + z * 0.9); }
             else { g.moveTo(sx + z / 2, sy + z * 0.1); g.lineTo(sx + z, sy + z * 0.9); g.lineTo(sx, sy + z * 0.9); }
