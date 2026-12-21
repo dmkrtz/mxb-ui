@@ -9,7 +9,7 @@
 namespace mouseui {
 class Ownership {
     enum { idle, html, game };
-    std::atomic<int> owner{idle};
+    std::atomic<int> owner{idle}, released{idle};
     // Bit 32 marks a valid cutoff (GetTickCount can legitimately be zero).
     std::atomic<std::uint64_t> cutoff{0};
 public:
@@ -21,10 +21,16 @@ public:
     // Route the release to the owner of the press, then end the gesture.
     bool message(bool overHtml, bool down, bool up, unsigned buttons, std::uint32_t now) {
         int o=owner.load();
-        if(down && o==idle) { o=overHtml?html:game; owner.store(o); }
+        if(down) {
+            released.store(idle);
+            if(o==idle) { o=overHtml?html:game; owner.store(o); }
+        }
+        // A hardware poll can observe release before queued WM_*UP arrives.
+        // Preserve the press owner for that final window message as well.
+        if(up && released.load()!=idle) o=released.load();
         const bool toGame=o==game || (o==idle && !overHtml);
         if(!toGame) consumed(now);
-        if(up && !buttons) owner.store(idle);
+        if(up && !buttons) { owner.store(idle); released.store(idle); }
         return toGame;
     }
     // Called at the hardware read too: fresh hit testing avoids waiting for a
@@ -33,7 +39,7 @@ public:
         int o=owner.load();
         if(o!=idle && !physicalButtons) {
             if(o==html) consumed(now);
-            owner.store(idle); o=idle;
+            released.store(o); owner.store(idle); o=idle;
         }
         if(o==idle && physicalButtons) {
             o=overHtml?html:game; owner.store(o);
