@@ -3,6 +3,8 @@
 // or a wheel turn on our UI also reached the game's camera (it orbited /
 // zoomed while the user clicked menu buttons). This filters the mouse device:
 // while the UI owns the mouse, the game reads "no buttons, no motion".
+#include "../mouse_ownership.h"
+#include <cstddef>
 #define INITGUID
 #define DIRECTINPUT_VERSION 0x0800
 #include <windows.h>
@@ -279,7 +281,19 @@ HRESULT buffered(DataFn orig, void* dev, DWORD cbObj, LPDIDEVICEOBJECTDATA rg, L
         *inOut = 0;   // (the game's camera gets nothing)
         return r;
     }
-    if (SUCCEEDED(r) && inOut && !(flags & DIGDD_PEEK) && block(dev)) *inOut = 0;   // the events are dropped
+    if (SUCCEEDED(r) && inOut && isMouse(dev)) {
+        // A PEEK must neither expose HTML input nor leave an all-HTML prefix
+        // at the front forever (a game may consume only when its peek is nonzero).
+        if(block(dev)) {
+            if((flags&DIGDD_PEEK) && *inOut) { DWORD drop=*inOut;orig(dev,cbObj,nullptr,&drop,0); }
+            *inOut=0;return r;
+        }
+        if(rg && cbObj>=offsetof(DIDEVICEOBJECTDATA,dwTimeStamp)+sizeof(DWORD)) {
+            auto filtered=mouseui::filterEvents(rg,*inOut,cbObj,offsetof(DIDEVICEOBJECTDATA,dwTimeStamp),mouseui::ownership);
+            if((flags&DIGDD_PEEK) && filtered.prefix) { DWORD drop=filtered.prefix;orig(dev,cbObj,nullptr,&drop,0); }
+            *inOut=filtered.count;
+        }
+    }
     return r;
 }
 HRESULT STDMETHODCALLTYPE hStateA(void* d, DWORD cb, LPVOID p) { return state(oStateA, d, cb, p); }
