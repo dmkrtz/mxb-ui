@@ -35,6 +35,7 @@
 #include "WebView2.h"
 #include <MinHook.h>
 #include "prof.h"
+#include "mouse_ownership.h"
 #include "offsets.h"
 #include "mxbui_plugin_api.h"
 #include "version.h"
@@ -1612,7 +1613,15 @@ static void ModFlushPending() {
     for (auto& m : q) PostJs(m.c_str());
     if (!q.empty()) Log("modules: %d message(s) from before the page was ready sent now", (int)q.size());
 }
-static bool ModMouseOnUi() { return g_active && g_htmlHover; }
+static bool ModMouseOnUi() {
+    POINT p{}; const bool inClient=GetCursorPos(&p) && ScreenToClient(g_hwnd,&p);
+    const bool foreground=GetForegroundWindow()==g_hwnd;
+    const bool overlayHit=inClient && ((g_overlay && PtInRect(&g_floatRect,p)) || (g_hudOnly && PtInRect(&g_hudRect,p)));
+    const bool over=foreground && g_shown && (g_active?g_htmlHover:overlayHit);
+    unsigned buttons=0;
+    for(int vk:{VK_LBUTTON,VK_RBUTTON,VK_MBUTTON,VK_XBUTTON1,VK_XBUTTON2}) if(GetAsyncKeyState(vk)&0x8000) buttons|=1u;
+    return mouseui::ownership.blocked(over,buttons,GetTickCount());
+}
 static std::atomic<unsigned> g_gameDragAt{0};   // last drag on the 3D view (the game got the mouse with a button held)
 static unsigned ModLastGameDrag() { return g_gameDragAt; }
 static void ModEvent(int, const char* ev, void*) { modhost::event(ev); }
@@ -2051,6 +2060,7 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     // display count was left at 0 - other plugins such as MXBMRP3 draw their pointer into the picture, they do not need Windows' one)
     if (m == WM_SETCURSOR && LOWORD(l) == HTCLIENT && RidePage(g_lastPage)) { SetCursor(nullptr); return TRUE; }   // the theme's pointer (hardware)
     if (m == WM_CLOSE) modhost::gameExit();   // (Alt+F4 / window closed: the game saves the profile - our camera values out first)
+    if (m == WM_CANCELMODE || m == WM_CAPTURECHANGED || m == WM_KILLFOCUS || (m == WM_ACTIVATEAPP && !w)) mouseui::ownership.cancel(GetTickCount());
     if (m == WM_ACTIVATEAPP) {   // Alt+Tab: log it; when the game comes back, attach the layer again (see ReattachLayer)
         Log("Game window %s", w ? "activated" : "deactivated");
         if (w) { g_reattach = 2; g_refocus = 3; }
@@ -2092,8 +2102,8 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             UINT32 data = 0;
             if (m == WM_MOUSEWHEEL || m == WM_MOUSEHWHEEL) { ScreenToClient(h, &pt); data = (UINT32)(short)HIWORD(w); }
             if (m == WM_XBUTTONDOWN || m == WM_XBUTTONUP) data = HIWORD(w);
-            bool down = (m == WM_LBUTTONDOWN || m == WM_RBUTTONDOWN || m == WM_MBUTTONDOWN);
-            bool up = (m == WM_LBUTTONUP || m == WM_RBUTTONUP || m == WM_MBUTTONUP);
+            bool down = (m == WM_LBUTTONDOWN || m == WM_RBUTTONDOWN || m == WM_MBUTTONDOWN || m == WM_XBUTTONDOWN || m == WM_LBUTTONDBLCLK || m == WM_RBUTTONDBLCLK || m == WM_MBUTTONDBLCLK);
+            bool up = (m == WM_LBUTTONUP || m == WM_RBUTTONUP || m == WM_MBUTTONUP || m == WM_XBUTTONUP);
             // Free area (e.g. bike/rider in idd_home): the game keeps receiving the mouse. Overlay (floating window
             // while riding): only the window's rectangle belongs to the HTML - decided here, without waiting for the page.
             // (riding: a plugin card takes the mouse over itself - with MXBMRP3 its pointer stayed under the card and
@@ -2101,16 +2111,17 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             const bool overHtml = g_active ? g_htmlHover : ((g_overlay && PtInRect(&g_floatRect, pt) != FALSE) || (g_hudOnly && PtInRect(&g_hudRect, pt) != FALSE));
             if (!g_active && down) { static ULONGLONG at = 0; if (GetTickCount64() - at > 1000) { at = GetTickCount64(); Log("riding: click at %ld,%ld -> %s (card %ld,%ld-%ld,%ld, cards only %d, window %d)", pt.x, pt.y, overHtml ? "the card / window" : "the game", g_hudRect.left, g_hudRect.top, g_hudRect.right, g_hudRect.bottom, (int)g_hudOnly, (int)g_overlay); } }
             if (!g_active && overHtml != g_overOverlay) { g_overOverlay = overHtml; if (overHtml && g_hwCur && g_hwShow) SetCursor(g_hwCur); }
-            bool toGame = g_nativeCapture || !overHtml;
-            if (down && !overHtml) g_nativeCapture = true;
+            const unsigned buttons=LOWORD(w)&(MK_LBUTTON|MK_RBUTTON|MK_MBUTTON|MK_XBUTTON1|MK_XBUTTON2);
+            const bool toGame=mouseui::ownership.message(overHtml,down,up,buttons,GetTickCount());
+            g_nativeCapture=mouseui::ownership.gameDrag();
             if (!toGame) {
                 if (down) SetCapture(h);
-                if (up) ReleaseCapture();
+                if (up && !buttons) ReleaseCapture();
             }
             if (modsweb::Mouse(h, m, w, data, pt)) return 0;   // (the MXB-Mods browser in the game's frame: its area is its own)
             g_comp->SendMouseInput((COREWEBVIEW2_MOUSE_EVENT_KIND)m,
                                    (COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS)LOWORD(w), data, pt);
-            if (up && !(w & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON))) g_nativeCapture = false;
+            if (up && !buttons) g_nativeCapture = false;
             if (toGame && m == WM_MOUSEMOVE && (w & (MK_LBUTTON | MK_RBUTTON))) g_gameDragAt = GetTickCount();   // (modules: own view taken over)
             if (toGame) return CallOrig(h, m, w, l);
             return 0;

@@ -96,6 +96,11 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.23 - 2026-12-21 - Preview
+- Floating plugin settings (F8) and HUD cards now keep mouse clicks, slider drags and wheel input from also reaching the native game camera/replay controls through DirectInput.
+- Mouse gestures keep their original owner across panel edges; closing the window or changing focus/capture while pressed does not hand a held UI click to the game. Old buffered clicks are discarded after the window closes.
+- Added regression coverage for ownership, release ordering, immediate/buffered DirectInput reads and PEEK queue progress. The separate FPV Follow close-up remains under investigation; flight tuning is not changed by this UI fix.
+
 ### 1.2.22 - 2026-12-19 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged; the loader stays at 7.
 
