@@ -12,6 +12,14 @@ if (-not $gxx -or -not (Test-Path -LiteralPath $gxx)) {
 # Node.js: from PATH, else the local setting "node" (tools\LocalSettings.ps1)
 $nodeCmd = Get-Command node -ErrorAction SilentlyContinue | Select-Object -First 1
 $node = if ($nodeCmd) { $nodeCmd.Source } else { Get-LocalSetting node }
+# The same mouse policy used by WebView window messages and DirectInput.
+$mouseTest = Join-Path ([IO.Path]::GetTempPath()) ('mxbui-mouse-' + [Guid]::NewGuid().ToString('N') + '.exe')
+try {
+    & $gxx -std=c++20 -O2 -static -static-libgcc -static-libstdc++ (Join-Path $root 'test\mouse_ownership_test.cpp') -o $mouseTest
+    if ($LASTEXITCODE -ne 0) { throw 'Mouse ownership regression compile failed' }
+    & $mouseTest
+    if ($LASTEXITCODE -ne 0) { throw 'Mouse ownership regression failed' }
+} finally { Remove-Item $mouseTest -Force -ErrorAction SilentlyContinue }
 $dist = Join-Path $root 'dist\plugins'
 $assets = Join-Path $dist 'mxb_htmlui_data'   # like MXBMRP3's mxbmrp3_data: what the installation brings
 if (Test-Path (Join-Path $dist 'htmlui')) {   # build output of the old folder name: keep its htmlui.ini, drop the rest
