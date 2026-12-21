@@ -17,4 +17,4 @@ Manual acceptance in MX Bikes is still required:
 
 This change does not alter FPV Follow/Watch/Free physics or presets. It does not establish that the abrupt Follow close-up at ~5.5 seconds has the same cause. Request the original FPV log/settings and installed MXB-UI build, or reproduce with both projections and requested zoom recorded. Do not mark the Follow camera fault fixed from this input fix alone.
 
-The source version remains 1.2.22 for this isolated branch artifact. Integration should assign the next unused Preview version and run the project's normal Preview publication process; this branch is not a Stable update and does not change updater channels.
+The fix is assigned to Preview 1.2.23. The official in-game Preview channel requires the signed update manifest produced with the existing Windows-bound signing key; building a ZIP alone does not publish an in-game update. Stable and sibling-plugin channels are outside this release.
