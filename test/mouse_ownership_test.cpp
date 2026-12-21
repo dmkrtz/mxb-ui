@@ -22,6 +22,11 @@ int main(){
     // Chord: releasing one mouse button must not release the second button's UI ownership.
     {mouseui::Ownership m;CHECK(!m.message(true,true,false,1,400));CHECK(!m.message(false,true,false,3,401));
      CHECK(!m.message(false,false,true,2,402));CHECK(m.blocked(false,2,403));CHECK(!m.message(false,false,true,0,404));CHECK(!m.blocked(false,0,405));}
+    // Hardware sees release first, before Windows dispatches the queued UP.
+    {mouseui::Ownership m;CHECK(!m.message(true,true,false,1,450));CHECK(!m.blocked(false,0,451));
+     CHECK(!m.message(false,false,true,0,452));CHECK(m.message(false,true,false,1,453));CHECK(m.message(false,false,true,0,454));}
+    {mouseui::Ownership m;CHECK(m.message(false,true,false,1,460));CHECK(m.blocked(true,0,461));
+     CHECK(m.message(true,false,true,0,462));CHECK(!m.message(true,true,false,1,463));}
     // Wheel/hover without a press, clean-interface panel, and no UI: same gate.
     {mouseui::Ownership m;CHECK(!m.message(true,false,false,0,500));CHECK(m.blocked(true,0,501));CHECK(!m.blocked(false,0,502));CHECK(m.message(false,false,false,0,503));}
     // Buffered timestamps wrap with GetTickCount. Events after the UI release remain usable.
