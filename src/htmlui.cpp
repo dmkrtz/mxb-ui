@@ -2726,11 +2726,8 @@ static void PollPad() {
             // (left stick: no menu navigation -; the d-pad navigates)
             if (s.lt > 128) bits |= 0x100000;   if (s.rt > 128) bits |= 0x200000;
             // right stick (nav.js: scrolls lists / the plugin rows): up 0x400000, down 0x800000, left/right 0x1000000/0x2000000
-            // (hysteresis: pushed past 16000, released below 11000 - a drifting stick near the limit must not flicker on and off or stay on)
-            { static DWORD rsOn[4] = {}; const DWORD o = rsOn[i & 3]; DWORD n = 0;
-              const int up = (o & 0x400000) ? 11000 : 16000, dn = (o & 0x800000) ? 11000 : 16000, lf = (o & 0x1000000) ? 11000 : 16000, rt = (o & 0x2000000) ? 11000 : 16000;
-              if (s.ry > up) n |= 0x400000; if (s.ry < -dn) n |= 0x800000; if (s.rx < -lf) n |= 0x1000000; if (s.rx > rt) n |= 0x2000000;
-              rsOn[i & 3] = n; bits |= n; }
+            if (s.ry > 16000) bits |= 0x400000; if (s.ry < -16000) bits |= 0x800000;
+            if (s.rx < -16000) bits |= 0x1000000; if (s.rx > 16000) bits |= 0x2000000;
             if (std::fabs(s.rx / 32767.f) > std::fabs(rsx)) rsx = s.rx / 32767.f;
             if (std::fabs(s.ry / 32767.f) > std::fabs(rsy)) rsy = s.ry / 32767.f;
         }

@@ -7,7 +7,6 @@
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
 #include <set>
-#include <map>
 
 namespace dipad {
 
@@ -121,12 +120,8 @@ static DWORD Bits(const Dev& dv, const DIJOYSTATE2& s) {
     // (left stick: no menu navigation)
     // right stick: PlayStation pads report it as Z / Rz, most other pads as Rx / Ry (same bits as XInput above)
     const LONG rx = dv.vid == 0x054C ? s.lZ : s.lRx, ry = dv.vid == 0x054C ? s.lRz : s.lRy;
-    // (hysteresis per device: on at < 12000 / > 53500, off again only at > 17000 / < 48500 - a drifting stick must not flicker or stay on)
-    static std::map<const Dev*, DWORD> sticks;
-    DWORD& o = sticks[&dv]; DWORD n = 0;
-    if (ry < ((o & 0x400000) ? 17000 : 12000)) n |= 0x400000; if (ry > ((o & 0x800000) ? 48500 : 53500)) n |= 0x800000;
-    if (rx < ((o & 0x1000000) ? 17000 : 12000)) n |= 0x1000000; if (rx > ((o & 0x2000000) ? 48500 : 53500)) n |= 0x2000000;
-    o = n; b |= n;
+    if (ry < 12000) b |= 0x400000; if (ry > 53500) b |= 0x800000;
+    if (rx < 12000) b |= 0x1000000; if (rx > 53500) b |= 0x2000000;
     const float fx = (rx - 32767) / 32767.f, fy = (32767 - ry) / 32767.f;
     if (std::fabs(fx) > std::fabs(g_rx)) g_rx = fx;
     if (std::fabs(fy) > std::fabs(g_ry)) g_ry = fy;
