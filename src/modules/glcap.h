@@ -78,6 +78,7 @@ std::string objectsJson();
 // The game's camera (eye, unit view direction) and last frame's 3D objects
 // [x,y,z,meshes]* in the reference frame (the bike's: y up). False while unknown.
 bool sceneView(float eye[3], float fwd[3], std::vector<float>* objects);
+bool viewScale(float& x, float& y);   // the picture's scale: screen position (-1..1) = slope * x / y
 // Debug view: last frame's objects (screen position, axes, reference-frame
 // coords, optional raw modelview) and the given named points (reference frame).
 std::string debugJson(const std::vector<std::pair<std::string, std::array<float, 3>>>& targets, bool raw);

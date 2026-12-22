@@ -1556,12 +1556,39 @@ void sceneShowcase(bool on) {
 // Plugin API 5 (SetSceneFocus): a plugin asks for the camera and the depth of field on a point of the menu scene (the FPV drone's menu drone).
 // Like the helmet in the bike selection: the camera swings in on the point, circles it slowly, and glides back to the own view when the plugin lets
 // go or the screen changes. Needs the camera module's camera model (learnt from still views) - without it only the depth of field is set.
-// x / y / z: reference frame of the smart camera (modhost::pluginFocus converts the game's world coordinates).
-void scenePluginFocus(bool on, float x, float y, float z, float dist) {
-    static std::atomic<float> q[3], want{1.6f};
+// x / y / z: reference frame of the smart camera (modhost::pluginFocus converts the game's world coordinates). radius / height: how far the thing
+// reaches to the sides / up and down - it is shown whole, in the middle of the free part of the picture (scenePluginArea).
+static std::atomic<float> g_plugArea[4] = {0.f, 0.f, 1.f, 1.f};   // left, top, right, bottom of the free part (0..1, y down): from the page (music.js)
+void scenePluginArea(float l, float t, float r, float b) {
+    if (!(r - l > 0.2f && b - t > 0.2f) || l < 0 || t < 0 || r > 1.001f || b > 1.001f) return;
+    g_plugArea[0] = l; g_plugArea[1] = t; g_plugArea[2] = r; g_plugArea[3] = b;
+}
+// Distance and place on the screen (Shot metres / nx / ny) at which an upright cylinder (radius, half height) seen from `el` degrees above fills the area
+// a[4] (left, right, bottom, top as slopes: metres aside per metre ahead) as far as it goes, its picture in the middle. Every point is projected (near ones
+// are larger), so nothing sticks out from any side.
+static void fitShot(float radius, float height, float el, const float* a, float& metres, float& nx, float& ny) {
+    const float ce = cosf(el * kDegR), se = sinf(el * kDegR), near_ = radius * ce + height * fabsf(se);
+    const float least = (std::max)(0.3f, 2.5f * (std::max)(radius, height));   // not closer: from very near everything looks bent
+    const float aw = (std::max)(0.05f, a[1] - a[0]), ah = (std::max)(0.05f, a[3] - a[2]);
+    float d = least + 2 * (std::max)(radius / aw, height / ah);
+    nx = (a[0] + a[1]) / 2; ny = (a[2] + a[3]) / 2;
+    for (int n = 0; n < 24; ++n) {
+        float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f;
+        for (int i = 0; i < 24; ++i) for (int s = -1; s <= 1; s += 2) {
+            const float t = i * 15.f * kDegR, z = d + radius * sinf(t) * ce - s * height * se;   // (depth, right, up from the middle)
+            const float x = (nx * d + radius * cosf(t)) / z, y = (ny * d + radius * sinf(t) * se + s * height * ce) / z;
+            x0 = (std::min)(x0, x); x1 = (std::max)(x1, x); y0 = (std::min)(y0, y); y1 = (std::max)(y1, y);
+        }
+        nx += (a[0] + a[1] - x0 - x1) / 2; ny += (a[2] + a[3] - y0 - y1) / 2;
+        d = (std::max)(least, near_ + (d - near_) * (std::max)((x1 - x0) / aw, (y1 - y0) / ah));
+    }
+    metres = d;
+}
+void scenePluginFocus(bool on, float x, float y, float z, float rad, float high) {
+    static std::atomic<float> q[3], radius{0.3f}, height{0.3f};
     static std::atomic<unsigned long long> generation{0};
     static std::atomic<bool> ended{false};   // the screen was left while the plugin still asks: over until it asks anew
-    q[0] = x; q[1] = y; q[2] = z; want = dist;
+    q[0] = x; q[1] = y; q[2] = z; radius = std::clamp(rad, 0.02f, 3.f); height = std::clamp(high, 0.01f, 3.f);
     if (!on) { if (g_plugWant.exchange(false)) ++generation; ended = false; return; }
     g_plugWant = true;
     if (ended || g_plugRun.exchange(true)) return;   // (running: the point is read every frame)
@@ -1581,14 +1608,50 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
                 float phi = -cur.ax + m.axOff;
                 float el = std::clamp(cur.ay + m.ayOff, 26.f, 30.f);   // from a little above: over the head of the rider at the bike
                 float zoom = 1;   // the player's wheel
+                // What is shown and where: followed softly, so an opened window, another model or a resized one moves the camera instead of jumping.
+                float px = 1.f, py = 1.78f;   // the picture's scale (glcap::viewScale), before the first reading: the menu's at 16:9
+                struct Frame { float l, r, b, t, rad, high; } fr{};
+                auto wish = [&] {
+                    glcap::viewScale(px, py);
+                    float l = g_plugArea[0], t = g_plugArea[1], r = g_plugArea[2], b = g_plugArea[3];
+                    const float mx = 0.05f * (r - l), my = 0.06f * (b - t);   // the margin around it
+                    l += mx; r -= mx; t += my; b -= my;
+                    return Frame{(2 * l - 1) / px, (2 * r - 1) / px, (1 - 2 * b) / py, (1 - 2 * t) / py, radius, height};
+                };
+                auto follow = [&](float dt) {
+                    const Frame w = wish(); const float k = 1 - expf(-dt / 0.22f);
+                    for (auto m : {&Frame::l, &Frame::r, &Frame::b, &Frame::t, &Frame::rad, &Frame::high}) fr.*m += (w.*m - fr.*m) * k;
+                };
+                glcap::viewScale(px, py); Sleep(60);   // (asks for a reading, there a frame later)
+                fr = wish();
+                float fixX = 0, fixY = 0, offX = 0, offY = 0;   // the learnt camera model can be a centimetre off: measured on the real camera and taken out (metres right / up)
+                auto frame = [&](float e, float& d, float& nx, float& ny) {
+                    const float a[4] = {fr.l, fr.r, fr.b, fr.t};
+                    fitShot(fr.rad, fr.high, e, a, d, nx, ny);
+                };
+                auto lock = [&](float dt, bool measure) {   // where the point really is in the picture against where it belongs
+                    Vec e, f; if (!viewNow(e, f)) return;
+                    Vec r, u; camAxes(f, r, u);
+                    const Vec v = vsub(Vec{q[0], q[1], q[2]}, e); const float z = vdot(v, f);
+                    if (z < 0.1f) return;
+                    float d, nx, ny; frame(el, d, nx, ny);
+                    const float ex = vdot(v, r) / z - nx, ey = vdot(v, u) / z - ny;
+                    if (fabsf(ex) > 0.3f || fabsf(ey) > 0.3f) return;
+                    const float k = (std::min)(0.2f, dt * 3);
+                    fixX = std::clamp(fixX - ex * z * k, -0.2f, 0.2f); fixY = std::clamp(fixY - ey * z * k, -0.2f, 0.2f);
+                    if (measure) { offX = (std::max)(offX, fabsf(ex * px)); offY = (std::max)(offY, fabsf(ey * py)); }
+                };
                 auto shotAt = [&](float p, camhack::Orbit& o) {
-                    Shot sh{Vec{q[0], q[1], q[2]}, p, el, std::clamp(want * zoom, 0.2f, 6.f)}; sh.nx = 0; sh.ny = 0;
+                    float d, nx, ny; frame(el, d, nx, ny);
+                    d = std::clamp(d * zoom, 0.2f, 8.f);
+                    Shot sh{Vec{q[0], q[1], q[2]}, p, el, d}; sh.nx = nx + fixX / d; sh.ny = ny + fixY / d;
                     camhack::Orbit now;
                     return camhack::get(set, now) && solveShot(set, sh, now, o, 0.05f);   // (a point beside the camera's pivot: the orbit distance gets short there)
                 };
                 camhack::Orbit o;
                 if (shotAt(phi, o)) {
-                    logf("plugin focus: camera in on %.2f %.2f %.2f at %.2f m", (float)q[0], (float)q[1], (float)q[2], (float)want);
+                    { float d, nx, ny; frame(el, d, nx, ny); logf("plugin focus: camera in on %.2f %.2f %.2f (reach %.0f mm around, %.0f mm up / down) from %.2f m, free part %.2f-%.2f x %.2f-%.2f, scale %.2f %.2f",
+                        (float)q[0], (float)q[1], (float)q[2], radius * 1000, height * 1000, d, (float)g_plugArea[0], (float)g_plugArea[2], (float)g_plugArea[1], (float)g_plugArea[3], px, py); }
                     LARGE_INTEGER f, prev, t; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&prev);
                     // The swing: the point wanders from its place in the picture to the middle while the camera comes closer - never out of the picture
                     // on the way, and read anew every step (a point that still moves is met exactly, no jump at the end). Not in front of the camera: straight over.
@@ -1600,12 +1663,14 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
                     for (float u = 0; u < 1 && wanted();) {
                         Sleep(5);
                         QueryPerformanceCounter(&t);
-                        u = (std::min)(1.f, u + (std::min)(0.05f, float(t.QuadPart - prev.QuadPart) / f.QuadPart) / 1.5f);
+                        const float dt = (std::min)(0.05f, float(t.QuadPart - prev.QuadPart) / f.QuadPart);
+                        u = (std::min)(1.f, u + dt / 1.5f);
                         prev = t;
+                        follow(dt);   // (the window usually opens at the same moment)
                         const float k = u * u * (3 - 2 * u);
                         if (d0 > 0.2f) {
-                            const float d1 = std::clamp(want.load(), 0.2f, 6.f);
-                            Shot sh{Vec{q[0], q[1], q[2]}, phi, el0 + (el1 - el0) * k, d0 * powf(d1 / d0, k)}; sh.nx = x0 * (1 - k); sh.ny = y0 * (1 - k);
+                            float d1, x1, y1; frame(el1, d1, x1, y1); d1 = std::clamp(d1, 0.2f, 8.f);
+                            Shot sh{Vec{q[0], q[1], q[2]}, phi, el0 + (el1 - el0) * k, d0 * powf(d1 / d0, k)}; sh.nx = x0 + (x1 - x0) * k; sh.ny = y0 + (y1 - y0) * k;
                             camhack::Orbit now;
                             if (camhack::get(set, now) && solveShot(set, sh, now, o, 0.05f)) camhack::snap(set, o);
                         } else if (shotAt(phi, o)) {
@@ -1613,13 +1678,15 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
                                                               home.sx + (o.sx - home.sx) * k, home.sy + (o.sy - home.sy) * k});
                         }
                     }
-                    float ramp = 0;
+                    float ramp = 0, shown = 0;
                     bool byHand = false;   // as at the helmet: drag = turn, wheel = closer / further; its own turning stops then
                     dimouse::setCapture(true);
                     while (wanted()) {
                         QueryPerformanceCounter(&t);
                         const float dt = (std::min)(0.05f, float(t.QuadPart - prev.QuadPart) / f.QuadPart);
                         prev = t;
+                        shown += dt;
+                        follow(dt); lock(dt, shown > 2.5f);   // (measured and corrected all the time)
                         long dx, dy, wheel, zoomDy;
                         dimouse::take(dx, dy, wheel, zoomDy);
                         if (dx || dy || wheel || zoomDy) {
@@ -1637,7 +1704,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
                     }
                     dimouse::setCapture(false);
                     if (g_sceneGroup == g && !g_inEvent && !life::quitting()) camhack::glideTo(set, home, 1.4f);   // (soft start and stop, the blur fades out meanwhile; the screen changed: its own view is set by the screen)
-                    logf("plugin focus: camera back");
+                    logf("plugin focus: camera back (from %.2f-%.2f x %.2f-%.2f; at most %.1f %% / %.1f %% of the half picture beside its place, corrected by %.3f %.3f m)", (float)g_plugArea[0], (float)g_plugArea[2], (float)g_plugArea[1], (float)g_plugArea[3], offX * 100, offY * 100, fixX, fixY);
                 } else logf("plugin focus: no shot (camera model)");
             } else logf("plugin focus: no camera model for set %d - depth of field only", set);
         } else logf("plugin focus: no camera here - depth of field only");

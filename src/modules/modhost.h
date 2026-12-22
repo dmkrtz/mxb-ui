@@ -19,7 +19,8 @@ void swapFrame();                             // the game's SwapBuffers (GL thre
 void screen(const char* topDialog);           // the top dialog changed (main_menu, idd_bikechoose, idd_viewer, ...)
 void track(bool on);                          // a track is loaded (riding) / back in the menus
 void musicAway(bool away);                    // left the main menus (server: connecting / pit / track, testing, replay) / back in them
-void pluginFocus(bool on, float x, float y, float z, float dist);   // plugin API 5 (SetSceneFocus): depth of field on a point of the 3D menu scene
+void focusArea(float l, float t, float r, float b);   // the free part of the picture (0..1, y down) for it: beside the menu and the plugin window
+void pluginFocus(bool on, float x, float y, float z, float radius, float height);   // plugin API 5 (SetSceneFocus): depth of field on a point of the 3D menu scene
 void beforeClick(const char* dialog, const char* item);   // the game's button is about to be clicked (camera set handoff)
 void escape();
 void gameExit();                              // the game is about to exit (it saves the profile): our camera values out

@@ -70,7 +70,7 @@ static bool Exists(const std::wstring& p) { return GetFileAttributesW(p.c_str())
 // ---------------------------------------------------------------------------
 struct ExtBarBtn { std::string id, tip, icon; bool on = false; };   // API 5: a button of the main menu's top bar
 static bool g_barDirty = false;
-static int g_focusH = 0; static float g_focusPt[4]; // API 5: the plugin that asked for the depth of field (handle, 0 = none) and its point (ExtLock)
+static int g_focusH = 0; static float g_focusPt[5]; // API 5: the plugin that asked for the depth of field (handle, 0 = none) and its point (ExtLock)
 struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; std::string win; bool winReq = false; bool winPending = false; std::string langReq; bool openReq = false, closeReq = false; std::string openPage; std::vector<ExtBarBtn> bar; };
 static CRITICAL_SECTION g_extCs; static bool g_extCsInit = false;
 static std::vector<ExtPlugin> g_ext; static int g_extNext = 1, g_extShown = 0; static bool g_extListDirty = false;
@@ -285,18 +285,19 @@ static int UiSet(int hidden, const std::string& by) {
     LogL("interface %s (by %s)", hidden ? "hidden" : "shown", by.empty() ? "-" : by.c_str());
     return hidden;
 }
-static int ExtSetSceneFocus(int h, int on, float x, float y, float z, float distance) {
+static int ExtSetSceneFocus(int h, int on, float x, float y, float z, float radius, float height) {
     if (!g_extCsInit) return 0;
     ExtLock l; if (!ExtFind(h)) return 0;
     if (!on) { if (g_focusH == h) g_focusH = 0; return 1; }
     if (!(std::isfinite(x) && std::isfinite(y) && std::isfinite(z)) || fabsf(x) > 1e5f || fabsf(y) > 1e5f || fabsf(z) > 1e5f) return 0;
-    g_focusH = h; g_focusPt[0] = x; g_focusPt[1] = y; g_focusPt[2] = z; g_focusPt[3] = std::isfinite(distance) && distance > 0 && distance < 100 ? distance : 0;
+    g_focusH = h; g_focusPt[0] = x; g_focusPt[1] = y; g_focusPt[2] = z; g_focusPt[3] = std::isfinite(radius) && radius > 0 && radius < 100 ? radius : 0;
+    g_focusPt[4] = std::isfinite(height) && height > 0 && height < 100 ? height : g_focusPt[3];
     return 1;
 }
 static int HostSceneFocus(float* xyz) {
     if (!g_extCsInit || !xyz) return 0;
     ExtLock l; if (!g_focusH) return 0;
-    xyz[0] = g_focusPt[0]; xyz[1] = g_focusPt[1]; xyz[2] = g_focusPt[2]; xyz[3] = g_focusPt[3]; return 1;
+    xyz[0] = g_focusPt[0]; xyz[1] = g_focusPt[1]; xyz[2] = g_focusPt[2]; xyz[3] = g_focusPt[3]; xyz[4] = g_focusPt[4]; return 1;
 }
 static std::string UiCaller(int h) {
     if (h <= 0 || !g_extCsInit) return "";

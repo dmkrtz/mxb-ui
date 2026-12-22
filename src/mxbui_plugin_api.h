@@ -208,13 +208,16 @@ typedef struct MXBUI_Api {
        button changes nothing by itself: set "on" again yourself if it is a switch. The bar exists in the main menu only (not on the track), and only
        with the HTML layer on: a plugin keeps its own way to the function (key, own menu) - the button is an addition. Returns 1 if taken, 0 = refused. */
     int (*SetMenuButton)(int handle, const char* id, const char* tooltip, const char* iconPath, int on);
-    /* The camera and the depth of field on a point of the 3D menu scene (main menu, bike selection ...): while on = 1, MXB-UI swings the menu camera in on
-       the point x / y / z (world metres, the game's own coordinates - the bike stands at the origin), circles it slowly at `distance` metres (0 = 1.6) and
-       blurs the background around it, like the smart camera does on the helmet. on = 0 (or Unregister, or leaving the screen) glides the camera back to the
-       player's own view. Needs the camera module (Scene > Camera) for the camera part - without it only the depth of field is set. The player's graphics
-       switches are not changed; the blur strength is the player's "Blur of the background". One plugin at a time, the last call wins; the point may move
-       (call it every frame). Returns 1 if taken, 0 = refused. */
-    int (*SetSceneFocus)(int handle, int on, float x, float y, float z, float distance);
+    /* The camera and the depth of field on something in the 3D menu scene (main menu, bike selection ...): while on = 1, MXB-UI swings the menu camera in on it,
+       circles it slowly - the player can turn (drag) and zoom (wheel) - and blurs everything nearer and farther, like the smart camera does on the helmet.
+       x / y / z: its middle (world metres, the game's own coordinates - the bike stands at the origin); radius: how far it reaches from there to the sides, all
+       around; height: how far up and down (half of its full height; 0 = as far as the radius) - metres, including everything that must be seen. MXB-UI chooses the
+       distance so that all of it fits, with some margin, from every side, and puts it in the middle of the free part of the picture: beside the menu and beside
+       the plugin window while that is open (OpenWindow). on = 0 (or Unregister, or leaving the screen) glides the camera back to the player's own view. Needs the
+       camera module (Scene > Camera) for the camera part - without it only the depth of field is set. The player's graphics switches are not changed; the blur
+       strength is the player's "Blur of the background". One plugin at a time, the last call wins; everything may change while it is on (call it every frame:
+       the camera follows softly). Returns 1 if taken, 0 = refused. */
+    int (*SetSceneFocus)(int handle, int on, float x, float y, float z, float radius, float height);
 } MXBUI_Api;
 
 typedef const MXBUI_Api* (*MXBUI_GetApiFn)(int version);

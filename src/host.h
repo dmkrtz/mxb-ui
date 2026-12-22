@@ -47,8 +47,8 @@ typedef struct MXBUI_Host {
     void (*InputCapture)(int flags);
     void (*SettingsKey)(int vk);
     // ---- loader 8 (a core checks host->size >= MXBUI_HOST_SIZE_V8): the plugin API 5. SceneFocus: asked every frame; 1 = a plugin wants the depth of field on
-    // the point xyz[3] (world metres) in the 3D menu right now (SetSceneFocus), 0 = none.
-    int (*SceneFocus)(float* xyz);   // xyz[0..2] = the point, xyz[3] = the camera distance (metres, 0 = default): 4 floats
+    // a point (world metres) in the 3D menu right now (SetSceneFocus), 0 = none.
+    int (*SceneFocus)(float* xyz);   // 5 floats: xyz[0..2] = the point, xyz[3] = the radius around it, xyz[4] = the reach up / down (metres, 0 = not given)
 } MXBUI_Host;
 
 // loader 6 ends with SetUiHidden, loader 7 with SettingsKey: a core runs with the shorter tables, too (without what the missing part brings)

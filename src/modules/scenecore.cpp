@@ -111,7 +111,8 @@ void onTrack(bool on) { sceneEvent(on); }
 void prepare(int to) { if (g_modCamera || g_modScene) scenePrepare(to); }
 void prepareBack() { if (g_modCamera || g_modScene) scenePrepareBack(); }
 bool showcaseOn() { return sceneShowcaseOn(); }
-void pluginFocus(bool on, float x, float y, float z, float dist) { scenePluginFocus(on, x, y, z, dist); }   // plugin API 5
+void pluginFocus(bool on, float x, float y, float z, float radius, float height) { scenePluginFocus(on, x, y, z, radius, height); }   // plugin API 5
+void focusArea(float l, float t, float r, float b) { scenePluginArea(l, t, r, b); }
 void showcase(bool on, bool closeup) { g_showcaseQuick = closeup; sceneShowcase(on); }
 // bike selection: a field was opened / changed -> its part (old bikes.js FIELD_PART + GROUPS)
 std::string partOfField(const std::string& item) {

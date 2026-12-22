@@ -1290,6 +1290,7 @@ struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
             else if (s.rfind("hrect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) { const bool had = g_hudRect.right > g_hudRect.left; g_hudRect = { x, y, x + w, y + hh }; if (had != (w > 0)) Log("plugin card: %s (%d,%d %dx%d)", w > 0 ? "shown - the mouse over it belongs to the card" : "gone", x, y, w, hh); } }
             else if (s.rfind("joined\t", 0) == 0) { online::s_joined = s.substr(7); Log("server list: joining the server '%s' (picked in the server browser)", online::s_joined.c_str()); }   // (server names are public)
             else if (s.rfind("frect\t", 0) == 0) { int x = 0, y = 0, w = 0, hh = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &x, &y, &w, &hh) == 4) g_floatRect = { x, y, x + w, y + hh }; }
+            else if (s.rfind("farea\t", 0) == 0) { int l = 0, t = 0, r = 0, b = 0; if (sscanf(s.c_str() + 6, "%d\t%d\t%d\t%d", &l, &t, &r, &b) == 4) modhost::focusArea(l / 1000.f, t / 1000.f, r / 1000.f, b / 1000.f); }   // the free part of the picture in the main menu (music.js): plugin API 5, SetSceneFocus
             else if (s == "reload") { SyncThemes("reload"); Log("interface reload requested"); LoadPage("reload"); }
             else if (s == "kbd\t1") {   // HTML input field focused -> keyboard to WebView2
                 g_pageKbd = true;
@@ -2742,7 +2743,8 @@ static void PollPad() {
         if (std::fabs(dipad::g_rx) > std::fabs(rsx)) rsx = dipad::g_rx;
         if (std::fabs(dipad::g_ry) > std::fabs(rsy)) rsy = dipad::g_ry;
         // optional camera module, bike selection: the right stick (and R3) move the camera - the page does not get them
-        if (modhost::padStick(rsx, rsy, (bits & 0x80) != 0, (bits & 0x40) != 0)) bits &= ~(DWORD)(0x40 | 0x80 | 0x400000 | 0x800000 | 0x1000000 | 0x2000000);
+        // (main menu with the plugin window open: the stick scrolls that window, not the camera a plugin put on something - API 5)
+        if (!(g_floatOpen && g_lastPage == "home/main_menu") && modhost::padStick(rsx, rsy, (bits & 0x80) != 0, (bits & 0x40) != 0)) bits &= ~(DWORD)(0x40 | 0x80 | 0x400000 | 0x800000 | 0x1000000 | 0x2000000);
     }
     if (holdAfterBind && !NavBlocked()) { if (bits) bits = 0; else holdAfterBind = false; }   // (only once the dialog is gone: while it is open nothing is polled - bits are 0 - and the hold ended at once)
     QuickChatTrigger(bits);
@@ -3058,10 +3060,10 @@ static void PerFrame() {
         if (HostHasApi4()) g_hostp->InputCapture(cap);
     }
     {   // plugin API 5: a plugin asks for the depth of field on a point of the 3D menu scene (SetSceneFocus)
-        float pt[4] = { 0, 0, 0, 0 };
+        float pt[5] = { 0, 0, 0, 0, 0 };
         const bool on = g_hostp && g_hostp->size >= MXBUI_HOST_SIZE_V8 && g_hostp->SceneFocus && g_hostp->SceneFocus(pt) != 0;
         static bool was = false;
-        if (on || was) modhost::pluginFocus(on, pt[0], pt[1], pt[2], pt[3] > 0 ? pt[3] : 1.6f);
+        if (on || was) modhost::pluginFocus(on, pt[0], pt[1], pt[2], pt[3] > 0 ? pt[3] : 0.3f, pt[4] > 0 ? pt[4] : 0.3f);
         was = on;
     }
     mxbmods::Frame(g_pageReady);   // (MXB-Mods widget: answers + the module switch to the page)

@@ -198,6 +198,35 @@
     });
     Object.keys(barSent).forEach(function (h) { if (!seen[h]) delete barSent[h]; });
   }
+  // the free part of the main menu's picture (for the camera of plugin API 5, SetSceneFocus): the whole screen minus what lies over it - the menu's buttons,
+  // the MXB-Mods strip, the bar and the open plugin window. Each one cuts the side off that costs the least; what lies in the middle is left out of it.
+  var areaSent = "", areaTimer = 0;
+  function freeArea() {
+    var W = window.innerWidth, H = window.innerHeight, a = { l: 0, t: 0, r: W, b: H }, rects = [];
+    if (!W || !H) return null;
+    Array.prototype.forEach.call(document.querySelectorAll("#generic .g-dlg .g-item, #mx-bar > *"), function (e) {
+      var r = e.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4 || (r.width > W * .7 && r.height > H * .6) || getComputedStyle(e).visibility === "hidden") return;
+      rects.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, s: r.width * r.height });
+    });
+    rects.sort(function (x, y) { return y.s - x.s; });
+    rects.forEach(function (r) {
+      if (Math.min(r.r, a.r) - Math.max(r.l, a.l) < W * .004 || Math.min(r.b, a.b) - Math.max(r.t, a.t) < H * .004) return;   // (beside it already)
+      var c = [{ l: r.r, t: a.t, r: a.r, b: a.b }, { l: a.l, t: a.t, r: r.l, b: a.b }, { l: a.l, t: r.b, r: a.r, b: a.b }, { l: a.l, t: a.t, r: a.r, b: r.t }]
+        .sort(function (x, y) { return (y.r - y.l) * (y.b - y.t) - (x.r - x.l) * (x.b - x.t); })[0];
+      if (c.r - c.l > W * .3 && c.b - c.t > H * .4) a = c;
+    });
+    return [a.l / W, a.t / H, a.r / W, a.b / H].map(function (v) { return Math.round(Math.max(0, Math.min(1, v)) * 1000); });
+  }
+  function areaTell() {   // a moment after the drawing: the docked window has slid in
+    if (areaTimer || !inMenu) return;
+    areaTimer = setTimeout(function () {
+      areaTimer = 0;
+      var a = inMenu && freeArea(), m = a ? a.join("\t") : "";
+      if (m && m !== areaSent) { areaSent = m; send("farea\t" + m); }
+    }, 330);
+  }
+  window.addEventListener("resize", areaTell);
   function barAct(a) {
     if (a === "gear") { if (root.MXBPlugins && root.MXBPlugins.isFloating()) root.MXBPlugins.closeFloat(); else if (root.MXBPlugins && root.MXBPlugins.openFor) root.MXBPlugins.openFor("mxb-ui", "scene"); return; }
     if (a === "bell") { if (root.MXBMyReports) root.MXBMyReports.open(); return; }   // "My Reports": the replies to the player's reports (myreports.js)
@@ -269,6 +298,7 @@
     inMenu = mainMenu(st);
     barUpdate(inMenu);
     barTell(st);
+    areaTell();
     if (!D || inMenu) return [];
     var side = !!(root.MXBPlugins && root.MXBPlugins.isFloating());
     if (!np || !np.shown || npMode === 0 || (side && !(root.MXBPlugins.isSide && root.MXBPlugins.isSide()))) return [];

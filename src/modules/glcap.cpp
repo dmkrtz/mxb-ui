@@ -939,6 +939,7 @@ GLuint g_curProg = 0, g_drawFbo = 0, g_vao = 0, g_sampler0 = 0;
 bool g_stateKnown = false;
 unsigned long long g_swapFrame = 0;
 GLuint g_sizeFast[4096] = {};   // texture ids whose size is known (render thread only): the bind hook asks no lock for them
+std::atomic<bool> g_projOnce{false};       // viewScale(): read the projection once
 unsigned long long g_projAskedFrame = 0;   // frame in which the debug view last asked for the projection (it is only read back then)
 std::unordered_map<unsigned, unsigned long long> g_texMiss;   // texture -> frame in which its size could not be read (guarded by g_texMx)
 // A texture name is not an asset identity. Loading a track destroys menu
@@ -1093,7 +1094,7 @@ void APIENTRY h_glLoadMatrixf(const GLfloat* m) { ++g_nCalls;
     if (!t_inside && g_matMode == GL_MODELVIEW) { g_curRiderPart = false; if (g_classify && !smartCamOff() && !g_persp && g_vpW != g_fullW) g_classify(m); }
     if (!t_inside && g_matMode == GL_MODELVIEW && g_persp && !smartCamOff()) {   // a 3D object (the smart camera is for the menu scene only - see camFrame)
         if (g_classify) g_classify(m);
-        if (g_frameMv.empty() && g_vpW == g_fullW && g_projAskedFrame && g_swapFrame - g_projAskedFrame < 180) { glGetFloatv(GL_PROJECTION_MATRIX, g_projRec); g_projValid = true; }
+        if (g_frameMv.empty() && g_vpW == g_fullW && ((g_projAskedFrame && g_swapFrame - g_projAskedFrame < 180) || g_projOnce.exchange(false))) { glGetFloatv(GL_PROJECTION_MATRIX, g_projRec); g_projValid = true; }
         if (g_frameMv.size() < 8192) { MvRec r; memcpy(r.m, m, sizeof r.m); g_frameMv.push_back(r); }
         if (g_useX) { GLfloat o[16]; mul(g_X, m, o); o_glLoadMatrixf(o); g_mvAltered = true; return; }
     }
@@ -2120,6 +2121,14 @@ bool sceneView(float eye[3], float fwd[3], std::vector<float>* objects) {
         }
     }
     return true;
+}
+// How the picture is scaled: screen position (-1..1) = slope (metres aside per metre ahead) * x / y. Asks for a fresh reading (a frame later) at every call.
+bool viewScale(float& x, float& y) {
+    g_projOnce = true;
+    std::lock_guard<std::mutex> lk(g_objMx);
+    if (!g_projValid) return false;
+    x = fabsf(g_projLast[0]); y = fabsf(g_projLast[5]);
+    return x > 0.1f && x < 20 && y > 0.1f && y < 20;
 }
 // Debug view: everything as normalized screen positions (0..1, y down).
 std::string debugJson(const std::vector<std::pair<std::string, std::array<float, 3>>>& targets, bool raw) {

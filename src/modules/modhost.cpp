@@ -30,7 +30,8 @@ bool module(const char* key); bool anyModule(); void setModule(const char* key, 
 bool riderWalkMode(); void setRiderWalkMode(bool on);
 void onScreen(const std::string& screen); void onTrack(bool on); void prepare(int to); void prepareBack();
 bool showcaseOn(); void showcase(bool on, bool closeup);
-void pluginFocus(bool on, float x, float y, float z, float dist);
+void pluginFocus(bool on, float x, float y, float z, float radius, float height);
+void focusArea(float l, float t, float r, float b);
 void focusField(const std::string& item);
 void fieldClosed(const std::string& item);
 bool padStick(float x, float y, bool r3, bool l3);
@@ -617,7 +618,8 @@ void track(bool on) { if (g_started) scenecore::onTrack(on); }
 void musicAway(bool away) { if (g_started) music::track(away); }
 // plugin API 5: SetSceneFocus (also while the module is off). The plugin gives the game's world coordinates; the smart camera and the depth of field
 // work in the reference frame (glcap refFrame: x = the game's z, along the bike to the rear; z = the game's x)
-void pluginFocus(bool on, float x, float y, float z, float dist) { graphics::pluginFocus(on, z, y, x); if (g_started) scenecore::pluginFocus(on, z, y, x, dist); }
+void pluginFocus(bool on, float x, float y, float z, float radius, float height) { graphics::pluginFocus(on, z, y, x); if (g_started) scenecore::pluginFocus(on, z, y, x, radius, height); }
+void focusArea(float l, float t, float r, float b) { scenecore::focusArea(l, t, r, b); }
 void beforeClick(const char* dialog, const char* item) {
     if (!g_started || !dialog || !item) return;
     // old app.js SCENE_NEXT / bikes.js: the camera set handoff before the game switches the 3D menu
