@@ -170,14 +170,16 @@
     var key = JSON.stringify(plugBtns);
     if (b._pb === key) return;
     b._pb = key;
-    Array.prototype.slice.call(b.querySelectorAll(".mb-plug")).forEach(function (n) { n.remove(); });
-    var gear = b.querySelector(".mb-gear");
-    plugBtns.forEach(function (p) {
-      var t = document.createElement("button");
-      t.className = "mb-tile mb-plug" + (p.on ? " on" : ""); t.setAttribute("mx-act", ""); t.setAttribute("data-ph", p.h); t.setAttribute("data-pid", p.id);
+    var old = Array.prototype.slice.call(b.querySelectorAll(".mb-plug")), gear = b.querySelector(".mb-gear");
+    // the same buttons: changed in place - the controller / keyboard focus stays on the button that was just pressed (a new element lost it)
+    var same = old.length === plugBtns.length && plugBtns.every(function (p, i) { return old[i].getAttribute("data-ph") === String(p.h) && old[i].getAttribute("data-pid") === p.id; });
+    if (!same) old.forEach(function (n) { n.remove(); });
+    plugBtns.forEach(function (p, i) {
+      var t = same ? old[i] : document.createElement("button");
+      if (!same) { t.className = "mb-tile mb-plug"; t.setAttribute("mx-act", ""); t.setAttribute("data-ph", p.h); t.setAttribute("data-pid", p.id); b.insertBefore(t, gear); }
+      t.classList.toggle("on", !!p.on);
       t.title = p.tip || "";
-      t.innerHTML = '<svg viewBox="0 0 32 32">' + (p.icon ? '<path d="' + String(p.icon).replace(/"/g, "") + '"/>' : '<circle cx="16" cy="16" r="5"/>') + '</svg>';
-      b.insertBefore(t, gear);
+      if (t._icon !== p.icon) { t._icon = p.icon; t.innerHTML = '<svg viewBox="0 0 32 32">' + (p.icon ? '<path d="' + String(p.icon).replace(/"/g, "") + '"/>' : '<circle cx="16" cy="16" r="5"/>') + '</svg>'; }
     });
   }
   // the plugins with a button learn whether the main menu's bar is there (event {"type":"menubar","on":bool}, API 5) - e.g. to end what the button started
