@@ -96,6 +96,15 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.24 - 2026-12-22 - Preview
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged. The loader goes to 8 (installed with the update).
+
+#### New
+- **Plugin API 5:** plugins can put their own buttons into the bar at the top right of the main menu, next to music, reports and settings (up to 4 per plugin), and can ask the menu camera to swing in on a point of the 3D scene, circle it slowly and blur the background. A second press, a pop-up or another menu glides the camera back to your own view. Needs the new loader (installed with the update). Details: `documentation/MXBIKES-HTMLUI-PLUGINS.md`.
+- The next test version of MXB FPV Drone uses it: a drone button in the main menu shows your drone up close. Without such a plugin the main menu looks as before.
+
+Fixed issues: none
+
 ### 1.2.23 - 2026-12-21 - Preview
 - Floating plugin settings (F8) and HUD cards now keep mouse clicks, slider drags and wheel input from also reaching the native game camera/replay controls through DirectInput.
 - Mouse gestures keep their original owner across panel edges; closing the window or changing focus/capture while pressed does not hand a held UI click to the game. Old buffered clicks are discarded after the window closes.
