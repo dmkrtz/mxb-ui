@@ -180,6 +180,16 @@
       b.insertBefore(t, gear);
     });
   }
+  // the plugins with a button learn whether the main menu's bar is there (event {"type":"menubar","on":bool}, API 5) - e.g. to end what the button started
+  var barSent = {};
+  function barTell() {
+    var seen = {};
+    plugBtns.forEach(function (p) {
+      seen[p.h] = 1;
+      if (barSent[p.h] !== inMenu) { barSent[p.h] = inMenu; send("plugin\t" + p.h + "\t" + JSON.stringify({ type: "menubar", on: !!inMenu })); }
+    });
+    Object.keys(barSent).forEach(function (h) { if (!seen[h]) delete barSent[h]; });
+  }
   function barAct(a) {
     if (a === "gear") { if (root.MXBPlugins && root.MXBPlugins.isFloating()) root.MXBPlugins.closeFloat(); else if (root.MXBPlugins && root.MXBPlugins.openFor) root.MXBPlugins.openFor("mxb-ui", "scene"); return; }
     if (a === "bell") { if (root.MXBMyReports) root.MXBMyReports.open(); return; }   // "My Reports": the replies to the player's reports (myreports.js)
@@ -250,6 +260,7 @@
     var D = root.MXBNowPlayingDialog;
     inMenu = mainMenu(st);
     barUpdate(inMenu);
+    barTell();
     if (!D || inMenu) return [];
     var side = !!(root.MXBPlugins && root.MXBPlugins.isFloating());
     if (!np || !np.shown || npMode === 0 || (side && !(root.MXBPlugins.isSide && root.MXBPlugins.isSide()))) return [];
@@ -294,6 +305,6 @@
     toPlayer(c);
     return true;
   }
-  function plugButtons(list) { plugBtns = Array.isArray(list) ? list.slice(0, 16) : []; if (inMenu) rerender(); }
+  function plugButtons(list) { plugBtns = Array.isArray(list) ? list.slice(0, 16) : []; barTell(); if (inMenu) rerender(); }
   root.MXBMusic = { msg: msg, plugButtons: plugButtons, dialogs: dialogs, bottom: function () { return npMode === 2; }, init: function (r) { rerender = r || rerender; } };
 })(typeof window !== "undefined" ? window : globalThis);

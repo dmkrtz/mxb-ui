@@ -449,6 +449,7 @@ Look values up by key (`"id":` can also appear inside a text value, so search fo
 {"type":"bind","id":"key","key":"F5","vk":116}  key binding
 {"type":"ui","hidden":true,"by":"key"}        API 3: the interface was hidden / shown (sent to EVERY registered plugin)
 {"type":"window","on":true,"side":false,"plugin":"myplugin","page":"radar"}   API 4: MXB-UI's plugin window opened / closed / shows another page (sent to EVERY registered plugin)
+{"type":"menubar","on":true}   API 5: sent to a plugin with a menu button when the main menu's bar appears / disappears (a pop-up in front, another menu) - and once when the button is set
 {"type":"button","id":"focus"}   API 5: the player pressed your button in the main menu's top bar (SetMenuButton)
 {"type":"profile","index":1}                  profile chooser
 {"type":"action","id":"reset_page","page":"general"}  footer button
