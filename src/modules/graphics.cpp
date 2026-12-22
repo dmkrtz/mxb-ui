@@ -343,7 +343,7 @@ void finish(){
         auto c=[&](const char* n){return GetUniformLocation(composite,n);};
         Uniform1i(c("sceneColor"),0);Uniform1i(c("sceneDepth"),1);Uniform1i(c("aoMap"),2);
         ActiveTexture(Tex0+3);glBindTexture(GL_TEXTURE_2D,maskTexture);Uniform1i(c("subjectMask"),3);
-        Uniform1i(c("maskReady"),maskDraws>0?1:0);Uniform1i(c("focusSubject"),focusSubject);
+        Uniform1i(c("maskReady"),maskDraws>0&&!plugFocus?1:0);Uniform1i(c("focusSubject"),focusSubject);
         UniformMatrix4fv(c("proj"),1,GL_FALSE,projection);Uniform2f(c("pixel"),1.f/width,1.f/height);Uniform1f(c("bloomAmount"),bloom?.22f:0.f);
         const float amount=focusBlend.amount();const float normalise=amount>.0001f?1.f/amount:0.f;
         Uniform3f(c("subjectBlend"),focusBlend.weights[0]*normalise,focusBlend.weights[1]*normalise,focusBlend.weights[2]*normalise);
@@ -374,7 +374,7 @@ void menu(bool value){inMenu=value;}
 void cinematic(bool value){cinematicCamera=value;if(!value){focusValid=false;focusTick=0;focusBlend.reset();blendAmount=0;blendTick=0;}}
 void focusPoint(float x,float y,float z){std::lock_guard<std::mutex> lock(focusMx);focusTarget[0]=x;focusTarget[1]=y;focusTarget[2]=z;}
 void subject(int group){focusSubject=group>=1&&group<=3?group:1;}
-bool needsSubjectMask(){return effectOn()&&!blocked&&!failed&&dofHere();}
+bool needsSubjectMask(){return effectOn()&&!blocked&&!failed&&dofHere()&&!plugFocus;}   // (a plugin's point: by depth alone - the mask would keep the bike sharp)
 void pluginFocus(bool value,float x,float y,float z){if(value)focusPoint(x,y,z);plugFocus=value;}
 bool pluginFocused(){return plugFocus;}
 void objectDraw(int group,const std::function<void()>& drawGeometry){

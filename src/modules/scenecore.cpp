@@ -34,7 +34,7 @@ static void musicGameStart() {}
 static DWORD g_camTraceUntil = 0, g_camTraceFrom = 0;   // (test only: see tick())
 static bool g_camTrace = false;
 #include "scene_old.inc"
-static bool sceneCameraBusy() { return !g_focusPart.empty() || g_focusBusy || g_partOrbiting || g_showcaseSet >= 0 || g_introRunning; }
+static bool sceneCameraBusy() { return !g_focusPart.empty() || g_focusBusy || g_partOrbiting || g_showcaseSet >= 0 || g_introRunning || g_plugRun; }
 
 // ---- entry points for MXB-UI (modhost.cpp) - what the old core's Startup, overlay and HTTP routes did
 namespace scenecore {

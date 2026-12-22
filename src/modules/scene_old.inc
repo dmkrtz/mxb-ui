@@ -217,6 +217,7 @@ static std::atomic<int> g_walk{0};   // a walk running: +1 out, -1 in
 static std::atomic<bool> g_walkReady{false}, g_walkDesired{false};
 static std::atomic<bool> g_showcaseRiderOverride{false};
 static std::atomic<DWORD> g_menuSince{0};
+static std::atomic<bool> g_plugWant{false}, g_plugRun{false};   // plugin API 5 (scenePluginFocus): a plugin has the camera
 // The rider walks out of the picture (then he's hidden) or back in. The game's
 // pose stays (no walking animation of its own): he moves, with a little bob.
 void riderWalkImpl(bool out);   // (below, with the vector helpers)
@@ -1087,7 +1088,7 @@ static void trackOwnView() {
             if (!g_modCamera) { stillFor = 0; continue; }   // MXB-UI: camera module off - nothing learned or saved
             const int g = g_sceneGroup;
             showcaseIdleCheck(g);
-            if (g < 0 || g_focusBusy) { stillFor = 0; continue; }
+            if (g < 0 || g_focusBusy || g_plugRun) { stillFor = 0; continue; }   // (a plugin's focus is not the own view)
             const int set = setOf(g);
             camhack::Orbit now;
             if (!camhack::found(set) || camhack::gliding(set) || !camhack::get(set, now)) continue;
@@ -1417,7 +1418,7 @@ void sceneShowcase(bool on) {
         if(temporaryRider&&g_sceneGroup==0&&!g_inEvent&&!life::quitting())requestRiderWalk(g_riderMenuHidden,false);
         return;
     }
-    if (g < 0 || g_showcaseSet >= 0 || life::quitting()) return;   // (never while the core shuts down)
+    if (g < 0 || g_showcaseSet >= 0 || g_plugWant || g_plugRun || life::quitting()) return;   // (not over a plugin's focus) // (never while the core shuts down)
     const int set = setOf(g);
     if (!camhack::found(set)) return;
     g_focusPart.clear();
@@ -1553,56 +1554,62 @@ void sceneShowcase(bool on) {
     });
 }
 // Plugin API 5 (SetSceneFocus): a plugin asks for the camera and the depth of field on a point of the menu scene (the FPV drone's menu drone).
-// Like the showcase: the camera swings in on the point, circles it slowly, and glides back to the own view when the plugin lets go or the screen
-// changes. Needs the camera module's camera model (learnt from still views) - without it only the depth of field is set.
-static std::atomic<bool> g_plugWant{false}, g_plugRun{false};
-static std::atomic<float> g_plugQ[3], g_plugDist{1.6f};
-static std::atomic<unsigned long long> g_plugGen{0};
+// Like the helmet in the bike selection: the camera swings in on the point, circles it slowly, and glides back to the own view when the plugin lets
+// go or the screen changes. Needs the camera module's camera model (learnt from still views) - without it only the depth of field is set.
+// x / y / z: reference frame of the smart camera (modhost::pluginFocus converts the game's world coordinates).
 void scenePluginFocus(bool on, float x, float y, float z, float dist) {
-    g_plugQ[0] = x; g_plugQ[1] = y; g_plugQ[2] = z; g_plugDist = dist;
-    if (!on) { if (g_plugWant.exchange(false)) ++g_plugGen; return; }
-    if (g_plugWant.exchange(true)) return;   // (running: the point is read every frame)
-    if (g_plugRun.exchange(true)) return;    // (the thread of an earlier request is still gliding back: it sees the want and carries on)
+    static std::atomic<float> q[3], want{1.6f};
+    static std::atomic<unsigned long long> generation{0};
+    static std::atomic<bool> ended{false};   // the screen was left while the plugin still asks: over until it asks anew
+    q[0] = x; q[1] = y; q[2] = z; want = dist;
+    if (!on) { if (g_plugWant.exchange(false)) ++generation; ended = false; return; }
+    g_plugWant = true;
+    if (ended || g_plugRun.exchange(true)) return;   // (running: the point is read every frame)
     const int g = g_sceneGroup;
-    life::spawn([g] {
-        const auto gen = ++g_plugGen;
-        auto current = [&] { return g_plugWant.load() && g_plugGen == gen && g_sceneGroup == g && !g_inEvent && !life::quitting(); };
+    const auto gen = generation.load();
+    life::spawn([g, gen] {
+        auto wanted = [&] { return g_plugWant.load() && generation == gen && g_sceneGroup == g && !g_inEvent && !life::quitting(); };
         const int set = g >= 0 ? setOf(g) : -1;
         camhack::Orbit home, cur;
-        if (set >= 0 && camhack::found(set) && camhack::get(set, home)) {
+        if (set >= 0 && g_modCamera && camhack::found(set)) {
             { bool known; { std::lock_guard<std::mutex> lk(g_modelMx); known = g_model[set].ok; } if (!known) loadModel(set); }
-            waitStill(set);
+            waitStill(set);   // (also a glide back from the last focus / the showcase: `home` is the own view, not a view on the way there)
             if (!g_homeKnown[set]) learnHome(set);
             CamModel m; { std::lock_guard<std::mutex> lk(g_modelMx); m = g_model[set]; }
-            if (m.ok && g_homeKnown[set] && camhack::get(set, cur) && current()) {
-                float phi = -cur.ax + m.axOff, el = std::clamp(cur.ay + m.ayOff, 4.f, 22.f);
-                const float dm = std::clamp(g_plugDist.load(), 0.5f, 6.f);
+            if (m.ok && g_homeKnown[set] && camhack::get(set, home) && wanted()) {
+                cur = home;
+                float phi = -cur.ax + m.axOff;
+                const float el = std::clamp(cur.ay + m.ayOff, 18.f, 24.f);   // from a little above: over the head of the rider standing at the bike
                 auto shotAt = [&](float p, camhack::Orbit& o) {
-                    const Vec q{g_plugQ[0], g_plugQ[1], g_plugQ[2]};
-                    Shot sh{q, p, el, dm}; sh.nx = 0; sh.ny = 0;
+                    Shot sh{Vec{q[0], q[1], q[2]}, p, el, std::clamp(want.load(), 0.5f, 6.f)}; sh.nx = 0; sh.ny = 0;
                     camhack::Orbit now;
                     return camhack::get(set, now) && solveShot(set, sh, now, o);
                 };
                 camhack::Orbit o;
                 if (shotAt(phi, o)) {
-                    logf("plugin focus: camera in on %.2f %.2f %.2f at %.2f m", (float)g_plugQ[0], (float)g_plugQ[1], (float)g_plugQ[2], dm);
+                    logf("plugin focus: camera in on %.2f %.2f %.2f at %.2f m", (float)q[0], (float)q[1], (float)q[2], (float)want);
                     camhack::glideTo(set, o, 1.5f);
-                    for (int i = 0; i < 80 && camhack::gliding(set) && current(); ++i) Sleep(40);
-                    LARGE_INTEGER f, t0, t; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&t0);
-                    const float phi0 = phi;
-                    while (current()) {
+                    for (int i = 0; i < 80 && camhack::gliding(set) && wanted(); ++i) Sleep(20);
+                    LARGE_INTEGER f, prev, t; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&prev);
+                    float ramp = 0;
+                    while (wanted()) {
                         QueryPerformanceCounter(&t);
-                        const float secs = float(t.QuadPart - t0.QuadPart) / f.QuadPart;
-                        if (shotAt(phi0 - 12.f * secs, o)) camhack::snap(set, o);
+                        const float dt = (std::min)(0.05f, float(t.QuadPart - prev.QuadPart) / f.QuadPart);
+                        prev = t;
+                        ramp = (std::min)(1.f, ramp + dt / 1.2f);   // (starts and builds up softly)
+                        phi += 7.f * dt * ramp * ramp * (3 - 2 * ramp);   // degrees per second, as around the helmet
+                        if (shotAt(phi, o)) camhack::snap(set, o);
                         Sleep(5);
                     }
                     if (g_sceneGroup == g && !g_inEvent && !life::quitting()) camhack::glideTo(set, home, 1.0f);   // (the screen changed: its own view is set by the screen)
                     logf("plugin focus: camera back");
                 } else logf("plugin focus: no shot (camera model)");
             } else logf("plugin focus: no camera model for set %d - depth of field only", set);
-        } else logf("plugin focus: no camera set here - depth of field only");
+        } else logf("plugin focus: no camera here - depth of field only");
         // the depth of field stays on until the plugin lets go (modhost::pluginFocus)
-        while (g_plugWant.load() && g_plugGen == gen && g_sceneGroup == g && !life::quitting()) Sleep(50);
+        while (wanted()) Sleep(50);
+        if (g_plugWant && generation == gen) ended = true;
+        g_menuSince = GetTickCount();   // (the idle showcase counts from here)
         g_plugRun = false;
     });
 }
@@ -1728,7 +1735,7 @@ static void showcaseIdleCheck(int g) {
     const int secs = g_showcaseAuto;
     static int lastG = -2;
     if (g != lastG) { lastG = g; if (g == 0) g_menuSince = GetTickCount(); }
-    if (!g_onMainMenu) g_menuSince = GetTickCount();   // (the idle time counts on the main menu only)
+    if (!g_onMainMenu || g_plugWant || g_plugRun) g_menuSince = GetTickCount();   // (the idle time counts on the main menu only, and not while a plugin has the camera)
     if (!g_modCamera || g != 0 || !g_onMainMenu || secs <= 0 || g_showcaseSet >= 0 || g_walk || !overlay::visible() || g_introRunning || overlay::curtainOn()) return;
     const DWORD now = GetTickCount(), since = (std::max)((DWORD)overlay::lastUserInput(), (DWORD)g_menuSince);
     if (now - since > (DWORD)secs * 1000) sceneShowcase(true);

@@ -615,7 +615,9 @@ void screen(const char* top) {
 void track(bool on) { if (g_started) scenecore::onTrack(on); }
 // the music plays in the menus only: away = on a server (connecting, pit, track) or on any track / in a replay
 void musicAway(bool away) { if (g_started) music::track(away); }
-void pluginFocus(bool on, float x, float y, float z, float dist) { graphics::pluginFocus(on, x, y, z); if (g_started) scenecore::pluginFocus(on, x, y, z, dist); }   // plugin API 5: SetSceneFocus (also while the module is off)
+// plugin API 5: SetSceneFocus (also while the module is off). The plugin gives the game's world coordinates; the smart camera and the depth of field
+// work in the reference frame (glcap refFrame: x = the game's z, along the bike to the rear; z = the game's x)
+void pluginFocus(bool on, float x, float y, float z, float dist) { graphics::pluginFocus(on, z, y, x); if (g_started) scenecore::pluginFocus(on, z, y, x, dist); }
 void beforeClick(const char* dialog, const char* item) {
     if (!g_started || !dialog || !item) return;
     // old app.js SCENE_NEXT / bikes.js: the camera set handoff before the game switches the 3D menu
