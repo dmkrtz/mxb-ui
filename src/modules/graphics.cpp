@@ -25,7 +25,8 @@ constexpr GLenum Tex0=0x84c0,ActiveTex=0x84e0,Program=0x8b8d,ReadFbo=0x8ca8,Draw
     FboComplete=0x8cd5,Depth24=0x81a6,Depth32=0x81a7,Depth16=0x81a5,PackBuffer=0x88eb,UnpackBuffer=0x88ec;
 std::atomic<bool> requested{false},ao{true},bloom{false},blocked{false},ready{false},failed{false},releaseWanted{false};
 std::atomic<int> strength{45},samples{16},radiusCm{35};
-std::atomic<bool> inMenu{true},menuAO{false};
+std::atomic<bool> inMenu{true},menuAO{false},plugFocus{false};
+bool effectOn(){return requested||plugFocus;}   // the effect pass runs: the player switched it on, or a plugin asked for the depth of field (API 5)
 std::atomic<bool> dof{false},focusValid{false};std::atomic<int> dofStrength{55};
 std::atomic<bool> cinematicCamera{false};
 std::atomic<int> focusSubject{1};
@@ -241,7 +242,7 @@ void scan(){
     std::lock_guard<std::mutex> lock(mx);conflict=found;blocked=!found.empty();
 }
 struct Own {Own(){glcapEnterOwn();}~Own(){glcapLeaveOwn();}};
-bool dofHere(){return dof&&dofStrength>0&&inMenu&&cinematicCamera;}
+bool dofHere(){return (dof||plugFocus)&&dofStrength>0&&inMenu&&(cinematicCamera||plugFocus);}
 // the game's own menu (classic interface, F9) in the menus: no effects. Their picture is put over the 3D scene before the 2D UI; the
 // classic menu is drawn in a way that start is not seen, and the end-of-frame pass then put the 3D picture over the whole menu
 std::atomic<bool> nativeMenu{false};
@@ -256,7 +257,7 @@ void init(const std::string& path){ini=path;requested=GetPrivateProfileIntA("gra
     samples=GetPrivateProfileIntA("graphics","quality",16,path.c_str())==32?32:16;lastScan=0;scan();
     life::spawn([]{while(!life::quitting()){scan();for(int i=0;i<30&&!life::quitting();++i)Sleep(100);}});}
 void observe(){
-    if(!requested||blocked||failed||!wantedHere())return;
+    if(!effectOn()||blocked||failed||!wantedHere())return;
     if(done){float p[16];glGetFloatv(GL_PROJECTION_MATRIX,p);if(std::fabs(std::fabs(p[11])-1.f)<.01f&&!lateThisFrame){lateThisFrame=true;++lateFrames;}return;}
     GLint viewport[4];glGetIntegerv(GL_VIEWPORT,viewport);if(viewport[0]||viewport[1]||viewport[2]<64||viewport[3]<64)return;
     GLint fbo=0;glGetIntegerv(DrawBinding,&fbo);
@@ -268,7 +269,7 @@ void observe(){
 }
 void finish(){
     if(releaseWanted){Own own;destroy();return;}
-    if(!seen||done||!requested||blocked||failed||!wantedHere()||draws<3)return;
+    if(!seen||done||!effectOn()||blocked||failed||!wantedHere()||draws<3)return;
     done=true;Own own;
     if(!initGL())return;
     {const auto now=GetTickCount64();const float dt=blendTick?std::clamp((now-blendTick)/1000.f,0.f,.1f):1.f/60.f;
@@ -365,7 +366,7 @@ void finish(){
     QueryPerformanceCounter(&b);cpuUs=(int)((b.QuadPart-a.QuadPart)*1000000/f.QuadPart);
 }
 void beforeImmediate(){
-    if(!seen||done||!requested||blocked||failed)return;
+    if(!seen||done||!effectOn()||blocked||failed)return;
     float p[16];glGetFloatv(GL_PROJECTION_MATRIX,p);GLint fbo=0;glGetIntegerv(DrawBinding,&fbo);
     if(!fbo&&std::fabs(p[11])<.001f){finish();if(done)++beforeUI;}
 }
@@ -373,7 +374,9 @@ void menu(bool value){inMenu=value;}
 void cinematic(bool value){cinematicCamera=value;if(!value){focusValid=false;focusTick=0;focusBlend.reset();blendAmount=0;blendTick=0;}}
 void focusPoint(float x,float y,float z){std::lock_guard<std::mutex> lock(focusMx);focusTarget[0]=x;focusTarget[1]=y;focusTarget[2]=z;}
 void subject(int group){focusSubject=group>=1&&group<=3?group:1;}
-bool needsSubjectMask(){return requested&&!blocked&&!failed&&dofHere();}
+bool needsSubjectMask(){return effectOn()&&!blocked&&!failed&&dofHere();}
+void pluginFocus(bool value,float x,float y,float z){if(value)focusPoint(x,y,z);plugFocus=value;}
+bool pluginFocused(){return plugFocus;}
 void objectDraw(int group,const std::function<void()>& drawGeometry){
     if(!needsSubjectMask()||done)return;
     GLint viewport[4],fbo=0;glGetIntegerv(GL_VIEWPORT,viewport);glGetIntegerv(DrawBinding,&fbo);

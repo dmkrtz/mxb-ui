@@ -6,6 +6,7 @@
 //    procedure chained by someone else can then never jump into freed code. Costs about 1 MB per reload.
 //  * holds the registry of other plugins' settings (mxbui_plugin_api.h), so their handles survive a reload.
 #include <windows.h>
+#include <cmath>
 #include <shlobj.h>
 #include <psapi.h>
 #include <string>
@@ -69,6 +70,7 @@ static bool Exists(const std::wstring& p) { return GetFileAttributesW(p.c_str())
 // ---------------------------------------------------------------------------
 struct ExtBarBtn { std::string id, tip, icon; bool on = false; };   // API 5: a button of the main menu's top bar
 static bool g_barDirty = false;
+static int g_focusH = 0; static float g_focusPt[3]; // API 5: the plugin that asked for the depth of field (handle, 0 = none) and its point (ExtLock)
 struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; std::string win; bool winReq = false; bool winPending = false; std::string langReq; bool openReq = false, closeReq = false; std::string openPage; std::vector<ExtBarBtn> bar; };
 static CRITICAL_SECTION g_extCs; static bool g_extCsInit = false;
 static std::vector<ExtPlugin> g_ext; static int g_extNext = 1, g_extShown = 0; static bool g_extListDirty = false;
@@ -130,7 +132,7 @@ static int ExtIsShown(int h) { return g_extShown == h && h > 0 ? 1 : 0; }
 static void ExtUnregister(int h) {
     if (!g_extCsInit) return;
     ExtLock l;
-    for (size_t i = 0; i < g_ext.size(); i++) if (g_ext[i].h == h) { LogL("plugin settings: \"%s\" unregistered", g_ext[i].id.c_str()); g_ext.erase(g_ext.begin() + i); g_extListDirty = true; g_barDirty = true; break; }
+    for (size_t i = 0; i < g_ext.size(); i++) if (g_ext[i].h == h) { LogL("plugin settings: \"%s\" unregistered", g_ext[i].id.c_str()); g_ext.erase(g_ext.begin() + i); g_extListDirty = true; g_barDirty = true; if (g_focusH == h) g_focusH = 0; break; }
 }
 // The module that holds a callback stays loaded until the game exits (one extra reference): a plugin the game unloads
 // after registering (e.g. Startup returned -1) can then not make us call into freed memory.
@@ -283,6 +285,19 @@ static int UiSet(int hidden, const std::string& by) {
     LogL("interface %s (by %s)", hidden ? "hidden" : "shown", by.empty() ? "-" : by.c_str());
     return hidden;
 }
+static int ExtSetSceneFocus(int h, int on, float x, float y, float z) {
+    if (!g_extCsInit) return 0;
+    ExtLock l; if (!ExtFind(h)) return 0;
+    if (!on) { if (g_focusH == h) g_focusH = 0; return 1; }
+    if (!(std::isfinite(x) && std::isfinite(y) && std::isfinite(z)) || fabsf(x) > 1e5f || fabsf(y) > 1e5f || fabsf(z) > 1e5f) return 0;
+    g_focusH = h; g_focusPt[0] = x; g_focusPt[1] = y; g_focusPt[2] = z;
+    return 1;
+}
+static int HostSceneFocus(float* xyz) {
+    if (!g_extCsInit || !xyz) return 0;
+    ExtLock l; if (!g_focusH) return 0;
+    xyz[0] = g_focusPt[0]; xyz[1] = g_focusPt[1]; xyz[2] = g_focusPt[2]; return 1;
+}
 static std::string UiCaller(int h) {
     if (h <= 0 || !g_extCsInit) return "";
     ExtLock l; ExtPlugin* e = ExtFind(h); return e ? e->id : std::string();
@@ -307,7 +322,7 @@ static int ExtSetUiHidden(int h, int hidden) { return UiSet(hidden, UiCaller(h))
 static int ExtToggleUiHidden(int h) { return UiSet(g_uiHidden ? 0 : 1, UiCaller(h)); }
 static int HostUiHidden(void) { return g_uiHidden ? 1 : 0; }
 static void HostSetUiHidden(int hidden, const char* by) { UiSet(hidden, by ? std::string(by).substr(0, 32) : std::string()); }
-static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener, ExtOpenWindow, ExtCloseWindow, ExtGetWindowState, ExtGetInputCapture, ExtGetSettingsKey, ExtSetMenuButton };
+static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener, ExtOpenWindow, ExtCloseWindow, ExtGetWindowState, ExtGetInputCapture, ExtGetSettingsKey, ExtSetMenuButton, ExtSetSceneFocus };
 
 // page -> plugin: "plugin\t<handle>\t<event json>" (the page builds the JSON; only size and target are checked)
 static void HostExtFromPage(const char* msg) {
@@ -588,7 +603,7 @@ __declspec(dllexport) int Startup(char* savePath) {
     g_host.ExtFromPage = HostExtFromPage; g_host.ExtPageReady = HostExtPageReady; g_host.ExtFlush = HostExtFlush; g_host.ExtVersions = HostExtVersions;
     g_host.RequestReload = HostRequestReload; g_host.SafePoint = HostSafePoint;
     g_host.UiHidden = HostUiHidden; g_host.SetUiHidden = HostSetUiHidden;
-    g_host.WindowState = HostWindowState; g_host.InputCapture = HostInputCapture; g_host.SettingsKey = HostSettingsKey;
+    g_host.WindowState = HostWindowState; g_host.InputCapture = HostInputCapture; g_host.SettingsKey = HostSettingsKey; g_host.SceneFocus = HostSceneFocus;
     CleanRunCopies();
     std::string v;
     std::wstring dir = ChooseCore(v);

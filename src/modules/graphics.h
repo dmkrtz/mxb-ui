@@ -10,6 +10,8 @@ void beforeImmediate();
 void menu(bool value);
 void cinematic(bool value);
 void focusPoint(float x,float y,float z);
+void pluginFocus(bool on,float x,float y,float z); // a plugin (API 5) wants the depth of field on this point, whatever the switches say
+bool pluginFocused();
 void subject(int group); // 1 bike, 2 whole rider, 3 rider detail
 bool needsSubjectMask();
 void objectDraw(int group,const std::function<void()>& draw);

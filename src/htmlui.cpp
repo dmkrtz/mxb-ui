@@ -3057,6 +3057,11 @@ static void PerFrame() {
         if (g_pageReady && g_htmlMode && !g_wvFailed) cap |= MXBUI_HOSTCAP_CAN_OPEN;
         if (HostHasApi4()) g_hostp->InputCapture(cap);
     }
+    {   // plugin API 5: a plugin asks for the depth of field on a point of the 3D menu scene (SetSceneFocus)
+        float pt[3] = { 0, 0, 0 };
+        const bool on = g_hostp && g_hostp->size >= MXBUI_HOST_SIZE_V8 && g_hostp->SceneFocus && g_hostp->SceneFocus(pt) != 0;
+        modhost::pluginFocus(on, pt[0], pt[1], pt[2]);
+    }
     mxbmods::Frame(g_pageReady);   // (MXB-Mods widget: answers + the module switch to the page)
     if (modsweb::Frame(g_active && g_lastPage.rfind("home/", 0) == 0)) { g_htmlHover = true; modhost::input(true); }   // (browser open: the game's menu takes no input, no idle showcase - it hid the toolbar)
     if (TestMode() && (g_frame % 30) == 11 && g_lastPage.rfind("home/", 0) == 0) {   // test only: modsweb.req = an address for the MXB-Mods browser (the test tools' clicks reach only the game window)

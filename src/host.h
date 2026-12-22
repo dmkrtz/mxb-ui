@@ -46,11 +46,15 @@ typedef struct MXBUI_Host {
     void (*WindowState)(int open, int side);
     void (*InputCapture)(int flags);
     void (*SettingsKey)(int vk);
+    // ---- loader 8 (a core checks host->size >= MXBUI_HOST_SIZE_V8): the plugin API 5. SceneFocus: asked every frame; 1 = a plugin wants the depth of field on
+    // the point xyz[3] (world metres) in the 3D menu right now (SetSceneFocus), 0 = none.
+    int (*SceneFocus)(float* xyz);
 } MXBUI_Host;
 
 // loader 6 ends with SetUiHidden, loader 7 with SettingsKey: a core runs with the shorter tables, too (without what the missing part brings)
 #define MXBUI_HOST_SIZE_V6 ((int)(offsetof(MXBUI_Host, SetUiHidden) + sizeof(void (*)(int, const char*))))
 #define MXBUI_HOST_SIZE_V7 ((int)(offsetof(MXBUI_Host, SettingsKey) + sizeof(void (*)(int))))
+#define MXBUI_HOST_SIZE_V8 ((int)(offsetof(MXBUI_Host, SceneFocus) + sizeof(int (*)(float*))))
 // the table of loader 4 / 5 ends with SafePoint: a core runs with that size, too (without the interface switch in the plugin API)
 #define MXBUI_HOST_SIZE_V1 ((int)(offsetof(MXBUI_Host, SafePoint) + sizeof(int (*)(void))))
 

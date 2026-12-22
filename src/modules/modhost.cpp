@@ -614,6 +614,7 @@ void screen(const char* top) {
 void track(bool on) { if (g_started) scenecore::onTrack(on); }
 // the music plays in the menus only: away = on a server (connecting, pit, track) or on any track / in a replay
 void musicAway(bool away) { if (g_started) music::track(away); }
+void pluginFocus(bool on, float x, float y, float z) { graphics::pluginFocus(on, x, y, z); }   // plugin API 5: SetSceneFocus (also while the module is off)
 void beforeClick(const char* dialog, const char* item) {
     if (!g_started || !dialog || !item) return;
     // old app.js SCENE_NEXT / bikes.js: the camera set handoff before the game switches the 3D menu
