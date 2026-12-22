@@ -259,6 +259,8 @@ void resetStandard() {
 // Before the game saves the profile (exit, module off, core stop): the values the profile had, not ours - the
 // game writes the current camera into profile.ini, and an intro / showcase / own view must not end up there.
 void restoreGame() {
+    g_plugOver = true;   // the game saves the profile now: a plugin's focus must not write its view over the values put back here
+    for (int i = 0; i < 20 && g_plugRun; ++i) Sleep(5);
     for (int s = 0; s < 2; ++s) if (camhack::found(s) && camhack::initial(s).dist > 0.3f) camhack::snap(s, camhack::initial(s));
 }
 static bool g_resetPending = false;

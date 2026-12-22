@@ -183,12 +183,18 @@
     });
   }
   // the plugins with a button learn whether the main menu's bar is there (event {"type":"menubar","on":bool}, API 5) - e.g. to end what the button started
-  var barSent = {};
-  function barTell() {
+  // on: the bar is there and nothing lies in front of it (some themes keep it visible under a question - there it counts as covered);
+  // menu: the main menu is the screen at all, also under a question and in the idle showcase
+  var barSent = {}, barState = '"on":false,"menu":false';
+  function barTell(st) {
+    if (st) {
+      var ds = (st.dialogs || []).filter(function (d) { return d.visible; }), main = ds.filter(function (d) { return /^main_menu$/i.test(d.name || ""); })[0];
+      barState = '"on":' + !!(inMenu && main && !main.blocked && !ds.some(function (d) { return d.modal; })) + ',"menu":' + !!main;
+    }
     var seen = {};
     plugBtns.forEach(function (p) {
       seen[p.h] = 1;
-      if (barSent[p.h] !== inMenu) { barSent[p.h] = inMenu; send("plugin\t" + p.h + "\t" + JSON.stringify({ type: "menubar", on: !!inMenu })); }
+      if (barSent[p.h] !== barState) { barSent[p.h] = barState; send("plugin\t" + p.h + '\t{"type":"menubar",' + barState + "}"); }
     });
     Object.keys(barSent).forEach(function (h) { if (!seen[h]) delete barSent[h]; });
   }
@@ -262,7 +268,7 @@
     var D = root.MXBNowPlayingDialog;
     inMenu = mainMenu(st);
     barUpdate(inMenu);
-    barTell();
+    barTell(st);
     if (!D || inMenu) return [];
     var side = !!(root.MXBPlugins && root.MXBPlugins.isFloating());
     if (!np || !np.shown || npMode === 0 || (side && !(root.MXBPlugins.isSide && root.MXBPlugins.isSide()))) return [];

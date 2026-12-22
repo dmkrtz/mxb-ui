@@ -217,7 +217,7 @@ static std::atomic<int> g_walk{0};   // a walk running: +1 out, -1 in
 static std::atomic<bool> g_walkReady{false}, g_walkDesired{false};
 static std::atomic<bool> g_showcaseRiderOverride{false};
 static std::atomic<DWORD> g_menuSince{0};
-static std::atomic<bool> g_plugWant{false}, g_plugRun{false};   // plugin API 5 (scenePluginFocus): a plugin has the camera
+static std::atomic<bool> g_plugWant{false}, g_plugRun{false}, g_plugOver{false};   // plugin API 5 (scenePluginFocus): a plugin has the camera
 // The rider walks out of the picture (then he's hidden) or back in. The game's
 // pose stays (no walking animation of its own): he moves, with a little bob.
 void riderWalkImpl(bool out);   // (below, with the vector helpers)
@@ -1564,11 +1564,11 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
     q[0] = x; q[1] = y; q[2] = z; want = dist;
     if (!on) { if (g_plugWant.exchange(false)) ++generation; ended = false; return; }
     g_plugWant = true;
-    if (ended || g_plugRun.exchange(true)) return;   // (running: the point is read every frame)
+    if (ended || g_plugOver || g_plugRun.exchange(true)) return;   // (running: the point is read every frame)
     const int g = g_sceneGroup;
     const auto gen = generation.load();
     life::spawn([g, gen] {
-        auto wanted = [&] { return g_plugWant.load() && generation == gen && g_sceneGroup == g && !g_inEvent && !life::quitting(); };
+        auto wanted = [&] { return g_plugWant.load() && !g_plugOver && generation == gen && g_sceneGroup == g && !g_inEvent && !life::quitting(); };
         const int set = g >= 0 ? setOf(g) : -1;
         camhack::Orbit home, cur;
         if (set >= 0 && g_modCamera && camhack::found(set)) {
@@ -1615,7 +1615,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
                         Sleep(5);
                     }
                     dimouse::setCapture(false);
-                    if (g_sceneGroup == g && !g_inEvent && !life::quitting()) camhack::glideTo(set, home, 1.0f);   // (the screen changed: its own view is set by the screen)
+                    if (g_sceneGroup == g && !g_inEvent && !g_plugOver && !life::quitting()) camhack::glideTo(set, home, 1.0f);   // (the screen changed: its own view is set by the screen)
                     logf("plugin focus: camera back");
                 } else logf("plugin focus: no shot (camera model)");
             } else logf("plugin focus: no camera model for set %d - depth of field only", set);
