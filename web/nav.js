@@ -505,7 +505,9 @@
     if (!dy) { clearInterval(rsTimer); rsTimer = null; rsHold.dy = 0; return; }
     if (rsTimer && rsHold.dy === dy) return;
     clearInterval(rsTimer); rsHold.dy = dy; rsScroll(dy);
-    rsTimer = setInterval(function () { rsScroll(rsHold.dy); }, 90);
+    // like the D-pad repeat (pad()): only while the plugin confirms the stick is still pushed (heartbeat) - a stalled game or a lost
+    // release message must not turn into endless scrolling
+    rsTimer = setInterval(function () { if (!lastPluginPad || Date.now() - lastPluginPad < 250) rsScroll(rsHold.dy); }, 90);
   }
   // controller prompts (padicons.js) while the gamepad is the input in use; the mouse or the keyboard hides them again
   var padActive = false, kbdActive = false;   // controller / keyboard navigation in use: its prompts on the buttons (Xbox / PS / keys)
@@ -521,7 +523,20 @@
              [PAD.a, "ok"], [PAD.b, "back"], [PAD.lb, "tabprev"], [PAD.rb, "tabnext"], [PAD.start, "start"], [PAD.lt, "bigleft", true], [PAD.rt, "bigright", true],
              [PAD.x, "x", true], [PAD.y, "y"]];
   var viewWas = false;   // View/Select: switches the on-screen keyboard's layout while it is open
+  // Safety net: the plugin sends a heartbeat every ~80 ms while anything is held. If none arrives for STALE_MS although the page thinks
+  // a button / the stick is still down, the release message was lost (or the layer was hidden meanwhile): everything is let go, the
+  // repeat and the stick scrolling stop. Bits that are still reported as held afterwards are ignored until they are released
+  // really (staleMask) - a late heartbeat must not count as a new press.
+  var STALE_MS = 1200, rawHeld = 0, staleMask = 0;
+  function releaseStale() {
+    if (!(rawHeld || padBits || rsTimer) || !lastPluginPad || Date.now() - lastPluginPad < STALE_MS) return false;
+    staleMask = rawHeld | padBits; rawHeld = padBits = bumpDown = 0; aOnRelease = false;
+    clearTimeout(repeat); repeat = null; rsHold(0);
+    return true;
+  }
+  setInterval(releaseStale, 250);
   function pad(bits, fromPlugin) {
+    staleMask &= bits; bits &= ~staleMask; rawHeld = bits;
     if (blocked) { bumpDown = 0; aOnRelease = false; }   // "assign a control": nothing of it counts afterwards (LB / RB switched the tab, A opened the dialog again)
     var view = !!(bits & PAD.view);
     if (view && !viewWas && !blocked && window.MXBOsk && window.MXBOsk.isOpen()) window.MXBOsk.input("view");   // keyboard layout
@@ -600,7 +615,7 @@
     init: function (c) { ctx = c || ctx; },
     input: input,
     pad: pad,
-    padBeat: function (bits) { if (bits === padBits) lastPluginPad = Date.now(); else pad(bits, true); },   // plugin: button still held
+    padBeat: function (bits) { if (bits === padBits || (bits & ~staleMask) === rawHeld) lastPluginPad = Date.now(); else pad(bits, true); },   // plugin: button still held
     setScroller: function (s) { scroller = s; },
     // after each render: page changed -> forget the old focus; keep the ring on a control while navigating
     afterRender: function (st) {
