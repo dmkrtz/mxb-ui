@@ -735,6 +735,7 @@ body.preview { background: radial-gradient(ellipse at 70% 50%, #3a4150, #0b0d11)
   --game-font-source: real;
   --text-fit: on;                             /* textfit.js: a text that does not fit grows its field where there is room, else gets a slightly smaller font */                   /* ... in the game's real typeface: Enter Sansman (web/fonts, with licence), Arial Bold for data */
   --own-flow: 1;                              /* switch for the engine: MXB-UI's own pages (Menus, Plugins, plugin window ...) are laid out by CSS flow instead of computed rects */
+  --ext-inline: 1;                          /* plugin blocks (API 6 SetSlot) are drawn inside the page (bike selection); themes without it show the button "Extras" */
   --mx-wide: calc(1600 * var(--u));           /* the original's content width: wider windows (21:9) give more room to lists, never to single controls */
   --mx-sl: calc((var(--mx-w, 100vw) - min(var(--mx-w, 100vw), 100vh * 16 / 9)) / 2);    /* left / top margin of the 16:9 stage inside the page: the game draws its own surfaces (track picture) at stage coordinates, a panel that frames one must start there */
   --mx-st: calc((100vh - min(100vh, var(--mx-w, 100vw) * 9 / 16)) / 2);

@@ -414,7 +414,7 @@
     if (maxScroll > 0) items = items.concat(scrollbar(Object.assign({}, area, { w: area.w + 26 }), r.height, scroll, maxScroll, RH));
     return { h: FHANDLE, name: FNAME, visible: 1, modal: 0, blocked: 0, own: true, chassis: true, items: items, maxScroll: maxScroll, scroll: scroll };
   }
-  root.MXBPluginsDialog = { viewTpl: viewTpl, pickNames: pickNames, pickIndex: pickIndex, pickPlugin: pickPlugin, OFFICIAL: OFFICIAL, NAME: NAME, HANDLE: HANDLE, AREA: AREA, FOOTER: FOOTER, PAGE: PAGE, ROW: ROW, build: build,
+  root.MXBPluginsDialog = { rows: rows, scrollbar: scrollbar, text: text, base: base, R: R, viewTpl: viewTpl, pickNames: pickNames, pickIndex: pickIndex, pickPlugin: pickPlugin, OFFICIAL: OFFICIAL, NAME: NAME, HANDLE: HANDLE, AREA: AREA, FOOTER: FOOTER, PAGE: PAGE, ROW: ROW, build: build,
     WINDOW: { NAME: FNAME, HANDLE: FHANDLE, DOCKED: SWIN, build: buildFloat } };
   if (typeof module !== "undefined") module.exports = root.MXBPluginsDialog;   // node: editor build (tools/own_dialogs.js)
 })(typeof window !== "undefined" ? window : globalThis);

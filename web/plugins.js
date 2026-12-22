@@ -17,7 +17,23 @@
   function send(ev) {
     var p = plugin(); if (!p) return;
     if (p.demo) { if (p.id === "demo") demo.event(ev); return; }   // a recorded file: read only
+    if (/^@slot-/.test(page) && ev && /^(set|step|press|bind)$/.test(ev.type)) ev = Object.assign({}, ev, { slot: page.slice(6) });   // (API 6: a block of a game page, shown here as a page)
     sendFn("plugin\t" + p.h + "\t" + JSON.stringify(ev));
+  }
+  // ---- API 6 slots (slots.js): the blocks a plugin put into a game page (SetSlot) are also pages of its window "@slot-<slot>" (menu only) -
+  // the "Extras" button of the game page opens the window there, and themes without room for the block show it only this way
+  var slotPages = {};   // handle -> [{id, slot, label, menu, items}]
+  function slotPagesOf(p) { return p && slotPages[p.h] ? slotPages[p.h] : []; }
+  function setSlots(list) {
+    var np = {};
+    (Array.isArray(list) ? list : []).forEach(function (b) {
+      var d; try { d = JSON.parse(b.json); } catch (e) { return; }
+      if (!d || typeof d !== "object" || typeof b.slot !== "string" || !/^[a-z0-9_-]{1,32}$/.test(b.slot)) return;
+      (np[b.h] = np[b.h] || []).push({ id: "@slot-" + b.slot, slot: b.slot, label: String(d.title || "Extras"), menu: 1, items: Array.isArray(d.items) ? d.items : [] });
+    });
+    slotPages = np;
+    if (window.MXBSlots) window.MXBSlots.changed();
+    if (shown) rerender();
   }
   // the page shown: from the description (its "page"), else the first page
   // (a page marked "menu": 1 is about the menus only - e.g. MXB-UI's "Scene", "MXB-Mods": not offered in the window on the track)
@@ -35,8 +51,9 @@
     if (shownCache.src !== d) { shownCache.src = d; shownCache.out = Object.assign({}, d, { pages: pages() }); }
     return shownCache.out;
   }
-  function pages() { var d = desc(), ps = d && Array.isArray(d.pages) ? d.pages : []; return riding() ? ps.filter(function (x) { return !x.menu; }) : ps; }
+  function pages() { var d = desc(), ps = (d && Array.isArray(d.pages) ? d.pages : []).concat(slotPagesOf(plugin())); return riding() ? ps.filter(function (x) { return !x.menu; }) : ps; }
   function currentItems() {
+    if (/^@slot-/.test(page)) { var sg = pages().filter(function (x) { return x.id === page; })[0]; return sg ? sg.items : []; }
     var d = desc(); if (!d) return [];
     if (Array.isArray(d.items) && (!d.page || d.page === page)) return d.items;      // lazy plugins: items of the shown page
     var pg = pages().filter(function (x) { return x.id === page; })[0];
@@ -532,6 +549,13 @@
     WINDOW_NAME: F.NAME,
     floatName: fname,
     isFloating: function () { return floating; },
+    setSlots: setSlots,
+    slotBlocks: function () {   // the blocks of all plugins ({h, id, name, slot, title, items}) for the inline block of a game page (slots.js)
+      var out = [];
+      plugins.forEach(function (p) { slotPagesOf(p).forEach(function (b) { out.push({ h: p.h, id: p.id, name: p.name || p.id, slot: b.slot, title: b.label, items: b.items }); }); });
+      return out;
+    },
+    openSlot: function (h, slot) { var p = plugins.filter(function (x) { return x.h === h; })[0]; if (p) openFor(p.id, "@slot-" + slot); },
     keyTexts: function () {   // the key bindings of all plugins ({plugin, text}) - Settings > Interface checks the interface key against them
       var out = [];
       plugins.forEach(function (p) {

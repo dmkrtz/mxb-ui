@@ -262,6 +262,7 @@
     });
     var own = window.MXBMenus ? window.MXBMenus.dialogs(st) : [];   // own dialogs of the plugin (rendered like the game's)
     if (window.MXBSceneButton) own = own.concat(window.MXBSceneButton.dialogs(st));   // the "Scene" button of the 3D menus
+    if (window.MXBSlots) own = own.concat(window.MXBSlots.dialogs(st));   // blocks of other plugins inside the bike selection (slots.js, plugin API 6)
     if (window.MXBMods) own = own.concat(window.MXBMods.dialogs(st));   // the MXB-Mods widget of the main menu (mxbmods.js, mods-dialog.js)
     if (window.MXBNotice) own = own.concat(window.MXBNotice.dialogs(st));   // a notice of the plugin (notice.js: "Restart MX Bikes")
     if (window.MXBThemeOpts) own = own.concat(window.MXBThemeOpts.dialogs());   // theme options (themeopts.js: Settings > Menus > Customize)
@@ -595,6 +596,7 @@
   if (window.MXBSettingsQuit) window.MXBSettingsQuit.init(function () { if (state) render(state); }); if (window.MXBThemeOpts) window.MXBThemeOpts.init(function () { if (state) render(state); }); if (window.MXBMusic) window.MXBMusic.init(function () { if (state) render(state); }); if (window.MXBPluginHud) window.MXBPluginHud.init(function () { if (state) render(state); }); if (window.MXBMods) window.MXBMods.init(function () { if (state) render(state); }); if (window.MXBModsWeb) window.MXBModsWeb.init(function () { if (state) render(state); }); if (window.MXBNotice) window.MXBNotice.init(function () { if (state) render(state); }); if (window.MXBCrash) window.MXBCrash.init(function () { if (state) render(state); }); if (window.MXBRetry) window.MXBRetry.init(function (m) { send(m); }, function () { if (state) render(state); });
   window.MXB_STATE = function () { return state; };   // (retry.js: the last state)   // (plugin status cards)
   if (window.MXBSceneButton) window.MXBSceneButton.init(function () { if (state) render(state); });
+  if (window.MXBSlots) window.MXBSlots.init(function () { if (state) render(state); }, function (m) { send(m); });
   function startPreview() {
     window.MXB_PREVIEW = { render: render, state: function () { return state; } };   // for the editor's test mode
     document.body.classList.add("preview");
@@ -665,6 +667,7 @@
         else if (m.type === "pad" && window.MXBNav) { if (m.b && !m.h) pointerIdle(true); if (m.h) window.MXBNav.padBeat(m.b); else window.MXBNav.pad(m.b, true); }   // gamepad (XInput) via the plugin; h = still held
         else if (m.type === "themes" && window.MXBMenus) window.MXBMenus.themes(m.list, m.current);   // installed themes
     else if (m.type === "plugins" && window.MXBMenus) window.MXBMenus.plugins(m.list);            // other plugins with settings (page "Plugins")
+    else if (m.type === "slots" && window.MXBPlugins && window.MXBPlugins.setSlots) window.MXBPlugins.setSlots(m.list);   // blocks inside game pages (SetSlot, API 6)
     else if (m.type === "plugin" && window.MXBMenus) window.MXBMenus.plugin(m.h, m.json);        // a plugin's settings description
     else if (m.type === "pluglang" && window.MXBPlugins && window.MXBPlugins.lang) window.MXBPlugins.lang(m);   // a plugin's own language file (loader: ExtLangFile)
     else if (m.type === "plugwin" && window.MXBPlugins && window.MXBPlugins.want) window.MXBPlugins.want(m.id, m.page);   // a plugin asks for its window (ShowWindow)

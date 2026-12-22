@@ -113,8 +113,8 @@
 #include <string.h>
 #endif
 
-#define MXBUI_API_VERSION 5   /* 2: ShowWindow, 3: the interface switch (GetUiHidden / SetUiHidden / ToggleUiHidden), 4: the plugin window (OpenWindow / CloseWindow / GetWindowState), GetInputCapture, GetSettingsKey, 5: SetMenuButton (own button in the main menu's top bar), SetSceneFocus (depth of field on a point of the 3D menu scene) */
-#define MXBUI_API_MIN_VERSION 2   /* MXBUI_Load() accepts an MXB-UI whose table is at least this version - check api->version >= 3 / >= 4 / >= 5 before using the version 3 / 4 / 5 functions */
+#define MXBUI_API_VERSION 6   /* 2: ShowWindow, 3: the interface switch (GetUiHidden / SetUiHidden / ToggleUiHidden), 4: the plugin window (OpenWindow / CloseWindow / GetWindowState), GetInputCapture, GetSettingsKey, 5: SetMenuButton (own button in the main menu's top bar), SetSceneFocus (depth of field on a point of the 3D menu scene), 6: SetSlot (a block of settings inside a page of the game: bike selection) */
+#define MXBUI_API_MIN_VERSION 2   /* MXBUI_Load() accepts an MXB-UI whose table is at least this version - check api->version >= 3 / >= 4 / >= 5 / >= 6 before using the version 3 / 4 / 5 / 6 functions */
 
 /* Event callback: h = your handle, event = JSON (below "Events"), user = your pointer from SetCallback. */
 typedef void (*MXBUI_EventFn)(int h, const char* event, void* user);
@@ -218,6 +218,19 @@ typedef struct MXBUI_Api {
        strength is the player's "Blur of the background". One plugin at a time, the last call wins; everything may change while it is on (call it every frame:
        the camera follows softly). Returns 1 if taken, 0 = refused. */
     int (*SetSceneFocus)(int handle, int on, float x, float y, float z, float radius, float height);
+    /* ---- version 6 (check api->version >= 6 first; needs MXB-UI's loader 9) ---- */
+    /* A block of your own settings INSIDE a page of the game (a "slot"). Slots: "bikes" = the bike selection (idd_bikechoose, idd_bikechoose2). handle = yours
+       from Register(). json: UTF-8, up to 64 KB: { "title": "Bike extras", "items": [ ... ] } - the items are the ones of Publish() (toggle, choice, number,
+       color, text, button, note, meter, heading ...; "id" unique within your plugin AND slot). NULL or "" removes the block. Calling it again replaces it
+       (the page updates within a frame). MXB-UI shows it in the theme's look: inside the page in themes that have room for it (mxbui-original, mxbui-dark,
+       ... themes with "--ext-inline: 1"), otherwise behind a button "Extras" in the page's bottom bar that opens the plugin window on it; the game's own
+       pages (original, original-html) stay exactly as they are as long as no plugin has a block. Up to 8 blocks per plugin.
+       Events (callback or Poll): {"type":"set"|"press"|"step","slot":"bikes","id":"<item id>", ...} like the settings events, with "slot" added;
+       {"type":"slot","slot":"bikes","on":true,"ctx":{"class":"..","bike":"..","paint":"..","tyres":"..","rider":"..","style":".."}} when the page opens
+       ("on":false when it closes) and whenever the player changes what is chosen there ("ctx": the texts the game shows in its fields; keys the page does not
+       have are left out). Your plugin finds and writes the game's data itself - MXB-UI changes nothing in the game for you. The game reloads the bike when
+       the selection changes: apply your changes again on every "slot" event. Returns 1 if taken, 0 = refused (unknown slot, bad JSON size, unknown handle). */
+    int (*SetSlot)(int handle, const char* slot, const char* json);
 } MXBUI_Api;
 
 typedef const MXBUI_Api* (*MXBUI_GetApiFn)(int version);
