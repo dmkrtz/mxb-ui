@@ -480,7 +480,7 @@ before the page exists).
   cannot flash in the frame before the HTML layer is uncovered.
 * Settings: MXB-UI registers itself as plugin "MXB-UI" (pages Modules / Camera / Sun and background / Rider, the old
   scene panel's controls and step sizes); F8 opens it over the 3D menus. Saved where the old UI did, now in
-  `<save path>\mxb-ui\modules\` (`config.ini` [modules] camera/scene/rider default 0, [scene], [smartcam];
+  `<save path>\mxb-ui\modules\` (`config.ini` [modules] (all on until switched off, see "Keys of the module settings" in section 10), [scene], [smartcam], [graphics];
   `ui\scene.json` own views + sun).
 * Camera model: learnt from still views (now also saved from the third one on); without a stored model the measured
   rig of the game is used (ANALYSIS section 24).
@@ -859,6 +859,38 @@ visited so far, test profile – no personal data except the profile name).
 
 ---
 
+**Mouse ownership (floating plugin window, F8).** A floating plugin window has `g_active == false`, so a click on it used to be consumed as a window message while the game's DirectInput
+reader could still get the same click (a slider in a plugin's window also pressed the game's replay frame buttons). Gesture ownership is now shared by the window-message path and the
+DirectInput filter (`src/mouse_ownership.h`, platform independent): the filter hit-tests the floating window / HUD regions at hardware polling time, a press that began on the HTML side stays HTML across the panel edge
+and across close / focus / capture changes until release, a drag that began outside stays native, buffered events consumed by the HTML side are filtered by their timestamp (the DirectInput clock = `GetTickCount`),
+and PEEK reads drain discarded prefixes so old UI clicks cannot starve the next native read. Gamepad and keyboard routing are not touched. Tests: `test/mouse_ownership_test.cpp` (logic) and `test/dimouse_mouse_test.cpp`
+(the real DirectInput hook against an in-memory device queue, no hook installed); `build.ps1` compiles and runs both. Since Preview 1.2.23.
+Acceptance in the game, after a change here: open F8 while spectating / riding / in a replay and change a value by arrows, slider drag and wheel - nothing native may happen; drags that cross the panel edge keep their owner;
+Alt+Tab or closing with a button held leaves no delayed click.
+
+**Keys of the module settings** (`<save path>\mxb-ui\modules\config.ini`; the settings pages write them, edit by hand only with the game closed):
+
+| Section | Key | Default | Meaning |
+|---|---|---|---|
+| `[modules]` | `camera`, `scene`, `rider`, `graphics`, `music`, `spotify`, `youtube`, `chat`, `mods` | 1 | module on (1) / off (0) |
+| `[scene]` | `riderwalk` | 0 | the rider walks out of / into the picture |
+| `[scene]` | `hiderider` | 0 | hide the rider in the menus (not in the bike selection) |
+| `[scene]` | `showcase_auto` | 15 | seconds of idle until the main menu showcase starts (0 = off) |
+| `[scene]` | `background` | empty | menu background colour |
+| `[smartcam]` | `autohome` | 5 | seconds of idle until the smart camera returns to the menu's own view |
+| `[smartcam]` | `standard_v1` | - | set once when the standard views were written |
+| `[graphics]` | `enabled` | 0 | the graphics module requested by the player |
+| `[graphics]` | `ao` / `menuAO` | 1 / 0 | ambient occlusion / also in the menus |
+| `[graphics]` | `strength` | 45 | AO strength 0-100 |
+| `[graphics]` | `quality` | 16 | AO samples, 16 or 32 |
+| `[graphics]` | `bloom` | 0 | bloom |
+| `[graphics]` | `dof` / `dofStrength` | 0 / 55 | depth of field in the menus / its strength 0-100 (the plugin API 5 scene focus uses the player's strength) |
+| `[mods]` | `style` | - | look of the MXB-Mods strip: attached to the main menu or a theme window |
+| `[online]` | `install_id`, `lan_addr` | - | random install id for the online services; address of a server in the own network |
+| `[crash]` | `reports` | 0 | crash reports: 0 ask, 1 send, 2 off |
+| `[spotify]` | `client_id`, `token`, `pending` | empty | Spotify sign-in (the token is DPAPI-protected) |
+| `[skeleton]` | `path` | - | rider skeleton file |
+
 ## 11. Hardening your own interface – checklist
 
 Lessons from this plugin that apply to any MXB-UI in the game:
@@ -924,7 +956,7 @@ void Shutdown(void) { if (ui) ui->Unregister(h); }
 
 | Function | Purpose |
 |---|---|
-| `MXBUI_Load()` | finds MXB-UI in the game process (loads it from `plugins\` if the game has not yet - plugins load in any order) and calls the loader export `MXBUI_GetApi(1)` |
+| `MXBUI_Load()` | finds MXB-UI in the game process (loads it from `plugins\` if the game has not yet - plugins load in any order) and calls the loader export `MXBUI_GetApi(MXBUI_API_VERSION)` (the version of your header); it returns the table only if `api->version >= MXBUI_API_MIN_VERSION` (2), else NULL. Check `api->version >= 3 / 4 / 5` before using the functions of that version - an older MXB-UI has a shorter table |
 | `Register(id, name, version, author)` | id `[a-z0-9_-]{1,32}`; name/version/author appear in the dropdown. Same id again = same handle |
 | `Publish(h, json)` | the current description; replaces the previous one, the page updates within a frame (max. 2 MB) |
 | `SetCallback(h, fn, user)` | events by callback (game thread, at most 64 per frame); you may publish inside it |
@@ -934,7 +966,12 @@ void Shutdown(void) { if (ui) ui->Unregister(h); }
 | `ShowWindow(h, page)` | API 2 (check `api->version >= 2`): asks MXB-UI to open its plugin window on your plugin at that page, e.g. a first-start setup page. MXB-UI opens it in the main menu once nothing else is in front (its welcome dialog, an update question). Use it rarely - MXB TrackTalk asks once, on a new installation |
 | `GetUiHidden()` / `SetUiHidden(h, hidden)` / `ToggleUiHidden(h)` / `AddUiListener(fn, user)` / `RemoveUiListener(fn, user)` | API 3 (check `api->version >= 3`): the interface switch - hides everything MXB-UI draws (key Ctrl+Shift+I, or a plugin). The state lives in the loader (survives a core reload), a change is queued as `{"type":"ui","hidden":true,"by":"key"}` for every registered plugin and as `fn(hidden, by, user)` for the listeners (no `Register` needed); the core polls the state every frame (`UiHiddenFrame`) and `HtmlOn()` (= mode switch F9 on and not hidden) replaces `g_htmlMode` in every place that decides about the HTML layer. See PLUGINS.md "The interface switch" |
 | `OpenWindow(h, page)` / `CloseWindow(h)` / `GetWindowState(h, &state)` / `GetInputCapture()` / `GetSettingsKey(name, size)` | API 4 (check `api->version >= 4`; loader 7): the plugin window from the plugin, the input capture and the key of the window - see "Plugin API 4" below and PLUGINS.md "Plugin window from your plugin, input capture, settings key" |
-| `MXBUI_DataDir(name, out, size)` | `<folder of your .dlo>\<name>_data\` - see "Where settings are stored" |
+| `SetMenuButton(h, id, tooltip, iconPath, on)` / `SetSceneFocus(h, on, x, y, z, radius, height)` | API 5 (check `api->version >= 5`; loader 8; **on `main` as of MXB-UI 1.2.24, not yet in a preview or stable release**): an own button in the main menu's top bar, and the menu camera plus depth of field on a point of the 3D menu scene - see "Plugin API 5" below and PLUGINS.md "Functions" |
+| `MXBUI_DataDir(name, out, size)` / `MXBUI_UserDir(savePath, name, out, size)` | `<folder of your .dlo>\<name>_data\` / `<save path>\<name>\` (created); both work without MXB-UI and return `out` with a trailing backslash or NULL (size below 16, path does not fit) - see "Where files are stored" |
+| `MXBUI_PLUGIN_INFO(name, version, author)` | macro (file level): name and version for the version badge (Ctrl+V) without `Register()`; exports `MXBUI_PluginInfoData` (`MXBUI_PluginInfo`: `size`, `name`, `version`, `author`) |
+| `MXBUI_UPDATE_INFO(json)` | macro: exports `MXBUI_UpdateInfo`, so MXB-UI's update window checks and installs the plugin - see section 15 and PLUGINS.md "Updates through MXB-UI" |
+| `MXBUI_WindowState` | filled by `GetWindowState` (set `size` first): `open`, `side` (1 = docked side window in the menus, 0 = free window over the picture), `shown` (handle of the plugin whose page is shown, 0 = none / MXB-UI's own), `mine` (1 = it shows the plugin of the handle you passed), `plugin[40]` (id), `page[68]` (page id) |
+| `MXBUI_CAPTURE_KEYS` = 1 / `MXBUI_CAPTURE_PAD` = 2 | the bits of `GetInputCapture()`; `MXBUI_UiFn` = `void fn(int hidden, const char* by, void* user)` for `AddUiListener` |
 
 **Optional by design - three ways to use it.** MXB-UI is never a requirement of the interface itself: without it
 `MXBUI_Load()` returns NULL and nothing else is called.
@@ -950,7 +987,7 @@ A module that set a callback stays loaded until the game exits (protection again
 
 **Description.** `pages` (`id`, `label`, optional `group` = heading in the list, `items`), optional `page` + `items`
 (lazy plugins send only the items of the page shown), `profiles` (`label`, `list`, `active` - presets, e.g. per
-session type), `actions` (footer buttons, e.g. Reset page / Copy profile), `status` (one line, e.g. "Saved").
+session type), `actions` (footer buttons, e.g. Reset page / Copy profile), `status` (one line, e.g. "Saved"). Also optional: `lang` (translations of your texts, English text = key, `{0}` = placeholder; or ship `lang\<code>.json`), `menu: 1` on a page (or on the whole description) = about the menus only, not offered in the window on the track.
 Item types and fields: see the header. Common fields: `id`, `label`, `tooltip`, `enabled:false` (greyed),
 `modified:true` (marked with a dot - differs from the default).
 
@@ -964,12 +1001,13 @@ Item types and fields: see the header. Common fields: `id`, `label`, `tooltip`, 
 | `stepper` | arrows with a text the plugin decides | `step` ±1 |
 | `text` | input field (`maxlen`) | `set` text (Enter or leaving the field) |
 | `color` | swatch + hex field, or dropdown of a `palette` | `set` "#rrggbb" |
-| `key` | button; click, then press a key (Esc cancels) | `bind` key name + `vk` |
+| `key` | button; click, then press a key or a controller button (Esc cancels); optional `vk` (Windows key code) and `pad` (`a b x y lb rb up down left right view menu`) show the key / Xbox / PlayStation icon instead of `text` | `bind` key name + `vk`; a controller button: `"key":"Pad A","vk":0,"pad":"a","padbit":4096` (XInput bit) - plugins that only take keys ignore events with `padbit` |
+| `meter` | a live level 0..100 as a bar (display only): `value`, optional `mark` (threshold line), `on` (fill green, e.g. "would send"), `text`; publish again as often as it changes (30 times a second is fine) | - |
 | `button` | button (`confirm`: second click needed) | `press` |
 | `link` | button with a text (open it yourself) | `press` |
 
 Further events: `open` (page shown / plugin chosen - publish now), `close` (page left - a good moment to save),
-`page` (another page of yours), `profile`, `action`, `preview` (floating window, below). Unknown item types are left
+`page` (another page of yours), `profile`, `action`, `preview` (floating window, below), and the events to every registered plugin: `ui` (API 3, the interface switch), `window` (API 4), `lang` (the interface language, `{"type":"lang","code":"de"}`), and for API 5 `menubar` and `button`. Ignore event types you do not know. Unknown item types are left
 out, so newer plugins still work with older MXB-UI versions.
 
 **Wire format** (page <-> plugin, through the core to the loader's registry): the page receives
@@ -1015,6 +1053,21 @@ of the window from the page's own events for it (`preview on` / `off`, `page`; `
 compares with what the plugins were last told and queues ONE `{"type":"window","on","side","plugin","page"}` per frame for every registered plugin
 (`GetWindowState` gives the same data any time; `MXBUI_WindowState` carries its own `size`, so it can grow). `GetSettingsKey` names F1..F24 and a letter / digit.
 Test plugin: `test/api4-plugin` (commands in `api4test.cmd`, log `api4test.log`; `-OldHeader` builds it against the API 3 header).
+**Plugin API 5 (loader 8, MXB-UI 1.2.24 on `main`; not yet in a preview or stable release).** `MXBUI_API_VERSION 5`, `MXBUI_LOADER_VERSION 8`; it needs the new loader (`mxb_htmlui.dlo`), the
+core is replaced with it. An older core with a loader 8 simply gets no scene focus (the host table is checked with `MXBUI_HOST_SIZE_V8`; `host.h` `SceneFocus`).
+*SetMenuButton(h, id, tooltip, iconPath, on).* The loader keeps the buttons per plugin entry (`ExtBarBtn`: id, tooltip, icon, on; up to 4 per plugin). Checks: id `[a-z0-9_-]{1,32}`,
+tooltip up to 96 bytes (`NULL` removes the button; an unknown id with `NULL` is accepted and does nothing), icon = SVG path data only (`MmLlHhVvCcSsQqTtAaZz`, digits, space, comma, `.`, `+`, `-`, up to 1024 bytes;
+`NULL` = a dot). A change sets `g_barDirty`; the next `ExtFlush` posts the whole list of all plugins to the page as `{"type":"barbtns","list":[...]}`
+(`app.js` -> `MXBMusic.plugButtons` in `web/music.js`), which draws the buttons in front of the gear in the main menu's bar (line-art, 32 grid, 2.2 stroke, round ends, in the bar's colour).
+A press goes back as the plugin event `{"type":"button","id":"..."}`; the plugin gets `{"type":"menubar","on":bool,"menu":bool}` when the bar appears or disappears (a pop-up in front, another
+menu) and once when the button is set (`menu`: the main menu is the current screen, also under a pop-up). The button changes nothing by itself - a switch is set again with `on`.
+*SetSceneFocus(h, on, x, y, z, radius, height).* The loader holds ONE focus (`g_focusH`, `g_focusPt[5]`; last call wins, `on = 0`, `Unregister` or leaving the screen clears it) and the core asks it
+every frame through `host->SceneFocus(float xyz[5])`. Coordinates are the game's world coordinates (bike at the origin); `modhost::pluginFocus` converts them to the smart camera's reference frame
+(x = the game's z, z = the game's x). `radius` / `height` (0 or invalid = no size / as the radius) tell the camera how much has to be in the picture: it picks the distance at which everything fits with a margin,
+circles slowly (drag / wheel / right stick turn and zoom by hand) and `graphics::pluginFocus` sets the depth of field (the player's "Blur of the background"; it also works with the Graphics module off).
+The camera part needs the camera module (Scene > Camera). The target is the free part of the picture: `web/music.js freeArea()` cuts the screen by the open plugin window, the MXB-Mods strip, the main menu's column
+and the bar (the largest remaining rectangle) and sends it with the page message `farea` (`scenecore::focusArea`) 330 ms after a layout change. A second press, a pop-up or another menu ends the focus;
+closing the window while the showcase camera runs restores the player's own view (`camhack::restoreFinal`).
 **Theming.** The page is the own dialog `idd_mxbui_plugins` (`web/plugins-dialog.js`, behaviour `web/plugins.js`).
 Its template `themes/original/dialogs/idd_mxbui_plugins.html` holds the fixed parts (plugin dropdown, profile
 dropdown, page list, footer) and the element `mx_items_area`: the plugin's rows are laid out inside its rectangle, so

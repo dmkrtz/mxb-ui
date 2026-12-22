@@ -167,7 +167,7 @@ The example plugin's page as players see it (theme original):
 
 | Function | Purpose |
 |---|---|
-| `MXBUI_Load()` | finds MXB-UI in the game process (loads it from `plugins\` if needed); NULL = not installed / too old |
+| `MXBUI_Load()` | finds MXB-UI in the game process (loads it from `plugins\` if needed); NULL = not installed / older than `MXBUI_API_MIN_VERSION` (2). It asks for the version of your header: use only what `api->version` allows (`>= 3`, `>= 4`, `>= 5`) |
 | `Register(id, name, version, author)` | id `[a-z0-9_-]{1,32}`, unique; returns a handle > 0, or 0 for an invalid id. Name, version and author (UTF-8, cut to 64/32/64 bytes; empty name = id) appear in the dropdown and the version badge. The same id again returns the same handle and updates name/version/author |
 | `Publish(h, json)` | your current description; replaces the previous one. Must be smaller than 2 MiB (a larger one is ignored, the previous stays). Unchanged JSON costs nothing |
 | `SetCallback(h, fn, user)` | events by callback on the game thread (max. 64 per frame); you may call `Publish` inside |
@@ -428,7 +428,8 @@ the value differs from your default). Unknown types are left out, so newer plugi
 | `stepper` | `text` | arrows around your text - you decide the steps | `step`, dir 1 / -1 |
 | `text` | `value`, `maxlen` | input field (Enter or leaving it sends) | `set`, value = text |
 | `color` | `value` ("#rrggbb"), `palette` | swatch + hex field, or a dropdown of the palette | `set`, value = "#rrggbb" |
-| `key` | `text` | button; click, then the player presses a key (Esc cancels) | `bind`, `key` + `vk` |
+| `key` | `text`, optional `vk`, `pad` | button; click, then the player presses a key or a controller button (Esc cancels). `vk` (Windows key code) / `pad` (`a b x y lb rb up down left right view menu`) show the key / Xbox / PlayStation icon instead of `text` | `bind`, `key` + `vk`; a controller button: `"key":"Pad A","vk":0,"pad":"a","padbit":4096` (XInput bit; a plugin that only takes keys ignores events with `padbit`) |
+| `meter` | `value` (0..100), `mark`, `on`, `text` | a live level as a bar, display only; `mark` = a threshold line, `on` = fill in green (e.g. "would send"); publish it again as often as it changes (30 times a second is fine) | - |
 | `button` | `label`, `confirm`, `inline` | button, as wide as its text; with `confirm` (a text, e.g. "reset everything") a second click is needed; empty = none. `inline: true`: in the same row as the button before it (while it fits), e.g. Previous / Play / Next | `press` |
 | `link` | `text` | button with the address - open it yourself | `press` |
 
@@ -447,6 +448,7 @@ Look values up by key (`"id":` can also appear inside a text value, so search fo
 {"type":"step","id":"freeze","dir":1}         stepper, number without slider
 {"type":"press","id":"reset"}                 button, link
 {"type":"bind","id":"key","key":"F5","vk":116}  key binding
+{"type":"bind","id":"key","key":"Pad A","vk":0,"pad":"a","padbit":4096}  controller button (XInput bit)
 {"type":"ui","hidden":true,"by":"key"}        API 3: the interface was hidden / shown (sent to EVERY registered plugin)
 {"type":"window","on":true,"side":false,"plugin":"myplugin","page":"radar"}   API 4: MXB-UI's plugin window opened / closed / shows another page (sent to EVERY registered plugin)
 {"type":"menubar","on":true,"menu":true}   API 5: sent to a plugin with a menu button when the main menu's bar appears / disappears (a pop-up in front, another menu) - and once when the button is set. "menu": the main menu is the current screen, also under a pop-up

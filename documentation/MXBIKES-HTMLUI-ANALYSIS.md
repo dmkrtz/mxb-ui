@@ -4,6 +4,7 @@ How we examined MX Bikes, what we found out, what does what in the game, and how
 problem. The first part is the method and an overview; sections 1-11 describe the game's UI system, sections 12-18
 the findings since then (input, version badge, Steam, plugin loading, rendering, test environment).
 Analysed game: MX Bikes beta21g (Standalone and Steam). As of 05.12.2026, MXB-UI 0.9.7.
+**This is the analysis as it was written (findings and method, state of 0.9.7).** What MXB-UI does today is described in the Developer Guide (`MXBIKES-HTMLUI-DEVELOPER.md`), the reasons for unusual behaviour in `MXBIKES-HTMLUI-FACTS-NOTES.md`; where they differ, those two are current. Section numbers are referenced from them and stay as they are.
 
 ## How we analysed the game
 
