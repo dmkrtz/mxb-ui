@@ -934,6 +934,7 @@ void Shutdown(void) { if (ui) ui->Unregister(h); }
 | `ShowWindow(h, page)` | API 2 (check `api->version >= 2`): asks MXB-UI to open its plugin window on your plugin at that page, e.g. a first-start setup page. MXB-UI opens it in the main menu once nothing else is in front (its welcome dialog, an update question). Use it rarely - MXB TrackTalk asks once, on a new installation |
 | `GetUiHidden()` / `SetUiHidden(h, hidden)` / `ToggleUiHidden(h)` / `AddUiListener(fn, user)` / `RemoveUiListener(fn, user)` | API 3 (check `api->version >= 3`): the interface switch - hides everything MXB-UI draws (key Ctrl+Shift+I, or a plugin). The state lives in the loader (survives a core reload), a change is queued as `{"type":"ui","hidden":true,"by":"key"}` for every registered plugin and as `fn(hidden, by, user)` for the listeners (no `Register` needed); the core polls the state every frame (`UiHiddenFrame`) and `HtmlOn()` (= mode switch F9 on and not hidden) replaces `g_htmlMode` in every place that decides about the HTML layer. See PLUGINS.md "The interface switch" |
 | `OpenWindow(h, page)` / `CloseWindow(h)` / `GetWindowState(h, &state)` / `GetInputCapture()` / `GetSettingsKey(name, size)` | API 4 (check `api->version >= 4`; loader 7): the plugin window from the plugin, the input capture and the key of the window - see "Plugin API 4" below and PLUGINS.md "Plugin window from your plugin, input capture, settings key" |
+| `SetMenuButton(h, id, tooltip, iconPath, on)` / `SetSceneFocus(h, on, x, y, z, radius, height)` | API 5 (check `api->version >= 5`; loader 8; **on `main` as of MXB-UI 1.2.24, not yet in a preview or stable release**): an own button in the main menu's top bar, and the menu camera plus depth of field on a point of the 3D menu scene - see "Plugin API 5" below and PLUGINS.md "Functions" |
 | `MXBUI_DataDir(name, out, size)` | `<folder of your .dlo>\<name>_data\` - see "Where settings are stored" |
 
 **Optional by design - three ways to use it.** MXB-UI is never a requirement of the interface itself: without it
@@ -1015,6 +1016,21 @@ of the window from the page's own events for it (`preview on` / `off`, `page`; `
 compares with what the plugins were last told and queues ONE `{"type":"window","on","side","plugin","page"}` per frame for every registered plugin
 (`GetWindowState` gives the same data any time; `MXBUI_WindowState` carries its own `size`, so it can grow). `GetSettingsKey` names F1..F24 and a letter / digit.
 Test plugin: `test/api4-plugin` (commands in `api4test.cmd`, log `api4test.log`; `-OldHeader` builds it against the API 3 header).
+**Plugin API 5 (loader 8, MXB-UI 1.2.24 on `main`; not yet in a preview or stable release).** `MXBUI_API_VERSION 5`, `MXBUI_LOADER_VERSION 8`; it needs the new loader (`mxb_htmlui.dlo`), the
+core is replaced with it. An older core with a loader 8 simply gets no scene focus (the host table is checked with `MXBUI_HOST_SIZE_V8`; `host.h` `SceneFocus`).
+*SetMenuButton(h, id, tooltip, iconPath, on).* The loader keeps the buttons per plugin entry (`ExtBarBtn`: id, tooltip, icon, on; up to 4 per plugin). Checks: id `[a-z0-9_-]{1,32}`,
+tooltip up to 96 bytes (`NULL` removes the button; an unknown id with `NULL` is accepted and does nothing), icon = SVG path data only (`MmLlHhVvCcSsQqTtAaZz`, digits, space, comma, `.`, `+`, `-`, up to 1024 bytes;
+`NULL` = a dot). A change sets `g_barDirty`; the next `ExtFlush` posts the whole list of all plugins to the page as `{"type":"barbtns","list":[...]}`
+(`app.js` -> `MXBMusic.plugButtons` in `web/music.js`), which draws the buttons in front of the gear in the main menu's bar (line-art, 32 grid, 2.2 stroke, round ends, in the bar's colour).
+A press goes back as the plugin event `{"type":"button","id":"..."}`; the plugin gets `{"type":"menubar","on":bool,"menu":bool}` when the bar appears or disappears (a pop-up in front, another
+menu) and once when the button is set (`menu`: the main menu is the current screen, also under a pop-up). The button changes nothing by itself - a switch is set again with `on`.
+*SetSceneFocus(h, on, x, y, z, radius, height).* The loader holds ONE focus (`g_focusH`, `g_focusPt[5]`; last call wins, `on = 0`, `Unregister` or leaving the screen clears it) and the core asks it
+every frame through `host->SceneFocus(float xyz[5])`. Coordinates are the game's world coordinates (bike at the origin); `modhost::pluginFocus` converts them to the smart camera's reference frame
+(x = the game's z, z = the game's x). `radius` / `height` (0 or invalid = no size / as the radius) tell the camera how much has to be in the picture: it picks the distance at which everything fits with a margin,
+circles slowly (drag / wheel / right stick turn and zoom by hand) and `graphics::pluginFocus` sets the depth of field (the player's "Blur of the background"; it also works with the Graphics module off).
+The camera part needs the camera module (Scene > Camera). The target is the free part of the picture: `web/music.js freeArea()` cuts the screen by the open plugin window, the MXB-Mods strip, the main menu's column
+and the bar (the largest remaining rectangle) and sends it with the page message `farea` (`scenecore::focusArea`) 330 ms after a layout change. A second press, a pop-up or another menu ends the focus;
+closing the window while the showcase camera runs restores the player's own view (`camhack::restoreFinal`).
 **Theming.** The page is the own dialog `idd_mxbui_plugins` (`web/plugins-dialog.js`, behaviour `web/plugins.js`).
 Its template `themes/original/dialogs/idd_mxbui_plugins.html` holds the fixed parts (plugin dropdown, profile
 dropdown, page list, footer) and the element `mx_items_area`: the plugin's rows are laid out inside its rectangle, so
