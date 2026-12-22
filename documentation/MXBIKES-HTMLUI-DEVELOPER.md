@@ -480,7 +480,7 @@ before the page exists).
   cannot flash in the frame before the HTML layer is uncovered.
 * Settings: MXB-UI registers itself as plugin "MXB-UI" (pages Modules / Camera / Sun and background / Rider, the old
   scene panel's controls and step sizes); F8 opens it over the 3D menus. Saved where the old UI did, now in
-  `<save path>\mxb-ui\modules\` (`config.ini` [modules] camera/scene/rider default 0, [scene], [smartcam];
+  `<save path>\mxb-ui\modules\` (`config.ini` [modules] (all on until switched off, see "Keys of the module settings" in section 10), [scene], [smartcam], [graphics];
   `ui\scene.json` own views + sun).
 * Camera model: learnt from still views (now also saved from the third one on); without a stored model the measured
   rig of the game is used (ANALYSIS section 24).
@@ -867,6 +867,29 @@ and PEEK reads drain discarded prefixes so old UI clicks cannot starve the next 
 (the real DirectInput hook against an in-memory device queue, no hook installed); `build.ps1` compiles and runs both. Since Preview 1.2.23.
 Acceptance in the game, after a change here: open F8 while spectating / riding / in a replay and change a value by arrows, slider drag and wheel - nothing native may happen; drags that cross the panel edge keep their owner;
 Alt+Tab or closing with a button held leaves no delayed click.
+
+**Keys of the module settings** (`<save path>\mxb-ui\modules\config.ini`; the settings pages write them, edit by hand only with the game closed):
+
+| Section | Key | Default | Meaning |
+|---|---|---|---|
+| `[modules]` | `camera`, `scene`, `rider`, `graphics`, `music`, `spotify`, `youtube`, `chat`, `mods` | 1 | module on (1) / off (0) |
+| `[scene]` | `riderwalk` | 0 | the rider walks out of / into the picture |
+| `[scene]` | `hiderider` | 0 | hide the rider in the menus (not in the bike selection) |
+| `[scene]` | `showcase_auto` | 15 | seconds of idle until the main menu showcase starts (0 = off) |
+| `[scene]` | `background` | empty | menu background colour |
+| `[smartcam]` | `autohome` | 5 | seconds of idle until the smart camera returns to the menu's own view |
+| `[smartcam]` | `standard_v1` | - | set once when the standard views were written |
+| `[graphics]` | `enabled` | 0 | the graphics module requested by the player |
+| `[graphics]` | `ao` / `menuAO` | 1 / 0 | ambient occlusion / also in the menus |
+| `[graphics]` | `strength` | 45 | AO strength 0-100 |
+| `[graphics]` | `quality` | 16 | AO samples, 16 or 32 |
+| `[graphics]` | `bloom` | 0 | bloom |
+| `[graphics]` | `dof` / `dofStrength` | 0 / 55 | depth of field in the menus / its strength 0-100 (the plugin API 5 scene focus uses the player's strength) |
+| `[mods]` | `style` | - | look of the MXB-Mods strip: attached to the main menu or a theme window |
+| `[online]` | `install_id`, `lan_addr` | - | random install id for the online services; address of a server in the own network |
+| `[crash]` | `reports` | 0 | crash reports: 0 ask, 1 send, 2 off |
+| `[spotify]` | `client_id`, `token`, `pending` | empty | Spotify sign-in (the token is DPAPI-protected) |
+| `[skeleton]` | `path` | - | rider skeleton file |
 
 ## 11. Hardening your own interface – checklist
 
