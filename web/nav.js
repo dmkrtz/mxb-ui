@@ -297,13 +297,6 @@
     el.click();
   }
   function opts() { return dropEl ? Array.prototype.slice.call(dropEl._drop.querySelectorAll(".opt")) : []; }
-  function markOpt() {
-    var o = opts(); o.forEach(function (e) { e.classList.remove("nav-opt"); });
-    if (!o.length) return;
-    dropIdx = Math.max(0, Math.min(o.length - 1, dropIdx));
-    var target = o.filter(function (e) { return +e.dataset.i === dropIdx; })[0] || o[dropIdx];
-    target.classList.add("nav-opt"); if (target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
-  }
   function start() {   // Start button: the page's main action
     var names = ["id_done", "id_start", "id_continue", "id_ok", "id_yes", "id_totrack", "id_join"];   // (pit: To Track; server browser: Join)
     // the exit questions: only A answers Yes (Start pressed by mistake must not quit the game / the race)

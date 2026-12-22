@@ -97,7 +97,6 @@
   function noteList(n) { return String(n || "").split(/\n| \| /).map(function (l) { return l.replace(/\s+/g, " ").trim(); }).filter(Boolean); }
   // the lines a text takes in a box about n characters wide (a long line wraps into several)
   function wrappedLines(t, n) { return String(t || "").split("\n").reduce(function (a, l) { return a + Math.max(1, Math.ceil(l.length / n)); }, 0); }
-  function shortNotes(n, max) { max = max || 66; n = noteList(n).join("; "); return n.length > max ? n.slice(0, max - 3).replace(/\s+\S*$/, "") + " ..." : n; }   // one line, no clipped words
   function updates(u, X, y, W) {
     u = u || {};
     var busy = /^(checking|downloading|installing|ready)$/.test(u.state || ""), x = X + 10;
