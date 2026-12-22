@@ -390,12 +390,34 @@ in dark). Projects made on the older bases `original-mxbui` / `dark-mxbui` (unti
 
 ### 5.2 Theme info
 
-Shown in the game under **Settings > Interface**:
+Shown in the game under **Settings > Menus**:
 
 | Field | Exported as |
 |---|---|
 | Description, Author, Version, Made for game version | `theme.json` (`description`, `author`, `version`, `game`) - only filled fields |
 | Preview picture (**Choose picture...**, **Remove**) | `preview.png`. Any picture is scaled and cut to 16:9 from the middle, 640 x 360. Tip: a screenshot of the main menu with your theme. |
+
+### 5.2a Theme options
+
+Below the theme info: options the **player** can change in the game under **Settings > Menus > Customize ...** (colours,
+numbers, choices, own pictures). Each option sets one CSS variable of your theme (`--tl-accent` and so on); the engine
+checks every value before it writes it. **Add option** creates a card:
+
+| Field | Meaning |
+|---|---|
+| type | `color`, `number`, `choice` or `image` |
+| id | `a-z 0-9 _ -`, up to 40; a theme based on another one overrides an option of the same id |
+| Label, Group | the texts in the Customize dialog (English; options with the same group stand together) |
+| Variable | the CSS variable the option sets (`--...`; the field suggests the variables of the base theme) |
+| Default | the theme's own value (colours as `#RGB`, `#RRGGBB` or `#RRGGBBAA`) |
+| min, max, step, unit | for numbers; unit `u` is the theme unit (`calc(n * var(--u))`) |
+| choices | for choice options: one `value = Label` per line |
+
+A card with a red border is not valid yet and is **not exported**. **Try** shows a value in the preview exactly as the
+game would apply it (a value the game would refuse is marked red); tried values are not saved in the theme.
+Options of the base theme are listed below your own, so you can try them too. `original` and `original-html` have none.
+Options are exported to `theme.json` (`options`), saved in the project and read again on import. Details:
+`web/themes/README.md`, section "Theme options".
 
 ### 5.3 Variables
 
@@ -563,7 +585,7 @@ your work safe or to move it to another computer.
 ### 9.3 What is saved
 
 Theme name, base theme, variables, extra CSS, every edited dialog, resources (files, sprite and font replacements),
-per-element states, locks and theme info. Not saved: the loaded `ui.pkz`, opened context dialogs, the clipboard and
+per-element states, locks, theme info and theme options (with the values you tried). Not saved: the loaded `ui.pkz`, opened context dialogs, the clipboard and
 Test-mode changes.
 
 ### 9.4 Import theme
@@ -573,8 +595,8 @@ Test-mode changes.
 - A ZIP **exported by the editor** contains `editor-project.json` and is opened completely, as it was.
 - **Any other theme folder** is imported as far as possible: `dialogs/*.html`, `theme.css` (without its first
   `@import` line, into Extra CSS), files in `img/` and `fonts/`, and the base theme from `theme.json` (`extends`). The
-  theme name comes from the top folder. Theme info fields and `preview.png` are not read in this case, and sprite or
-  font replacements stay plain CSS in Extra CSS.
+  theme name comes from the top folder. The theme info fields, the theme options (`theme.json`) and `preview.png` are
+  read too; sprite or font replacements stay plain CSS in Extra CSS.
 
 ### 9.5 Export theme (.zip)
 
@@ -583,7 +605,7 @@ Test-mode changes.
 | File | Content |
 |---|---|
 | `theme.css` | `@import` of the base theme, font/sprite replacements, changed variables, per-element states, extra CSS |
-| `theme.json` | `extends` (if the base is not `original`) and the theme info - only if there is something to write |
+| `theme.json` | `extends` (if the base is not `original`), the theme info and the theme options - only if there is something to write |
 | `preview.png` | The preview picture, if set |
 | `dialogs/<dialog>.html` | Only the dialogs you changed |
 | `img/...`, `fonts/...` | Your files |
@@ -594,8 +616,9 @@ Test-mode changes.
 
 1. Unpack the ZIP into `<MX Bikes>\plugins\mxb_htmlui_data\web\themes\` so that you get
    `...\themes\<name>\theme.css`.
-2. In the game choose the theme under **Settings > Interface**
-   (or set `theme=<name>` in `<MX Bikes>\plugins\mxb_htmlui_data\htmlui.ini`).
+2. In the game choose the theme under **Settings > Menus**; a new theme folder is listed within a few seconds, no game
+   restart needed (or set `theme=<name>` in `<MX Bikes>\plugins\mxb_htmlui_data\htmlui.ini`).
+3. After changing files of a theme that is already loaded: **Reload interface** on the same page.
 
 To change it later: open the editor, **Import theme** (or Projects -> Open project file) with the ZIP.
 
@@ -607,7 +630,7 @@ Besides the recorded game dialogs the page list contains the plugin's own dialog
 
 | Page | Dialog | What it is |
 |---|---|---|
-| `Settings - idd_mxbui_options` | `idd_mxbui_options` | The **Interface** page in the game's Settings (themes, Interface, Updates, Controller, Credits). Generated: move / resize the panel and the area `mx_menus_area`, the page is laid out inside it. |
+| `Settings - idd_mxbui_options` | `idd_mxbui_options` | The **Menus** page in the game's Settings (themes, Interface, Updates, Controller, Credits). Generated: move / resize the panel and the area `mx_menus_area`, the page is laid out inside it. |
 | `Settings - idd_mxbui_plugins` | `idd_mxbui_plugins` | The **Plugins** page: settings of other plugins, shown with sample data. The rows are laid out inside the element `mx_items_area` - move/resize it to place them. |
 | `MXB-UI - idd_mxbui_window` | `idd_mxbui_window` | The plugin settings window (menus and riding; F8, Scene button, pause menu), **view only**: it is built from code and filled by the plugins, shown with sample data; it follows the standard dialog / popup look and the layout entry of Global styles. |
 

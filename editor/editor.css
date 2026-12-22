@@ -209,3 +209,20 @@ aside.left { scroll-padding-top:80px; }   /* (selected elements scrolled into vi
 .layout-box h4 { margin:2px 0; font-size:12.5px; }
 .layout-box p.muted { margin:0 0 2px; font-size:11.5px; }
 #insp-xywh[hidden], .layer-row[hidden] { display:none !important; }
+
+/* theme options (Theme tab) */
+.opt-card { border: 1px solid var(--line, #444); border-radius: 6px; padding: 8px; margin: 0 0 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+.opt-card.bad { border-color: #c0392b; }
+.opt-card.inherited { opacity: .85; }
+.opt-head { display: flex; gap: 6px; align-items: center; }
+.opt-head .x { margin-left: auto; }
+.opt-f { display: flex; gap: 6px; align-items: center; }
+.opt-f input { flex: 1; min-width: 0; }
+.opt-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.opt-try { display: flex; gap: 6px; align-items: center; }
+.opt-try input.bad { outline: 1px solid #c0392b; }
+.opt-try input:not([type=color]) { flex: 1; min-width: 0; }
+.opt-head input { min-width: 0; flex: 1; }
+.opt-head .x { flex: none; }
+.opt-head .opt-f { flex: 1; min-width: 0; }
+.opt-head select { flex: none; }
