@@ -25,11 +25,13 @@ constexpr GLenum Tex0=0x84c0,ActiveTex=0x84e0,Program=0x8b8d,ReadFbo=0x8ca8,Draw
     FboComplete=0x8cd5,Depth24=0x81a6,Depth32=0x81a7,Depth16=0x81a5,PackBuffer=0x88eb,UnpackBuffer=0x88ec;
 std::atomic<bool> requested{false},ao{true},bloom{false},blocked{false},ready{false},failed{false},releaseWanted{false};
 std::atomic<int> strength{45},samples{16},radiusCm{35};
-std::atomic<bool> inMenu{true},menuAO{false},plugFocus{false};
-bool effectOn(){return requested||plugFocus;}   // the effect pass runs: the player switched it on, or a plugin asked for the depth of field (API 5)
+std::atomic<bool> inMenu{true},menuAO{false},plugFocus{false},plugTail{false};
+bool plugActive(){return plugFocus||plugTail;}   // plugTail: its blur is still fading out
+bool effectOn(){return requested||plugActive();}   // the effect pass runs: the player switched it on, or a plugin asked for the depth of field (API 5)
 std::atomic<bool> dof{false},focusValid{false};std::atomic<int> dofStrength{55};
 std::atomic<bool> cinematicCamera{false};
 std::atomic<int> focusSubject{1};
+std::atomic<float> plugAmount{0};   // 0..1, fades a plugin's blur in and out
 FocusBlend focusBlend;ULONGLONG blendTick=0;std::atomic<float> blendAmount{0};
 std::atomic<float> focusDistance{3.f};std::mutex focusMx;float focusTarget[3]={0,.7f,0};ULONGLONG focusTick=0;
 std::atomic<unsigned long long> frames{0};
@@ -119,15 +121,30 @@ void main(){
 const char* compositeFragment=R"GLSL(#version 120
 uniform sampler2D sceneColor,sceneDepth,aoMap,subjectMask;
 uniform mat4 proj;uniform vec2 pixel;uniform float bloomAmount,focusMetres,dofAmount;uniform int sampleCount;
-uniform int focusSubject,maskReady;
+uniform int focusSubject,maskReady,pointFocus;
 uniform vec3 subjectBlend;
 varying vec2 uv;
 float distanceAt(vec2 p){float d=texture2D(sceneDepth,p).r;return abs(proj[3][2]/(proj[2][3]*(d*2.0-1.0)-proj[2][2]));}
+// Blur circle (pixels) of a surface at distance z while a plugin has the focus: as a lens does it, from the distance alone.
+float lensCoc(float z){float d=abs(z-focusMetres)-max(0.04,focusMetres*0.08);return clamp(d/max(z,0.05),0.0,1.0)*dofAmount*0.037/pixel.y;}
 void main(){vec4 original=texture2D(sceneColor,uv);float center=distanceAt(uv);float sum=0.0,weight=0.0;
  for(int y=-1;y<=1;++y)for(int x=-1;x<=1;++x){vec2 q=uv+vec2(float(x),float(y))*pixel*2.0;
   float w=exp(-abs(distanceAt(q)-center)*35.0)/(1.0+float(x*x+y*y));sum+=texture2D(aoMap,q).r*w;weight+=w;}
  vec3 result=original.rgb*(sum/max(weight,0.0001));
- if(dofAmount>0.0){
+ if(dofAmount>0.0&&pointFocus!=0){
+  // A plugin's point (API 5): what the plugin shows there is drawn after this pass, so everything in this picture may blur - bike and rider too,
+  // across their outlines (the subject blur below keeps outlines sharp on purpose). A surface spreads as far as its own blur circle reaches;
+  // what lies behind never spreads over something in front that is sharper.
+  float own=lensCoc(center),reach=dofAmount*0.037/pixel.y;
+  float count=1.0/max(1.0,own*own*0.05);vec3 blurred=result*count;
+  for(int i=0;i<72;++i){float a=float(i)*2.399963,dist=sqrt((float(i)+0.5)/72.0)*reach;
+   vec2 q=uv+vec2(cos(a),sin(a))*pixel*dist;float z=distanceAt(q),c=lensCoc(z);
+   if(z>center)c=min(c,own);
+   float w=smoothstep(dist-1.5,dist+1.5,c)/max(1.0,c*c*0.05);
+   blurred+=texture2D(sceneColor,q).rgb*w;count+=w;
+  }
+  result=blurred/count;
+ }else if(dofAmount>0.0){
   float blurOpacity=1.0;
   float band=max(0.35,focusMetres*0.22);
   float coc=clamp((abs(center-focusMetres)-band)/max(center,0.1),0.0,1.0)*dofAmount*24.0;
@@ -242,7 +259,7 @@ void scan(){
     std::lock_guard<std::mutex> lock(mx);conflict=found;blocked=!found.empty();
 }
 struct Own {Own(){glcapEnterOwn();}~Own(){glcapLeaveOwn();}};
-bool dofHere(){return (dof||plugFocus)&&dofStrength>0&&inMenu&&(cinematicCamera||plugFocus);}
+bool dofHere(){return (dof||plugActive())&&dofStrength>0&&inMenu&&(cinematicCamera||plugActive());}
 // the game's own menu (classic interface, F9) in the menus: no effects. Their picture is put over the 3D scene before the 2D UI; the
 // classic menu is drawn in a way that start is not seen, and the end-of-frame pass then put the 3D picture over the whole menu
 std::atomic<bool> nativeMenu{false};
@@ -273,7 +290,9 @@ void finish(){
     done=true;Own own;
     if(!initGL())return;
     {const auto now=GetTickCount64();const float dt=blendTick?std::clamp((now-blendTick)/1000.f,0.f,.1f):1.f/60.f;
-        blendTick=now;focusBlend.step(dt,dofHere(),focusSubject);blendAmount=focusBlend.amount();}
+        blendTick=now;focusBlend.step(dt,dofHere(),focusSubject);blendAmount=focusBlend.amount();
+        plugAmount=std::clamp(plugAmount+(plugFocus?dt:-dt)/.7f,0.f,1.f);const bool tail=plugAmount>0;
+        if(plugTail.exchange(tail)&&!tail)focusBlend.reset();}   // (the player's own depth of field fades in again from here)
     if(dofHere()){float eye[3],forward[3];bool valid=glcap::sceneView(eye,forward,nullptr);
         if(valid){float target[3];{std::lock_guard<std::mutex> lock(focusMx);memcpy(target,focusTarget,sizeof target);}
             float desired=0;for(int i=0;i<3;++i)desired+=(target[i]-eye[i])*forward[i];desired=std::fabs(desired);
@@ -343,11 +362,11 @@ void finish(){
         auto c=[&](const char* n){return GetUniformLocation(composite,n);};
         Uniform1i(c("sceneColor"),0);Uniform1i(c("sceneDepth"),1);Uniform1i(c("aoMap"),2);
         ActiveTexture(Tex0+3);glBindTexture(GL_TEXTURE_2D,maskTexture);Uniform1i(c("subjectMask"),3);
-        Uniform1i(c("maskReady"),maskDraws>0&&!plugFocus?1:0);Uniform1i(c("focusSubject"),focusSubject);
+        Uniform1i(c("maskReady"),maskDraws>0&&!plugActive()?1:0);Uniform1i(c("focusSubject"),focusSubject);Uniform1i(c("pointFocus"),plugActive()?1:0);
         UniformMatrix4fv(c("proj"),1,GL_FALSE,projection);Uniform2f(c("pixel"),1.f/width,1.f/height);Uniform1f(c("bloomAmount"),bloom?.22f:0.f);
         const float amount=focusBlend.amount();const float normalise=amount>.0001f?1.f/amount:0.f;
         Uniform3f(c("subjectBlend"),focusBlend.weights[0]*normalise,focusBlend.weights[1]*normalise,focusBlend.weights[2]*normalise);
-        Uniform1f(c("focusMetres"),focusDistance);Uniform1f(c("dofAmount"),dofHere()&&focusValid?dofStrength/100.f*amount:0.f);Uniform1i(c("sampleCount"),samples);
+        Uniform1f(c("focusMetres"),focusDistance);Uniform1f(c("dofAmount"),dofHere()&&focusValid?dofStrength/100.f*(plugActive()?plugAmount*plugAmount*(3-2*plugAmount):amount):0.f);Uniform1i(c("sampleCount"),samples);
         glBegin(GL_QUADS);glTexCoord2f(0,0);glVertex4f(-1,-1,0,1);glTexCoord2f(1,0);glVertex4f(1,-1,0,1);
         glTexCoord2f(1,1);glVertex4f(1,1,0,1);glTexCoord2f(0,1);glVertex4f(-1,1,0,1);glEnd();++frames;
     }else if(!failed)fail("Scene framebuffer incomplete");
@@ -371,12 +390,12 @@ void beforeImmediate(){
     if(!fbo&&std::fabs(p[11])<.001f){finish();if(done)++beforeUI;}
 }
 void menu(bool value){inMenu=value;}
-void cinematic(bool value){cinematicCamera=value;if(!value){focusValid=false;focusTick=0;focusBlend.reset();blendAmount=0;blendTick=0;}}
+void cinematic(bool value){cinematicCamera=value;if(!value){focusValid=false;focusTick=0;focusBlend.reset();blendAmount=0;blendTick=0;plugTail=false;plugAmount=0;}}
 void focusPoint(float x,float y,float z){std::lock_guard<std::mutex> lock(focusMx);focusTarget[0]=x;focusTarget[1]=y;focusTarget[2]=z;}
 void subject(int group){focusSubject=group>=1&&group<=3?group:1;}
-bool needsSubjectMask(){return effectOn()&&!blocked&&!failed&&dofHere()&&!plugFocus;}   // (a plugin's point: by depth alone - the mask would keep the bike sharp)
+bool needsSubjectMask(){return effectOn()&&!blocked&&!failed&&dofHere()&&!plugActive();}   // (a plugin's point: by depth alone - the mask would keep the bike sharp)
 void pluginFocus(bool value,float x,float y,float z){if(value)focusPoint(x,y,z);plugFocus=value;}
-bool pluginFocused(){return plugFocus;}
+bool pluginFocused(){return plugActive();}
 void objectDraw(int group,const std::function<void()>& drawGeometry){
     if(!needsSubjectMask()||done)return;
     GLint viewport[4],fbo=0;glGetIntegerv(GL_VIEWPORT,viewport);glGetIntegerv(DrawBinding,&fbo);

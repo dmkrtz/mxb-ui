@@ -1589,9 +1589,30 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
                 camhack::Orbit o;
                 if (shotAt(phi, o)) {
                     logf("plugin focus: camera in on %.2f %.2f %.2f at %.2f m", (float)q[0], (float)q[1], (float)q[2], (float)want);
-                    camhack::glideTo(set, o, 1.5f);
-                    for (int i = 0; i < 80 && camhack::gliding(set) && wanted(); ++i) Sleep(20);
                     LARGE_INTEGER f, prev, t; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&prev);
+                    // The swing: the point wanders from its place in the picture to the middle while the camera comes closer - never out of the picture
+                    // on the way, and read anew every step (a point that still moves is met exactly, no jump at the end). Not in front of the camera: straight over.
+                    const float el0 = home.ay + m.ayOff, el1 = el;
+                    const Vec fw = fwdOf(phi, el0); Vec rt, up; camAxes(fw, rt, up);
+                    const Vec eye = vsub(vadd(vadd(m.C, vscl(rt, home.sx + m.a)), vscl(up, home.sy + m.b)), vscl(fw, home.dist + m.c));
+                    const Vec rel = vsub(Vec{q[0], q[1], q[2]}, eye);
+                    const float d0 = vdot(rel, fw), x0 = d0 > 0.2f ? vdot(rel, rt) / d0 : 0, y0 = d0 > 0.2f ? vdot(rel, up) / d0 : 0;
+                    for (float u = 0; u < 1 && wanted();) {
+                        Sleep(5);
+                        QueryPerformanceCounter(&t);
+                        u = (std::min)(1.f, u + (std::min)(0.05f, float(t.QuadPart - prev.QuadPart) / f.QuadPart) / 1.5f);
+                        prev = t;
+                        const float k = u * u * (3 - 2 * u);
+                        if (d0 > 0.2f) {
+                            const float d1 = std::clamp(want.load(), 0.2f, 6.f);
+                            Shot sh{Vec{q[0], q[1], q[2]}, phi, el0 + (el1 - el0) * k, d0 * powf(d1 / d0, k)}; sh.nx = x0 * (1 - k); sh.ny = y0 * (1 - k);
+                            camhack::Orbit now;
+                            if (camhack::get(set, now) && solveShot(set, sh, now, o, 0.05f)) camhack::snap(set, o);
+                        } else if (shotAt(phi, o)) {
+                            camhack::snap(set, camhack::Orbit{home.dist + (o.dist - home.dist) * k, home.ax + wrap180(o.ax - home.ax) * k, home.ay + (o.ay - home.ay) * k,
+                                                              home.sx + (o.sx - home.sx) * k, home.sy + (o.sy - home.sy) * k});
+                        }
+                    }
                     float ramp = 0;
                     bool byHand = false;   // as at the helmet: drag = turn, wheel = closer / further; its own turning stops then
                     dimouse::setCapture(true);
