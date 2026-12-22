@@ -56,7 +56,6 @@ float iniFloat(const std::string& ini, const char* key, float def) {
     return b[0] ? (float)atof(b) : def;
 }
 
-inline bool approx(float a, float b) { return fabsf(a - b) <= 1e-4f * (fabsf(b) > 1 ? fabsf(b) : 1); }
 
 // MXB-UI: the places come from the signature scan (sigs.h gCam / gLights), not from a value search + address cache
 float* g_lights = nullptr; float* g_lightsEnd = nullptr;

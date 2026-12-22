@@ -76,36 +76,6 @@ inline unsigned char* rip(unsigned char* disp, int tail = 4) {
     memcpy(&d, disp, 4);
     return disp + tail + d;
 }
-// The first copy of the zero-terminated string `s` in the image (any section).
-inline unsigned char* findString(const char* s) {
-    unsigned char* b = base();
-    auto* nt = (IMAGE_NT_HEADERS*)(b + ((IMAGE_DOS_HEADER*)b)->e_lfanew);
-    auto* sec = IMAGE_FIRST_SECTION(nt);
-    const size_t n = strlen(s) + 1;
-    for (int i = 0; i < nt->FileHeader.NumberOfSections; ++i, ++sec) {
-        if (sec->Characteristics & IMAGE_SCN_MEM_EXECUTE) continue;
-        unsigned char* q = b + sec->VirtualAddress;
-        unsigned char* e = q + sec->Misc.VirtualSize;
-        while (q + n <= e) {
-            q = (unsigned char*)memchr(q, s[0], (size_t)(e - n + 1 - q));
-            if (!q) break;
-            if (!memcmp(q, s, n) && (q == b + sec->VirtualAddress || q[-1] == 0)) return q;
-            ++q;
-        }
-    }
-    return nullptr;
-}
-// Code that loads the address of `target` with a rip-relative lea (48/4c 8d modrm disp32).
-inline std::vector<unsigned char*> leaRefs(unsigned char* target) {
-    std::vector<unsigned char*> r;
-    unsigned char *b, *e;
-    if (!target || !code(b, e)) return r;
-    for (unsigned char* q = b; q + 7 <= e; ++q) {
-        if ((q[0] != 0x48 && q[0] != 0x4c) || q[1] != 0x8d || (q[2] & 0xc7) != 0x05) continue;
-        if (rip(q + 3) == target) r.push_back(q);
-    }
-    return r;
-}
 inline unsigned long long rva(const void* p) { return p ? (unsigned long long)((const unsigned char*)p - base()) : 0; }
 
 }  // namespace gamescan
