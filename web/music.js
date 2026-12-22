@@ -198,25 +198,39 @@
     });
     Object.keys(barSent).forEach(function (h) { if (!seen[h]) delete barSent[h]; });
   }
-  // the free part of the main menu's picture (for the camera of plugin API 5, SetSceneFocus): the whole screen minus what lies over it - the menu's buttons,
-  // the MXB-Mods strip, the bar and the open plugin window. Each one cuts the side off that costs the least; what lies in the middle is left out of it.
+  // the free part of the main menu's picture (for the camera of plugin API 5, SetSceneFocus): the whole screen minus what lies over it. Four things count,
+  // each as ONE rectangle: the open plugin window, the MXB-Mods strip, the menu's column and the bar. (Not every single item: an empty field or a row of the
+  // window somewhere in the middle cut the picture in half.) Each one cuts one side off; of all the ways to do that, the one that leaves the most room.
   var areaSent = "", areaTimer = 0;
-  function freeArea() {
-    var W = window.innerWidth, H = window.innerHeight, a = { l: 0, t: 0, r: W, b: H }, rects = [];
-    if (!W || !H) return null;
-    Array.prototype.forEach.call(document.querySelectorAll("#generic .g-dlg .g-item, #mx-bar > *"), function (e) {
+  function union(els, ok) {
+    var u = null;
+    Array.prototype.forEach.call(els, function (e) {
       var r = e.getBoundingClientRect();
-      if (r.width < 4 || r.height < 4 || (r.width > W * .7 && r.height > H * .6) || getComputedStyle(e).visibility === "hidden") return;
-      rects.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, s: r.width * r.height });
+      if (r.width < 4 || r.height < 4 || getComputedStyle(e).visibility === "hidden" || (ok && !ok(r))) return;
+      u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom };
     });
-    rects.sort(function (x, y) { return y.s - x.s; });
-    rects.forEach(function (r) {
-      if (Math.min(r.r, a.r) - Math.max(r.l, a.l) < W * .004 || Math.min(r.b, a.b) - Math.max(r.t, a.t) < H * .004) return;   // (beside it already)
-      var c = [{ l: r.r, t: a.t, r: a.r, b: a.b }, { l: a.l, t: a.t, r: r.l, b: a.b }, { l: a.l, t: r.b, r: a.r, b: a.b }, { l: a.l, t: a.t, r: a.r, b: r.t }]
-        .sort(function (x, y) { return (y.r - y.l) * (y.b - y.t) - (x.r - x.l) * (x.b - x.t); })[0];
-      if (c.r - c.l > W * .3 && c.b - c.t > H * .4) a = c;
-    });
-    return [a.l / W, a.t / H, a.r / W, a.b / H].map(function (v) { return Math.round(Math.max(0, Math.min(1, v)) * 1000); });
+    return u;
+  }
+  function freeArea() {
+    var W = window.innerWidth, H = window.innerHeight, best = null, room = 0;
+    if (!W || !H) return null;
+    var dlg = function (n) { return document.querySelectorAll('#generic .g-dlg[data-name="' + n + '" i] .g-item'); };
+    var win = root.MXBPlugins && root.MXBPlugins.windowRect && root.MXBPlugins.windowRect();
+    var list = [win, union(dlg("idd_mxbui_mods")), union(dlg("main_menu"), function (r) { return r.right < W * .5; }), bar && !bar.hidden && union(bar.children)].filter(Boolean);
+    (function cut(i, a) {
+      if (a.r - a.l < W * .15 || a.b - a.t < H * .15) return;
+      while (i < list.length && (Math.min(list[i].r, a.r) - Math.max(list[i].l, a.l) < W * .004 || Math.min(list[i].b, a.b) - Math.max(list[i].t, a.t) < H * .004)) i++;   // (beside it already)
+      if (i === list.length) {
+        var w = a.r - a.l, h = a.b - a.t, s = Math.min(w, h * 1.6) * Math.sqrt(w * h);   // (room for something about as wide as a drone, then the larger one)
+        if (s > room) { room = s; best = a; }
+        return;
+      }
+      var o = list[i++];
+      cut(i, { l: o.r, t: a.t, r: a.r, b: a.b }); cut(i, { l: a.l, t: a.t, r: o.l, b: a.b });
+      cut(i, { l: a.l, t: o.b, r: a.r, b: a.b }); cut(i, { l: a.l, t: a.t, r: a.r, b: o.t });
+    })(0, { l: 0, t: 0, r: W, b: H });
+    if (!best) return null;   // (a window over nearly everything: the last free part stays)
+    return [best.l / W, best.t / H, best.r / W, best.b / H].map(function (v) { return Math.round(Math.max(0, Math.min(1, v)) * 1000); });
   }
   function areaTell() {   // a moment after the drawing: the docked window has slid in
     if (areaTimer || !inMenu) return;
