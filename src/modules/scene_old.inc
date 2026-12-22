@@ -1552,6 +1552,60 @@ void sceneShowcase(bool on) {
         if (has && g_sceneGroup == g&&g_showcaseGeneration<=generation+1) camhack::glideTo(set, home, 1.4f);
     });
 }
+// Plugin API 5 (SetSceneFocus): a plugin asks for the camera and the depth of field on a point of the menu scene (the FPV drone's menu drone).
+// Like the showcase: the camera swings in on the point, circles it slowly, and glides back to the own view when the plugin lets go or the screen
+// changes. Needs the camera module's camera model (learnt from still views) - without it only the depth of field is set.
+static std::atomic<bool> g_plugWant{false}, g_plugRun{false};
+static std::atomic<float> g_plugQ[3], g_plugDist{1.6f};
+static std::atomic<unsigned long long> g_plugGen{0};
+void scenePluginFocus(bool on, float x, float y, float z, float dist) {
+    g_plugQ[0] = x; g_plugQ[1] = y; g_plugQ[2] = z; g_plugDist = dist;
+    if (!on) { if (g_plugWant.exchange(false)) ++g_plugGen; return; }
+    if (g_plugWant.exchange(true)) return;   // (running: the point is read every frame)
+    if (g_plugRun.exchange(true)) return;    // (the thread of an earlier request is still gliding back: it sees the want and carries on)
+    const int g = g_sceneGroup;
+    life::spawn([g] {
+        const auto gen = ++g_plugGen;
+        auto current = [&] { return g_plugWant.load() && g_plugGen == gen && g_sceneGroup == g && !g_inEvent && !life::quitting(); };
+        const int set = g >= 0 ? setOf(g) : -1;
+        camhack::Orbit home, cur;
+        if (set >= 0 && camhack::found(set) && camhack::get(set, home)) {
+            { bool known; { std::lock_guard<std::mutex> lk(g_modelMx); known = g_model[set].ok; } if (!known) loadModel(set); }
+            waitStill(set);
+            if (!g_homeKnown[set]) learnHome(set);
+            CamModel m; { std::lock_guard<std::mutex> lk(g_modelMx); m = g_model[set]; }
+            if (m.ok && g_homeKnown[set] && camhack::get(set, cur) && current()) {
+                float phi = -cur.ax + m.axOff, el = std::clamp(cur.ay + m.ayOff, 4.f, 22.f);
+                const float dm = std::clamp(g_plugDist.load(), 0.5f, 6.f);
+                auto shotAt = [&](float p, camhack::Orbit& o) {
+                    const Vec q{g_plugQ[0], g_plugQ[1], g_plugQ[2]};
+                    Shot sh{q, p, el, dm}; sh.nx = 0; sh.ny = 0;
+                    camhack::Orbit now;
+                    return camhack::get(set, now) && solveShot(set, sh, now, o);
+                };
+                camhack::Orbit o;
+                if (shotAt(phi, o)) {
+                    logf("plugin focus: camera in on %.2f %.2f %.2f at %.2f m", (float)g_plugQ[0], (float)g_plugQ[1], (float)g_plugQ[2], dm);
+                    camhack::glideTo(set, o, 1.5f);
+                    for (int i = 0; i < 80 && camhack::gliding(set) && current(); ++i) Sleep(40);
+                    LARGE_INTEGER f, t0, t; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&t0);
+                    const float phi0 = phi;
+                    while (current()) {
+                        QueryPerformanceCounter(&t);
+                        const float secs = float(t.QuadPart - t0.QuadPart) / f.QuadPart;
+                        if (shotAt(phi0 - 12.f * secs, o)) camhack::snap(set, o);
+                        Sleep(5);
+                    }
+                    if (g_sceneGroup == g && !g_inEvent && !life::quitting()) camhack::glideTo(set, home, 1.0f);   // (the screen changed: its own view is set by the screen)
+                    logf("plugin focus: camera back");
+                } else logf("plugin focus: no shot (camera model)");
+            } else logf("plugin focus: no camera model for set %d - depth of field only", set);
+        } else logf("plugin focus: no camera set here - depth of field only");
+        // the depth of field stays on until the plugin lets go (modhost::pluginFocus)
+        while (g_plugWant.load() && g_plugGen == gen && g_sceneGroup == g && !life::quitting()) Sleep(50);
+        g_plugRun = false;
+    });
+}
 // Game start: the first time the main menu shows, the camera swings in to the bike
 // (from further out and round the side) instead of just being there.
 static std::atomic<bool> g_introRunning{false};

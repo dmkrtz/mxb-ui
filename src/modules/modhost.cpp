@@ -30,6 +30,7 @@ bool module(const char* key); bool anyModule(); void setModule(const char* key, 
 bool riderWalkMode(); void setRiderWalkMode(bool on);
 void onScreen(const std::string& screen); void onTrack(bool on); void prepare(int to); void prepareBack();
 bool showcaseOn(); void showcase(bool on, bool closeup);
+void pluginFocus(bool on, float x, float y, float z, float dist);
 void focusField(const std::string& item);
 void fieldClosed(const std::string& item);
 bool padStick(float x, float y, bool r3, bool l3);
@@ -614,7 +615,7 @@ void screen(const char* top) {
 void track(bool on) { if (g_started) scenecore::onTrack(on); }
 // the music plays in the menus only: away = on a server (connecting, pit, track) or on any track / in a replay
 void musicAway(bool away) { if (g_started) music::track(away); }
-void pluginFocus(bool on, float x, float y, float z) { graphics::pluginFocus(on, x, y, z); }   // plugin API 5: SetSceneFocus (also while the module is off)
+void pluginFocus(bool on, float x, float y, float z, float dist) { graphics::pluginFocus(on, x, y, z); if (g_started) scenecore::pluginFocus(on, x, y, z, dist); }   // plugin API 5: SetSceneFocus (also while the module is off)
 void beforeClick(const char* dialog, const char* item) {
     if (!g_started || !dialog || !item) return;
     // old app.js SCENE_NEXT / bikes.js: the camera set handoff before the game switches the 3D menu
