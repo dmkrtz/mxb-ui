@@ -859,6 +859,15 @@ visited so far, test profile – no personal data except the profile name).
 
 ---
 
+**Mouse ownership (floating plugin window, F8).** A floating plugin window has `g_active == false`, so a click on it used to be consumed as a window message while the game's DirectInput
+reader could still get the same click (a slider in a plugin's window also pressed the game's replay frame buttons). Gesture ownership is now shared by the window-message path and the
+DirectInput filter (`src/mouse_ownership.h`, platform independent): the filter hit-tests the floating window / HUD regions at hardware polling time, a press that began on the HTML side stays HTML across the panel edge
+and across close / focus / capture changes until release, a drag that began outside stays native, buffered events consumed by the HTML side are filtered by their timestamp (the DirectInput clock = `GetTickCount`),
+and PEEK reads drain discarded prefixes so old UI clicks cannot starve the next native read. Gamepad and keyboard routing are not touched. Tests: `test/mouse_ownership_test.cpp` (logic) and `test/dimouse_mouse_test.cpp`
+(the real DirectInput hook against an in-memory device queue, no hook installed); `build.ps1` compiles and runs both. Since Preview 1.2.23.
+Acceptance in the game, after a change here: open F8 while spectating / riding / in a replay and change a value by arrows, slider drag and wheel - nothing native may happen; drags that cross the panel edge keep their owner;
+Alt+Tab or closing with a button held leaves no delayed click.
+
 ## 11. Hardening your own interface – checklist
 
 Lessons from this plugin that apply to any MXB-UI in the game:
