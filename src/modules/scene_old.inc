@@ -1636,7 +1636,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
                         Sleep(5);
                     }
                     dimouse::setCapture(false);
-                    if (g_sceneGroup == g && !g_inEvent && !life::quitting()) camhack::glideTo(set, home, 1.0f);   // (the screen changed: its own view is set by the screen)
+                    if (g_sceneGroup == g && !g_inEvent && !life::quitting()) camhack::glideTo(set, home, 1.4f);   // (soft start and stop, the blur fades out meanwhile; the screen changed: its own view is set by the screen)
                     logf("plugin focus: camera back");
                 } else logf("plugin focus: no shot (camera model)");
             } else logf("plugin focus: no camera model for set %d - depth of field only", set);
