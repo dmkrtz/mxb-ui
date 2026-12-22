@@ -51,7 +51,7 @@
     if (!screen) return [];
     // bike selection with the game's "Back" at the left (multiplayer flow): the button goes next to it
     var back = screen === "bikes" && ds.some(function (d) { return (d.items || []).some(function (it) { return /^id_back$/i.test(it.name || "") && !it.hidden && it.rect && it.rect[0] < 0.125; }); });
-    var d = build(back ? "bikes2" : screen, root.MXBPlugins && root.MXBPlugins.isFloating()); d.onAct = onAct;   // (open: shown pressed)
+    var d = build(back ? "bikes2" : screen, root.MXBPlugins && root.MXBPlugins.isFloating() && !(root.MXBPlugins.onSlotPage && root.MXBPlugins.onSlotPage())); d.onAct = onAct;   // (open: shown pressed)
     return [d];
   }
   root.MXBSceneButton = { NAME: NAME, HANDLE: HANDLE, build: build, dialogs: dialogs,

@@ -149,6 +149,8 @@
   function pickPlugin(plugins, shown) { var s = sepAt(plugins); if (s < 0) return shown; if (shown === s) return -1; return shown > s ? shown - 1 : shown; }   // (the separator: -1)
   function rows(o, area) {
     var ROW = o.rowH || ROWD;   // (plugin window / side menu: theme variable --mxw-row)
+    // o.ink: light text for a dark background (the slot box in the bike selection, slots.js); without it the dark text of the light window
+    var INK = o.ink || BLACK, DIM = o.ink ? 0xFFB4B4B4 : GRAY, ITEXT = o.ink || 0xFF3C3C3C;
     // narrow area (the floating window): one column - each label on its own line(s), its control below in the full
     // width, long labels wrap instead of being cut
     // (mockup: label left, control right also in the window - only very narrow windows stack)
@@ -184,11 +186,11 @@
       var label = function () {
         if (!stacked) {   // long labels: the first lines as rows of their own, the last one next to the control
           var ll = wrapPx(lbl + (lbl ? ":" : ""), labelW - 6, 20);
-          ll.slice(0, -1).forEach(function (l, i) { put([common(Object.assign(text(n + "_label" + (i + 1), l, area.x + 10, 0, labelW, off ? GRAY : BLACK), { noTranslate: 1 }))], 22); });
-          return common(Object.assign(text(n + "_label", ll[ll.length - 1], area.x + 10, 0, labelW, off ? GRAY : BLACK), { noTranslate: 1 }));
+          ll.slice(0, -1).forEach(function (l, i) { put([common(Object.assign(text(n + "_label" + (i + 1), l, area.x + 10, 0, labelW, off ? DIM : INK), { noTranslate: 1 }))], 22); });
+          return common(Object.assign(text(n + "_label", ll[ll.length - 1], area.x + 10, 0, labelW, off ? DIM : INK), { noTranslate: 1 }));
         }
         // stacked: the label's lines as rows of their own (put now), the control follows in the next row
-        wrapPx(lbl + (lbl ? ":" : ""), labelW - 6, 20).forEach(function (l, i) { put([common(Object.assign(text(n + "_label" + (i ? i : ""), l, area.x + 10, 0, labelW, off ? GRAY : BLACK), { noTranslate: 1 }))], 24); });
+        wrapPx(lbl + (lbl ? ":" : ""), labelW - 6, 20).forEach(function (l, i) { put([common(Object.assign(text(n + "_label" + (i ? i : ""), l, area.x + 10, 0, labelW, off ? DIM : INK), { noTranslate: 1 }))], 24); });
         return null;
       };
       var row = function (list, h) { put(list.filter(Boolean), h); };
@@ -197,12 +199,12 @@
         // with 1 SP; value rows are ROW high. Before: headings sat on the text above them, buttons reached 5 px into the row above.
         case "heading": if (y > 0) y += 2 * SP; put([heading(n, String(it.label || ""), area.x, 0, area.w)], 20 + SP); break;
         // (translated as a whole first, then broken into lines - a line alone is no known text)
-        case "note": wrapPx(root.MXB && root.MXB.tr ? root.MXB.tr(String(it.text || "")) : it.text, area.w - 24, 20).forEach(function (l, i) { put([Object.assign(text(n + "_" + i, l, area.x + 10, 0, area.w - 20, GRAY), { noTranslate: 1 })], 22); }); y += SP; break;
+        case "note": wrapPx(root.MXB && root.MXB.tr ? root.MXB.tr(String(it.text || "")) : it.text, area.w - 24, 20).forEach(function (l, i) { put([Object.assign(text(n + "_" + i, l, area.x + 10, 0, area.w - 20, DIM), { noTranslate: 1 })], 22); }); y += SP; break;
         case "toggle": {
           // the check box text starts 25 px right of the box; further lines align with it
           var tw = (narrow ? area.w - 20 : labelW + cw), tl = wrapPx(lbl, tw - 36, 20);
-          put([common(Object.assign(checkbox(n, tl[0], !!it.value, area.x + 10, 0, tw), { noTranslate: 1 }))], tl.length > 1 ? 24 : ROW);
-          tl.slice(1).forEach(function (l, i) { put([common(Object.assign(text(n + "_more" + i, l, area.x + 40, 0, tw - 30, off ? GRAY : 0xFF3C3C3C), { noTranslate: 1 }))], i === tl.length - 2 ? ROW : 24); });
+          put([common(Object.assign(checkbox(n, tl[0], !!it.value, area.x + 10, 0, tw), { noTranslate: 1 }, o.ink ? { color: o.ink } : {}))], tl.length > 1 ? 24 : ROW);
+          tl.slice(1).forEach(function (l, i) { put([common(Object.assign(text(n + "_more" + i, l, area.x + 40, 0, tw - 30, off ? DIM : ITEXT), { noTranslate: 1 }))], i === tl.length - 2 ? ROW : 24); });
           break;
         }
         case "choice": {
@@ -215,7 +217,7 @@
           var txt = it.text !== undefined ? String(it.text) : String(it.value);
           if (it.slider && it.max > it.min && it.step > 0) {
             var count = Math.min(1000, Math.round((it.max - it.min) / it.step)), idx = Math.round(((+it.value || 0) - it.min) / it.step);
-            row([label(), common(slider(n, Math.max(0, Math.min(count, idx)), count, cx, 0, cw - 110)), common(text(n + "_value", txt, cx + cw - 100, 0, 100, GRAY))]);
+            row([label(), common(slider(n, Math.max(0, Math.min(count, idx)), count, cx, 0, cw - 110)), common(text(n + "_value", txt, cx + cw - 100, 0, 100, DIM))]);
           } else row([label()].concat(stepper(n, txt).map(common)));
           break;
         }
@@ -248,7 +250,7 @@
           // column (left-aligned) - a button without a surface, the whole column clickable; plugins.js (decorate) shows the
           // key / pad icon instead of the text
           var cap = o.capture === it.id;
-          var kl = common(Object.assign(text(n + "_label", lbl, area.x + 10, 0, labelW, off ? GRAY : BLACK), { noTranslate: 1 }));
+          var kl = common(Object.assign(text(n + "_label", lbl, area.x + 10, 0, labelW, off ? DIM : INK), { noTranslate: 1 }));
           var kb = common(button(n, cap ? "Press a key / button" : String(it.text || "-"), cx, 0, cw, { s1: "", s2: "", s3: "", c1: GRAY, c2: BLACK, c3: 0xFFB42D2D, px: 0.00313, py: 0, align: 0, rect: R(cx, 0, cw, 20) }));
           row([kl, kb]); break;
         }

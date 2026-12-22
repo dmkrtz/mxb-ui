@@ -55,7 +55,7 @@
     });
     items.push(P.base({ type: T.DARKBOX, name: "mx_ext_bg", color: 0xB0000000, rect: P.R(AREA.x - 6, AREA.y - 4, AREA.w + 12, AREA.h + 8) }));
     var area = { x: AREA.x, y: AREA.y, w: AREA.w, h: AREA.h };
-    var o = { items: list, confirm: confirm, capture: null };
+    var o = { items: list, confirm: confirm, capture: null, ink: LIGHT };   // (light text: the box is dark)
     var r = P.rows(o, area);
     if (r.height > area.h) { area = Object.assign({}, area, { w: area.w - 26 }); r = P.rows(o, area); }
     var maxScroll = Math.max(0, Math.ceil((r.height - area.h) / ROW));
@@ -76,7 +76,7 @@
   }
   function buildButton(second) {
     var rect = second ? [0.25, 0.375, 0.96667, 1] : [0.13, 0.255, 0.96667, 1];
-    return [{ type: T.BUTTON, hidden: 0, disabled: 0, name: "mxs_extras", text: "Extras", on: root.MXBPlugins && root.MXBPlugins.isFloating() ? 1 : 0, s1: "", s2: "b_button2.tga", s3: "b_button3.tga",
+    return [{ type: T.BUTTON, hidden: 0, disabled: 0, name: "mxs_extras", text: "Extras", on: root.MXBPlugins && root.MXBPlugins.onSlotPage && root.MXBPlugins.onSlotPage() ? 1 : 0, s1: "", s2: "b_button2.tga", s3: "b_button3.tga",
       c1: LIGHT, c2: LIGHT, c3: LIGHT, fs: 0.02222, align: 0, px: 0.00625, py: 0.00556, font: "main.fnt", rect: rect, tooltip: "Settings of plugins for the bike selection" }];
   }
 

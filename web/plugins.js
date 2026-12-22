@@ -45,10 +45,14 @@
   // the description as shown: on the track without the menu-only pages (the page list of the window must not offer them)
   // (the same object as long as the description does not change: a new one each frame rebuilt the window between mouse down and up -
   // buttons and check boxes lost their clicks on the track)
-  var shownCache = { src: null, out: null };
+  var shownCache = { src: null, slots: null, riding: false, out: null };
   function shownDesc() {
-    var d = desc(); if (!d || !riding() || !Array.isArray(d.pages)) return d;
-    if (shownCache.src !== d) { shownCache.src = d; shownCache.out = Object.assign({}, d, { pages: pages() }); }
+    // the pages as shown: while riding without the menu-only pages, and with the pages of the plugin's slot blocks (API 6) - otherwise the window
+    // opened by "Extras" would name the wrong page (the first one of the plugin) in its page list
+    var d = desc(); if (!d) return d;
+    var sp = slotPagesOf(plugin()), rd = riding();
+    if (!rd && !sp.length) return d;
+    if (shownCache.src !== d || shownCache.slots !== sp || shownCache.riding !== rd) { shownCache.src = d; shownCache.slots = sp; shownCache.riding = rd; shownCache.out = Object.assign({}, d, { pages: pages() }); }
     return shownCache.out;
   }
   function pages() { var d = desc(), ps = (d && Array.isArray(d.pages) ? d.pages : []).concat(slotPagesOf(plugin())); return riding() ? ps.filter(function (x) { return !x.menu; }) : ps; }
@@ -549,6 +553,7 @@
     WINDOW_NAME: F.NAME,
     floatName: fname,
     isFloating: function () { return floating; },
+    onSlotPage: function () { return !!floating && /^@slot-/.test(page); },   // the open window shows a slot block ("Extras"), not the plugin's own page
     setSlots: setSlots,
     slotBlocks: function () {   // the blocks of all plugins ({h, id, name, slot, title, items}) for the inline block of a game page (slots.js)
       var out = [];
