@@ -25,7 +25,7 @@
   const BUILD = ((document.querySelector('script[src*="editor.js"]') || {}).src || "").replace(/^.*[?&]v=(\w+).*$|^.*$/, "$1");
   const stateUrl = (f) => "states/" + f + (BUILD ? "?v=" + BUILD : "");
 
-  const S = { name: "my-theme", base: "original", vars: {}, css: "", dialogs: {}, res: { files: {}, sprites: {}, fonts: {} }, local: {}, locks: {}, info: {}, scoped: {}, kinds: {}, kindsMenu: {}, kindsSets: {}, kindsAreas: {}, kindsModal: {} };   // kinds / kindsSets[kind] = [{dialogs, o}] (these pages) / kindsMenu[dialog]: global element styles; scoped[dialog][var] = value: theme variables for one menu only   // info = theme.json details + preview (data URL); dialogs[name] = {orig, html}; res = own resources (data URLs)
+  const S = { name: "my-theme", base: "original", vars: {}, css: "", dialogs: {}, res: { files: {}, sprites: {}, fonts: {} }, local: {}, locks: {}, info: {}, options: [], optTry: {}, scoped: {}, kinds: {}, kindsMenu: {}, kindsSets: {}, kindsAreas: {}, kindsModal: {} };   // options = theme options declared in theme.json, optTry = values tried in the preview (not exported); kinds / kindsSets[kind] = [{dialogs, o}] (these pages) / kindsMenu[dialog]: global element styles; scoped[dialog][var] = value: theme variables for one menu only   // info = theme.json details + preview (data URL); dialogs[name] = {orig, html}; res = own resources (data URLs)
   let pages = [], page = null, pageState = null, sel = null, selection = [], assets = null, baseVars = [], clipboard = [], styleClip = null;
   // selection = all selected elements [{dlg, id}], sel = the primary (last selected) one
   function select(list) { selection = (list || []).filter(Boolean); sel = selection.length ? selection[selection.length - 1] : null; }
@@ -49,10 +49,10 @@
   const isFlowEl = (el) => !!(el && el.parentElement && el.parentElement.closest(".mxl-screen") && !el.classList.contains("mxl-screen"));
   function nextId(t) { let m = 0; t.content.querySelectorAll("[data-ed-id]").forEach((e) => { m = Math.max(m, +e.dataset.edId.slice(1) || 0); }); return "e" + (m + 1); }
   const bridge = () => { const w = $("#preview").contentWindow; return w && w.MXBEditorBridge; };
-  function snapshot() { return JSON.stringify({ name: S.name, base: S.base, vars: S.vars, css: S.css, dialogs: S.dialogs, res: S.res, local: S.local, locks: S.locks, info: S.info, scoped: S.scoped, kinds: S.kinds, kindsMenu: S.kindsMenu, kindsSets: S.kindsSets, kindsAreas: S.kindsAreas, kindsModal: S.kindsModal }); }
+  function snapshot() { return JSON.stringify({ name: S.name, base: S.base, vars: S.vars, css: S.css, dialogs: S.dialogs, res: S.res, local: S.local, locks: S.locks, info: S.info, options: S.options, optTry: S.optTry, scoped: S.scoped, kinds: S.kinds, kindsMenu: S.kindsMenu, kindsSets: S.kindsSets, kindsAreas: S.kindsAreas, kindsModal: S.kindsModal }); }
   function restore(json) { const o = JSON.parse(json); Object.assign(S, o); fixRes(); syncHeader(); refreshAll(); renderRes(); }
   function fixRes() { Object.keys(S.vars || {}).forEach((k) => { if (/^--pop-/.test(k)) { const n = k.replace("--pop-", "--modal-"); if (S.vars[n] === undefined) S.vars[n] = S.vars[k]; delete S.vars[k]; } });   // older projects: --pop-* is now --modal-*
-    S.res = Object.assign({ files: {}, sprites: {}, fonts: {} }, S.res || {}); S.local = S.local || {}; S.locks = S.locks || {}; S.info = S.info || {}; S.scoped = S.scoped || {}; S.kinds = S.kinds || {}; S.kindsMenu = S.kindsMenu || {}; S.kindsSets = S.kindsSets || {}; S.kindsAreas = S.kindsAreas || {}; S.kindsModal = S.kindsModal || {}; }
+    S.res = Object.assign({ files: {}, sprites: {}, fonts: {} }, S.res || {}); S.local = S.local || {}; S.locks = S.locks || {}; S.info = S.info || {}; S.options = Array.isArray(S.options) ? S.options : []; S.optTry = S.optTry || {}; S.scoped = S.scoped || {}; S.kinds = S.kinds || {}; S.kindsMenu = S.kindsMenu || {}; S.kindsSets = S.kindsSets || {}; S.kindsAreas = S.kindsAreas || {}; S.kindsModal = S.kindsModal || {}; }
   // undo/redo: entries {s: state before the action, label}; the History tab lists them and jumps to any step
   // every step remembers the page it was made on: undo/redo first switches there, so the change is visible
   function remember(lab) { undo.push({ s: snapshot(), label: lab || (sel ? "Edit " + sel.dlg : "Edit"), page: page ? page.file : null }); if (undo.length > 100) undo.shift(); redo.length = 0; renderHistory(); }
@@ -206,7 +206,7 @@
   }
   function themeCss(mode) {
     const vars = Object.keys(S.vars).filter((k) => S.vars[k] !== "").map((k) => "  " + k + ": " + S.vars[k] + ";").join("\n");
-    return resCss(mode || "preview") + (vars ? ":root {\n" + vars + "\n}\n" : "") + resolveRefs(kindsCss(), mode || "preview") + resolveRefs(scopedCss() + localCss(), mode || "preview") + resolveRefs(S.css || "", mode || "preview");
+    return resCss(mode || "preview") + (vars ? ":root {\n" + vars + "\n}\n" : "") + resolveRefs(kindsCss(), mode || "preview") + resolveRefs(scopedCss() + localCss(), mode || "preview") + resolveRefs(S.css || "", mode || "preview") + (mode === "export" ? "" : optTryCss());
   }
   function pushPreview() {
     const b = bridge(); if (!b) return;
@@ -535,7 +535,7 @@
     let input;
     if (opts && opts.choices) {
       input = document.createElement("select");
-      ["", ...opts.choices].forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c || "(game value)"; input.appendChild(o); });
+      ["", ...(value && opts.choices.indexOf(value) < 0 ? [value] : []), ...opts.choices].forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c || "(game value)"; input.appendChild(o); });
       input.value = value || "";
     } else {
       input = document.createElement("input"); input.type = "text"; input.value = value == null ? "" : value; input.spellcheck = false;
@@ -1491,13 +1491,17 @@
         while ((m = re.exec(css))) { if (!seen[m[1]]) baseVars.push(m[1]); seen[m[1]] = m[2].trim(); }
       } catch (e) { /* ignore */ }
     }
-    baseVars.defaults = seen; renderVars();
+    baseVars.defaults = seen; renderVars(); loadInheritedOptions();
   }
+  // the engine's theme switches (web/themes/README.md, "Theme switches"): always offered, also when the base theme does not set them
+  const SWITCHES = { "--text-fit": ["on"], "--content-fit": ["stretch", "fit", "fill", "on"], "--unplaced": ["hide"], "--anchor": ["block"], "--modal-widgets": ["keep"],
+    "--slider-steps": ["fields"], "--slider-input": ["value"], "--scroll-knob": ["proportional"], "--game-colors": ["dark"] };
   function renderVars() {
     const box = $("#vars"), f = $("#var-filter").value.toLowerCase(); box.innerHTML = "";
-    baseVars.filter((v) => !f || v.includes(f)).slice(0, 300).forEach((v) => {
-      const def = baseVars.defaults[v], cur = S.vars[v] !== undefined ? S.vars[v] : def;
-      box.appendChild(field(v, cur, { color: /^#[0-9a-f]{3,8}$/i.test(String(cur).trim()), changed: S.vars[v] !== undefined,
+    const all = baseVars.concat(Object.keys(SWITCHES).filter((k) => baseVars.indexOf(k) < 0));
+    all.filter((v) => !f || v.includes(f)).slice(0, 300).forEach((v) => {
+      const def = baseVars.defaults[v] === undefined ? "" : baseVars.defaults[v], cur = S.vars[v] !== undefined ? S.vars[v] : def;
+      box.appendChild(field(v, cur, { choices: SWITCHES[v], color: !SWITCHES[v] && /^#[0-9a-f]{3,8}$/i.test(String(cur).trim()), changed: S.vars[v] !== undefined,
         removable: S.vars[v] !== undefined,
         onchange: (val) => { remember("Theme variable " + v); if (val === null || val === def) delete S.vars[v]; else S.vars[v] = val; refreshAll(); renderVars(); } }));
     });
@@ -1512,19 +1516,20 @@
     const name = themeName(), files = [];
     files.push({ name: name + "/theme.css", data: '@import url("../' + S.base + '/theme.css");\n/* Theme "' + name + '" - made with the MXB-UI editor */\n' + themeCss("export") });
     Object.keys(S.res.files).forEach((p) => files.push({ name: name + "/" + p, data: dataUrlBytes(S.res.files[p]) }));
-    // theme.json: base theme + the details shown in the game's Settings > Interface; preview.png: the picture shown there
+    // theme.json: base theme + the details shown in the game's Settings > Menus; preview.png: the picture shown there
     const tj = {}; if (S.base !== "original") tj.extends = S.base;
     INFO_KEYS.forEach((k) => { const v = String(S.info[k] || "").trim(); if (v) tj[k] = v; });
+    const od = S.options.map(cleanOption).filter(Boolean); if (od.length) tj.options = od;
     if (Object.keys(tj).length) files.push({ name: name + "/theme.json", data: JSON.stringify(tj, null, 1) + "\n" });
     if (S.info.preview) files.push({ name: name + "/preview.png", data: dataUrlBytes(S.info.preview) });
     Object.keys(S.dialogs).forEach((n) => { const d = S.dialogs[n]; if (isModified(d)) files.push({ name: name + "/dialogs/" + n + ".html", data: resolveRefs(strip(d.html), "export") }); });
     files.push({ name: name + "/editor-project.json", data: snapshot() });
     files.push({ name: name + "/README.txt", data: "Theme \"" + name + "\" for MXB-UI\r\n\r\nInstall: copy this folder to <MX Bikes>\\plugins\\mxb_htmlui_data\\web\\themes\\" + name +
-      "\r\nthen choose it in the game: Settings > Interface (or set  theme=" + name + "  in <MX Bikes>\\plugins\\mxb_htmlui_data\\htmlui.ini).\r\nEdit again: https://dmkrtz.github.io/mxb-ui/editor/ -> Import theme.\r\n" });
+      "\r\nthen choose it in the game: Settings > Menus (a new theme is listed within seconds, no restart; \"Reload interface\" there loads changed files) (or set  theme=" + name + "  in <MX Bikes>\\plugins\\mxb_htmlui_data\\htmlui.ini).\r\nEdit again: https://dmkrtz.github.io/mxb-ui/editor/ -> Import theme.\r\n" });
     return { name, files };
   }
   // ------------------------------------------------------------------ projects: save/open in the browser, project file
-  const BLANK = () => ({ name: "my-theme", base: "original", vars: {}, css: "", dialogs: {}, res: { files: {}, sprites: {}, fonts: {} }, local: {}, locks: {}, info: {}, scoped: {}, kinds: {}, kindsMenu: {}, kindsSets: {}, kindsAreas: {}, kindsModal: {} });
+  const BLANK = () => ({ name: "my-theme", base: "original", vars: {}, css: "", dialogs: {}, res: { files: {}, sprites: {}, fonts: {} }, local: {}, locks: {}, info: {}, options: [], optTry: {}, scoped: {}, kinds: {}, kindsMenu: {}, kindsSets: {}, kindsAreas: {}, kindsModal: {} });
   const KEYS = Object.keys(BLANK());
   async function loadProject(o, label) {
     if (!o || typeof o !== "object" || !o.dialogs) throw new Error("not an editor project");
@@ -1589,14 +1594,14 @@
       const proj = files.find((x) => x.name.endsWith("editor-project.json"));
       if (proj) { await loadProject(JSON.parse(dec.decode(proj.data)), f.name); return; }
       remember("Import theme");
-      if (false) { /* project handled above */ }
-      else {   // plain theme folder: dialogs + theme.css
+      {   // plain theme folder: dialogs + theme.css + theme.json
         files.forEach((x) => {
           const m = /dialogs\/([\w-]+)\.html$/i.exec(x.name);
           if (m) S.dialogs[m[1].toLowerCase()] = Object.assign(S.dialogs[m[1].toLowerCase()] || {}, { html: withIds(dec.decode(x.data)) });
           if (/theme\.css$/i.test(x.name)) S.css = dec.decode(x.data).replace(/^@import[^\n]*\n/, "");
           const r = /\/((?:img|fonts)\/[\w.-]+)$/i.exec(x.name); if (r) S.res.files[r[1]] = bytesDataUrl(x.data, r[1]);
-          if (/theme\.json$/i.test(x.name)) { try { S.base = JSON.parse(dec.decode(x.data)).extends || "original"; } catch (er) { /* keep */ } }
+          if (/^[^/]+\/preview\.png$/i.test(x.name)) S.info.preview = bytesDataUrl(x.data, "preview.png");
+          if (/theme\.json$/i.test(x.name)) { try { applyThemeJson(JSON.parse(dec.decode(x.data))); } catch (er) { /* keep */ } }
         });
         const m = /^([^/]+)\//.exec(files[0] ? files[0].name : ""); if (m) S.name = m[1];
         syncHeader();
@@ -1696,14 +1701,116 @@
 
   // ------------------------------------------------------------------ header, undo, keys
   function syncHeader() { $("#theme-name").value = S.name; $("#theme-base").value = S.base; $("#extra-css").value = S.css || ""; syncInfo(); }
-  // ---- theme details (theme.json) and preview picture (preview.png, 16:9) - shown in the game's Settings > Interface
+  // ---- theme details (theme.json) and preview picture (preview.png, 16:9) - shown in the game's Settings > Menus
   const INFO_KEYS = ["description", "author", "version", "game"];
   function syncInfo() {
+    renderOptions();
     INFO_KEYS.forEach((k) => { const el = $("#info-" + k); if (el) el.value = (S.info || {})[k] || ""; });
     const img = $("#info-preview"); if (!img) return;
     img.src = (S.info || {}).preview || ""; img.hidden = !(S.info || {}).preview; $("#info-preview-none").hidden = !!(S.info || {}).preview;
   }
   INFO_KEYS.forEach((k) => { const el = $("#info-" + k); if (el) el.onchange = () => { remember("Theme info: " + k); S.info[k] = el.value.trim(); save(); }; });
+
+  // ---- theme options (theme.json "options", see web/themeopts.js): the player changes them in the game under Settings > Menus > Customize
+  const OPT_TYPES = ["color", "number", "choice", "image"], OPT_UNITS = ["", "u", "px", "%", "em", "s", "deg"];
+  const OPT_ID = /^[a-z0-9_-]{1,40}$/, OPT_VAR = /^--[a-zA-Z0-9_-]{1,60}$/, OPT_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+  let inheritedOptions = [];   // options of the base theme chain (read only here, tried in the preview like the own ones)
+  // the same checks as the engine's cleanDef: what is exported is what the game accepts
+  function cleanOption(o) {
+    if (!o || !OPT_ID.test(o.id || "") || !OPT_VAR.test(o["var"] || "") || OPT_TYPES.indexOf(o.type) < 0) return null;
+    const r = { id: o.id, type: o.type, label: String(o.label || o.id).slice(0, 60), "var": o["var"] };
+    if (o.group) r.group = String(o.group).slice(0, 30);
+    if (o.type === "number") {
+      r.min = isFinite(+o.min) ? +o.min : 0; r.max = isFinite(+o.max) ? +o.max : 100; if (r.max < r.min) r.max = r.min;
+      r.step = +o.step > 0 ? +o.step : 1; if (OPT_UNITS.indexOf(o.unit || "") > 0) r.unit = o.unit;
+    }
+    if (o.type === "choice") {
+      r.choices = (o.choices || []).filter((c) => c && /^[\w .%\/-]{1,40}$/.test(String(c.value))).slice(0, 24).map((c) => ({ value: String(c.value), label: String(c.label || c.value).slice(0, 40) }));
+      if (!r.choices.length) return null;
+    }
+    if (o["default"] !== undefined && o["default"] !== "") r["default"] = o.type === "number" ? +o["default"] : o["default"];
+    return r;
+  }
+  function optValueCss(d, v) {   // a value as the engine writes it (null = not valid)
+    if (v === undefined || v === "") return null;
+    if (d.type === "color") return OPT_COLOR.test(v) ? v : null;
+    if (d.type === "choice") return (d.choices || []).some((c) => String(c.value) === String(v)) ? String(v) : null;
+    if (d.type === "number") { const n = +v; if (!isFinite(n)) return null; const mn = d.min !== undefined && d.min !== "" && isFinite(+d.min) ? +d.min : 0, mx = d.max !== undefined && d.max !== "" && isFinite(+d.max) ? +d.max : 100; if (n < mn || n > mx) return null;
+      return d.unit === "u" ? "calc(" + n + " * var(--u))" : n + (d.unit || ""); }
+    return null;   // images need the player's own picture folder: not tried here
+  }
+  function optTryCss() {
+    const all = inheritedOptions.concat(S.options), out = [];
+    all.forEach((d) => { const v = optValueCss(d, S.optTry[d.id]); if (v !== null && OPT_VAR.test(d["var"] || "")) out.push("  " + d["var"] + ": " + v + " !important;"); });
+    return out.length ? ":root {\n" + out.join("\n") + "\n}\n" : "";
+  }
+  function applyThemeJson(j) {   // a plain theme folder: base, details, options
+    S.base = j.extends || "original";
+    INFO_KEYS.forEach((k) => { if (typeof j[k] === "string") S.info[k] = j[k]; });
+    S.options = (Array.isArray(j.options) ? j.options : []).map((o) => Object.assign({}, o)); S.optTry = {};
+    syncInfo();
+  }
+  async function loadInheritedOptions() {   // the base theme chain, base first; a child overrides an option of the same id
+    const chain = []; let th = S.base, n = 0;
+    while (th && n++ < 8) { try { const r = await fetch(RT + "themes/" + encodeURIComponent(th) + "/theme.json"); const j = r.ok ? await r.json() : {}; chain.unshift(j); th = j.extends || (th !== "original" ? "original" : null); } catch (e) { th = null; } }
+    const map = {}; chain.forEach((j) => (j.options || []).forEach((o) => { if (o && o.id) map[o.id] = o; }));
+    inheritedOptions = Object.keys(map).map((k) => map[k]).filter((o) => !S.options.some((x) => x.id === o.id)); renderOptions();
+  }
+  function optInput(label, value, onchange, extra) {
+    const l = document.createElement("label"); l.className = "opt-f"; l.appendChild(document.createTextNode(label + " "));
+    const i = document.createElement("input"); i.value = value == null ? "" : value; i.spellcheck = false; if (extra) Object.assign(i, extra); i.onchange = () => onchange(i.value); l.appendChild(i); return l;
+  }
+  function tryControl(d) {   // try the option in the preview, as the player would in the Customize dialog
+    const cur = S.optTry[d.id], set = (v) => { if (v === "" || v == null) delete S.optTry[d.id]; else S.optTry[d.id] = v; save(); pushPreview(); };
+    const w = document.createElement("div"); w.className = "opt-try"; w.appendChild(document.createTextNode("Try "));
+    if (d.type === "choice") {
+      const sel = document.createElement("select"); [{ value: "", label: "(default)" }].concat(d.choices || []).forEach((c) => { const o = document.createElement("option"); o.value = c.value; o.textContent = c.label || c.value; sel.appendChild(o); });
+      sel.value = cur || ""; sel.onchange = () => set(sel.value); w.appendChild(sel);
+    } else if (d.type === "image") { const m = document.createElement("span"); m.className = "muted"; m.textContent = "(the player's own picture - not tried here)"; w.appendChild(m); }
+    else {
+      const i = document.createElement("input"); i.value = cur || ""; i.spellcheck = false; i.placeholder = d.type === "color" ? "#e0102b" : ((d.min == null ? 0 : d.min) + " ... " + (d.max == null ? 100 : d.max)); i.onchange = () => set(i.value.trim()); w.appendChild(i);
+      if (d.type === "color") { const c = document.createElement("input"); c.type = "color"; c.value = OPT_COLOR.test(cur || "") && cur.length === 7 ? cur : "#e0102b"; c.oninput = () => { i.value = c.value; set(c.value); }; w.appendChild(c); }
+      if (cur && optValueCss(d, cur) === null) { i.classList.add("bad"); i.title = "The game refuses this value"; }
+    }
+    return w;
+  }
+  function renderOptions() {
+    const box = $("#opts"); if (!box) return; box.innerHTML = "";
+    const edit = (i, fn, lab) => { remember(lab || "Theme option"); fn(S.options[i]); save(); renderOptions(); pushPreview(); };
+    S.options.forEach((o, i) => {
+      const card = document.createElement("div"); card.className = "opt-card"; const bad = !cleanOption(o); if (bad) card.classList.add("bad");
+      const head = document.createElement("div"); head.className = "opt-head";
+      const t = document.createElement("select"); OPT_TYPES.forEach((x) => { const e = document.createElement("option"); e.value = x; e.textContent = x; t.appendChild(e); }); t.value = o.type;
+      t.onchange = () => edit(i, (d) => { d.type = t.value; }, "Theme option type");
+      const x = document.createElement("button"); x.className = "x"; x.textContent = "x"; x.title = "Remove option"; x.onclick = () => edit(i, () => { S.options.splice(i, 1); }, "Remove theme option");
+      head.appendChild(t); head.appendChild(optInput("id", o.id, (v) => edit(i, (d) => { d.id = v.trim(); }))); head.appendChild(x); card.appendChild(head);
+      card.appendChild(optInput("Label", o.label, (v) => edit(i, (d) => { d.label = v; })));
+      card.appendChild(optInput("Group", o.group, (v) => edit(i, (d) => { d.group = v; })));
+      const vi = optInput("Variable", o["var"], (v) => edit(i, (d) => { d["var"] = v.trim(); }), { placeholder: "--my-accent" }); vi.querySelector("input").setAttribute("list", "opt-vars"); card.appendChild(vi);
+      if (o.type !== "image") card.appendChild(optInput("Default", o["default"], (v) => edit(i, (d) => { d["default"] = v.trim(); })));
+      if (o.type === "number") {
+        const row = document.createElement("div"); row.className = "opt-row";
+        ["min", "max", "step"].forEach((k) => row.appendChild(optInput(k, o[k], (v) => edit(i, (d) => { d[k] = v === "" ? undefined : +v; }), { size: 5 })));
+        const u = document.createElement("select"); OPT_UNITS.forEach((q) => { const e = document.createElement("option"); e.value = q; e.textContent = q || "(none)"; u.appendChild(e); }); u.value = o.unit || ""; u.onchange = () => edit(i, (d) => { d.unit = u.value; });
+        row.appendChild(document.createTextNode(" unit ")); row.appendChild(u); card.appendChild(row);
+      }
+      if (o.type === "choice") {
+        const ta = document.createElement("textarea"); ta.rows = 3; ta.spellcheck = false; ta.placeholder = "value = Label (one per line)";
+        ta.value = (o.choices || []).map((c) => c.value + (c.label && c.label !== c.value ? " = " + c.label : "")).join("\n");
+        ta.onchange = () => edit(i, (d) => { d.choices = ta.value.split("\n").map((l) => { const m = /^\s*([^=]*?)\s*(?:=\s*(.*?))?\s*$/.exec(l); return m && m[1] ? { value: m[1], label: m[2] || m[1] } : null; }).filter(Boolean); });
+        card.appendChild(ta);
+      }
+      if (bad) { const m = document.createElement("p"); m.className = "muted"; m.textContent = "Not exported yet: needs an id (a-z 0-9 _ -), a variable starting with -- and, for choices, at least one value."; card.appendChild(m); }
+      else card.appendChild(tryControl(o));
+      box.appendChild(card);
+    });
+    inheritedOptions.forEach((d) => { const clean = cleanOption(d) || d; const card = document.createElement("div"); card.className = "opt-card inherited";
+      const h = document.createElement("div"); h.className = "opt-head"; h.textContent = clean.label + " (" + clean.type + ", " + clean["var"] + ") - from the base theme"; card.appendChild(h); card.appendChild(tryControl(clean)); box.appendChild(card); });
+    const dl = $("#opt-vars"); if (dl) { dl.innerHTML = ""; (baseVars || []).slice(0, 400).forEach((v) => { const o = document.createElement("option"); o.value = v; dl.appendChild(o); }); }
+    $("#opt-empty").hidden = !!(S.options.length || inheritedOptions.length);
+  }
+  $("#opt-add").onclick = () => { remember("Add theme option"); let n = 1; while (S.options.some((o) => o.id === "option-" + n)) n++; S.options.push({ id: "option-" + n, type: "color", label: "Option " + n, "var": "", "default": "" }); save(); renderOptions(); };
+  $("#opt-reset").onclick = () => { S.optTry = {}; save(); renderOptions(); pushPreview(); };
   // any picture -> 640 x 360 PNG, cut to 16:9 from the middle
   $("#info-preview-file").onchange = (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
