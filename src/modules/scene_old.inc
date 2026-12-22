@@ -1579,7 +1579,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
             if (m.ok && g_homeKnown[set] && camhack::get(set, home) && wanted()) {
                 cur = home;
                 float phi = -cur.ax + m.axOff;
-                const float el = std::clamp(cur.ay + m.ayOff, 18.f, 24.f);   // from a little above: over the head of the rider standing at the bike
+                const float el = std::clamp(cur.ay + m.ayOff, 22.f, 26.f);   // from a little above: over the head of the rider at the bike (and the game's orbit distance stays above its 0.3 m for a point off its pivot)
                 auto shotAt = [&](float p, camhack::Orbit& o) {
                     Shot sh{Vec{q[0], q[1], q[2]}, p, el, std::clamp(want.load(), 0.5f, 6.f)}; sh.nx = 0; sh.ny = 0;
                     camhack::Orbit now;
