@@ -1053,7 +1053,7 @@ static void learnHome(int set) {
 }
 
 // Orbit values that show `shot` (model needed): closed form.
-static bool solveShot(int set, const Shot& shot, const camhack::Orbit& cur, camhack::Orbit& o) {
+static bool solveShot(int set, const Shot& shot, const camhack::Orbit& cur, camhack::Orbit& o, float minDist = 0.3f) {
     CamModel m;
     { std::lock_guard<std::mutex> lk(g_modelMx); m = g_model[set]; }
     if (!m.ok || !g_homeKnown[set]) return false;
@@ -1069,7 +1069,7 @@ static bool solveShot(int set, const Shot& shot, const camhack::Orbit& cur, camh
     const Vec d = vsub(want, m.C);
     o.sx = vdot(d, r) - m.a;
     o.sy = vdot(d, u) - m.b;
-    o.dist = (std::max)(0.3f, -vdot(d, f) - m.c);
+    o.dist = (std::max)(minDist, -vdot(d, f) - m.c);
     return true;
 }
 
@@ -1579,11 +1579,12 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
             if (m.ok && g_homeKnown[set] && camhack::get(set, home) && wanted()) {
                 cur = home;
                 float phi = -cur.ax + m.axOff;
-                const float el = std::clamp(cur.ay + m.ayOff, 22.f, 26.f);   // from a little above: over the head of the rider at the bike (and the game's orbit distance stays above its 0.3 m for a point off its pivot)
+                float el = std::clamp(cur.ay + m.ayOff, 26.f, 30.f);   // from a little above: over the head of the rider at the bike
+                float zoom = 1;   // the player's wheel
                 auto shotAt = [&](float p, camhack::Orbit& o) {
-                    Shot sh{Vec{q[0], q[1], q[2]}, p, el, std::clamp(want.load(), 0.5f, 6.f)}; sh.nx = 0; sh.ny = 0;
+                    Shot sh{Vec{q[0], q[1], q[2]}, p, el, std::clamp(want * zoom, 0.2f, 6.f)}; sh.nx = 0; sh.ny = 0;
                     camhack::Orbit now;
-                    return camhack::get(set, now) && solveShot(set, sh, now, o);
+                    return camhack::get(set, now) && solveShot(set, sh, now, o, 0.05f);   // (a point beside the camera's pivot: the orbit distance gets short there)
                 };
                 camhack::Orbit o;
                 if (shotAt(phi, o)) {
@@ -1592,15 +1593,28 @@ void scenePluginFocus(bool on, float x, float y, float z, float dist) {
                     for (int i = 0; i < 80 && camhack::gliding(set) && wanted(); ++i) Sleep(20);
                     LARGE_INTEGER f, prev, t; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&prev);
                     float ramp = 0;
+                    bool byHand = false;   // as at the helmet: drag = turn, wheel = closer / further; its own turning stops then
+                    dimouse::setCapture(true);
                     while (wanted()) {
                         QueryPerformanceCounter(&t);
                         const float dt = (std::min)(0.05f, float(t.QuadPart - prev.QuadPart) / f.QuadPart);
                         prev = t;
-                        ramp = (std::min)(1.f, ramp + dt / 1.2f);   // (starts and builds up softly)
-                        phi += 7.f * dt * ramp * ramp * (3 - 2 * ramp);   // degrees per second, as around the helmet
+                        long dx, dy, wheel, zoomDy;
+                        dimouse::take(dx, dy, wheel, zoomDy);
+                        if (dx || dy || wheel || zoomDy) {
+                            if (!byHand) logf("plugin focus: turned by hand - its own turning stops");
+                            byHand = true;
+                            phi -= dx * 0.25f;
+                            el = std::clamp(el + dy * 0.2f, -5.f, 60.f);
+                            zoom = std::clamp(zoom * powf(0.9f, wheel / 120.f) * expf(zoomDy * 0.006f), 0.5f, 3.f);
+                        } else if (!byHand) {
+                            ramp = (std::min)(1.f, ramp + dt / 1.2f);   // (starts and builds up softly)
+                            phi += 7.f * dt * ramp * ramp * (3 - 2 * ramp);   // degrees per second, as around the helmet
+                        }
                         if (shotAt(phi, o)) camhack::snap(set, o);
                         Sleep(5);
                     }
+                    dimouse::setCapture(false);
                     if (g_sceneGroup == g && !g_inEvent && !life::quitting()) camhack::glideTo(set, home, 1.0f);   // (the screen changed: its own view is set by the screen)
                     logf("plugin focus: camera back");
                 } else logf("plugin focus: no shot (camera model)");

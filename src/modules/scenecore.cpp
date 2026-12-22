@@ -157,7 +157,7 @@ bool padStick(float x, float y, bool r3, bool l3) {
     auto curve = [](float v) { const float d = 0.2f; if (fabsf(v) < d) return 0.f; const float s = (fabsf(v) - d) / (1 - d); return v < 0 ? -s * s : s * s; };
     x = curve(x); y = curve(y);
     if (x == 0 && y == 0) return true;
-    if (g_sceneGroup == 1 && !g_focusPart.empty()) {   // around a part: as if the mouse dragged / the wheel turned
+    if ((g_sceneGroup == 1 && !g_focusPart.empty()) || g_plugRun) {   // around a part (or a plugin's point, API 5): as if the mouse dragged / the wheel turned
         if (g_focusBusy) return true;
         static float ax = 0, ay = 0, aw = 0;
         if (r3) aw += y * 790.f * dt;                 // full up: about half the distance per second
