@@ -25,6 +25,7 @@ void setInitial(int set, const Orbit& o);
 void glideTo(int set, const Orbit& o, float seconds = 0);
 // Write at once (no glide), e.g. to carry the view over to another set.
 void snap(int set, const Orbit& o);
+void restoreFinal();                   // the game closes: the profile's values back, no camera move of ours after that
 // userMoving: the user drags the 3D view right now (their moves are never undone).
 void tick(bool userMoving = false);
 // Keep the camera where it is for ms: the UI drives the game's hidden menus

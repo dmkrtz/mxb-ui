@@ -19,6 +19,8 @@ float* g_p[2] = {nullptr, nullptr};
 Orbit g_initial[2];
 std::mutex g_mx;
 bool g_gliding[2] = {false, false};
+ULONGLONG g_finalUntil = 0;   // restoreFinal(): the camera values stay as they are until then
+bool finalNow() { return g_finalUntil && GetTickCount64() < g_finalUntil; }   // (g_mx held)
 Orbit g_target[2], g_cur[2];
 Orbit g_start[2];                  // timed glide: from, at, for
 float g_u[2] = {0, 0};             // progress 0..1 (advanced per frame: a hang doesn't skip ahead)
@@ -107,6 +109,7 @@ void setInitial(int s, const Orbit& o) { std::lock_guard<std::mutex> lk(g_mx); g
 void glideTo(int s, const Orbit& o, float seconds) {
     if (!found(s)) return;
     std::lock_guard<std::mutex> lk(g_mx);
+    if (finalNow()) return;
     if (!g_gliding[s] && !get(s, g_cur[s])) return;
     g_target[s] = o;
     g_target[s].ax = g_cur[s].ax + angDiff(o.ax, g_cur[s].ax);   // the short way round
@@ -153,9 +156,25 @@ void sunGlideTo(const Sun& s) {
     g_sunGliding = true;
 }
 
+// The game closes and saves its profile now: the profile's values back, and no camera move of ours writes over them. Limited in time, in case the
+// game does not close after all.
+void restoreFinal() {
+    std::lock_guard<std::mutex> lk(g_mx);
+    for (int s = 0; s < 2; ++s) {
+        g_gliding[s] = false;
+        const Orbit& o = g_initial[s];
+        if (!found(s) || !(o.dist > 0.3f)) continue;
+        g_cur[s] = o;
+        const float v[5] = {o.dist, o.ax, o.ay, o.sx, o.sy};
+        writeFloats(g_p[s], v, 5);
+    }
+    g_finalUntil = GetTickCount64() + 15000;
+}
+
 void snap(int s, const Orbit& o) {
     if (!found(s)) return;
     std::lock_guard<std::mutex> lk(g_mx);
+    if (finalNow()) return;
     g_cur[s] = o;
     g_gliding[s] = false;
     const float v[5] = {o.dist, o.ax, o.ay, o.sx, o.sy};
@@ -191,6 +210,7 @@ void tick(bool userMoving) {
         if (fabsf(t.el - c.el) < 0.05f && fabsf(daz) < 0.05f && fabsf(t.strength - c.strength) < 1e-3f) { c = t; g_sunGliding = false; }
         writeSun(c);
     }
+    if (finalNow()) return;
     // hold: undo every change the game makes on its own (not ours, not the user's)
     const bool holding = (int)(g_holdUntil - GetTickCount()) > 0 && !userMoving;
     for (int s = 0; s < 2; ++s) {

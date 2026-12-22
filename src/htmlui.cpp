@@ -116,7 +116,7 @@ static std::wstring g_lastState;
 static std::string g_lastPage;
 static RECT g_lastRect = {0, 0, 0, 0};
 namespace glcap { unsigned long long calls(); void requestDiag(); }
-namespace dimouse { unsigned long long calls(); void padBindForce(unsigned bits); void keyMask(int dik); void keyMask2(int dik); void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
+namespace dimouse { unsigned long long calls(); void inject(long dx, long dy, long wheel); void padBindForce(unsigned bits); void keyMask(int dik); void keyMask2(int dik); void padMask(unsigned bits); void padPass(bool on); void padForce(unsigned bits); void padBlock(bool on); void padBlockView(bool on); void padBlockNav(bool on); void padBindArm(bool on); void setOwnDevices(bool (*own)(void*)); void padDiag(bool on); void escMask(bool on); void escForce(bool on); void keyBlock(bool on); void hookGameDevices(uintptr_t exeBase); }
 static int  g_frame = 0;
 static unsigned long long g_nKeyState = 0;   // (calls of the key state hooks - sampling profile)
 static int g_liveInputFrame = -100;   // last frame in which a live input display was drawn (state at 60 Hz meanwhile)
@@ -3178,6 +3178,9 @@ static void PerFrame() {
         std::wstring ureq = g_dataDir + L"ui.req";   // test: the interface switch like its key ("1" hide, "0" show, "t" toggle)
         FILE* uf = _wfopen(ureq.c_str(), L"rb");
         if (uf) { char m[4] = {}; fread(m, 1, 1, uf); fclose(uf); DeleteFileW(ureq.c_str()); UiSetHidden(m[0] == 't' ? !UiHidden() : m[0] == '1', "test"); }
+        std::wstring dreq = g_dataDir + L"drag.req";   // test: "dx dy wheel" as if the mouse dragged / its wheel turned around a focused part (a server without a real mouse)
+        FILE* df = _wfopen(dreq.c_str(), L"rb");
+        if (df) { long dx = 0, dy = 0, wh = 0; const int n = fscanf(df, "%ld %ld %ld", &dx, &dy, &wh); fclose(df); DeleteFileW(dreq.c_str()); if (n == 3) dimouse::inject(dx, dy, wh); Log("drag.req -> %ld %ld, wheel %ld", dx, dy, wh); }
         std::wstring preq = g_dataDir + L"post.req";   // test: the file's text (one JSON message, UTF-8) goes to the page as it is - e.g. a made-up update offer
         FILE* pf = _wfopen(preq.c_str(), L"rb");
         if (pf) { std::string t(16384, ' '); t.resize(fread(&t[0], 1, t.size(), pf)); fclose(pf); DeleteFileW(preq.c_str()); const std::wstring w = U2W(t); if (g_pageReady && !w.empty()) PostJs(w.c_str()); Log("post.req -> page (%d chars)", (int)w.size()); }
