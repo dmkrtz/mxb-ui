@@ -150,12 +150,8 @@ static bool ensureSun() {
 // rider    rider walking out / in and hiding him in the menus
 // graphics post effects (graphics.cpp)
 // music    the music player (own files); spotify / youtube: those sources
-struct Module { const char* key; std::atomic<bool>* on; };
 static std::atomic<bool> g_modCamera{true}, g_modScene{true}, g_modRider{true}, g_modGraphics{true},
                          g_modMusic{true}, g_modSpotify{true}, g_modYoutube{true}, g_modChat{true}, g_modMods{true};
-static const Module kModules[] = {{"camera", &g_modCamera}, {"scene", &g_modScene}, {"rider", &g_modRider}, {"graphics", &g_modGraphics},
-                                  {"music", &g_modMusic}, {"spotify", &g_modSpotify}, {"youtube", &g_modYoutube}, {"chat", &g_modChat},
-                                  {"mods", &g_modMods}};
 // The sun: ours in every menu, the game's own on a track.
 static void applySun() {
     if (!g_modScene) return;   // (module off: the game's own sun)
