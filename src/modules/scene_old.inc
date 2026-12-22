@@ -1300,7 +1300,7 @@ static void sceneFocus(const std::string& part) {
     if (g < 0 || life::quitting()) return;
     auto request=g_focusRequests.submit(part,g);
     if(!request){logf("smartcam: queued latest focus %s",part.c_str());return;}
-    life::spawn([request] () mutable {
+    life::spawn([request, startGroup=g] () mutable {
       while(request){
         const auto part=request->part;const int g=request->group;
         auto run=[&] {
@@ -1393,6 +1393,9 @@ static void sceneFocus(const std::string& part) {
         run();
         request=g_focusRequests.next();
       }
+      // The menu changed while the camera was still on a part or on its way back: applyScene left it alone then (camera busy), so the
+      // new menu would keep the view carried over from the close-up. Its own view now.
+      if(g_sceneGroup!=startGroup && g_sceneGroup>=0 && !life::quitting()) applyScene(kScreenGlide);
     });
 }
 static bool sceneInFocus() { return !g_focusPart.empty(); }
@@ -1713,6 +1716,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
         if (g_plugWant && generation == gen) ended = true;
         g_menuSince = GetTickCount();   // (the idle showcase counts from here)
         g_plugRun = false;
+        if (g_sceneGroup != g && g_sceneGroup >= 0 && !life::quitting()) applyScene(kScreenGlide);   // (the menu changed meanwhile: its own view, as in sceneFocus)
     });
 }
 // Game start: the first time the main menu shows, the camera swings in to the bike

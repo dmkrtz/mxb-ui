@@ -105,6 +105,7 @@ MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged. The loader goes
 
 #### Fixed
 - Closing the game window while the menu camera moves by itself (idle showcase) no longer saves that view: the main menu starts from your own camera view again.
+- Leaving the bike selection while the camera is on a part of the bike or rider (for example the helmet), or on its way back from it: the main menu shows its own camera view again instead of staying close to that part.
 
 Fixed issues: none
 
