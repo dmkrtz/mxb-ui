@@ -226,3 +226,4 @@ aside.left { scroll-padding-top:80px; }   /* (selected elements scrolled into vi
 .opt-head .x { flex: none; }
 .opt-head .opt-f { flex: 1; min-width: 0; }
 .opt-head select { flex: none; }
+[hidden] { display: none !important; }

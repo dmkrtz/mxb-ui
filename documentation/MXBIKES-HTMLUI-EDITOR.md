@@ -426,6 +426,10 @@ listed at once. Hex colors get a color picker. Changed variables are highlighted
 again) removes your override. Changes apply to every page. Meanings: reference section "Look (`theme.css`)" and
 "Behavior switches".
 
+The engine's theme switches (`--text-fit`, `--content-fit`, `--unplaced`, `--anchor`, `--modal-widgets`, `--slider-steps`,
+`--slider-input`, `--scroll-knob`, `--game-colors`, see `web/themes/README.md`) are always listed here as drop-down lists,
+also when the base theme does not set them.
+
 ### 5.4 Extra CSS
 
 Free CSS added to the end of your `theme.css`, applied when you leave the field. `theme:img/...` and

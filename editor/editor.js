@@ -535,7 +535,7 @@
     let input;
     if (opts && opts.choices) {
       input = document.createElement("select");
-      ["", ...opts.choices].forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c || "(game value)"; input.appendChild(o); });
+      ["", ...(value && opts.choices.indexOf(value) < 0 ? [value] : []), ...opts.choices].forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c || "(game value)"; input.appendChild(o); });
       input.value = value || "";
     } else {
       input = document.createElement("input"); input.type = "text"; input.value = value == null ? "" : value; input.spellcheck = false;
@@ -1493,11 +1493,15 @@
     }
     baseVars.defaults = seen; renderVars(); loadInheritedOptions();
   }
+  // the engine's theme switches (web/themes/README.md, "Theme switches"): always offered, also when the base theme does not set them
+  const SWITCHES = { "--text-fit": ["on"], "--content-fit": ["stretch", "fit", "fill", "on"], "--unplaced": ["hide"], "--anchor": ["block"], "--modal-widgets": ["keep"],
+    "--slider-steps": ["fields"], "--slider-input": ["value"], "--scroll-knob": ["proportional"], "--game-colors": ["dark"] };
   function renderVars() {
     const box = $("#vars"), f = $("#var-filter").value.toLowerCase(); box.innerHTML = "";
-    baseVars.filter((v) => !f || v.includes(f)).slice(0, 300).forEach((v) => {
-      const def = baseVars.defaults[v], cur = S.vars[v] !== undefined ? S.vars[v] : def;
-      box.appendChild(field(v, cur, { color: /^#[0-9a-f]{3,8}$/i.test(String(cur).trim()), changed: S.vars[v] !== undefined,
+    const all = baseVars.concat(Object.keys(SWITCHES).filter((k) => baseVars.indexOf(k) < 0));
+    all.filter((v) => !f || v.includes(f)).slice(0, 300).forEach((v) => {
+      const def = baseVars.defaults[v] === undefined ? "" : baseVars.defaults[v], cur = S.vars[v] !== undefined ? S.vars[v] : def;
+      box.appendChild(field(v, cur, { choices: SWITCHES[v], color: !SWITCHES[v] && /^#[0-9a-f]{3,8}$/i.test(String(cur).trim()), changed: S.vars[v] !== undefined,
         removable: S.vars[v] !== undefined,
         onchange: (val) => { remember("Theme variable " + v); if (val === null || val === def) delete S.vars[v]; else S.vars[v] = val; refreshAll(); renderVars(); } }));
     });
