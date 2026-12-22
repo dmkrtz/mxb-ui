@@ -936,7 +936,7 @@ body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { dis
   display: grid; place-items: center; background: transparent; color: inherit; cursor: pointer; }
 /* the icon set: line art, 32 x 32 grid, one stroke width, round ends - media buttons, tiles and plugin buttons alike */
 #mx-bar svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-#mx-bar .mb-btn svg { width: 70%; height: 70%; }
+#mx-bar .mb-btn svg { width: 70%; height: 70%; stroke-width: 2.6; }   /* (small controls: a little bolder so they carry next to the filled tiles) */
 #mx-bar .mb-btn:hover, #mx-bar .mb-btn.nav-focus { color: var(--bar-accent, #d04646); }
 #mx-bar .mb-btn:active { color: var(--bar-accent-down, #f02828); }
 #mx-bar .mb-vol { flex: none; display: flex; align-items: center; width: calc(var(--u) * 96); height: 100%; --p: 0%; border-radius: calc(var(--u) * 4); }
