@@ -934,8 +934,9 @@ body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { dis
 #mx-bar .mb-ctrl { flex: none; display: flex; gap: calc(var(--u) * 2); }
 #mx-bar .mb-btn { flex: none; width: calc(var(--u) * 30); height: calc(var(--u) * 30); padding: 0; border: 0; border-radius: calc(var(--u) * 4);
   display: grid; place-items: center; background: transparent; color: inherit; cursor: pointer; }
-#mx-bar .mb-btn svg { width: 70%; height: 70%; fill: currentColor; }
-#mx-bar svg .w { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* the icon set: line art, 32 x 32 grid, one stroke width, round ends - media buttons, tiles and plugin buttons alike */
+#mx-bar svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#mx-bar .mb-btn svg { width: 70%; height: 70%; }
 #mx-bar .mb-btn:hover, #mx-bar .mb-btn.nav-focus { color: var(--bar-accent, #d04646); }
 #mx-bar .mb-btn:active { color: var(--bar-accent-down, #f02828); }
 #mx-bar .mb-vol { flex: none; display: flex; align-items: center; width: calc(var(--u) * 96); height: 100%; --p: 0%; border-radius: calc(var(--u) * 4); }
@@ -948,7 +949,7 @@ body.mx-chatoff .g-dlg[data-name="idd_chat" i] [data-item="id_chattext" i] { dis
 #mx-bar .mb-tile { flex: none; height: 100%; aspect-ratio: 1; padding: 0; display: grid; place-items: center; cursor: pointer; box-sizing: border-box;
   background: var(--bar-tile-back, #141414); color: var(--bar-tile-fg, #e6e6e6); border: calc(var(--u) * 1) solid var(--bar-tile-border, #7a7a7a);
   border-radius: var(--bar-tile-round, var(--m-round, calc(var(--u) * 6))); box-shadow: var(--m-shadow, none); }
-#mx-bar .mb-tile svg { width: 62%; height: 62%; fill: currentColor; }
+#mx-bar .mb-tile svg { width: 70%; height: 70%; }
 #mx-bar .mb-tile:hover, #mx-bar .mb-tile.nav-focus { background: var(--bar-tile-hover, #2a2a2a); border-color: var(--bar-tile-border-hover, #b4b4b4); }
 #mx-bar .mb-bell { position: relative; }
 #mx-bar .mb-badge { position: absolute; top: calc(var(--u) * -5); right: calc(var(--u) * -5); min-width: calc(var(--u) * 16); height: calc(var(--u) * 16); box-sizing: border-box;

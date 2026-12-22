@@ -152,17 +152,20 @@
   // ---- the MXB-UI settings bar of the main menu: real HTML (flex) in the look of the theme - its modal surface (--m-back, --m-round,
   // --m-shadow, --m-border, --m-text-color) and the game's table font; base.css #mx-bar. Fits its content: a long title is cut with "...",
   // nothing overlaps. Controller: the buttons are in the keyboard / pad navigation (nav.js), the volume like a slider (A, then left/right).
+  // one icon set: line art on a 32 x 32 grid (live area 4..28), drawn as a 2.2 stroke with round ends and joins - base.css "#mx-bar svg".
+  // Plugin buttons (SetMenuButton) are drawn the same way, so their path data is a line, not a filled shape.
   var ICON = {
-    prev: '<svg viewBox="0 0 32 32"><path d="M8 8h3v16H8zM24 8v16L12 16z"/></svg>',
-    next: '<svg viewBox="0 0 32 32"><path d="M21 8h3v16h-3zM8 8v16l12-8z"/></svg>',
-    play: '<svg viewBox="0 0 32 32"><path d="M10 7v18l15-9z"/></svg>',
-    pause: '<svg viewBox="0 0 32 32"><path d="M10 8h4v16h-4zM18 8h4v16h-4z"/></svg>',
-    vol: '<svg viewBox="0 0 32 32"><path d="M6 13h5l6-5v16l-6-5H6z"/><path class="w" d="M20.5 12.5a5 5 0 0 1 0 7M23.5 9.5a9 9 0 0 1 0 13"/></svg>',
-    mute: '<svg viewBox="0 0 32 32"><path d="M6 13h5l6-5v16l-6-5H6z"/><path class="w" d="M21 12l7 8M28 12l-7 8"/></svg>',
-    note: '<svg viewBox="0 0 32 32"><path d="M12.5 10 23.5 8v11.6a2.8 2.8 0 1 1-1.7-2.6V11.6l-7.6 1.5v8.5a2.8 2.8 0 1 1-1.7-2.6z"/></svg>',
-    bell: '<svg viewBox="0 0 32 32"><path d="M16 5a1.8 1.8 0 0 1 1.8 1.8v.6c3.3.8 5.2 3.6 5.2 7.1v4l2.2 3.4v1.2H6.8v-1.2L9 18.5v-4c0-3.5 1.9-6.3 5.2-7.1v-.6A1.8 1.8 0 0 1 16 5zM13 25.5h6a3 3 0 0 1-6 0z"/></svg>',
-    gear: '<svg viewBox="0 0 32 32"><path fill-rule="evenodd" d="M14 6h4l.5 2.6 1.7.7 2.2-1.5 2.8 2.8-1.5 2.2.7 1.7 2.6.5v4l-2.6.5-.7 1.7 1.5 2.2-2.8 2.8-2.2-1.5-1.7.7L18 26h-4l-.5-2.6-1.7-.7-2.2 1.5-2.8-2.8 1.5-2.2-.7-1.7L5 18v-4l2.6-.5.7-1.7-1.5-2.2 2.8-2.8 2.2 1.5 1.7-.7zM16 12.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z"/></svg>'
+    prev: '<svg viewBox="0 0 32 32"><path d="M9 8v16 M23.5 8.5v15L12 16z"/></svg>',
+    next: '<svg viewBox="0 0 32 32"><path d="M23 8v16 M8.5 8.5v15L20 16z"/></svg>',
+    play: '<svg viewBox="0 0 32 32"><path d="M11 7.5v17L25 16z"/></svg>',
+    pause: '<svg viewBox="0 0 32 32"><path d="M11 8v16 M21 8v16"/></svg>',
+    vol: '<svg viewBox="0 0 32 32"><path d="M5.5 13h4l6.5-5.5v17L9.5 19h-4z M20.5 12a5.5 5.5 0 0 1 0 8 M24 8.5a10.5 10.5 0 0 1 0 15"/></svg>',
+    mute: '<svg viewBox="0 0 32 32"><path d="M5.5 13h4l6.5-5.5v17L9.5 19h-4z M21 12.5l6 7 M27 12.5l-6 7"/></svg>',
+    note: '<svg viewBox="0 0 32 32"><path d="M12 22V8.5l12-3V19 M12 22a3 3 0 1 1-6 0a3 3 0 0 1 6 0z M24 19a3 3 0 1 1-6 0a3 3 0 0 1 6 0z"/></svg>',
+    bell: '<svg viewBox="0 0 32 32"><path d="M7.5 22.5L10 19v-5a6 6 0 0 1 12 0v5l2.5 3.5z M13.2 26a3 3 0 0 0 5.6 0"/></svg>',
+    gear: '<svg viewBox="0 0 32 32"><path d="M13.6 7.7 L13.8 4.7 L18.2 4.7 L18.4 7.7 L20.2 8.5 L22.4 6.5 L25.5 9.6 L23.5 11.8 L24.3 13.6 L27.3 13.8 L27.3 18.2 L24.3 18.4 L23.5 20.2 L25.5 22.4 L22.4 25.5 L20.2 23.5 L18.4 24.3 L18.2 27.3 L13.8 27.3 L13.6 24.3 L11.8 23.5 L9.6 25.5 L6.5 22.4 L8.5 20.2 L7.7 18.4 L4.7 18.2 L4.7 13.8 L7.7 13.6 L8.5 11.8 L6.5 9.6 L9.6 6.5 L11.8 8.5z M16 12.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 1 0 0-7.6z"/></svg>'
   };
+
   var bar = null;
   // other plugins' buttons (plugin API 5, SetMenuButton): the list from the loader {"type":"barbtns"}; drawn in front of the gear, a press goes back to the plugin
   var plugBtns = [];
@@ -179,7 +182,7 @@
       if (!same) { t.className = "mb-tile mb-plug"; t.setAttribute("mx-act", ""); t.setAttribute("data-ph", p.h); t.setAttribute("data-pid", p.id); b.insertBefore(t, gear); }
       t.classList.toggle("on", !!p.on);
       t.title = p.tip || "";
-      if (t._icon !== p.icon) { t._icon = p.icon; t.innerHTML = '<svg viewBox="0 0 32 32">' + (p.icon ? '<path d="' + String(p.icon).replace(/"/g, "") + '"/>' : '<circle cx="16" cy="16" r="5"/>') + '</svg>'; }
+      if (t._icon !== p.icon) { t._icon = p.icon; t.innerHTML = '<svg viewBox="0 0 32 32">' + (p.icon ? '<path d="' + String(p.icon).replace(/"/g, "") + '"/>' : '<path d="' + "M16 11a5 5 0 1 0 0 10a5 5 0 1 0 0-10z" + '"/>') + '</svg>'; }
     });
   }
   // the plugins with a button learn whether the main menu's bar is there (event {"type":"menubar","on":bool}, API 5) - e.g. to end what the button started

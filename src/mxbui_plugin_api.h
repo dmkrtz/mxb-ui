@@ -202,8 +202,8 @@ typedef struct MXBUI_Api {
     /* ---- version 5 (check api->version >= 5 first; needs MXB-UI's loader 8) ---- */
     /* A button of your plugin in the bar at the top right of the main menu (next to MXB-UI's own: music, reports, settings gear). handle = yours from
        Register(); id: [a-z0-9_-]{1,32}, unique within your plugin; calling it again with the same id updates the button. tooltip: UTF-8, up to 96 bytes,
-       shown on hover; tooltip = NULL removes the button. iconPath: the outline of the icon as SVG path data in a 32 x 32 box (filled with the bar's text
-       colour; only the path commands MmLlHhVvCcSsQqTtAaZz, numbers, spaces and commas, up to 1024 bytes; NULL or "" = a plain dot). on: 1 = shown
+       shown on hover; tooltip = NULL removes the button. iconPath: the icon as LINE ART, SVG path data in a 32 x 32 box (drawn as a 2.2 wide stroke, round ends and joins,
+       no fill, in the bar's text colour - like MXB-UI's own icons; keep it inside 4..28 and draw closed shapes as outlines; only the path commands MmLlHhVvCcSsQqTtAaZz, numbers, spaces and commas, up to 1024 bytes; NULL or "" = a plain dot). on: 1 = shown
        pressed (a switch that is on). Up to 4 buttons per plugin. A press arrives as the event {"type":"button","id":"<id>"} (callback or Poll) - the
        button changes nothing by itself: set "on" again yourself if it is a switch. The bar exists in the main menu only (not on the track), and only
        with the HTML layer on: a plugin keeps its own way to the function (key, own menu) - the button is an addition. Returns 1 if taken, 0 = refused. */
