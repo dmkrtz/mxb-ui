@@ -956,7 +956,7 @@ void Shutdown(void) { if (ui) ui->Unregister(h); }
 
 | Function | Purpose |
 |---|---|
-| `MXBUI_Load()` | finds MXB-UI in the game process (loads it from `plugins\` if the game has not yet - plugins load in any order) and calls the loader export `MXBUI_GetApi(1)` |
+| `MXBUI_Load()` | finds MXB-UI in the game process (loads it from `plugins\` if the game has not yet - plugins load in any order) and calls the loader export `MXBUI_GetApi(MXBUI_API_VERSION)` (the version of your header); it returns the table only if `api->version >= MXBUI_API_MIN_VERSION` (2), else NULL. Check `api->version >= 3 / 4 / 5` before using the functions of that version - an older MXB-UI has a shorter table |
 | `Register(id, name, version, author)` | id `[a-z0-9_-]{1,32}`; name/version/author appear in the dropdown. Same id again = same handle |
 | `Publish(h, json)` | the current description; replaces the previous one, the page updates within a frame (max. 2 MB) |
 | `SetCallback(h, fn, user)` | events by callback (game thread, at most 64 per frame); you may publish inside it |
@@ -967,7 +967,11 @@ void Shutdown(void) { if (ui) ui->Unregister(h); }
 | `GetUiHidden()` / `SetUiHidden(h, hidden)` / `ToggleUiHidden(h)` / `AddUiListener(fn, user)` / `RemoveUiListener(fn, user)` | API 3 (check `api->version >= 3`): the interface switch - hides everything MXB-UI draws (key Ctrl+Shift+I, or a plugin). The state lives in the loader (survives a core reload), a change is queued as `{"type":"ui","hidden":true,"by":"key"}` for every registered plugin and as `fn(hidden, by, user)` for the listeners (no `Register` needed); the core polls the state every frame (`UiHiddenFrame`) and `HtmlOn()` (= mode switch F9 on and not hidden) replaces `g_htmlMode` in every place that decides about the HTML layer. See PLUGINS.md "The interface switch" |
 | `OpenWindow(h, page)` / `CloseWindow(h)` / `GetWindowState(h, &state)` / `GetInputCapture()` / `GetSettingsKey(name, size)` | API 4 (check `api->version >= 4`; loader 7): the plugin window from the plugin, the input capture and the key of the window - see "Plugin API 4" below and PLUGINS.md "Plugin window from your plugin, input capture, settings key" |
 | `SetMenuButton(h, id, tooltip, iconPath, on)` / `SetSceneFocus(h, on, x, y, z, radius, height)` | API 5 (check `api->version >= 5`; loader 8; **on `main` as of MXB-UI 1.2.24, not yet in a preview or stable release**): an own button in the main menu's top bar, and the menu camera plus depth of field on a point of the 3D menu scene - see "Plugin API 5" below and PLUGINS.md "Functions" |
-| `MXBUI_DataDir(name, out, size)` | `<folder of your .dlo>\<name>_data\` - see "Where settings are stored" |
+| `MXBUI_DataDir(name, out, size)` / `MXBUI_UserDir(savePath, name, out, size)` | `<folder of your .dlo>\<name>_data\` / `<save path>\<name>\` (created); both work without MXB-UI and return `out` with a trailing backslash or NULL (size below 16, path does not fit) - see "Where files are stored" |
+| `MXBUI_PLUGIN_INFO(name, version, author)` | macro (file level): name and version for the version badge (Ctrl+V) without `Register()`; exports `MXBUI_PluginInfoData` (`MXBUI_PluginInfo`: `size`, `name`, `version`, `author`) |
+| `MXBUI_UPDATE_INFO(json)` | macro: exports `MXBUI_UpdateInfo`, so MXB-UI's update window checks and installs the plugin - see section 15 and PLUGINS.md "Updates through MXB-UI" |
+| `MXBUI_WindowState` | filled by `GetWindowState` (set `size` first): `open`, `side` (1 = docked side window in the menus, 0 = free window over the picture), `shown` (handle of the plugin whose page is shown, 0 = none / MXB-UI's own), `mine` (1 = it shows the plugin of the handle you passed), `plugin[40]` (id), `page[68]` (page id) |
+| `MXBUI_CAPTURE_KEYS` = 1 / `MXBUI_CAPTURE_PAD` = 2 | the bits of `GetInputCapture()`; `MXBUI_UiFn` = `void fn(int hidden, const char* by, void* user)` for `AddUiListener` |
 
 **Optional by design - three ways to use it.** MXB-UI is never a requirement of the interface itself: without it
 `MXBUI_Load()` returns NULL and nothing else is called.
@@ -983,7 +987,7 @@ A module that set a callback stays loaded until the game exits (protection again
 
 **Description.** `pages` (`id`, `label`, optional `group` = heading in the list, `items`), optional `page` + `items`
 (lazy plugins send only the items of the page shown), `profiles` (`label`, `list`, `active` - presets, e.g. per
-session type), `actions` (footer buttons, e.g. Reset page / Copy profile), `status` (one line, e.g. "Saved").
+session type), `actions` (footer buttons, e.g. Reset page / Copy profile), `status` (one line, e.g. "Saved"). Also optional: `lang` (translations of your texts, English text = key, `{0}` = placeholder; or ship `lang\<code>.json`), `menu: 1` on a page (or on the whole description) = about the menus only, not offered in the window on the track.
 Item types and fields: see the header. Common fields: `id`, `label`, `tooltip`, `enabled:false` (greyed),
 `modified:true` (marked with a dot - differs from the default).
 
@@ -997,12 +1001,13 @@ Item types and fields: see the header. Common fields: `id`, `label`, `tooltip`, 
 | `stepper` | arrows with a text the plugin decides | `step` ±1 |
 | `text` | input field (`maxlen`) | `set` text (Enter or leaving the field) |
 | `color` | swatch + hex field, or dropdown of a `palette` | `set` "#rrggbb" |
-| `key` | button; click, then press a key (Esc cancels) | `bind` key name + `vk` |
+| `key` | button; click, then press a key or a controller button (Esc cancels); optional `vk` (Windows key code) and `pad` (`a b x y lb rb up down left right view menu`) show the key / Xbox / PlayStation icon instead of `text` | `bind` key name + `vk`; a controller button: `"key":"Pad A","vk":0,"pad":"a","padbit":4096` (XInput bit) - plugins that only take keys ignore events with `padbit` |
+| `meter` | a live level 0..100 as a bar (display only): `value`, optional `mark` (threshold line), `on` (fill green, e.g. "would send"), `text`; publish again as often as it changes (30 times a second is fine) | - |
 | `button` | button (`confirm`: second click needed) | `press` |
 | `link` | button with a text (open it yourself) | `press` |
 
 Further events: `open` (page shown / plugin chosen - publish now), `close` (page left - a good moment to save),
-`page` (another page of yours), `profile`, `action`, `preview` (floating window, below). Unknown item types are left
+`page` (another page of yours), `profile`, `action`, `preview` (floating window, below), and the events to every registered plugin: `ui` (API 3, the interface switch), `window` (API 4), `lang` (the interface language, `{"type":"lang","code":"de"}`), and for API 5 `menubar` and `button`. Ignore event types you do not know. Unknown item types are left
 out, so newer plugins still work with older MXB-UI versions.
 
 **Wire format** (page <-> plugin, through the core to the loader's registry): the page receives
