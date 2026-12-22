@@ -1525,7 +1525,7 @@
     Object.keys(S.dialogs).forEach((n) => { const d = S.dialogs[n]; if (isModified(d)) files.push({ name: name + "/dialogs/" + n + ".html", data: resolveRefs(strip(d.html), "export") }); });
     files.push({ name: name + "/editor-project.json", data: snapshot() });
     files.push({ name: name + "/README.txt", data: "Theme \"" + name + "\" for MXB-UI\r\n\r\nInstall: copy this folder to <MX Bikes>\\plugins\\mxb_htmlui_data\\web\\themes\\" + name +
-      "\r\nthen choose it in the game: Settings > Menus (a new theme is listed within seconds, no restart; \"Reload interface\" there loads changed files) (or set  theme=" + name + "  in <MX Bikes>\\plugins\\mxb_htmlui_data\\htmlui.ini).\r\nEdit again: https://dmkrtz.github.io/mxb-ui/editor/ -> Import theme.\r\n" });
+      "\r\nthen choose it in the game: Settings > Menus (from Preview 1.2.22 a new theme is listed within seconds, no restart; Stable 1.2.4 needs a game restart; \"Reload interface\" there loads changed files) (or set  theme=" + name + "  in <MX Bikes>\\plugins\\mxb_htmlui_data\\htmlui.ini).\r\nEdit again: https://dmkrtz.github.io/mxb-ui/editor/ -> Import theme.\r\n" });
     return { name, files };
   }
   // ------------------------------------------------------------------ projects: save/open in the browser, project file
