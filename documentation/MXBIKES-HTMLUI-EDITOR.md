@@ -621,7 +621,7 @@ Test-mode changes.
 1. Unpack the ZIP into `<MX Bikes>\plugins\mxb_htmlui_data\web\themes\` so that you get
    `...\themes\<name>\theme.css`.
 2. In the game choose the theme under **Settings > Menus**; a new theme folder is listed within a few seconds, no game
-   restart needed (or set `theme=<name>` in `<MX Bikes>\plugins\mxb_htmlui_data\htmlui.ini`).
+   restart needed from Preview 1.2.22 (Stable 1.2.4 needs a restart; or set `theme=<name>` in `<MX Bikes>\plugins\mxb_htmlui_data\htmlui.ini`).
 3. After changing files of a theme that is already loaded: **Reload interface** on the same page.
 
 To change it later: open the editor, **Import theme** (or Projects -> Open project file) with the ZIP.
