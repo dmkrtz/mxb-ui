@@ -67,7 +67,9 @@ static bool Exists(const std::wstring& p) { return GetFileAttributesW(p.c_str())
 // Settings of other plugins (mxbui_plugin_api.h). The page "Plugins" shows them; the core passes the page's events in
 // and fetches the messages for the page every frame (ExtFlush).
 // ---------------------------------------------------------------------------
-struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; std::string win; bool winReq = false; bool winPending = false; std::string langReq; bool openReq = false, closeReq = false; std::string openPage; };
+struct ExtBarBtn { std::string id, tip, icon; bool on = false; };   // API 5: a button of the main menu's top bar
+static bool g_barDirty = false;
+struct ExtPlugin { int h; std::string id, name, version, author, json; bool dirty; std::deque<std::string> events; MXBUI_EventFn fn; void* user; HMODULE mod; std::string win; bool winReq = false; bool winPending = false; std::string langReq; bool openReq = false, closeReq = false; std::string openPage; std::vector<ExtBarBtn> bar; };
 static CRITICAL_SECTION g_extCs; static bool g_extCsInit = false;
 static std::vector<ExtPlugin> g_ext; static int g_extNext = 1, g_extShown = 0; static bool g_extListDirty = false;
 static volatile LONG g_uiHidden = 0;   // API 3: the interface switch (Ctrl+Shift+I / a plugin) - lives here so it survives a core reload
@@ -128,7 +130,7 @@ static int ExtIsShown(int h) { return g_extShown == h && h > 0 ? 1 : 0; }
 static void ExtUnregister(int h) {
     if (!g_extCsInit) return;
     ExtLock l;
-    for (size_t i = 0; i < g_ext.size(); i++) if (g_ext[i].h == h) { LogL("plugin settings: \"%s\" unregistered", g_ext[i].id.c_str()); g_ext.erase(g_ext.begin() + i); g_extListDirty = true; break; }
+    for (size_t i = 0; i < g_ext.size(); i++) if (g_ext[i].h == h) { LogL("plugin settings: \"%s\" unregistered", g_ext[i].id.c_str()); g_ext.erase(g_ext.begin() + i); g_extListDirty = true; g_barDirty = true; break; }
 }
 // The module that holds a callback stays loaded until the game exits (one extra reference): a plugin the game unloads
 // after registering (e.g. Startup returned -1) can then not make us call into freed memory.
@@ -202,6 +204,26 @@ static int ExtGetSettingsKey(char* name, int size) {
         snprintf(name, (size_t)size, "%s", b);
     }
     return vk;
+}
+// API 5: SetMenuButton - the buttons go to the page ({"type":"barbtns"}), which draws them in the main menu's top bar; a press comes back as a plugin event
+static int ExtSetMenuButton(int h, const char* id, const char* tooltip, const char* iconPath, int on) {
+    if (!g_extCsInit || !id) return 0;
+    std::string bid = id; if (bid.empty() || bid.size() > 32) return 0;
+    for (char c : bid) if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) return 0;
+    ExtLock l; ExtPlugin* e = ExtFind(h); if (!e) return 0;
+    for (size_t i = 0; i < e->bar.size(); i++) if (e->bar[i].id == bid) {
+        if (!tooltip) { e->bar.erase(e->bar.begin() + i); g_barDirty = true; return 1; }
+        break;
+    }
+    if (!tooltip) return 1;   // nothing to remove
+    std::string icon = iconPath ? iconPath : "";
+    if (icon.size() > 1024) return 0;
+    for (char c : icon) if (!((c >= '0' && c <= '9') || c == ' ' || c == ',' || c == '.' || c == '-' || c == '+' || (c >= 'A' && c <= 'Z' && strchr("MLHVCSQTAZ", c)) || (c >= 'a' && c <= 'z' && strchr("mlhvcsqtaz", c)))) return 0;
+    ExtBarBtn b; b.id = bid; b.tip = ExtText(tooltip, 96); b.icon = icon; b.on = on != 0;
+    for (auto& x : e->bar) if (x.id == bid) { if (x.tip != b.tip || x.icon != b.icon || x.on != b.on) { x = b; g_barDirty = true; } return 1; }
+    if (e->bar.size() >= 4) return 0;
+    e->bar.push_back(b); g_barDirty = true;
+    return 1;
 }
 // the window's plugin and page from the page's events (called with the lock held, h = the plugin the event is for)
 static std::string EvPage(const std::string& ev) {
@@ -285,7 +307,7 @@ static int ExtSetUiHidden(int h, int hidden) { return UiSet(hidden, UiCaller(h))
 static int ExtToggleUiHidden(int h) { return UiSet(g_uiHidden ? 0 : 1, UiCaller(h)); }
 static int HostUiHidden(void) { return g_uiHidden ? 1 : 0; }
 static void HostSetUiHidden(int hidden, const char* by) { UiSet(hidden, by ? std::string(by).substr(0, 32) : std::string()); }
-static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener, ExtOpenWindow, ExtCloseWindow, ExtGetWindowState, ExtGetInputCapture, ExtGetSettingsKey };
+static const MXBUI_Api g_extApi = { MXBUI_API_VERSION, ExtRegister, ExtPublish, ExtPoll, ExtIsShown, ExtUnregister, ExtSetCallback, ExtShowWindow, ExtGetUiHidden, ExtSetUiHidden, ExtToggleUiHidden, ExtAddUiListener, ExtRemoveUiListener, ExtOpenWindow, ExtCloseWindow, ExtGetWindowState, ExtGetInputCapture, ExtGetSettingsKey, ExtSetMenuButton };
 
 // page -> plugin: "plugin\t<handle>\t<event json>" (the page builds the JSON; only size and target are checked)
 static void HostExtFromPage(const char* msg) {
@@ -332,7 +354,7 @@ static std::string ExtLangFile(HMODULE mod, const std::string& code) {
     }
     return "";
 }
-static void HostExtPageReady() { if (!g_extCsInit) return; ExtLock l; g_extListDirty = true; g_extShown = 0; for (auto& e : g_ext) { e.dirty = true; if (e.winPending) e.winReq = true; } }   // (a window request not yet open: asked again on the new page)
+static void HostExtPageReady() { if (!g_extCsInit) return; ExtLock l; g_extListDirty = true; g_barDirty = true; g_extShown = 0; for (auto& e : g_ext) { e.dirty = true; if (e.winPending) e.winReq = true; } }   // (a window request not yet open: asked again on the new page)
 static void HostExtFlush(int pageReady, void (*post)(const char*, void*), void (*dump)(const char*, const char*, size_t, void*), void* ctx) {
     if (!g_extCsInit) return;
     // events to plugins with a callback (game thread; outside the lock - the callback may publish)
@@ -362,6 +384,14 @@ static void HostExtFlush(int pageReady, void (*post)(const char*, void*), void (
                 js += ",\"author\":"; JsonStr(js, e.author); js += "}";
             }
             js += "]}"; out.push_back(js); g_extListDirty = false;
+        }
+        if (g_barDirty) {   // API 5: the buttons of all plugins (the whole list every time)
+            std::string js = "{\"type\":\"barbtns\",\"list\":["; bool first = true;
+            for (auto& e : g_ext) for (auto& b : e.bar) {
+                js += first ? "{\"h\":" : ",{\"h\":"; first = false; js += std::to_string(e.h) + ",\"id\":"; JsonStr(js, b.id);
+                js += ",\"tip\":"; JsonStr(js, b.tip); js += ",\"icon\":"; JsonStr(js, b.icon); js += std::string(",\"on\":") + (b.on ? "true" : "false") + "}";
+            }
+            js += "]}"; out.push_back(js); g_barDirty = false;
         }
         for (auto& e : g_ext) if (e.dirty) {
             std::string js = "{\"type\":\"plugin\",\"h\":" + std::to_string(e.h) + ",\"json\":"; JsonStr(js, e.json); js += "}";

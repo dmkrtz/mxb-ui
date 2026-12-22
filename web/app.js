@@ -669,6 +669,7 @@
     else if (m.type === "pluglang" && window.MXBPlugins && window.MXBPlugins.lang) window.MXBPlugins.lang(m);   // a plugin's own language file (loader: ExtLangFile)
     else if (m.type === "plugwin" && window.MXBPlugins && window.MXBPlugins.want) window.MXBPlugins.want(m.id, m.page);   // a plugin asks for its window (ShowWindow)
     else if (m.type === "plugopen" && window.MXBPlugins && window.MXBPlugins.apiOpen) window.MXBPlugins.apiOpen(m.id, m.page);   // a plugin opens its window now (OpenWindow, API 4)
+    else if (m.type === "barbtns" && window.MXBMusic && window.MXBMusic.plugButtons) window.MXBMusic.plugButtons(m.list);   // other plugins' buttons in the main menu's top bar (SetMenuButton, API 5)
     else if (m.type === "plugclose" && window.MXBPlugins && window.MXBPlugins.apiClose) window.MXBPlugins.apiClose();   // ... and closes it (CloseWindow)
     else if (m.type === "float" && window.MXBMenus) window.MXBMenus.float(m.open, m.plugin, m.side);
     else if (m.type === "update" && window.MXBMenus) window.MXBMenus.update_(m);   // self-update: state / question

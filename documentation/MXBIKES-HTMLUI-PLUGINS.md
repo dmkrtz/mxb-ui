@@ -184,6 +184,7 @@ The example plugin's page as players see it (theme original):
 | `GetWindowState(h, &state)` | API 4: is the window open, docked or floating, whose page it shows (`MXBUI_WindowState`, set `size` first). Cheap, any thread |
 | `GetInputCapture()` | API 4: `MXBUI_CAPTURE_KEYS` / `MXBUI_CAPTURE_PAD` bits - MXB-UI has the keyboard / the controller for its own interface right now (chat line, plugin window, quick chat ...); ignore your own keys / pad meanwhile. Cheap, any thread - ask every frame |
 | `GetSettingsKey(name, size)` | API 4: the key that opens the plugin window as the player set it (default F8): returns its Windows key code (0 = none) and writes its name into `name` - for hints instead of a fixed "F8" |
+| `SetMenuButton(h, id, tooltip, iconPath, on)` | API 5 - check `api->version >= 5` first (loader 8): a button of your plugin in the bar at the top right of the main menu, next to the music, reports and gear tiles. `id` `[a-z0-9_-]{1,32}`, `tooltip` up to 96 bytes (`NULL` removes the button), `iconPath` = SVG path data in a 32 x 32 box (filled in the bar's colour; commands `MmLlHhVvCcSsQqTtAaZz`, up to 1024 bytes, `NULL` = a dot), `on` = shown pressed (a switch). Up to 4 per plugin. A press arrives as the event `{"type":"button","id":"<id>"}`; the button changes nothing by itself. Main menu only, HTML layer on - keep your own way to the function as well. Returns 1 / 0 |
 | `MXBUI_PLUGIN_INFO(name, version, author)` | macro: name/version for the version badge without `Register()` - see "Version badge" |
 | `MXBUI_DataDir(name, ...)` | `<folder of your .dlo>\<name>_data\` - see "Files and folders" |
 | `MXBUI_UserDir(savePath, name, ...)` | `<save path>\<name>\` (created) - see "Files and folders" |
@@ -447,6 +448,7 @@ Look values up by key (`"id":` can also appear inside a text value, so search fo
 {"type":"bind","id":"key","key":"F5","vk":116}  key binding
 {"type":"ui","hidden":true,"by":"key"}        API 3: the interface was hidden / shown (sent to EVERY registered plugin)
 {"type":"window","on":true,"side":false,"plugin":"myplugin","page":"radar"}   API 4: MXB-UI's plugin window opened / closed / shows another page (sent to EVERY registered plugin)
+{"type":"button","id":"focus"}   API 5: the player pressed your button in the main menu's top bar (SetMenuButton)
 {"type":"profile","index":1}                  profile chooser
 {"type":"action","id":"reset_page","page":"general"}  footer button
 {"type":"preview","on":true,"page":"radar"}   floating window shows this page (below)
