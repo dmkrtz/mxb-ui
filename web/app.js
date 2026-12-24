@@ -495,7 +495,7 @@
   var hoverState = null;
   function updateHover(x, y) {
     var el = document.elementFromPoint(x, y);
-    var over = !!(el && el.closest && el.closest("#main-menu, .g-item:not(.native):not(.w-bitmap):not(.w-text), button, .drop, [mx-act], .bc-name, .bc-gear, .bc-grip, .bc-resize, .g-dlg[data-name='idd_mxbui_window' i] .g-item"));   // (side menu: all of it - the game's camera must not turn behind it)
+    var over = !!(el && el.closest && el.closest("#main-menu, .g-item:not(.native):not(.w-bitmap):not(.w-text), button, .drop, [mx-act], .bc-name, .bc-gear, .bc-grip, .bc-resize, .g-dlg[data-name='idd_mxbui_window' i] .g-item, .g-dlg[data-name='idd_mxbui_window' i] [item], .mxl-own-win"));   // (side menu: all of it - the game's camera must not turn behind it)
     if (over !== hoverState) { hoverState = over; send("hover\t" + (over ? 1 : 0)); }
   }
   document.addEventListener("mousemove", function (e) {
