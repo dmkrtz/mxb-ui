@@ -96,6 +96,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.25 - 2026-12-24 - Preview
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged.
+
+#### Fixed
+- Scrolling a list in the plugin window (F8) while the menu camera circles a plugin's point (the drone button) no longer zooms the camera: the whole window, not only its items, now counts as the interface for the mouse.
+
 ### 1.2.24 - 2026-12-22 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged. The loader goes to 8 (installed with the update).
 
