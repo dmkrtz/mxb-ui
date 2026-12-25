@@ -96,6 +96,15 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.29 - 2026-12-25 - Preview
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.13 are unchanged. Includes the changes of 1.2.26 to 1.2.28.
+
+#### Fixed
+- **Right stick / held pad directions no longer scroll menus endlessly** when the release message is lost (a watchdog stops them).
+
+#### Changed
+- Code, documentation and the theme editor tidied up (theme options in the editor, plugin API reference matches the header).
+
 ### 1.2.28 - 2026-12-25 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged.
 
