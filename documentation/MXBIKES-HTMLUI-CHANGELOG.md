@@ -96,6 +96,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.28 - 2026-12-25 - Preview
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged.
+
+#### Fixed
+- **Crash while a track loads with a replacement OpenGL (Dirtworks RTX): heap corruption (0xC0000374) in `dimouse::hookGameDevices`.** The search for the game's own DirectInput devices (needed behind the Steam overlay) runs every 3 seconds and asks every object it finds in the game's data whether it is a device (`QueryInterface`). After a track load the game's data can hold pointers to devices that were freed; the call then counted a reference inside freed memory. The search is skipped when a replacement OpenGL is loaded (its mod has its own input handling).
+
 ### 1.2.27 - 2026-12-25 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged.
 
