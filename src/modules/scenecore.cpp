@@ -21,6 +21,7 @@
 #include "showcase_rider.h"
 #include "gamescan.h"
 #include "glcap.h"
+namespace dimouse { void noDeviceScan(bool on); }
 #include "life.h"
 #include "safemem.h"
 #include "modglue.h"
@@ -60,6 +61,7 @@ void start(bool reloaded) {
     // light; camera and rider alone are fine). Off for this run (config.ini is not changed; [modules] replacement_ok=1 keeps it on).
     if (glcap::detectReplacedGl() && GetPrivateProfileIntA("modules", "replacement_ok", 0, ini().c_str()) == 0) {
         g_modScene = false;
+        dimouse::noDeviceScan(true);   // (and no scan of the game's DirectInput devices, see dimouse.cpp)
         logf("modules: a replacement OpenGL (e.g. Dirtworks RTX) is loaded - scene module off for this run (camera and rider stay on)");
     }
     g_showcaseAuto = GetPrivateProfileIntA("scene", "showcase_auto", 15, ini().c_str());

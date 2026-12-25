@@ -345,13 +345,14 @@ void padDiag(bool on) { g_padDiag = on; }
 // The game's own DirectInput devices: pointers in the game's data to objects whose function table points into dinput8.dll or the Steam
 // overlay. Their GetDeviceState / GetDeviceData are hooked as well when they are other functions than the ones hooked already (the
 // Steam overlay's stand-ins). Looked for until the keyboard is found (the game creates its devices at its start), at most 20 times.
-namespace glcap { bool replacedGl(); }
+static std::atomic<bool> g_noDeviceScan{false};
+void noDeviceScan(bool on) { g_noDeviceScan = on; }   // set at start when a replacement OpenGL is loaded
 void hookGameDevices(uintptr_t exeBase) {
     static int tries = 0; static bool keyboard = false;
     // With a replacement OpenGL (Dirtworks RTX) the game's input goes through that mod's own shield, and the game's data holds stale device
     // pointers after a track load: QueryInterface on such an object counts a reference in freed memory (heap corruption, crash 0xC0000374 in
     // QueryInterface from here, 2026-12-17 and 2026-12-25). No scan then.
-    if (keyboard || !exeBase || tries >= 20 || glcap::replacedGl()) return;
+    if (keyboard || !exeBase || tries >= 20 || g_noDeviceScan) return;
     tries++;
     HMODULE di = GetModuleHandleA("dinput8.dll"), so = GetModuleHandleA("gameoverlayrenderer64.dll");
     auto inMod = [](HMODULE m, const void* p) { if (!m) return false; MEMORY_BASIC_INFORMATION mi; return VirtualQuery(p, &mi, sizeof mi) && mi.AllocationBase == (void*)m; };
