@@ -97,21 +97,14 @@ All notable changes to MXB-UI, newest first, in three parts:
 ## Plugin
 
 ### 1.2.29 - 2026-12-25 - Preview
-MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.13 are unchanged. This Preview covers everything since Stable 1.2.4 (previews 1.2.5 to 1.2.29); every version has its own entry below.
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.13 are unchanged. This Preview covers everything since Preview 1.2.24 (1.2.25 to 1.2.29); every version has its own entry below.
 
-#### What is new since Stable 1.2.4
-- **Plugin API 4 and 5 for plugin authors:** plugins can open the plugin window themselves, learn when it opens or closes and read whether MXB-UI has taken keyboard or controller (API 4); they can put their own buttons into the bar at the top right of the main menu and point the menu camera at something in the 3D scene (API 5, used by the FPV Drone's button).
-- **Theme options:** a theme can offer colours, a corner radius, choice lists and tile pictures in Settings; the UI Editor can declare and try them. Themes are found and reloaded without a restart.
-- **Reports both ways:** a bell in the main menu and "My Reports" show answers to your reports; an optional private contact (name, GUID, Discord) can be added; the report records the picture state and where the screenshot was taken; release notes name the fixed issues ("Fixed issues: #12").
-- **Updates for plugins without GitHub or key:** an author can publish a text file `<plugin>.update` on any https address and the plugin is offered in the update window. Plugin updates are listed together, with signature and host checks.
-- **Crash window points to MXB Runtime Fixes** when the game crashed in a place the fixes cover.
-- **Replacement OpenGL (Dirtworks RTX, Graphics Overhaul RTX):** the picture no longer shrinks to a corner in menus over the track, the main menu is no longer lit wrongly (scene module off while such an `opengl32.dll` is loaded), and the crash while a track loads (device scan) is fixed.
-- **Fixed crashes:** after changing the track in Testing (#34), the report screenshot running out of memory (#24), and others listed in the entries below.
-- **Menus and camera:** the menu camera is quick again (0.5 s) and no longer sticks at the helmet; Hide Rider hides the rider from the first frame; opaque dropdown lists; mouse pointer in borderless/fullscreen; the mouse wheel over the plugin window no longer zooms the menu camera.
-- **Spotify:** sign-in link and play after a pause work again.
-- **Controller:** stick scrolling and held directions stop when the release message is lost.
-- **Translations** are complete in all 8 languages; the browser for MXB-Mods no longer opens sign-in pages of file hosts.
-- **Code, documentation and the UI Editor** were tidied up; the plugin API reference matches the header.
+#### What is new since 1.2.24
+- **Replacement OpenGL (Dirtworks RTX, Graphics Overhaul RTX):** MXB-UI no longer touches the game's sun or the menu background colour, the scene module is switched off while such an `opengl32.dll` is loaded (the main menu was lit wrongly), and the crash while a track loads (heap corruption in the DirectInput device scan) is fixed.
+- **Menu camera and mouse:** the mouse wheel over the plugin window no longer zooms the menu camera (the whole window counts as UI for the mouse); a menu change while the camera is on a part no longer leaves the new menu at that close-up.
+- **Top-right bar:** one line-art icon set for all tiles, media buttons and plugin buttons; the media buttons are a little bolder, the mute cross is bigger.
+- **Controller:** stick scrolling and held directions stop when the release message is lost (confirmed on the pad).
+- **Code, documentation and the UI Editor** were tidied up: theme options and theme-reload notes in the editor, the plugin API reference matches the header.
 
 #### Fixed
 - **Right stick / held pad directions no longer scroll menus endlessly** when the release message is lost (a watchdog stops them).
