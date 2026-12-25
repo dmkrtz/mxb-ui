@@ -10,6 +10,7 @@
 namespace glcap {
 bool install(const std::string& file);
 void arm();          // capture the next frame
+bool detectReplacedGl();   // at plugin start: the same test, true = a replacement OpenGL is loaded
 bool replacedGl();   // a replacement opengl32.dll (e.g. Dirtworks RTX) runs the game's OpenGL
 void requestDiag();  // log window, viewport and the replacement OpenGL's newest log lines in the next frame (a report was opened)
 void onSwap();       // call at the start of every SwapBuffers hook

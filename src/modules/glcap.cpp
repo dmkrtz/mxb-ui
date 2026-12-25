@@ -1305,6 +1305,16 @@ bool install(const std::string& file) {
 
 void requestDiag() { g_diagNow = true; }
 bool replacedGl() { return g_replacedGl; }
+// The same test as proxyDiag, without logging, usable at plugin start (the game links opengl32.dll statically: it is loaded before any plugin).
+bool detectReplacedGl() {
+    wchar_t exe[MAX_PATH] = L""; GetModuleFileNameW(nullptr, exe, MAX_PATH);
+    std::wstring dir = exe; dir = dir.substr(0, dir.find_last_of(L"\\/") + 1);
+    if (GetFileAttributesW((dir + L"opengl32.dll").c_str()) == INVALID_FILE_ATTRIBUTES) return false;
+    HMODULE gl = GetModuleHandleW(L"opengl32.dll"); wchar_t path[MAX_PATH] = L""; if (gl) GetModuleFileNameW(gl, path, MAX_PATH);
+    const bool beside = gl && _wcsnicmp(path, dir.c_str(), dir.size()) == 0;
+    if (beside) g_replacedGl = true;
+    return beside;
+}
 void arm() { int idle = 0; if (g_state.compare_exchange_strong(idle, 1)) logf("glcap: armed"); }
 
 void setMenuBackground(bool on, float r, float g, float b, bool noDirt) {
