@@ -42,8 +42,6 @@ Sun sunFromDir(const float* d, float strength) {
     return s;
 }
 static std::atomic<bool> g_sunHackOff{false};
-void sunHackOff(bool off) { g_sunHackOff = off; }
-bool sunHackIsOff() { return g_sunHackOff; }
 void writeSun(const Sun& s) {
     if (g_sunHackOff) return;   // a replacement OpenGL (Dirtworks RTX) lights the scene from the game's sun: never write it
     const float el = s.el * kDeg, az = s.az * kDeg;
@@ -145,6 +143,8 @@ static bool sunFromTable() {
 }
 bool sunFind(const float*, const float*) { std::lock_guard<std::mutex> lk(g_mx); return sunFromTable(); }
 bool sunFound() { return g_sun != nullptr; }
+void sunHackOff(bool off) { g_sunHackOff = off; }
+bool sunHackIsOff() { return g_sunHackOff; }
 bool sunUseKnown() { std::lock_guard<std::mutex> lk(g_mx); return sunFromTable(); }
 void sunSnap(const Sun& s) {
     if (!g_sun || g_sunHackOff) return;
