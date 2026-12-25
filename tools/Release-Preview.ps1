@@ -53,4 +53,11 @@ gh release download updates --repo $Repo -p 'update-preview.json' -p "mxb-ui-upd
 $j = Get-Content -Raw (Join-Path $chk 'update-preview.json') | ConvertFrom-Json
 $zh = (Get-FileHash (Join-Path $chk "mxb-ui-update-$ver.zip") -Algorithm SHA256).Hash.ToLower()
 if ($j.version -ne $ver -or $zh -ne $j.sha256) { throw "channel check failed: description $($j.version), zip hash matches $($zh -eq $j.sha256)" }
+# Publish-Site reads the channel descriptions from the local download folder (siteRoot\download): keep the preview description there current,
+# otherwise the website's start page keeps naming the previous Preview
+. (Join-Path $root 'tools\LocalSettings.ps1')
+$siteRoot = Get-LocalSetting siteRoot
+if ($siteRoot -and (Test-Path -LiteralPath (Join-Path $siteRoot 'download'))) {
+  foreach ($n in 'update-preview.json', 'update-preview.json.sig') { Copy-Item -LiteralPath (Join-Path $out $n) -Destination (Join-Path $siteRoot 'download') -Force }
+}
 "Preview $ver published in $([int]((Get-Date) - $t0).TotalSeconds) s: https://github.com/$Repo/releases/tag/preview-v$ver (channel: description $($j.version), update ZIP hash matches)"
