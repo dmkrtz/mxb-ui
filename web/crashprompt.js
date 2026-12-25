@@ -11,11 +11,6 @@
   // A crash that MXB Runtime Fixes fixes (src/crash.h kKnown): m.hint = { title, issue, installed } - the fixes are missing or that fix is switched off.
   // The hint sits UNDER the crash log; "Get here" closes the question, the plugin opens the releases page, and a short guide follows (guide).
   var guide = false;
-  function hintText(h) {
-    if (!h) return [];
-    if (h.installed) return ["This error is known. The fix is in MXB Runtime Fixes but switched off:", "Settings > Plugins > MXB Runtime Fixes."];
-    return ["This error is known and can be fixed with \"MXB Runtime Fixes\"."];
-  }
   function guideDialog() {
     var d = root.MXBPopup.build({ name: NAME + "_guide", handle: HANDLE + 1, title: "Install MXB Runtime Fixes",
       lines: ["The download page is open in your browser.", "1. Download the latest release.", "2. Open the file and install it as the page explains.", "3. Close MX Bikes and start it again."],

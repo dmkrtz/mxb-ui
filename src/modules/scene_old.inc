@@ -156,15 +156,6 @@ static std::atomic<bool> g_modCamera{true}, g_modScene{true}, g_modRider{true}, 
 static const Module kModules[] = {{"camera", &g_modCamera}, {"scene", &g_modScene}, {"rider", &g_modRider}, {"graphics", &g_modGraphics},
                                   {"music", &g_modMusic}, {"spotify", &g_modSpotify}, {"youtube", &g_modYoutube}, {"chat", &g_modChat},
                                   {"mods", &g_modMods}};
-static void loadModules() {
-    for (const Module& m : kModules)
-        *m.on = GetPrivateProfileIntA("modules", m.key, 1, (g_dataDir + "\\config.ini").c_str()) != 0;
-}
-static std::string modulesJson() {
-    std::string o = "{\"type\":\"modules\"";
-    for (const Module& m : kModules) o += std::string(",\"") + m.key + "\":" + (*m.on ? "true" : "false");
-    return o + "}";
-}
 // The sun: ours in every menu, the game's own on a track.
 static void applySun() {
     camhack::sunHackOff(glcap::replacedGl());   // Dirtworks RTX etc.: the game's own sun stays untouched
@@ -1848,7 +1839,6 @@ static void showcaseIdleCheck(int g) {
     const DWORD now = GetTickCount(), since = (std::max)((DWORD)overlay::lastUserInput(), (DWORD)g_menuSince);
     if (now - since > (DWORD)secs * 1000) sceneShowcase(true);
 }
-static bool sceneBusy() { return g_focusBusy; }
 static bool cinematicCameraActive(){
     // Depth of field only in close-ups: a part of the bike / rider in the bike menu, or the idle
     // showcase's close-up beats - never in the intro, the wide orbit or plain camera swings.
