@@ -45,6 +45,9 @@ bool sunFound();
 // one (unit direction, plausible colour): no search needed, available at once.
 bool sunUseKnown();
 // Set at once (no glide), e.g. under the start curtain.
+// With a replacement OpenGL (Dirtworks RTX) MXB-UI leaves the game's sun alone (no write at all).
+void sunHackOff(bool off);
+bool sunHackIsOff();
 void sunSnap(const Sun& s);
 Sun sunInitial();
 void sunGlideTo(const Sun& s);                               // every frame (render thread)

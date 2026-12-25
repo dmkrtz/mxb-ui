@@ -96,6 +96,12 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.26 - 2026-12-25 - Preview
+MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged.
+
+#### Fixed
+- **With a replacement OpenGL (Dirtworks RTX, Graphics Overhaul RTX) MXB-UI no longer touches the game's sun or the menu background colour.** The main menu's own sun (and the menu background colouring) is written into the game's light data; a replacement OpenGL lights its whole picture from that sun, so the sun stayed wrong after leaving a menu (it only came back after switching between Testing and the main menu) and presets turned to night (reported with Graphics Overhaul RTX). The sun and background colour are now left alone as soon as a replacement `opengl32.dll` is detected; without one nothing changes. Not yet checked on the reporter's setup.
+
 ### 1.2.25 - 2026-12-24 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged.
 

@@ -167,7 +167,8 @@ static std::string modulesJson() {
 }
 // The sun: ours in every menu, the game's own on a track.
 static void applySun() {
-    if (!g_modScene) return;   // (module off: the game's own sun)
+    camhack::sunHackOff(glcap::replacedGl());   // Dirtworks RTX etc.: the game's own sun stays untouched
+    if (!g_modScene || camhack::sunHackIsOff()) return;   // (module off: the game's own sun)
     static bool changed = false;   // we wrote the sun (and must give it back)
     if (g_inEvent) { changed = false; return; }   // the track brings its own sun
     if (g_hasSun) {
@@ -321,7 +322,8 @@ bool customMenuBackground() {
 static void updateMenuBackground() {
     unsigned c = 0;
     const bool menus = !g_inEvent;   // every menu (main, bike, testing, race, settings, ...), not on track
-    const bool on = g_modScene && !g_menuBg.empty() && menus && !customMenuBackground() && sscanf(g_menuBg.c_str(), "%6x", &c) == 1;
+    camhack::sunHackOff(glcap::replacedGl());
+    const bool on = g_modScene && !camhack::sunHackIsOff() && !g_menuBg.empty() && menus && !customMenuBackground() && sscanf(g_menuBg.c_str(), "%6x", &c) == 1;
     (void)g_menuNoDirt;   // ("remove the dirt" is gone: it never looked right)
     glcap::setMenuBackground(on, ((c >> 16) & 255) / 255.f, ((c >> 8) & 255) / 255.f, (c & 255) / 255.f, false);
 }
@@ -483,7 +485,7 @@ void sceneOrbit(float dax, float day, float distFactor, float dsx, float dsy) {
 // overlay.cpp hotkeys (Ctrl+Alt): sun height / direction (degrees) / strength,
 // the same in every menu.
 void sceneSun(float del, float daz, float strengthFactor) {
-    if (g_inEvent || !ensureSun()) return;
+    if (g_inEvent || glcap::replacedGl() || !ensureSun()) return;
     {
         std::lock_guard<std::mutex> lk(g_sceneMx);
         if (!g_hasSun) { g_sunVal = camhack::sunInitial(); g_hasSun = true; }

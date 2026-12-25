@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
+#include <atomic>
 
 void logf(const char* fmt, ...);
 
@@ -40,7 +41,11 @@ Sun sunFromDir(const float* d, float strength) {
     s.strength = strength;
     return s;
 }
+static std::atomic<bool> g_sunHackOff{false};
+void sunHackOff(bool off) { g_sunHackOff = off; }
+bool sunHackIsOff() { return g_sunHackOff; }
 void writeSun(const Sun& s) {
+    if (g_sunHackOff) return;   // a replacement OpenGL (Dirtworks RTX) lights the scene from the game's sun: never write it
     const float el = s.el * kDeg, az = s.az * kDeg;
     const float v[6] = {cosf(el) * sinf(az), sinf(el), cosf(el) * cosf(az),
                         g_sunCol0[0] * s.strength, g_sunCol0[1] * s.strength, g_sunCol0[2] * s.strength};
@@ -142,7 +147,7 @@ bool sunFind(const float*, const float*) { std::lock_guard<std::mutex> lk(g_mx);
 bool sunFound() { return g_sun != nullptr; }
 bool sunUseKnown() { std::lock_guard<std::mutex> lk(g_mx); return sunFromTable(); }
 void sunSnap(const Sun& s) {
-    if (!g_sun) return;
+    if (!g_sun || g_sunHackOff) return;
     std::lock_guard<std::mutex> lk(g_mx);
     g_sunCur = g_sunTarget = s;
     g_sunGliding = false;
@@ -150,7 +155,7 @@ void sunSnap(const Sun& s) {
 }
 Sun sunInitial() { return g_sunInitial; }
 void sunGlideTo(const Sun& s) {
-    if (!g_sun) return;
+    if (!g_sun || g_sunHackOff) return;
     std::lock_guard<std::mutex> lk(g_mx);
     g_sunTarget = s;
     g_sunGliding = true;
