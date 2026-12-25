@@ -56,11 +56,11 @@ void start(bool reloaded) {
     loadScene();
     g_riderWalkMode = GetPrivateProfileIntA("scene", "riderwalk", 0, ini().c_str()) != 0;
     for (const Module& m : kModules) *m.on = GetPrivateProfileIntA("modules", m.key, 1, ini().c_str()) != 0;   // (all on until switched off)
-    // A replacement OpenGL (Dirtworks RTX): the scene, camera and rider modules write into the game's menu scene and break its lighting (tested:
-    // all three off = clean menu, on = wrong light). Off for this run (config.ini is not changed; [modules] replacement_ok=1 keeps them on).
+    // A replacement OpenGL (Dirtworks RTX): the scene module (sun, menu background colour) breaks the menu's lighting (tested alone: scene on = wrong
+    // light; camera and rider alone are fine). Off for this run (config.ini is not changed; [modules] replacement_ok=1 keeps it on).
     if (glcap::detectReplacedGl() && GetPrivateProfileIntA("modules", "replacement_ok", 0, ini().c_str()) == 0) {
-        g_modScene = g_modCamera = g_modRider = false;
-        logf("modules: a replacement OpenGL (e.g. Dirtworks RTX) is loaded - scene, camera and rider modules off for this run");
+        g_modScene = false;
+        logf("modules: a replacement OpenGL (e.g. Dirtworks RTX) is loaded - scene module off for this run (camera and rider stay on)");
     }
     g_showcaseAuto = GetPrivateProfileIntA("scene", "showcase_auto", 15, ini().c_str());
     char bg[16] = "", hide[4] = "0";

@@ -100,7 +100,7 @@ All notable changes to MXB-UI, newest first, in three parts:
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged.
 
 #### Fixed
-- **With a replacement OpenGL (Dirtworks RTX) the main menu was lit wrongly.** MXB-UI's scene, camera and rider modules write into the game's menu scene; with a replacement `opengl32.dll` this broke the lighting (dark bike, bright background; tested: all three modules off = clean menu). These three modules are now switched off for the run when such a file is loaded (`config.ini` stays as it is, `[modules] replacement_ok=1` keeps them on). The rest of the interface is unchanged. The menu is then the game's own camera view.
+- **With a replacement OpenGL (Dirtworks RTX) the main menu was lit wrongly.** The scene module (menu sun and background colour) wrote into the game's menu scene and broke the lighting there (tested: scene alone on = wrong light; camera and rider alone are fine). The scene module is now off for the run when such an `opengl32.dll` is loaded (`config.ini` stays as it is, `[modules] replacement_ok=1` keeps it on). Camera, rider and the rest of the interface stay as they are.
 
 ### 1.2.26 - 2026-12-25 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.11 are unchanged.
