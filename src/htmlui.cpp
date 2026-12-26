@@ -88,6 +88,7 @@ struct Config {
     int  uiVk = 'I'; bool uiCtrl = true, uiShift = true, uiAlt = false;
     bool startHtml = true;
     bool devtools = false;
+    bool uiFpsLimit = false;   // htmlui.ini ui_fps_limit=1: Chromium keeps its 60 fps limit for the page
     bool pluginHuds = true;   // htmlui.ini plugin_huds: other plugins' live status cards (MXB TrackTalk ...) drawn by MXB-UI in the theme (src/pluginhud.h)
     int hwPointer = 1;     // htmlui.ini hw_pointer: 1 = the theme's pointer is shown as Windows' mouse pointer (HwCursorFromPage), 0 = the page draws it (a driver / mode where the hardware pointer stays invisible)
     int inFrame = 1;       // htmlui.ini in_frame: 1 = the layer drawn into the game's frame (src/inframe.cpp), 0 = composed over the game window
@@ -364,6 +365,7 @@ static void LoadConfig() {
     g_cfg.hwPointer = GetPrivateProfileIntW(L"htmlui", L"hw_pointer", 1, ini.c_str());
     g_cfg.inFrame = GetPrivateProfileIntW(L"htmlui", L"in_frame", 1, ini.c_str());
     inframe::ForceMemory(GetPrivateProfileIntW(L"htmlui", L"in_frame_gpu", 1, ini.c_str()) == 0);   // (0: the picture always through memory - a driver whose graphics card path shows nothing)
+    g_cfg.uiFpsLimit = GetPrivateProfileIntW(L"htmlui", L"ui_fps_limit", 0, ini.c_str()) != 0;   // (1: Chromium keeps its 60 fps limit for the page)
     g_cfg.devtools  = GetPrivateProfileIntW(L"htmlui", L"devtools", 0, ini.c_str()) != 0;
     g_cfg.slowCpu   = GetPrivateProfileIntW(L"htmlui", L"slowcpu", 0, ini.c_str());
     { LARGE_INTEGER f; QueryPerformanceFrequency(&f); g_qpfInv = 1e6 / (double)f.QuadPart; }
@@ -1980,11 +1982,14 @@ static void StartWebView() {
     }
     // The UI layer must never be throttled (the game window is often not "foreground" as Chromium sees it)
     // (test only, htmlui.ini devtools=1: the DevTools port 9333 on 127.0.0.1 - live tests read the page's state through it)
-    SetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", g_cfg.devtools
-        ? L"--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
-          L" --autoplay-policy=no-user-gesture-required --remote-debugging-port=9333 --remote-debugging-address=127.0.0.1"
-        : L"--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
-          L" --autoplay-policy=no-user-gesture-required");   // (fallback route of the menu sounds: the page plays them - web/sound.js)
+    // Chromium draws a window-less (composition) page at 60 frames a second whatever the monitor does - on a 144/180 Hz game the menu
+    // then felt like 60 fps or less. --disable-frame-rate-limit lifts that (frames are only made when the page changes; htmlui.ini ui_fps_limit=1 = off again).
+    std::wstring wvArgs = L"--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
+                          L" --autoplay-policy=no-user-gesture-required";   // (fallback route of the menu sounds: the page plays them - web/sound.js)
+    if (!g_cfg.uiFpsLimit) wvArgs += L" --disable-frame-rate-limit";
+    if (g_cfg.devtools) wvArgs += L" --remote-debugging-port=9333 --remote-debugging-address=127.0.0.1";
+    SetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", wvArgs.c_str());
+    Log("WebView2 frame rate limit: %s", g_cfg.uiFpsLimit ? "Chromium's (60)" : "lifted");
     EnvDone* ed = new EnvDone();
     hr = create(nullptr, udf.c_str(), nullptr, ed);
     ed->Release();
