@@ -678,6 +678,15 @@
     });
     window.onerror = function (msg, src, line) { send("log\tJS error: " + msg + " @" + line); };
     send("ready");
+    if (/[?&]uifps=1/.test(location.search)) (function () {   // htmlui.ini perf=1: every 5 s, measure the page's own frame rate for 2 s and log it
+      function run() {
+        var n = 0, t0 = performance.now(), last = t0, worst = 0;
+        (function f(t) { n++; if (t - last > worst) worst = t - last; last = t;
+          if (t - t0 < 2000) requestAnimationFrame(f);
+          else send("log\tui frames: " + n + " in " + Math.round(t - t0) + " ms = " + (n * 1000 / (t - t0)).toFixed(1) + " fps, worst gap " + worst.toFixed(1) + " ms, refresh " + (window.devicePixelRatio || 1)); })(t0);
+      }
+      setInterval(function () { if (!document.hidden) run(); }, 5000);
+    })();
     (function () {   // load timing for the log (startup speed)
       var nv = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
       send("log\tpage timing: ready at " + Math.round(performance.now()) + " ms" + (nv ? " (request " + Math.round(nv.requestStart) + ", response " + Math.round(nv.responseEnd) + ")" : ""));

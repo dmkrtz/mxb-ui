@@ -1502,6 +1502,7 @@ static bool FlatCssStale() {   // theme.flat.css older than a CSS file of the th
 static std::wstring PageUrl() {
     std::wstring u = g_cfg.url;
     const size_t at = u.find(L"&flat=0"); if (at != std::wstring::npos) u.erase(at, 7);
+    if (g_perf) u += L"&uifps=1";   // (perf=1: the page logs how many frames it really makes - app.js)
     if (FlatCssStale()) { u += L"&flat=0"; Log("theme %s: theme.flat.css is older than its CSS files - the CSS files are used (run tools/theme_index.py to rebuild it)", W2U(g_theme).c_str()); }
     return u;
 }
