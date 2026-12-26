@@ -493,9 +493,17 @@
   // ---------------------------------------------------------- Mouse pointer
   var cursor = document.getElementById("cursor");
   var hoverState = null;
+  var hoverAt = null;   // the pointer's last place (null: outside)
+  // The plugin window: its whole frame. By its rectangle - the frame, the labels and the gaps between the rows let the pointer pass through
+  // (pointer-events: none), elementFromPoint finds nothing there and the wheel over them also reached the camera behind the window.
+  function overPluginWindow(x, y) {
+    var w = document.querySelector('.g-dlg[data-name="idd_mxbui_window" i] [data-item="ID_BITMAP" i]'), r = w && w.getBoundingClientRect();
+    return !!r && r.width > 0 && x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+  }
   function updateHover(x, y) {
+    hoverAt = [x, y];
     var el = document.elementFromPoint(x, y);
-    var over = !!(el && el.closest && el.closest("#main-menu, .g-item:not(.native):not(.w-bitmap):not(.w-text), button, .drop, [mx-act], .bc-name, .bc-gear, .bc-grip, .bc-resize, .g-dlg[data-name='idd_mxbui_window' i] .g-item, .g-dlg[data-name='idd_mxbui_window' i] [item], .mxl-own-win"));   // (side menu: all of it - the game's camera must not turn behind it)
+    var over = overPluginWindow(x, y) || !!(el && el.closest && el.closest("#main-menu, .g-item:not(.native):not(.w-bitmap):not(.w-text), button, .drop, [mx-act], .bc-name, .bc-gear, .bc-grip, .bc-resize"));   // (side menu: all of it - the game's camera must not turn behind it)
     if (over !== hoverState) { hoverState = over; send("hover\t" + (over ? 1 : 0)); }
   }
   document.addEventListener("mousemove", function (e) {
@@ -505,7 +513,8 @@
     cursor.style.left = e.clientX + "px";
     cursor.style.top = e.clientY + "px";
   });
-  document.addEventListener("mouseleave", function () { cursor.style.display = "none"; });
+  document.addEventListener("mouseleave", function () { cursor.style.display = "none"; hoverAt = null; });
+  setInterval(function () { if (hoverAt) updateHover(hoverAt[0], hoverAt[1]); }, 250);   // (a window opened, closed or moved under a resting pointer)
   // Hardware pointer (the pointer felt choppy): #cursor moved only when the game passed a mouse move on and
   // the page drew again. The theme's pointer (picture, shadow, size - whatever #cursor shows) is drawn once into pixels and the
   // plugin makes it the real Windows pointer, moved by Windows at the display's rate, or (borderless / fullscreen window) draws it
