@@ -90,7 +90,7 @@ struct Config {
     bool devtools = false;
     bool uiFpsLimit = false;   // htmlui.ini ui_fps_limit=1: Chromium keeps its 60 fps limit for the page
     bool pluginHuds = true;   // htmlui.ini plugin_huds: other plugins' live status cards (MXB TrackTalk ...) drawn by MXB-UI in the theme (src/pluginhud.h)
-    int hwPointer = 1;     // htmlui.ini hw_pointer: 1 = the theme's pointer is shown as Windows' mouse pointer (HwCursorFromPage), 0 = the page draws it (a driver / mode where the hardware pointer stays invisible)
+    int hwPointer = 1;     // htmlui.ini hw_pointer: 1 = the theme's pointer is Windows' mouse pointer in a window with a title bar, else drawn into the game's frame (HwCursorFromPage), 2 = Windows' pointer always, 0 = the page draws it
     int inFrame = 1;       // htmlui.ini in_frame: 1 = the layer drawn into the game's frame (src/inframe.cpp), 0 = composed over the game window
     int slowCpu = 0;   // test: htmlui.ini slowcpu=N - the HTML runs N times slower (DevTools CPU throttling), like on a slow PC
     std::vector<std::string> pages;   // page paths on which HTML takes over ("*" = all)
@@ -1031,14 +1031,28 @@ static ULONGLONG g_mouseMovedAt = 0;
 static bool FloatOnTrack() { return g_floatOpen && RidePage(g_lastPage); }
 static bool PointerIdleOnTrack() { return RidePage(g_lastPage) && !FloatOnTrack() && GetTickCount64() - g_mouseMovedAt > 2500; }
 // The hardware pointer (the theme's pointer as Windows' mouse pointer) is used in a window with a title bar only: in a borderless / fullscreen window the pointer stayed
-// invisible on some PCs (reported 2026-12-17: visible in "windowed", gone in fullscreen), there the page draws the pointer itself like before.
-// htmlui.ini hw_pointer: 0 = never, 1 = windowed only (default), 2 = always.
+// invisible on some PCs (reported 2026-12-17: visible in "windowed", gone in fullscreen), there the plugin draws the same picture into the game's
+// frame (inframe::DrawPointer). The page's own #cursor is only left where neither works (in_frame=0): as part of the page's picture it moved at the
+// capture's pace, 16 - 50 pictures a second at 119 frames - it felt slow (reported 2026-12-26).
+// htmlui.ini hw_pointer: 0 = the page draws it, 1 = Windows' pointer with a title bar, else in the frame (default), 2 = Windows' pointer always.
 static bool HwPointerAllowed() {
     if (g_cfg.hwPointer == 0) return false;
     if (g_cfg.hwPointer >= 2 || !g_hwnd) return true;
     return (GetWindowLongPtrW(g_hwnd, GWL_STYLE) & WS_CAPTION) != 0;
 }
-static bool HwCursorWanted() { return g_hwShow && g_hwCur && g_shown && HwPointerAllowed() && (g_active || g_overOverlayFwd() || FloatOnTrack()) && !PointerIdleOnTrack(); }
+static bool PointerWanted() { return g_hwShow && g_hwCur && g_shown && (g_active || g_overOverlayFwd() || FloatOnTrack()) && !PointerIdleOnTrack(); }
+static bool HwCursorWanted() { return PointerWanted() && HwPointerAllowed(); }
+static bool FramePointerAllowed() { return g_cfg.hwPointer != 0 && !HwPointerAllowed() && inframe::Active(); }
+// tells the page whether it has to draw its own pointer (after each new picture, and when the window's kind or the in-frame layer changes)
+static int g_ptrWay = -1;   // what the page was told: 0 = it draws, 1 = Windows' pointer, 2 = in the game's frame
+static void PointerWay(bool force) {
+    const int way = !g_hwCur ? 0 : HwPointerAllowed() ? 1 : FramePointerAllowed() ? 2 : 0;
+    if (way == g_ptrWay && !force) return;
+    if (way != g_ptrWay) Log("mouse pointer: %s (hw_pointer %d, %s window)", way == 1 ? "Windows' hardware pointer" : way == 2 ? "drawn into the game's frame" : "drawn by the page",
+                             g_cfg.hwPointer, g_hwnd && (GetWindowLongPtrW(g_hwnd, GWL_STYLE) & WS_CAPTION) ? "captioned" : "borderless / fullscreen");
+    g_ptrWay = way;
+    PostJs(way ? L"{\"type\":\"hwcursor\",\"ok\":true}" : L"{\"type\":\"hwcursor\",\"ok\":false}");
+}
 static void HwCursorApply() {
     if (HwCursorWanted()) {
         if (!g_hwShowAdds) { int c; do { c = ShowCursor(TRUE); g_hwShowAdds++; } while (c < 0 && g_hwShowAdds < 32); }
@@ -1052,14 +1066,12 @@ static void HwCursorFromPage(const std::string& s) {
     auto p = Split(s, '\t');
     if (p.size() >= 3 && p[1] == "show") { g_hwShow = p[2] == "1"; HwCursorApply(); return; }
     if (p.size() < 7 || p[1] != "img") return;
-    if (!HwPointerAllowed()) {   // (the page keeps drawing its own pointer)
-        static bool said = false; if (!said) { said = true; Log("hardware pointer: not used here (hw_pointer %d, %s window) - the page draws the pointer", g_cfg.hwPointer, (GetWindowLongPtrW(g_hwnd, GWL_STYLE) & WS_CAPTION) ? "captioned" : "borderless / fullscreen"); }
-        PostJs(L"{\"type\":\"hwcursor\",\"ok\":false}"); return;
-    }
+    if (g_cfg.hwPointer == 0) { PointerWay(true); return; }   // (the page keeps drawing its own pointer)
     const int w = atoi(p[2].c_str()), h = atoi(p[3].c_str()), hx = atoi(p[4].c_str()), hy = atoi(p[5].c_str());
     if (w < 1 || h < 1 || w > 256 || h > 256) return;
     std::vector<BYTE> px(w * h * 4); DWORD n = (DWORD)px.size();
     if (!CryptStringToBinaryA(p[6].c_str(), (DWORD)p[6].size(), CRYPT_STRING_BASE64, px.data(), &n, nullptr, nullptr) || n != px.size()) { Log("hardware pointer: bad image"); return; }
+    inframe::SetPointerImage(w, h, hx, hy, px.data());
     BITMAPV5HEADER bh = {}; bh.bV5Size = sizeof bh; bh.bV5Width = w; bh.bV5Height = -h; bh.bV5Planes = 1; bh.bV5BitCount = 32; bh.bV5Compression = BI_BITFIELDS;
     bh.bV5RedMask = 0x00FF0000; bh.bV5GreenMask = 0x0000FF00; bh.bV5BlueMask = 0x000000FF; bh.bV5AlphaMask = 0xFF000000;
     void* bits = nullptr; HDC dc = GetDC(nullptr);
@@ -1075,8 +1087,8 @@ static void HwCursorFromPage(const std::string& s) {
     HCURSOR old = g_hwCur; g_hwCur = c;
     if (HwCursorWanted()) SetCursor(g_hwCur);
     if (old) DestroyCursor(old);
-    static bool once = false; if (!once) { once = true; Log("hardware pointer: %dx%d from the theme", w, h); }
-    PostJs(L"{\"type\":\"hwcursor\",\"ok\":true}");
+    static bool once = false; if (!once) { once = true; Log("mouse pointer: %dx%d from the theme", w, h); }
+    PointerWay(true);
 }
 
 static void RunCommands() {
@@ -2117,7 +2129,7 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             // the card's range slider could not be used)
             const bool overHtml = g_active ? g_htmlHover : ((g_overlay && PtInRect(&g_floatRect, pt) != FALSE) || (g_hudOnly && PtInRect(&g_hudRect, pt) != FALSE));
             if (!g_active && down) { static ULONGLONG at = 0; if (GetTickCount64() - at > 1000) { at = GetTickCount64(); Log("riding: click at %ld,%ld -> %s (card %ld,%ld-%ld,%ld, cards only %d, window %d)", pt.x, pt.y, overHtml ? "the card / window" : "the game", g_hudRect.left, g_hudRect.top, g_hudRect.right, g_hudRect.bottom, (int)g_hudOnly, (int)g_overlay); } }
-            if (!g_active && overHtml != g_overOverlay) { g_overOverlay = overHtml; if (overHtml && g_hwCur && g_hwShow) SetCursor(g_hwCur); }
+            if (!g_active && overHtml != g_overOverlay) { g_overOverlay = overHtml; if (overHtml && g_hwCur && g_hwShow && HwPointerAllowed()) SetCursor(g_hwCur); }
             const unsigned buttons=LOWORD(w)&(MK_LBUTTON|MK_RBUTTON|MK_MBUTTON|MK_XBUTTON1|MK_XBUTTON2);
             const bool toGame=mouseui::ownership.message(overHtml,down,up,buttons,GetTickCount());
             g_nativeCapture=mouseui::ownership.gameDrag();
@@ -3000,6 +3012,10 @@ static void PerFrame() {
     g_frame++;
     {   // hardware pointer: follow the layer's state (menus / track / Steam overlay); the game must not take it away
         { static POINT last = { -1, -1 }; POINT pt; if (GetCursorPos(&pt) && (pt.x != last.x || pt.y != last.y)) { if (last.x != -1) g_mouseMovedAt = GetTickCount64(); last = pt; } }   // (a real move: the position changed)
+        if (g_hwCur) PointerWay(false);
+        // (in the frame: once the mouse was moved, and while the game is in front or nothing lies over it at the mouse)
+        const bool inFrame = g_ptrWay == 2 && PointerWanted() && g_mouseMovedAt;
+        POINT at; inframe::SetPointer(g_hwnd, inFrame && (GameFront() || (GetCursorPos(&at) && WindowFromPoint(at) == g_hwnd)));
         static bool lastHw = false; const bool hw = HwCursorWanted();
         if (hw != lastHw) {
             lastHw = hw; HwCursorApply();
@@ -3964,8 +3980,8 @@ static void PerfReport() {
             avgGap > 0 ? 1e6 / avgGap : 0.0, p99 > 0 ? 1e6 / p99 : 0.0,
             (cap - capLast) / sec, inframe::Active() ? (inframe::OnGpu() ? "graphics card" : "memory") : "off");
         double tt = 0, tlk = 0, tul = 0, tq = 0; unsigned tn = 0, tc = 0; inframe::Times(tt, tlk, tul, tq, tn, tc);
-        Log("perf: layer detail | taking pictures %.1f us/frame | drawn in %u frames, draw avg %.1f us | %u copies: lock avg %.1f us, unlock avg %.1f us",
-            g_pfLayer.n ? tt / g_pfLayer.n : 0.0, tn, tn ? tq / tn : 0.0, tc, tc ? tlk / tc : 0.0, tc ? tul / tc : 0.0);
+        Log("perf: layer detail | taking pictures %.1f us/frame | drawn in %u frames, draw avg %.1f us | %u copies: lock avg %.1f us, unlock avg %.1f us | pointer moved in %u frames",
+            g_pfLayer.n ? tt / g_pfLayer.n : 0.0, tn, tn ? tq / tn : 0.0, tc, tc ? tlk / tc : 0.0, tc ? tul / tc : 0.0, inframe::PointerMoves());
         capLast = cap; g_pfSwap = PerfAcc(); g_pfLayer = PerfAcc(); g_pfGaps.clear();
     }
     g_pfFrame = PerfAcc(); g_pfState = PerfAcc(); g_pfPosts = 0; g_pfBytes = 0;

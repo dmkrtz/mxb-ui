@@ -18,8 +18,11 @@
 #include <windows.graphics.capture.h>
 #include <windows.graphics.directx.direct3d11.h>
 #include <GL/gl.h>
+#include <algorithm>
 #include <atomic>
+#include <mutex>
 #include <string>
+#include <vector>
 #include "inframe.h"
 #include "modules/glcap.h"
 
@@ -89,6 +92,15 @@ int g_copyWay = 0;   // 0 = glCopyImageSubData, 1 = blit between two framebuffer
 GLuint g_fbo[2] = {0, 0};
 
 ID3D11Texture2D* g_staging = nullptr;  // memory path
+
+// ---- the mouse pointer (SetPointerImage / SetPointer on the game thread, drawn on the GL thread)
+std::mutex g_ptrLock;                  // the picture waiting to be uploaded
+std::vector<unsigned char> g_ptrPx;    // premultiplied BGRA
+int g_ptrW = 0, g_ptrH = 0, g_ptrHx = 0, g_ptrHy = 0;
+bool g_ptrNew = false;
+std::atomic<HWND> g_ptrWnd{nullptr};   // nullptr = not shown
+GLuint g_ptrTex = 0;
+POINT g_ptrLast = {-1, -1}; std::atomic<unsigned> g_ptrMoves{0};
 
 const IID kIID_DxgiAccess = {0xa9b3d012, 0x3df2, 0x4ee3, {0xb8, 0xd1, 0x86, 0x95, 0xf4, 0x57, 0xd3, 0xc1}};
 
@@ -377,6 +389,39 @@ GLenum CopyToOwn() {
     return e;
 }
 
+// The pointer over the layer, at the mouse's position right now. Called inside Quad: blending, program and texture unit 0 are set up, and
+// everything is put back there. vw x vh = the viewport = the window's client area.
+void DrawPointer(HWND wnd, int vw, int vh) {
+    if (g_ptrWnd != wnd) return;
+    POINT p;
+    if (!GetCursorPos(&p) || !ScreenToClient(wnd, &p) || p.x < 0 || p.y < 0 || p.x >= vw || p.y >= vh) return;
+    std::lock_guard<std::mutex> lk(g_ptrLock);
+    if (g_ptrNew) {
+        g_ptrNew = false;
+        if (!g_ptrTex) glGenTextures(1, &g_ptrTex);
+        GLint unpack = 0; glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &unpack); if (unpack && gl.bindBuffer) gl.bindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+        glPushClientAttrib(GL_CLIENT_PIXEL_STORE_BIT);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4); glPixelStorei(GL_UNPACK_ROW_LENGTH, 0); glPixelStorei(GL_UNPACK_SKIP_ROWS, 0); glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
+        glBindTexture(GL_TEXTURE_2D, g_ptrTex);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, g_ptrW, g_ptrH, 0, GL_BGRA, GL_UNSIGNED_BYTE, g_ptrPx.data());
+        glPopClientAttrib();
+        if (unpack && gl.bindBuffer) gl.bindBuffer(GL_PIXEL_UNPACK_BUFFER, (GLuint)unpack);
+    }
+    if (!g_ptrTex) return;
+    if (p.x != g_ptrLast.x || p.y != g_ptrLast.y) { g_ptrLast = p; g_ptrMoves++; }
+    glBindTexture(GL_TEXTURE_2D, g_ptrTex);
+    const float x0 = 2.f * (p.x - g_ptrHx) / vw - 1, x1 = 2.f * (p.x - g_ptrHx + g_ptrW) / vw - 1;
+    const float y0 = 1 - 2.f * (p.y - g_ptrHy) / vh, y1 = 1 - 2.f * (p.y - g_ptrHy + g_ptrH) / vh;   // (row 0 = top)
+    glBegin(GL_QUADS);
+    glTexCoord2f(0, 1); glVertex2f(x0, y1);
+    glTexCoord2f(1, 1); glVertex2f(x1, y1);
+    glTexCoord2f(1, 0); glVertex2f(x1, y0);
+    glTexCoord2f(0, 0); glVertex2f(x0, y0);
+    glEnd();
+}
+
 void Quad(HWND wnd, GLuint pic) {
     RECT cr; GetClientRect(wnd, &cr);
     const int vw = cr.right - cr.left, vh = cr.bottom - cr.top;
@@ -430,6 +475,7 @@ void Quad(HWND wnd, GLuint pic) {
     glTexCoord2f(u, 0); glVertex2f(1, 1);
     glTexCoord2f(0, 0); glVertex2f(-1, 1);
     glEnd();
+    DrawPointer(wnd, vw, vh);
     glPopAttrib();
     glBindTexture(GL_TEXTURE_2D, (GLuint)tex);
     if (samp) gl.bindSampler(0, (GLuint)samp);
@@ -495,6 +541,16 @@ bool Failed() { return g_failed; }
 bool Active() { return g_rootV && !g_failed; }
 unsigned long long Captured() { return g_frames; }
 bool OnGpu() { return g_interop; }
+
+void SetPointerImage(int w, int h, int hotX, int hotY, const unsigned char* bgra) {
+    std::lock_guard<std::mutex> lk(g_ptrLock);
+    g_ptrPx.assign(bgra, bgra + (size_t)w * h * 4);
+    for (size_t i = 0; i < g_ptrPx.size(); i += 4) for (int k = 0; k < 3; k++) g_ptrPx[i + k] = (unsigned char)((g_ptrPx[i + k] * g_ptrPx[i + 3] + 127) / 255);
+    g_ptrW = w; g_ptrH = h; g_ptrHx = std::clamp(hotX, 0, w - 1); g_ptrHy = std::clamp(hotY, 0, h - 1);
+    g_ptrNew = true;
+}
+void SetPointer(HWND wnd, bool shown) { g_ptrWnd = shown ? wnd : nullptr; }
+unsigned PointerMoves() { return g_ptrMoves.exchange(0); }
 
 void Draw(HDC dc) {
     if (!g_rootV || g_failed) return;
@@ -569,6 +625,6 @@ void Shutdown() {
     rel(g_shared); rel(g_staging); rel(g_rtDev); rel(g_ctx); rel(g_dev);
     rel(g_extraV); rel(g_extra); rel(g_rootV); rel(g_root); rel(g_compositor);
     if (g_dqc) { ((IUnknown*)g_dqc)->Release(); g_dqc = nullptr; }
-    g_capTried = false; g_have = false; g_tex = 0; g_own = 0; g_ownValid = false; g_dirty = false; g_fbo[0] = g_fbo[1] = 0; g_texW = g_texH = 0; g_prog = 0; g_progTried = false; g_failed = false;
+    g_capTried = false; g_have = false; g_tex = 0; g_own = 0; g_ptrTex = 0; g_ptrNew = false; g_ptrWnd = nullptr; g_ownValid = false; g_dirty = false; g_fbo[0] = g_fbo[1] = 0; g_texW = g_texH = 0; g_prog = 0; g_progTried = false; g_failed = false;
 }
 }  // namespace inframe

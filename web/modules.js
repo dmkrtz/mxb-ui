@@ -47,7 +47,7 @@
       h.hidden = !(m.lines && m.lines.length);
       return true;
     }
-    if (m.type === "hwcursor") { document.body.classList.toggle("hw-cursor", !!m.ok); return true; }   // the plugin shows the theme's pointer as the Windows pointer
+    if (m.type === "hwcursor") { document.body.classList.toggle("hw-cursor", !!m.ok); return true; }   // the plugin shows the theme's pointer itself (Windows' pointer or drawn into the game's frame)
     if (m.type === "padkind") { if (root.MXBPad) root.MXBPad.detected(m.kind); return true; }   // Xbox / PlayStation pad in use (icons "Auto")
     if (m.type === "players") return root.MXBPlayers ? root.MXBPlayers.msg(m) : true;   // online player view (TAB)
     if (m.type === "qchat") return root.MXBQuickChat ? root.MXBQuickChat.msg(m) : true;   // quick chat (gamepad)

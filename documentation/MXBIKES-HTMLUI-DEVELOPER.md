@@ -514,7 +514,9 @@ files). The music module (Edge / WebView / Spotify) is separate and may run on a
 theme draws its own with `--pointer-image`, `--pointer-image-shadow` (picture or `none`) and `--pointer-image-w` / `-h`; the
 tip is the top left corner. `var(--mx-pointer-modern)` (web/base.css) is MXB-UI's arrow. In the game the picture becomes the
 real Windows pointer (hardware pointer: `app.js` draws #cursor's look into BGRA pixels -> `hwcur img`, `HwCursorFromPage`
--> CreateIconIndirect, WM_SETCURSOR) - moved by Windows at the display's rate; `#cursor` is only the fallback. The UI
+-> CreateIconIndirect, WM_SETCURSOR) - moved by Windows at the display's rate. In a borderless / fullscreen
+window, where the hardware pointer stayed invisible on some PCs, `inframe::DrawPointer` draws the same pixels over the layer at the end of every game frame
+(position read there, so it does not wait for the page or the capture). `#cursor` is only the fallback (`hw_pointer=0`, `in_frame=0`). The UI
 editor's test mode sets the same picture as a CSS cursor. Note: on a PC without a mouse (headless) Windows draws no pointer
 at all (CURSOR_SUPPRESSED).
 

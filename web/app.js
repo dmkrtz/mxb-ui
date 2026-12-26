@@ -508,7 +508,8 @@
   document.addEventListener("mouseleave", function () { cursor.style.display = "none"; });
   // Hardware pointer (the pointer felt choppy): #cursor moved only when the game passed a mouse move on and
   // the page drew again. The theme's pointer (picture, shadow, size - whatever #cursor shows) is drawn once into pixels and the
-  // plugin makes it the real Windows pointer, moved by Windows at the display's rate. #cursor stays the fallback (older plugin,
+  // plugin makes it the real Windows pointer, moved by Windows at the display's rate, or (borderless / fullscreen window) draws it
+  // into every game frame itself. #cursor stays the fallback (older plugin,
   // UI editor) and is hidden once the plugin confirms ({"type":"hwcursor"} -> body.hw-cursor).
   // UI editor (test mode): the same picture becomes the browser's own pointer (CSS cursor) - #cursor lagged there as well.
   (function hardwarePointer() {

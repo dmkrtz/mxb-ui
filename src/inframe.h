@@ -12,6 +12,11 @@ IUnknown* CreateVisual(void (*log)(const char*, ...));
 void ForceMemory(bool on);     // htmlui.ini in_frame_gpu=0: never the graphics card path (interop) - always through memory
 void SetSize(int w, int h);      // game thread: the game window's client size (= the WebView's bounds)
 void SetShown(bool on);          // the layer is on the screen (else it renders off screen, nothing is drawn)
+// The mouse pointer drawn into the game's frame over the layer (borderless / fullscreen, where Windows' own pointer is not used): read at the
+// frame's end, so it moves with every game frame - in the page's picture it moved only as often as a new picture came from the capture.
+void SetPointerImage(int w, int h, int hotX, int hotY, const unsigned char* bgra);   // straight alpha, top row first
+void SetPointer(HWND wnd, bool shown);   // game thread, every frame: the window whose client area it belongs to
+unsigned PointerMoves();         // perf: frames in which it stood somewhere else than in the frame before, since the last call
 void Draw(HDC dc);               // in the game's SwapBuffers (its GL context current), before the frame is shown
 bool Active();                   // the visual exists and nothing failed
 unsigned long long Captured();   // pictures taken from the capture so far (perf: how often the page's picture changed)
