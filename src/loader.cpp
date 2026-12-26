@@ -84,6 +84,7 @@ static std::deque<std::pair<int, std::string>> g_uiChanges;          // (ExtLock
 static volatile LONG g_inCap = 0;     // MXBUI_CAPTURE_* | MXBUI_HOSTCAP_CAN_OPEN, from the core (every frame)
 static volatile LONG g_setVk = VK_F8; // the key of the plugin window (0 = none): the default until the core says
 static bool g_winOpen = false, g_winSide = false; static int g_winH = 0; static std::string g_winPage;   // (ExtLock) the window now
+static int g_winRect[4] = { 0, 0, 0, 0 };   // (ExtLock) x, y, w, h; kept while closed: the page reports changes only
 struct WinSent { bool open = false, side = false; int h = 0; std::string page; } g_winSent;               // (ExtLock) what the plugins were told last
 struct ExtLock { ExtLock() { EnterCriticalSection(&g_extCs); } ~ExtLock() { LeaveCriticalSection(&g_extCs); } };
 static ExtPlugin* ExtFind(int h) { for (auto& e : g_ext) if (e.h == h) return &e; return nullptr; }
@@ -188,6 +189,7 @@ static int ExtGetWindowState(int h, MXBUI_WindowState* out) {
         ExtLock l;
         s.open = g_winOpen ? 1 : 0; s.side = g_winOpen && g_winSide ? 1 : 0;
         if (g_winOpen) {
+            s.x = g_winRect[0]; s.y = g_winRect[1]; s.w = g_winRect[2]; s.h = g_winRect[3];
             s.shown = g_winH; s.mine = h > 0 && g_winH == h ? 1 : 0;
             if (ExtPlugin* e = ExtFind(g_winH)) { snprintf(s.plugin, sizeof s.plugin, "%s", e->id.c_str()); snprintf(s.page, sizeof s.page, "%s", g_winPage.c_str()); }
         }
@@ -245,12 +247,13 @@ static void HostWindowState(int open, int side) {
     ExtLock l; g_winOpen = open != 0; g_winSide = side != 0;
     if (!g_winOpen) { g_winH = 0; g_winPage.clear(); }
 }
+static void HostWindowRect(int x, int y, int w, int h) { if (!g_extCsInit) return; ExtLock l; g_winRect[0] = x; g_winRect[1] = y; g_winRect[2] = w; g_winRect[3] = h; }
 static void HostInputCapture(int flags) { InterlockedExchange(&g_inCap, flags); }
 static void HostSettingsKey(int vk) { InterlockedExchange(&g_setVk, vk); }
 // the core stops (reload, game exit): what it reported is no longer true
 static void CoreGone() {
     InterlockedExchange(&g_inCap, 0);
-    if (g_extCsInit) { ExtLock l; g_winOpen = false; g_winH = 0; g_winPage.clear(); for (auto& e : g_ext) { e.openReq = false; e.closeReq = false; } }
+    if (g_extCsInit) { ExtLock l; g_winOpen = false; g_winH = 0; g_winPage.clear(); memset(g_winRect, 0, sizeof g_winRect); for (auto& e : g_ext) { e.openReq = false; e.closeReq = false; } }
 }
 // before the plugins get their events: tell them when the window's state changed (one event for all the changes of a frame)
 static void WinNotify() {   // (ExtLock held)
@@ -604,7 +607,7 @@ __declspec(dllexport) int Startup(char* savePath) {
     g_host.ExtFromPage = HostExtFromPage; g_host.ExtPageReady = HostExtPageReady; g_host.ExtFlush = HostExtFlush; g_host.ExtVersions = HostExtVersions;
     g_host.RequestReload = HostRequestReload; g_host.SafePoint = HostSafePoint;
     g_host.UiHidden = HostUiHidden; g_host.SetUiHidden = HostSetUiHidden;
-    g_host.WindowState = HostWindowState; g_host.InputCapture = HostInputCapture; g_host.SettingsKey = HostSettingsKey; g_host.SceneFocus = HostSceneFocus;
+    g_host.WindowState = HostWindowState; g_host.InputCapture = HostInputCapture; g_host.SettingsKey = HostSettingsKey; g_host.SceneFocus = HostSceneFocus; g_host.WindowRect = HostWindowRect;
     CleanRunCopies();
     std::string v;
     std::wstring dir = ChooseCore(v);

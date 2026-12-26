@@ -134,6 +134,8 @@ typedef struct MXBUI_WindowState {
     int mine;            /* 1 = the window shows the plugin of the handle you passed */
     char plugin[40];     /* id of that plugin ("" = none) */
     char page[68];       /* id of its page ("" = none / the first) */
+    int x, y, w, h;      /* loader 9: the window's rectangle in pixels of the game picture (origin top left), follows moving and resizing; w = 0: not known
+                            (window closed, or an older MXB-UI: clear the struct before the call). MXB-UI draws above your overlay: draw beside it, not under it */
 } MXBUI_WindowState;
 
 typedef struct MXBUI_Api {
