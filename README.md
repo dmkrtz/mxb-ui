@@ -56,7 +56,7 @@ and the [Technical Reference](https://dmkrtz.github.io/mxb-ui/developer.html) (a
 
 | Service | Purpose |
 |---|---|
-| Update check (`update_url` in `htmlui.ini`) | Signed update description; nothing is installed without a valid signature. `off` disables it. |
+| Update check (`update_url` in `htmlui.ini`) | Signed update description; nothing is installed without a valid signature (for MXB-UI, MXB TrackTalk, MXB Runtime Fixes and every plugin that names a key; a third-party plugin without its own key is trusted by its pinned https address and SHA-256 and shown as "Not signed" in the update window, installed only after your click). `off` disables it. |
 | `servers.mxb-mods.com` | Online Services (optional, can be switched off): live server list, player presence. |
 | `mxb-mods.com` API | MXB-Mods widget (trending / popular / new mods). |
 | Problem reports (`report_url`) | When the player sends a report (anonymised, with a preview; an optional private contact) - and crash reports: by default after a question, optionally automatically (Features > Crash reports). "My Reports" (the bell) asks the same service for the replies: at the start, then every 30 minutes while a report is open; can be switched off. |

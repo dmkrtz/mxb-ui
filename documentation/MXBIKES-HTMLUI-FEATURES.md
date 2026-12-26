@@ -9,6 +9,7 @@ MXB-UI replaces the complete menu interface of MX Bikes - every page, every popu
 ## Works everywhere
 
 - **Every display mode**: windowed, borderless and exclusive full screen - MXB-UI draws into the game's own picture like the Steam overlay, so it also shows in screenshots and recordings.
+- **Replacement OpenGL** (an `opengl32.dll` beside the game, for example Dirtworks RTX): the picture no longer shrinks in menus over the track, MXB-UI leaves the menu sun and background colour alone and switches the scene module off while such a file is loaded, and the crash while a track loads is fixed.
 - **Standalone and Steam** version of the game (build beta21g). On a game build it does not know, MXB-UI stays passive and the game runs normally.
 - **Every window shape**: the themes mxbui-original and mxbui-dark look like the original at 16:9 and use the extra room on 21:9, 32:9, 16:10, 4:3 or 5:4 - panels, lists and columns grow, controls keep their size. **Display ratio** (Settings > Interface) can pin a shape: Auto, like the game, or 4:3 to 32:9.
 - **Your language**: MXB-UI's own texts in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian and Finnish - "Auto" follows the game's language. The game's texts always come live from the game.
@@ -23,6 +24,9 @@ MXB-UI replaces the complete menu interface of MX Bikes - every page, every popu
 - **Settings > Interface**: the theme list with a preview, Apply / double click, **Open theme folder** (the list follows the folder while the page is open), Reload interface, Classic interface.
 - **Build your own**: a theme is a folder with CSS and HTML templates ([Themes & Attributes](themes.html)), or made visually in the browser with the **[UI Editor](editor/)** - move elements, change fonts, colours and sprites, test, export.
 - The game's graphics are **not** in the download: MXB-UI makes the ones it needs from your own `ui.pkz` at the first start.
+- **Theme options** (Settings > Menus > Customize ...): a theme can offer a few choices - colours, a corner radius, a list of choices, the pictures of its tiles (your own files from `store\theme-images\<theme>\`) - applied at once, saved per theme, with "Reset all". The two original themes offer none.
+- **Themes reload while the game runs**: a theme you copy in, install or change is picked up without a restart.
+- **Top-right bar**: one line-art icon set for the tiles, the media buttons and the buttons of other plugins.
 
 ![Settings > Interface](img/features/interface.jpg)
 
@@ -36,6 +40,7 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 - **Heading dead zone** (module, off by default): Settings > Input > Advanced gets a "Heading" entry with dead zone, linearity and smoothing for the heading axis (a stick that moves a little when you lean back and forth).
 - **Settings > Input** shows stick, trigger, bumper and button icons also for pads the game has no profile for.
 - In the menus an action by A, B, Esc or Backspace happens on release - a question opened by a press is never answered by the same press.
+- A **scroll watchdog** stops a menu that would scroll on endlessly when the game loses the release of a held pad direction or the right stick.
 
 ## Server browser
 
@@ -88,7 +93,7 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 
 - **Settings bar** (top right): the gear opens MXB-UI's side menu, next to it the music with cover, title, Previous / Play-Pause / Next, volume and mute.
 - **Scene**: every 3D menu (main menu, bike selection, viewer) keeps its own camera view; the camera glides between them. **Smart camera** (only in the 3D menu scenes - main menu, bike selection, profiles - never on the track) in the bike selection swings to the part you change (helmet, goggles, boots, jersey back, bike, number plate, tyres ...). When idle, the main menu fades out and the camera circles the bike with close-ups; a **start intro** flies in at the game start.
-- **Sun and background**: sun height, direction and strength, menu background colour; **rider** hidden or walking out of the picture; **depth of field** on close-ups.
+- **Sun and background**: sun height, direction and strength, menu background colour; **rider** hidden (**Hide Rider** removes him from the first frame after a game start) or walking out of the picture; **depth of field** on close-ups.
 - **Menu music**: your own music files, **YouTube** (private: no sign-in, ad and tracking addresses never loaded) or **Spotify** (your own free Spotify app, explained step by step). A start playlist, shuffle / repeat, a "Now playing" note; it plays on while you join a server and through a theme change.
 - **MXB-Mods**: trending, popular and new mods from mxb-mods.com in the main menu, and the **MXB-Mods browser** inside the game - log in, download straight into `Documents\PiBoSo\MX Bikes\downloads`.
 
@@ -96,11 +101,11 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 
 ![Settings > Plugins](img/features/plugins.jpg)
 
-- **Settings > Plugins**: other plugins describe their settings as JSON and get a native settings page in the game's menus - drawn with the game's controls in your theme, with profiles, live values and key bindings. MXBMRP3 is supported. For authors: the [Plugin API](plugins.html).
+- **Settings > Plugins**: other plugins describe their settings as JSON and get a native settings page in the game's menus - drawn with the game's controls in your theme, with profiles, live values and key bindings. MXBMRP3 is supported. For authors: the [Plugin API](plugins.html) - since plugin API 4 (MXB-UI 1.2.20) a plugin can open and close its window, ask for the keyboard and pad while it is open and read where the window is (loader 9: its rectangle); API 5 (MXB-UI 1.2.24) adds an own button in the top-right bar and a camera / depth-of-field focus on a point of the 3D menu scene.
 - **Plugin cards**: live status cards of other plugins (MXB TrackTalk's card) drawn in your theme while riding.
 - **One update window for all plugins**: MXB-UI, MXB TrackTalk, MXB Runtime Fixes and any plugin with the update interface, each with a tick - Install selected, Later, Skip.
 - **Clean interface** (Ctrl+Shift+I, the key can be changed under Settings > Interface): hides everything MXB-UI draws and, in the main menu, pit box, pause menu, replay and while riding, the game's own interface too - for clean pictures and drone flights. A plugin can hide and show it as well (plugin interface 3).
-- **Signed updates for other authors' plugins**: a plugin names its own signing key; MXB-UI remembers the first key per plugin and blocks a different one. `tools\Sign-PluginUpdate.ps1` makes the key pair and the signed update description.
+- **Signed updates for other authors' plugins**: a plugin names its own signing key; MXB-UI remembers the first key per plugin and blocks a different one. A plugin without a key is trusted by its pinned https address and the files' SHA-256 only: the update window shows "Not signed: <plugin> (source: <host>)", and it is installed only after your click. `tools\Sign-PluginUpdate.ps1` makes the key pair and the signed update description.
 - **Version badge** (Ctrl+V): the game version, every plugin and MXB-UI at the bottom right.
 
 ## Install, update, help
@@ -109,10 +114,10 @@ The whole interface works without a mouse - on the couch with a gamepad, too.
 
 - **Installer** (`MXB-UI-Setup.exe`, part of every Stable release): finds the game, installs MXB-UI and offers MXB TrackTalk / MXB Runtime Fixes as options - in the versions that were Stable at that release (the ZIP is MXB-UI only; the two plugins have their own downloads and setups, with MXB-UI as the option), no administrator rights unless the game folder is protected; **Uninstall MXB-UI.exe** asks which parts and whether your settings go. Or the plain ZIP.
 - **Welcome dialog** at the first start: what you get, Online Services (Public / Anonymous / Off - nothing is sent before you choose), the update channel (Stable - tested releases, or Preview - every new version first), your theme, background and language.
-- **Signed updates** inside the game, Stable or Preview channel: nothing is installed without the author's signature and your click; "Restart MX Bikes" when a plugin needs it. MXB-UI, MXB TrackTalk and MXB Runtime Fixes update in one window, each with its own signed channel. **Plugin Updates** (Settings > Interface > Updates, since 1.1.3) lets you choose the channel for each plugin: Standard, Stable or Preview.
+- **Signed updates** inside the game, Stable or Preview channel: nothing is installed without a valid signature and your click (the updates of MXB-UI, MXB TrackTalk and MXB Runtime Fixes are signed by the author; a third-party plugin without its own key is shown as "Not signed" with its source); "Restart MX Bikes" when a plugin needs it. MXB-UI, MXB TrackTalk and MXB Runtime Fixes update in one window, each with its own signed channel. **Plugin Updates** (Settings > Interface > Updates, since 1.1.3) lets you choose the channel for each plugin: Standard, Stable or Preview.
 - **Stable and Preview:** Stable releases carry the ZIP, the installer and the SDK; a Preview is a pre-release with the plugin ZIP only and reaches the players on the Preview channel through the game's update window.
 - **Your settings in a file** (`Documents\PiBoSo\MX Bikes\mxb-ui\store`): favourites, history, filters, language, keyboard, ratio - a backup that survives a reinstall.
-- **Report a problem** (Alt+Shift+F): tick what went wrong, write a line, see exactly what is sent (anonymised), optionally a screenshot. After a crash in which MXB-UI or TrackTalk took part, it offers an anonymous crash report. A private **contact** (your name and GUID, a Discord name) can be left in the same window - it never appears in the public issue. The answers come back to you: the **bell** in the main menu shows new replies, **My Reports** lists your reports with their status, "Fixed in" and the developers' replies, plus all public reports.
+- **Report a problem** (Alt+Shift+F): tick what went wrong, write a line, see exactly what is sent (anonymised), optionally a screenshot. After a crash of the game, the next start asks whether to send an anonymous crash report and shows exactly what would go (a crash of the game alone is never sent automatically; "Off" sends nothing). A private **contact** (your name and GUID, a Discord name) can be left in the same window - it never appears in the public issue. The answers come back to you: the **bell** in the main menu shows new replies, **My Reports** lists your reports with their status, "Fixed in" and the developers' replies, plus all public reports. For that a random **mailbox key** made on your PC goes with each report (the service keeps only its hash); bell > My Reports > "Look for replies in the background" switches the mailbox off. **Release notes name the reports they fix** ("Fixed issues: #12, #15"): the update window lists them and marks yours.
 
 ![Report a problem](img/features/report.jpg)
 
@@ -128,8 +133,8 @@ A plugin of its own with its own download (an option in MXB-UI's setup), **off u
 
 ## MXB Runtime Fixes
 
-A plugin of its own with its own download (an option in MXB-UI's setup; Settings > Plugins > MXB Runtime Fixes): **faster loading** - INI cache (opening Best Laps read files more than 50 000 times), fast checksum, libdeflate, faster archive reading, an archive RAM cache, mip levels on all CPU cores, no 3 s splash - **three crash fixes**, and the right length of the rider's menu animation. Every fix finds its place by an exact byte pattern and steps aside if the game, another plugin or mxbfix already changed it. Details: [MXB Runtime Fixes on GitHub](https://github.com/dmkrtz/mxb-runtime-fixes).
+A plugin of its own with its own download (an option in MXB-UI's setup; Settings > Plugins > MXB Runtime Fixes): **faster loading** - INI cache (opening Best Laps read files more than 50 000 times), fast checksum, libdeflate, faster archive reading, an archive RAM cache, mip levels on all CPU cores, no 3 s splash - **nine crash fixes** (among them the Join button, textures without pixels, an unknown tyre type and an animation phase; one rider-physics fix is on by default and labelled a possible gameplay change), and the right length of the rider's menu animation. Every fix finds its place by an exact byte pattern and steps aside if the game, another plugin or mxbfix already changed it. Details: [MXB Runtime Fixes on GitHub](https://github.com/dmkrtz/mxb-runtime-fixes).
 
 ## Privacy and safety
 
-Nothing is sent before you decide, Online Services send only while you are on a multiplayer server, updates are signed and asked for, no game file is changed, no administrator rights, no service or autostart. Every connection, file and change to the game, with its switch: [Privacy & Safety](safety.html). What is untested and what to do: [Known issues](known.html).
+Nothing is sent before you decide, Online Services send only while you are on a multiplayer server, updates are signed (a third-party plugin without a key is marked "Not signed") and asked for, no game file is changed, no administrator rights, no service or autostart. Every connection, file and change to the game, with its switch: [Privacy & Safety](safety.html). What is untested and what to do: [Known issues](known.html).

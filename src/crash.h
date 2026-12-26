@@ -1,7 +1,8 @@
-// MXB-UI crash reports: when the game crashes, a small note of where it crashed is written; at the next start - only when
-// MXB-UI or MXB TrackTalk took part in the crash - it becomes an anonymous report (report.h: the same anonymizing, the same report
-// service -> a public GitHub issue in dmkrtz/mxb-ui, label "report: crash"). Setting (Features page, config.ini [crash] reports):
-// ask after a crash (default), send automatically, off. Crashes of the game alone (or other plugins) are only logged.
+// MXB-UI crash reports: when the game crashes, a small note of where it crashed is written; at the next start it becomes an anonymous
+// report (report.h: the same anonymizing, the same report service -> a public GitHub issue in dmkrtz/mxb-ui, label "report: crash").
+// Setting (Features page, config.ini [crash] reports): ask after a crash (default), send automatically, off. Automatically = only for
+// a crash in which MXB-UI or MXB TrackTalk took part; a crash of the game alone (or of other plugins) is always only ASKED, never
+// sent by itself; off sends nothing.
 //
 // The note: exception code, the crashing address and up to 32 frames of the call stack as "module+offset" (module FILE NAMES only,
 // no paths), the game version, the plugins that were loaded, how long the game ran. No memory dump, no registers, no data.

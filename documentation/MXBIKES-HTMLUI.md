@@ -33,7 +33,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   **Stable and Preview:** a Stable release is tested and has the ZIP, the setup, the SDK and the checksums on its GitHub release page. A Preview
   (a newer version, first) is offered only in the game's update window to players on the Preview channel; on GitHub it is a pre-release with the plugin ZIP
   `mxb-htmlui-preview-<version>.zip` only (to install by hand) - no setup, no SDK. A Preview becomes Stable unchanged once it has proved itself.
-  Right now Stable and Preview are the same version (1.2.30). The setup of a Stable release carries the plugin versions that were Stable then (MXB-UI 1.2.30: MXB TrackTalk 1.0.31, MXB Runtime Fixes 1.0.14).
+  Right now Stable and Preview are the same version (1.2.30). The setup of a Stable release carries the plugin versions that were Stable then (MXB-UI 1.2.30: MXB TrackTalk 1.0.31, MXB Runtime Fixes 1.0.15).
 * Remove: **`Uninstall MXB-UI.exe`** (in the game's `plugins` folder, or Windows' Installed apps) asks which parts go and
   whether your settings and data go with them; your music and downloads folders are never touched. By hand: delete
   `plugins\mxb_htmlui.dlo` and the folder `plugins\mxb_htmlui_data` (and `%LOCALAPPDATA%\MXBikesHtmlUI` for installed
@@ -113,14 +113,14 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   interface (`MXBUI_UpdateInfo`, see the developer documentation) - are checked together with MXB-UI. One window lists
   everything that has an update, with a tick each and each one's points of what is new: "Install selected (n)" (n = how many are
   ticked), "Later", "Skip these versions" - what you untick stays on offer. MXB-UI checks each plugin's signed description
-  (signed with that plugin's own key - TrackTalk and Runtime Fixes have their own since 1.0.26 / 1.0.9) and download and replaces
+  (signed with that plugin's own key - TrackTalk and Runtime Fixes have their own since 1.0.26 / 1.0.9; a third-party plugin without a key is listed as "Not signed: <plugin> (source: <host>)", trusted by its pinned https address and SHA-256, and installed only after your click) and download and replaces
   only that plugin's own files; a plugin file the game has loaded is used from the next game start (a notice says so). A game
   folder that cannot be written (C:\Program Files without administrator rights) is reported before anything is downloaded.
   The channel (Stable / Preview) is the one set under Updates for all of them - since 1.1.3 each plugin can have its own (Settings > Interface >
   Updates > Plugin Updates, saved as `update_channel_<plugin id>` in `settings.ini`): for example MXB-UI on Stable and MXB TrackTalk on Preview.
   Settings > Interface > Updates shows the installed version, the status, "Auto check", "Channel", "Check now" and, while an
   update is offered, "Install <version>" - with several, "Choose updates" opens the same window there. An update is downloaded, checked (signed by the author - anything
-  else is refused), installed into `%LOCALAPPDATA%\MXBikesHtmlUI\versions\` and loaded at once, the game keeps running.
+  else is refused; the exception is a third-party plugin without a key, marked "Not signed"), installed into `%LOCALAPPDATA%\MXBikesHtmlUI\versions\` and loaded at once, the game keeps running.
   Never while riding. An update that needs a newer loader is not installed in the game; the page then points to the full
   download. `update_url=off` in `htmlui.ini` turns checks off completely.
 * **Keyboard and gamepad (couch mode)** - the whole menu works without a mouse (the original UI cannot do this):
@@ -303,6 +303,18 @@ Enabled by default (`pages` in `htmlui.ini`): `home/*` (menus), `connection` (lo
 * **Interface gone after Alt+Tab (borderless window):** since 0.9.10 the plugin attaches its layer again whenever the
   game window becomes active. If it still happens, send `htmlui.log` (lines "Game window activated" / "Layer attached
   again") and your graphics card; as a workaround switch to windowed mode and back, or restart the game.
+
+## Newer features at a glance (since 1.2.4)
+
+* **Theme options:** Settings > Menus > **Customize ...** (the button appears when the active theme declares options): colours, a corner radius, choice lists and the pictures of a theme's tiles - your own picture files go into `<save path>\mxb-ui\store\theme-images\<theme>\`; "Reset all" restores the theme's values. The values are saved per theme. `original` and `original-html` offer none. Theme makers: `web\themes\README.md`.
+* **Theme hot reload:** themes copied, installed or changed while the game runs are picked up without a restart.
+* **Top-right bar:** one line-art icon set for all tiles, media buttons and plugin buttons.
+* **Hide Rider** (the scene module's option to hide the rider) hides him from the first frame after a game start.
+* **Pad scroll watchdog:** a held pad direction or the right stick can no longer scroll a menu on endlessly when the game loses the release.
+* **Replacement OpenGL** (Dirtworks RTX, Graphics Overhaul RTX): the picture stays full size in menus over the track; the menu sun and background colour are left alone and the scene module is off while such an `opengl32.dll` is loaded (`[modules] replacement_ok=1` in `modules\config.ini` keeps it on). A report then also carries the picture state (window and screen sizes, the mod's log lines).
+* **Report mailbox:** the bell in the main menu and **My Reports** show the replies to your reports. A random mailbox key goes with each report (`report_mailbox` / `report_inbox` in `settings.ini`; bell > My Reports > "Look for replies in the background" switches it off); what you type in the contact box is remembered (`report_contact`, `report_discord`).
+* **Fixed issues:** each release's notes list the reports it fixes ("Fixed issues: #12, #15"); the update window shows them and marks your own, and when a release is published, a comment "Fixed in v..." is added to those reports, which My Reports shows.
+* **For plugin authors:** plugin API 4 (the plugin window, input capture, settings key; MXB-UI 1.2.20) and 5 (own button in the top-right bar, scene focus; MXB-UI 1.2.24), loader 9 (window rectangle in `GetWindowState`): see `MXBIKES-HTMLUI-PLUGINS.md`.
 
 ## Online player view (TAB)
 
