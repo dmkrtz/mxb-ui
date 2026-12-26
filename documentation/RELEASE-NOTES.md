@@ -4,9 +4,19 @@ MXB-UI replaces the complete MX Bikes menu interface with a web page in the orig
 many features the game lacks. Its setup offers **MXB TrackTalk** (proximity voice chat, off until you switch it on) and **MXB Runtime Fixes** (faster
 loading, crash fixes) as options - plugins of their own with their own downloads; the ZIP holds MXB-UI only. Standalone and Steam version.
 
-Fixed issues: none
+Fixed issues: #21, #22, #23, #24, #25, #26, #29, #31, #34
 
-### What is new in 1.2.4 (with the previews 1.2.1 to 1.2.3)
+### What is new in 1.2.30 (with the previews 1.2.5 to 1.2.29)
+- **MXB TrackTalk 1.0.31 and MXB Runtime Fixes 1.0.14 come with this release** (the setup installs them as options). The loader goes to 9: MX Bikes has to be restarted once after the update.
+- **Plugin API 4 and 5**: plugins can open the plugin window (F8), learn when it opens or closes, add buttons to the main menu's top bar and point the menu camera at a point of the 3D scene; `GetWindowState` also gives the window's rectangle (loader 9).
+- **Mouse pointer in borderless / fullscreen** is drawn into every game frame by the plugin (it was part of the page's picture and moved only 16 to 50 times a second).
+- **Theme options** (colours, corner radius, choices, tile pictures) in Settings > Menus > Customize ...; themes changed while the game runs are picked up without a restart.
+- **Reports work both ways**: a bell in the main menu and My Reports, an optional private contact, release notes that name the reports they fix; more diagnostics for a small or misplaced game picture.
+- **Replacement OpenGL (Dirtworks RTX ...)**: the picture no longer shrinks in menus over the track, the menu sun and background colour are left alone, the crash while a track loads is fixed.
+- **Fixed**: crash after changing the track in Testing (#34), crash of the report's screenshot (#24), Spotify connecting and playing again, Hide Rider from the first frame, opaque dropdown lists, endless pad scrolling when a release message is lost.
+- Plugins without GitHub update through a `<plugin>.update` file; all texts are translated in all 8 languages. The full list is in the changelog.
+
+### What was new in 1.2.4 (with the previews 1.2.1 to 1.2.3)
 - **Faster rendering**: MXB-UI no longer makes the graphics driver wait in the render path (the bound texture, texture sizes, the overlay and the projection matrix are noted instead of asked), and the menu background colouring and the smart camera only work in the menu scenes - not on the track.
 - **Themes**: the number of MXB-Mods cards in the main menu (`--mods-cards`) and the text size and row height of the game's lists (`--list-font-scale`, `--list-row-scale`) can be set by a theme; empty MXB-Mods cards are no longer drawn.
 

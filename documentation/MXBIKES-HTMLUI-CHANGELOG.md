@@ -96,6 +96,33 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.30 - 2026-12-26
+MXB TrackTalk 1.0.31 and MXB Runtime Fixes 1.0.14 come with this release (the setup installs them as options). This **Stable** release covers everything since Stable 1.2.4 (the previews 1.2.5 to 1.2.29, each with its own entry below, and 1.2.30). The loader goes to **9** (installed with the update; MX Bikes has to be restarted once for the new loader).
+
+#### What is new since Stable 1.2.4
+- **Plugin API 4 and 5** (for plugin authors): plugins can open the plugin window (F8) themselves, learn when it opens or closes, ask whether MXB-UI has taken keyboard or controller, and read the key that opens the window (API 4); put their own buttons into the bar at the top right of the main menu and point the menu camera at something in the 3D scene (API 5). Without such a plugin the main menu looks as before.
+- **Theme options:** a theme can offer the player a few choices (colours, a corner radius, a choice list, the pictures of its tiles) in **Settings > Menus > Customize ...**; themes copied, installed or changed while the game runs are picked up without a restart.
+- **Reports work both ways:** a bell in the main menu and **My Reports**, an optional private contact (name and GUID, Discord name), release notes that name the reports they fix, and report diagnostics for a small or misplaced game picture (window and monitor sizes, replacement OpenGL, compatibility flags).
+- **Updates for plugins without GitHub, key or code:** a text file `<plugin>.update` next to the plugin is read like a signed description. The crash window points to MXB Runtime Fixes when the crash is one it fixes.
+- **Translations complete in all 8 languages** (crash report, Runtime Fixes, update guide, Heading, plugin updates, theme options).
+- **Replacement OpenGL (Dirtworks RTX, Graphics Overhaul RTX):** the picture no longer shrinks into the bottom-left corner in menus over the track, the menu sun and background colour are left alone, and the crash while a track loads (heap corruption in the DirectInput device scan) is fixed.
+- **Menu camera and mouse:** the camera is quick again; the wheel over the plugin window no longer zooms it; leaving the bike selection no longer keeps the camera on a part.
+- **Top-right bar:** one line-art icon set for all tiles, media buttons and plugin buttons.
+
+#### Changed in 1.2.30
+- **Mouse pointer in borderless / fullscreen is drawn into every game frame by the plugin** (it was part of the page's picture and moved only 16 to 50 times a second). In a window with a title bar the hardware pointer is used as before.
+- **Plugin API:** `GetWindowState` also gives the plugin window's rectangle (`x`, `y`, `w`, `h`; loader 9), so a plugin can attach its own preview to the window and follow it when it is moved or resized. `MXBUI_WindowState` carries its own `size`, so older plugins keep working.
+- A scroll fix for the plugin window (F8) while the menu camera circles a plugin's point, and the plugin focus keeps the exact menu camera model with no limit on the orbit distance.
+
+#### Fixed since Stable 1.2.4
+- **Crashes:** after changing the track in Testing and starting (issue #34); the report's screenshot running out of memory (issue #24); the heap corruption in `dimouse::hookGameDevices` while a track loads with a replacement OpenGL.
+- **Spotify:** connecting works again (the sign-in link was cut off) and playback continues after a pause.
+- **Hide Rider** hides the rider completely from the first frame; open dropdown lists in the MXB-UI themes are opaque; list rows and headers of themes with their own row size are pixel-exact.
+- **Right stick / held pad directions no longer scroll menus endlessly** when the release message is lost.
+- Ending the game no longer waits up to 15 s for a stuck update check (2 s at most).
+
+Fixed issues: #21, #22, #23, #24, #25, #26, #29, #31, #34
+
 ### 1.2.29 - 2026-12-25 - Preview
 MXB TrackTalk 1.0.30 and MXB Runtime Fixes 1.0.13 are unchanged. This Preview covers everything since Preview 1.2.24 (1.2.25 to 1.2.29); every version has its own entry below.
 

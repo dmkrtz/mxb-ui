@@ -2,7 +2,7 @@
 
 *The MX Bikes UI total overhaul mod*
 
-*New here? The [Features](features.html) page shows everything MXB-UI brings (state: 1.2.4, Stable), with pictures. This guide explains how to use it, its files and settings.*
+*New here? The [Features](features.html) page shows everything MXB-UI brings (state: 1.2.30, Stable), with pictures. This guide explains how to use it, its files and settings.*
 
 Replaces the entire menu UI in **both the standalone and the Steam version** (all pages under `home/*`: main menu, settings,
 testing, bike selection, profiles, best times, server browser ...) with an HTML/CSS/JS interface in the **original look**
@@ -33,7 +33,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   **Stable and Preview:** a Stable release is tested and has the ZIP, the setup, the SDK and the checksums on its GitHub release page. A Preview
   (a newer version, first) is offered only in the game's update window to players on the Preview channel; on GitHub it is a pre-release with the plugin ZIP
   `mxb-htmlui-preview-<version>.zip` only (to install by hand) - no setup, no SDK. A Preview becomes Stable unchanged once it has proved itself.
-  Right now Stable and Preview are the same version (1.2.4). The setup of a Stable release carries the plugin versions that were Stable then (MXB-UI 1.2.4: MXB TrackTalk 1.0.29, MXB Runtime Fixes 1.0.10).
+  Right now Stable and Preview are the same version (1.2.30). The setup of a Stable release carries the plugin versions that were Stable then (MXB-UI 1.2.30: MXB TrackTalk 1.0.31, MXB Runtime Fixes 1.0.14).
 * Remove: **`Uninstall MXB-UI.exe`** (in the game's `plugins` folder, or Windows' Installed apps) asks which parts go and
   whether your settings and data go with them; your music and downloads folders are never touched. By hand: delete
   `plugins\mxb_htmlui.dlo` and the folder `plugins\mxb_htmlui_data` (and `%LOCALAPPDATA%\MXBikesHtmlUI` for installed
