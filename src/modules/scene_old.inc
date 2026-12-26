@@ -755,71 +755,47 @@ static void waitStill(int set) {
     for (int i = 0; i < 40 && glcap::swaps() < f0 + 3 && !life::quitting(); ++i) Sleep(4);
 }
 
-// ---- the camera model, learnt from still views ----
+// ---- the camera model, read from a still view ----
 struct CamModel {
     bool ok = false;
     Vec C{0, 0.9f, 0};
     float a = 0, b = 0, c = 0;
     float axOff = 0, ayOff = 0;
-    struct S { Vec s, r, u, f; float phi; };
-    std::vector<S> samples;
 };
 static CamModel g_model[2];
 static std::mutex g_modelMx;
 
-static void solveModel(CamModel& m) {
-    // unknowns: C(3), a, b, c; each sample: C + a r + b u - c f = s.
-    // A weak pull of a, b, c to 0 keeps a single sample solvable (C only).
-    double N[6][6] = {}, y[6] = {};
-    auto addRow = [&](const double row[6], double rhs, double w) {
-        for (int i = 0; i < 6; ++i) { y[i] += w * row[i] * rhs; for (int j = 0; j < 6; ++j) N[i][j] += w * row[i] * row[j]; }
-    };
-    for (const auto& s : m.samples) {
-        const float sv[3] = {s.s.x, s.s.y, s.s.z}, rv[3] = {s.r.x, s.r.y, s.r.z}, uv[3] = {s.u.x, s.u.y, s.u.z}, fv[3] = {s.f.x, s.f.y, s.f.z};
-        for (int k = 0; k < 3; ++k) {
-            double row[6] = {0, 0, 0, rv[k], uv[k], -fv[k]};
-            row[k] = 1;
-            addRow(row, sv[k], 1.0);
-        }
-    }
-    for (int k = 3; k < 6; ++k) { double row[6] = {0, 0, 0, 0, 0, 0}; row[k] = 1; addRow(row, 0, 1e-3); }
-    // Gauss-Jordan
-    for (int i = 0; i < 6; ++i) {
-        int p = i; for (int r = i + 1; r < 6; ++r) if (fabs(N[r][i]) > fabs(N[p][i])) p = r;
-        if (fabs(N[p][i]) < 1e-12) return;
-        for (int j = 0; j < 6; ++j) std::swap(N[i][j], N[p][j]);
-        std::swap(y[i], y[p]);
-        for (int r = 0; r < 6; ++r) if (r != i) {
-            const double k = N[r][i] / N[i][i];
-            for (int j = 0; j < 6; ++j) N[r][j] -= k * N[i][j];
-            y[r] -= k * y[i];
-        }
-    }
-    double x[6]; for (int i = 0; i < 6; ++i) x[i] = y[i] / N[i][i];
-    m.C = {(float)x[0], (float)x[1], (float)x[2]}; m.a = (float)x[3]; m.b = (float)x[4]; m.c = (float)x[5];
-    m.ok = true;
-}
-static void loadModel(int set);
-// Adds the view on screen as a sample (camera still, values known).
-static bool addSample(int set) {
-    static bool loaded[2] = {false, false};
-    if (!loaded[set & 1]) { loaded[set & 1] = true; loadModel(set); }   // start from what was learnt before
+// The game's menu camera, exactly: eye = C + R(ax, ay) * (sx + a, sy, -dist), looking along R's z axis. C = half a metre above the middle between the
+// wheels, 0.35 m to the side (so it depends on the bike); a = 0 for home_camera, -1 for home_camera2. One still view therefore gives C exactly.
+// (Until 1.2.29 a, b, c were fitted over many views too. Views of about the same elevation cannot tell C's height from b: the stored values drifted away
+// over the sessions - seen: C 1.85 m high with b -0.95 - and every steeper view was off by 10 cm and more.)
+static bool exactModel(int set, CamModel& m) {
     camhack::Orbit o;
     Vec e, f;
     if (!camhack::get(set, o) || !viewNow(e, f)) return false;
     Vec r, u; camAxes(f, r, u);
-    CamModel::S s;
-    s.s = vadd(vsub(vsub(e, vscl(r, o.sx)), vscl(u, o.sy)), vscl(f, o.dist));
-    s.r = r; s.u = u; s.f = f; s.phi = viewAngle(f);
+    CamModel x;
+    x.a = set == 1 ? -1.f : 0.f;
+    x.C = vadd(vsub(vsub(e, vscl(r, o.sx + x.a)), vscl(u, o.sy)), vscl(f, o.dist));
+    x.axOff = wrap180(viewAngle(f) + o.ax);
+    x.ayOff = viewElev(f) - o.ay;
+    x.ok = true;
+    // (a view that was not still, or another scene: not the place every bike has it at)
+    if (fabsf(x.C.x) > 0.4f || fabsf(x.C.y - 0.87f) > 0.4f || fabsf(x.C.z - 0.35f) > 0.3f || fabsf(wrap180(x.axOff + 90.f)) > 2.f || fabsf(x.ayOff) > 2.f) {
+        static int said = 0;
+        if (++said <= 5) logf("camera model: reading of set %d not usable (pivot %.3f %.3f %.3f, angles %.2f %.2f)", set, x.C.x, x.C.y, x.C.z, x.axOff, x.ayOff);
+        return false;
+    }
+    m = x;
+    return true;
+}
+static void loadModel(int set);
+// Takes the model from the view on screen (camera still, values known).
+static bool learnModel(int set) {
+    CamModel m;
+    if (!exactModel(set, m)) return false;
     std::lock_guard<std::mutex> lk(g_modelMx);
-    CamModel& m = g_model[set];
-    m.axOff = wrap180(viewAngle(f) + o.ax);   // view angle = -ax + axOff
-    m.ayOff = viewElev(f) - o.ay;
-    for (auto it = m.samples.begin(); it != m.samples.end(); ++it)
-        if (fabsf(wrap180(it->phi - s.phi)) < 4.f && fabsf(it->f.y - s.f.y) < 0.05f) { m.samples.erase(it); break; }   // same view: replace
-    m.samples.push_back(s);
-    if (m.samples.size() > 24) m.samples.erase(m.samples.begin());
-    solveModel(m);
+    g_model[set] = m;
     return true;
 }
 static void saveModel(int set) {
@@ -836,18 +812,18 @@ static void loadModel(int set) {
     // MXB-UI: nothing learnt yet -> the game's camera rig as measured (it is the same for every player): set 0
     // calibrated on the HomeServer 2026-12-06, set 1 from the old UI (learnt over many sessions; same centre,
     // 1 m to the side). Learning goes on from there.
-    if (!b[0]) strcpy(b, set == 0 ? "-0.0378 0.8757 0.3500 0 0 0 -90 0" : "0.0012 0.8714 0.3498 -0.9996 -0.0029 -0.0003 -90 0");
+    const char* standard = set == 0 ? "-0.0378 0.8757 0.3500 0 0 0 -90 0" : "0.0012 0.8714 0.3498 -1 0 0 -90 0";
+    if (!b[0]) strcpy(b, standard);
     CamModel m;
-    if (sscanf(b, "%f %f %f %f %f %f %f %f", &m.C.x, &m.C.y, &m.C.z, &m.a, &m.b, &m.c, &m.axOff, &m.ayOff) == 8) {
+    auto parse = [&] { return sscanf(b, "%f %f %f %f %f %f %f %f", &m.C.x, &m.C.y, &m.C.z, &m.a, &m.b, &m.c, &m.axOff, &m.ayOff) == 8; };
+    if (parse() && (fabsf(m.a - (set == 1 ? -1.f : 0.f)) > 0.02f || fabsf(m.b) > 0.02f || fabsf(m.c) > 0.02f)) {   // (drifted values of an older version)
+        strcpy(b, standard);
+        logf("camera model: stored values of set %d are off - standard values", set);
+    }
+    if (parse()) {
         m.ok = true;
         std::lock_guard<std::mutex> lk(g_modelMx);
-        // the stored model as a starting point: two synthetic samples carry a, b, c
         g_model[set] = m;
-        for (float phi : {0.f, 90.f}) {
-            CamModel::S s; s.f = fwdOf(phi, 10); camAxes(s.f, s.r, s.u); s.phi = phi;
-            s.s = vsub(vadd(vadd(m.C, vscl(s.r, m.a)), vscl(s.u, m.b)), vscl(s.f, m.c));
-            g_model[set].samples.push_back(s);
-        }
     }
 }
 
@@ -890,7 +866,8 @@ static void nativeScenePrepare(int to) {
         return;
     }
     const camhack::Orbit start = transferMenuOrbit(sourceModel, targetModel, source, target);
-    if (!std::isfinite(start.dist) || start.dist < 0.1f || start.dist > 50.f ||
+    // (from a plugin's point the orbit distance can be below 0 - see solveShot - and is carried over as it is)
+    if (!std::isfinite(start.dist) || start.dist < (g_plugRun ? -50.f : 0.1f) || start.dist > 50.f ||
         !std::isfinite(start.ax) || !std::isfinite(start.ay) || !std::isfinite(start.sx) || !std::isfinite(start.sy)) return;
     camhack::snap(targetSet, start);
     logf("scene transition %s -> %s: native orbit carried from set %d to %d", kSceneGroups[from], kSceneGroups[to], sourceSet, targetSet);
@@ -1045,10 +1022,10 @@ static void learnHome(int set) {
     g_homeKnown[set] = true;
 }
 
-// Orbit values that show `shot` (model needed): closed form.
-static bool solveShot(int set, const Shot& shot, const camhack::Orbit& cur, camhack::Orbit& o, float minDist = 0.3f) {
-    CamModel m;
-    { std::lock_guard<std::mutex> lk(g_modelMx); m = g_model[set]; }
+// Orbit values that show `shot`: closed form. minDist: the orbit distance is measured from the pivot at the bike, not from what is shown. For something
+// beside the pivot (the menu drone: 1.6 m away) it is below 0 wherever the camera stands between the pivot's side and the thing - valid for the game (it
+// only limits the values while its own mouse control drags). A limit there pushes the camera back and the picture turns around a wrong axis.
+static bool solveShot(const CamModel& m, int set, const Shot& shot, const camhack::Orbit& cur, camhack::Orbit& o, float minDist) {
     if (!m.ok || !g_homeKnown[set]) return false;
     o = cur;
     o.ax = cur.ax + wrap180((m.axOff - shot.phi) - cur.ax);          // view angle = -ax + axOff
@@ -1065,6 +1042,12 @@ static bool solveShot(int set, const Shot& shot, const camhack::Orbit& cur, camh
     o.dist = (std::max)(minDist, -vdot(d, f) - m.c);
     return true;
 }
+static bool solveShot(int set, const Shot& shot, const camhack::Orbit& cur, camhack::Orbit& o, float minDist = 0.3f) {
+    CamModel m;
+    { std::lock_guard<std::mutex> lk(g_modelMx); m = g_model[set]; }
+    return solveShot(m, set, shot, cur, o, minDist);
+}
+static const float kAnyDist = -50.f;   // (no limit)
 
 // One source of truth: while no smart-camera view is shown, whatever the
 // camera is (moved by the game's mouse controls, our buttons, hotkeys) is the
@@ -1092,9 +1075,9 @@ static void trackOwnView() {
             const bool settled = !differs(last, now);
             last = now;
             stillFor = settled ? stillFor + 1 : 0;
-            if (stillFor == 2 && addSample(set)) {   // a still view: teaches the model (MXB-UI: and keeps it from 3 views on)
+            if (stillFor == 2 && learnModel(set)) {   // a still view: gives the model
                 std::lock_guard<std::mutex> lk(g_modelMx);
-                if (g_model[set].samples.size() >= 3) saveModel(set);
+                saveModel(set);
             }
             if (stillFor < 2) continue;
             // Only deliberate moves count: a drag in the 3D view (not on our
@@ -1332,8 +1315,8 @@ static void sceneFocus(const std::string& part) {
             bool known;
             { std::lock_guard<std::mutex> lk(g_modelMx); known = g_model[set].ok; }
             if (!known) loadModel(set);
-            if (g_focusPart.empty()) { waitStill(set); addSample(set); learnHome(set); }   // on the own view now
-            else if (!g_homeKnown[set]) { camhack::glideTo(set, home, 0.6f); waitStill(set); addSample(set); learnHome(set); }
+            if (g_focusPart.empty()) { waitStill(set); learnModel(set); learnHome(set); }   // on the own view now
+            else if (!g_homeKnown[set]) { camhack::glideTo(set, home, 0.6f); waitStill(set); learnModel(set); learnHome(set); }
         }
         Vec e, f;
         std::vector<float> obj;
@@ -1365,14 +1348,14 @@ static void sceneFocus(const std::string& part) {
             }
             waitStill(set);
             // learn from where we ended up; correct only what's visibly off
-            addSample(set);
+            learnModel(set);
             camhack::Orbit now, o2;
             if (g_focusPart == part && g_sceneGroup == g && camhack::get(set, now) && solveShot(set, shot, now, o2)) {
                 const float change = fabsf(o2.sx - now.sx) + fabsf(o2.sy - now.sy) + fabsf(o2.dist - now.dist);
                 logf("smartcam: %s -> ax %.1f ay %.1f dist %.2f pan %.2f %.2f (model off by %.3f)", part.c_str(), o.ax, o.ay, o.dist, o.sx, o.sy, change);
-                if (change > 0.03f) { g_focusCam = o2; camhack::glideTo(set, o2, 0.25f); waitStill(set); addSample(set); }
+                if (change > 0.03f) { g_focusCam = o2; camhack::glideTo(set, o2, 0.25f); waitStill(set); learnModel(set); }
             }
-            { std::lock_guard<std::mutex> lk(g_modelMx); if (g_model[set].samples.size() >= 3) saveModel(set); }
+            { std::lock_guard<std::mutex> lk(g_modelMx); if (g_model[set].ok) saveModel(set); }
             // bike parts / views: no turning of its own, but the mouse turns around the target
             if (g_focusPart == part && g_sceneGroup == g) {
                 camhack::Orbit nowCam;
@@ -1599,6 +1582,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
             waitStill(set);   // (also a glide back from the last focus / the showcase: `home` is the own view, not a view on the way there)
             if (!g_homeKnown[set]) learnHome(set);
             CamModel m; { std::lock_guard<std::mutex> lk(g_modelMx); m = g_model[set]; }
+            const bool exact = exactModel(set, m);   // (else what was learnt)
             if (m.ok && g_homeKnown[set] && camhack::get(set, home) && wanted()) {
                 cur = home;
                 float phi = -cur.ax + m.axOff;
@@ -1620,40 +1604,36 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                 };
                 glcap::viewScale(px, py); Sleep(60);   // (asks for a reading, there a frame later)
                 fr = wish();
-                float offX = 0, offY = 0;
-                // The learnt camera model can be off (the pivot, the offsets): measured on the real camera and taken out as a shift of the point that is aimed at, kept in WORLD
-                // metres - so it stays right while the camera circles (a camera-bound correction had to be learnt anew with every turn and lagged behind).
-                Vec qfix{0, 0, 0};
+                float offX = 0, offY = 0, offD = 0;
                 auto frame = [&](float e, float& d, float& nx, float& ny) {
                     const float a[4] = {fr.l, fr.r, fr.b, fr.t};
                     fitShot(fr.rad, fr.high, e, a, d, nx, ny);
                 };
-                auto lock = [&](float dt, bool measure) {   // where the point really is in the picture against where it belongs
+                auto check = [&] {   // where the point really is in the picture against where it belongs (log only: nothing is corrected, the model is exact)
                     Vec e, f; if (!viewNow(e, f)) return;
                     Vec r, u; camAxes(f, r, u);
                     const Vec v = vsub(Vec{q[0], q[1], q[2]}, e); const float z = vdot(v, f);
-                    if (z < 0.1f) return;
-                    float d, nx, ny; frame(el, d, nx, ny);
-                    const float ex = vdot(v, r) / z - nx, ey = vdot(v, u) / z - ny;
-                    if (fabsf(ex) > 0.3f || fabsf(ey) > 0.3f) return;
-                    static unsigned long long wideLog = 0;
-                    if ((fabsf(ex * px) > 0.3f || fabsf(ey * py) > 0.3f) && GetTickCount64() - wideLog > 3000) { wideLog = GetTickCount64(); logf("plugin focus: the point is %.2f / %.2f of the half picture beside its place (scale %.2f %.2f, shift %.3f %.3f %.3f)", ex * px, ey * py, px, py, qfix.x, qfix.y, qfix.z); }
-                    const float k = (std::min)(0.2f, dt * 3);
-                    qfix = vadd(qfix, vadd(vscl(r, ex * z * k), vscl(u, ey * z * k)));   // (aiming further to the side the point sits on moves the whole camera there: the point comes back)
-                    const float ql = sqrtf(vdot(qfix, qfix)); if (ql > 0.4f) qfix = vscl(qfix, 0.4f / ql);
-                    if (measure) { offX = (std::max)(offX, fabsf(ex * px)); offY = (std::max)(offY, fabsf(ey * py)); }
+                    float d, nx, ny; frame(el, d, nx, ny); d = std::clamp(d * zoom, 0.2f, 8.f);
+                    const float ex = z > 0.02f ? (vdot(v, r) / z - nx) * px : 9.99f, ey = z > 0.02f ? (vdot(v, u) / z - ny) * py : 9.99f;
+                    offX = (std::max)(offX, fabsf(ex)); offY = (std::max)(offY, fabsf(ey)); offD = (std::max)(offD, fabsf(z - d));
+                    static unsigned long long said = 0;
+                    if ((fabsf(ex) > 0.05f || fabsf(ey) > 0.05f || fabsf(z - d) > 0.03f) && GetTickCount64() - said > 3000) {
+                        said = GetTickCount64();
+                        camhack::Orbit n; camhack::get(set, n);
+                        logf("plugin focus: the point is %.2f / %.2f of the half picture beside its place, %.2f m away instead of %.2f (orbit ax %.1f ay %.1f dist %.2f pan %.2f %.2f)", ex, ey, z, d, n.ax, n.ay, n.dist, n.sx, n.sy);
+                    }
                 };
                 auto shotAt = [&](float p, camhack::Orbit& o) {
                     float d, nx, ny; frame(el, d, nx, ny);
                     d = std::clamp(d * zoom, 0.2f, 8.f);
-                    Shot sh{vadd(Vec{q[0], q[1], q[2]}, qfix), p, el, d}; sh.nx = nx; sh.ny = ny;
+                    Shot sh{Vec{q[0], q[1], q[2]}, p, el, d}; sh.nx = nx; sh.ny = ny;
                     camhack::Orbit now;
-                    return camhack::get(set, now) && solveShot(set, sh, now, o, 0.05f);   // (a point beside the camera's pivot: the orbit distance gets short there)
+                    return camhack::get(set, now) && solveShot(m, set, sh, now, o, kAnyDist);
                 };
                 camhack::Orbit o;
                 if (shotAt(phi, o)) {
-                    { float d, nx, ny; frame(el, d, nx, ny); logf("plugin focus: camera in on %.2f %.2f %.2f (reach %.0f mm around, %.0f mm up / down) from %.2f m, free part %.2f-%.2f x %.2f-%.2f, scale %.2f %.2f",
-                        (float)q[0], (float)q[1], (float)q[2], radius * 1000, height * 1000, d, (float)g_plugArea[0], (float)g_plugArea[2], (float)g_plugArea[1], (float)g_plugArea[3], px, py); }
+                    { float d, nx, ny; frame(el, d, nx, ny); logf("plugin focus: camera in on %.2f %.2f %.2f (reach %.0f mm around, %.0f mm up / down) from %.2f m, free part %.2f-%.2f x %.2f-%.2f, scale %.2f %.2f; camera pivot %.3f %.3f %.3f %s, orbit distance %.2f",
+                        (float)q[0], (float)q[1], (float)q[2], radius * 1000, height * 1000, d, (float)g_plugArea[0], (float)g_plugArea[2], (float)g_plugArea[1], (float)g_plugArea[3], px, py, m.C.x, m.C.y, m.C.z, exact ? "measured" : "learnt", o.dist); }
                     LARGE_INTEGER f, prev, t; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&prev);
                     // The swing: the point wanders from its place in the picture to the middle while the camera comes closer - never out of the picture
                     // on the way, and read anew every step (a point that still moves is met exactly, no jump at the end). Not in front of the camera: straight over.
@@ -1662,6 +1642,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                     const Vec eye = vsub(vadd(vadd(m.C, vscl(rt, home.sx + m.a)), vscl(up, home.sy + m.b)), vscl(fw, home.dist + m.c));
                     const Vec rel = vsub(Vec{q[0], q[1], q[2]}, eye);
                     const float d0 = vdot(rel, fw), x0 = d0 > 0.2f ? vdot(rel, rt) / d0 : 0, y0 = d0 > 0.2f ? vdot(rel, up) / d0 : 0;
+                    dimouse::setCapture(true);   // (from here on: a drag during the swing would let the game limit the values to its own range)
                     for (float u = 0; u < 1 && wanted();) {
                         Sleep(5);
                         QueryPerformanceCounter(&t);
@@ -1674,7 +1655,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                             float d1, x1, y1; frame(el1, d1, x1, y1); d1 = std::clamp(d1, 0.2f, 8.f);
                             Shot sh{Vec{q[0], q[1], q[2]}, phi, el0 + (el1 - el0) * k, d0 * powf(d1 / d0, k)}; sh.nx = x0 + (x1 - x0) * k; sh.ny = y0 + (y1 - y0) * k;
                             camhack::Orbit now;
-                            if (camhack::get(set, now) && solveShot(set, sh, now, o, 0.05f)) camhack::snap(set, o);
+                            if (camhack::get(set, now) && solveShot(m, set, sh, now, o, kAnyDist)) camhack::snap(set, o);
                         } else if (shotAt(phi, o)) {
                             camhack::snap(set, camhack::Orbit{home.dist + (o.dist - home.dist) * k, home.ax + wrap180(o.ax - home.ax) * k, home.ay + (o.ay - home.ay) * k,
                                                               home.sx + (o.sx - home.sx) * k, home.sy + (o.sy - home.sy) * k});
@@ -1683,7 +1664,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                     float ramp = 0, shown = 0;
                     unsigned long long handAt = 0;
                     bool byHand = false;   // as at the helmet: drag = turn, wheel = closer / further; its own turning stops then
-                    dimouse::setCapture(true);
+                    { long a, b, c, d; dimouse::take(a, b, c, d); }   // (moved during the swing: not made up for)
                     while (wanted()) {
                         QueryPerformanceCounter(&t);
                         const float dt = (std::min)(0.05f, float(t.QuadPart - prev.QuadPart) / f.QuadPart);
@@ -1693,7 +1674,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                         long dx, dy, wheel, zoomDy;
                         dimouse::take(dx, dy, wheel, zoomDy);
                         if (dx || dy || wheel || zoomDy) handAt = GetTickCount64();
-                        if (GetTickCount64() - handAt > 400) lock(dt, shown > 2.5f);   // (measured and corrected, not while the camera is turned by hand: the reading lags the camera then and would pull the correction away)
+                        if (shown > 0.5f && GetTickCount64() - handAt > 200) check();   // (the reading lags a camera turned by hand)
                         if (dx || dy || wheel || zoomDy) {
                             if (!byHand) logf("plugin focus: turned by hand - its own turning stops");
                             byHand = true;
@@ -1709,7 +1690,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                     }
                     dimouse::setCapture(false);
                     if (g_sceneGroup == g && !g_inEvent && !life::quitting()) camhack::glideTo(set, home, 1.4f);   // (soft start and stop, the blur fades out meanwhile; the screen changed: its own view is set by the screen)
-                    logf("plugin focus: camera back (from %.2f-%.2f x %.2f-%.2f; at most %.1f %% / %.1f %% of the half picture beside its place, corrected by %.3f %.3f %.3f m)", (float)g_plugArea[0], (float)g_plugArea[2], (float)g_plugArea[1], (float)g_plugArea[3], offX * 100, offY * 100, qfix.x, qfix.y, qfix.z);
+                    logf("plugin focus: camera back (from %.2f-%.2f x %.2f-%.2f; at most %.1f %% / %.1f %% of the half picture beside its place, %.3f m off in distance)", (float)g_plugArea[0], (float)g_plugArea[2], (float)g_plugArea[1], (float)g_plugArea[3], offX * 100, offY * 100, offD);
                 } else logf("plugin focus: no shot (camera model)");
             } else logf("plugin focus: no camera model for set %d - depth of field only", set);
         } else logf("plugin focus: no camera here - depth of field only");
@@ -1904,7 +1885,7 @@ static void sceneRiderBack(bool on_) {
                 bool known;
                 { std::lock_guard<std::mutex> lk(g_modelMx); known = g_model[set].ok; }
                 if (!known) loadModel(set);
-                if (!g_homeKnown[set]) { addSample(set); learnHome(set); }   // (the own view on screen: what the camera is now)
+                if (!g_homeKnown[set]) { learnModel(set); learnHome(set); }   // (the own view on screen: what the camera is now)
                 // The rider stands on the same spot in the main menu every time: the view on his back, once
                 // worked out from his drawn bones, is kept (config.ini [smartcam] riderback) and set at once
                 // next time, together with showing him. Worked out anew each time and kept up to date.
