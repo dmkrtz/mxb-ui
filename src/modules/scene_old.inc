@@ -1632,9 +1632,13 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                     if (z < 0.1f) return;
                     float d, nx, ny; frame(el, d, nx, ny);
                     const float ex = vdot(v, r) / z - nx, ey = vdot(v, u) / z - ny;
-                    if (fabsf(ex) > 0.3f || fabsf(ey) > 0.3f) return;
+                    // (Wide pictures like 21:9: the learnt model can be far off - the point then sits at the edge, not just a bit beside its place. The real
+                    // camera is read, so even a large miss is walked in; only absurd readings are ignored.)
+                    if (fabsf(ex) > 2.5f || fabsf(ey) > 2.5f) return;
+                    static unsigned long long wideLog = 0;
+                    if ((fabsf(ex * px) > 0.3f || fabsf(ey * py) > 0.3f) && GetTickCount64() - wideLog > 3000) { wideLog = GetTickCount64(); logf("plugin focus: the point is %.2f / %.2f of the half picture beside its place (scale %.2f %.2f, fix %.3f %.3f) - correcting", ex * px, ey * py, px, py, fixX, fixY); }
                     const float k = (std::min)(0.2f, dt * 3);
-                    fixX = std::clamp(fixX - ex * z * k, -0.2f, 0.2f); fixY = std::clamp(fixY - ey * z * k, -0.2f, 0.2f);
+                    fixX = std::clamp(fixX - ex * z * k, -1.5f, 1.5f); fixY = std::clamp(fixY - ey * z * k, -1.5f, 1.5f);
                     if (measure) { offX = (std::max)(offX, fabsf(ex * px)); offY = (std::max)(offY, fabsf(ey * py)); }
                 };
                 auto shotAt = [&](float p, camhack::Orbit& o) {
