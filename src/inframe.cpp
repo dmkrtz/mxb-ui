@@ -31,6 +31,15 @@ namespace D3 = ABI::Windows::Graphics::DirectX::Direct3D11;
 // the game crashed with the first picture)
 struct IDirect3DDxgiInterfaceAccess : IUnknown { virtual HRESULT STDMETHODCALLTYPE GetInterface(REFIID iid, void** p) = 0; };
 
+// (outside the anonymous namespace like the other interface: IGraphicsCaptureSession5 is missing in the MinGW header; IID from Windows.Graphics.winmd,
+// Windows 11 22H2 and newer. Without MinUpdateInterval = 0 the capture hands out pictures at most about every 16 ms)
+struct IGraphicsCaptureSession5Min : IInspectable {
+    virtual HRESULT STDMETHODCALLTYPE get_MinUpdateInterval(long long* v) = 0;
+    virtual HRESULT STDMETHODCALLTYPE put_MinUpdateInterval(long long v) = 0;
+};
+static const GUID kIID_Session5 = {0x67C0EA62, 0x1F85, 0x5061, {0x92, 0x5A, 0x23, 0x9B, 0xE0, 0xAC, 0x09, 0xCB}};
+// 3 buffers (was 2): a picture that is still held while the next arrives does not make the capture skip one; TakeFrame always takes the newest
+static const int kPoolBuffers = 3;
 namespace inframe {
 namespace {
 void (*g_log)(const char*, ...) = nullptr;
@@ -232,12 +241,17 @@ bool StartCapture(HDC dc) {
     h = RoGetActivationFactory(n, __uuidof(Cap::IDirect3D11CaptureFramePoolStatics2), (void**)&ps); WindowsDeleteString(n);
     g_poolW = g_w > 0 ? g_w.load() : 16; g_poolH = g_h > 0 ? g_h.load() : 16;
     ABI::Windows::Graphics::SizeInt32 sz = {g_poolW, g_poolH};
-    if (SUCCEEDED(h)) h = ps->CreateFreeThreaded(g_rtDev, ABI::Windows::Graphics::DirectX::DirectXPixelFormat_B8G8R8A8UIntNormalized, 2, sz, &g_pool);
+    if (SUCCEEDED(h)) h = ps->CreateFreeThreaded(g_rtDev, ABI::Windows::Graphics::DirectX::DirectXPixelFormat_B8G8R8A8UIntNormalized, kPoolBuffers, sz, &g_pool);
     rel(ps);
     if (SUCCEEDED(h)) h = g_pool->CreateCaptureSession(g_item, &g_session);
     if (SUCCEEDED(h)) {   // (no mouse pointer in the picture: the real one is on the screen anyway)
         Cap::IGraphicsCaptureSession2* s2 = nullptr;
         if (SUCCEEDED(g_session->QueryInterface(__uuidof(Cap::IGraphicsCaptureSession2), (void**)&s2)) && s2) { s2->put_IsCursorCaptureEnabled(false); s2->Release(); }
+        IGraphicsCaptureSession5Min* s5 = nullptr;
+        if (SUCCEEDED(g_session->QueryInterface(kIID_Session5, (void**)&s5)) && s5) {
+            if (SUCCEEDED(s5->put_MinUpdateInterval(0))) LOG("in-frame: MinUpdateInterval set to 0"); else LOG("in-frame: MinUpdateInterval not available");
+            s5->Release();
+        } else LOG("in-frame: MinUpdateInterval not available");
         h = g_session->StartCapture();
     }
     if (FAILED(h)) { LOG("in-frame: capture 0x%08lx", h); return false; }
@@ -490,7 +504,7 @@ void Draw(HDC dc) {
     const int w = g_w, h = g_h;
     if (w > 0 && h > 0 && (w != g_poolW || h != g_poolH)) {
         ABI::Windows::Graphics::SizeInt32 sz = {w, h};
-        if (SUCCEEDED(g_pool->Recreate(g_rtDev, ABI::Windows::Graphics::DirectX::DirectXPixelFormat_B8G8R8A8UIntNormalized, 2, sz))) { g_poolW = w; g_poolH = h; }
+        if (SUCCEEDED(g_pool->Recreate(g_rtDev, ABI::Windows::Graphics::DirectX::DirectXPixelFormat_B8G8R8A8UIntNormalized, kPoolBuffers, sz))) { g_poolW = w; g_poolH = h; }
     }
     const double ta = Us();
     TakeFrame();
