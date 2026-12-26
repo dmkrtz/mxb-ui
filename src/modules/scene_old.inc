@@ -1632,13 +1632,11 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                     if (z < 0.1f) return;
                     float d, nx, ny; frame(el, d, nx, ny);
                     const float ex = vdot(v, r) / z - nx, ey = vdot(v, u) / z - ny;
-                    // (Wide pictures like 21:9: the learnt model can be far off - the point then sits at the edge, not just a bit beside its place. The real
-                    // camera is read, so even a large miss is walked in; only absurd readings are ignored.)
-                    if (fabsf(ex) > 2.5f || fabsf(ey) > 2.5f) return;
+                    if (fabsf(ex) > 0.3f || fabsf(ey) > 0.3f) return;
                     static unsigned long long wideLog = 0;
-                    if ((fabsf(ex * px) > 0.3f || fabsf(ey * py) > 0.3f) && GetTickCount64() - wideLog > 3000) { wideLog = GetTickCount64(); logf("plugin focus: the point is %.2f / %.2f of the half picture beside its place (scale %.2f %.2f, fix %.3f %.3f) - correcting", ex * px, ey * py, px, py, fixX, fixY); }
+                    if ((fabsf(ex * px) > 0.3f || fabsf(ey * py) > 0.3f) && GetTickCount64() - wideLog > 3000) { wideLog = GetTickCount64(); logf("plugin focus: the point is %.2f / %.2f of the half picture beside its place (scale %.2f %.2f, fix %.3f %.3f)", ex * px, ey * py, px, py, fixX, fixY); }
                     const float k = (std::min)(0.2f, dt * 3);
-                    fixX = std::clamp(fixX - ex * z * k, -1.5f, 1.5f); fixY = std::clamp(fixY - ey * z * k, -1.5f, 1.5f);
+                    fixX = std::clamp(fixX - ex * z * k, -0.2f, 0.2f); fixY = std::clamp(fixY - ey * z * k, -0.2f, 0.2f);
                     if (measure) { offX = (std::max)(offX, fabsf(ex * px)); offY = (std::max)(offY, fabsf(ey * py)); }
                 };
                 auto shotAt = [&](float p, camhack::Orbit& o) {
@@ -1679,6 +1677,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                         }
                     }
                     float ramp = 0, shown = 0;
+                    unsigned long long handAt = 0;
                     bool byHand = false;   // as at the helmet: drag = turn, wheel = closer / further; its own turning stops then
                     dimouse::setCapture(true);
                     while (wanted()) {
@@ -1686,9 +1685,11 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                         const float dt = (std::min)(0.05f, float(t.QuadPart - prev.QuadPart) / f.QuadPart);
                         prev = t;
                         shown += dt;
-                        follow(dt); lock(dt, shown > 2.5f);   // (measured and corrected all the time)
+                        follow(dt);
                         long dx, dy, wheel, zoomDy;
                         dimouse::take(dx, dy, wheel, zoomDy);
+                        if (dx || dy || wheel || zoomDy) handAt = GetTickCount64();
+                        if (GetTickCount64() - handAt > 400) lock(dt, shown > 2.5f);   // (measured and corrected, not while the camera is turned by hand: the reading lags the camera then and would pull the correction away)
                         if (dx || dy || wheel || zoomDy) {
                             if (!byHand) logf("plugin focus: turned by hand - its own turning stops");
                             byHand = true;
