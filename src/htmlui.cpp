@@ -1146,6 +1146,7 @@ template <class I> struct HandlerBase : I {
 // Floating plugin settings window (page "Plugins" as a small window over the running game): opened by the key
 // (plugins_key) or from the pause menu. When the game draws its own UI at that moment (riding), the HTML layer is
 // only an overlay: the game keeps drawing and gets all input, except where the mouse is over the window.
+static const MXBUI_Host* g_hostp = nullptr;
 static RECT g_floatRect = {0, 0, 0, 0};   // the window in client pixels (reported by the page): overlay mouse goes there
 static RECT g_hudRect = {0, 0, 0, 0};     // a plugin card shown while riding (pluginhud.js): the mouse over it belongs to the card
 static bool g_hudOnly = false;            // only the cards are shown (riding) - see the frame
@@ -1460,7 +1461,6 @@ static void SetTheme(const std::wstring& name) {
 // Settings of other plugins (mxbui_plugin_api.h): the registry lives in the loader (host.h), so the plugins' handles
 // and callbacks survive a reload of this core. Here only the way to and from the page.
 // ---------------------------------------------------------------------------
-static const MXBUI_Host* g_hostp = nullptr;
 static void ExtFromPage(const std::string& s) { if (g_hostp) g_hostp->ExtFromPage(s.c_str()); }
 static void ExtPageReady() { if (g_hostp) g_hostp->ExtPageReady(); }
 static void ResumeWebView();
