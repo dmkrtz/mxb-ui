@@ -123,7 +123,7 @@ In HTML mode:
 | `devtools` | `0` | DevTools/context menu, test mode (see below and section 10) |
 | `in_frame` | `1` | 1 = the layer drawn into the game's frame, 0 = DirectComposition layer on the game window (see above) |
 | `in_frame_gpu` | `1` | 0 = the in-frame picture always through memory (a driver whose graphics-card path shows nothing) |
-| `ui_fps_limit` | `0` | 1 = Chromium keeps its 60 frames a second limit for the page; 0 = lifted (`--disable-frame-rate-limit`), the menu follows a 144/180 Hz game |
+| `ui_fps_limit` | `1` | 1 = Chromium keeps its 60 frames a second limit for the page; 0 = lifted (`--disable-frame-rate-limit`): the page then runs at thousands of frames a second (measured), so only for tests |
 | `plugin_huds` | `1` | other plugins' live status cards (MXB TrackTalk ...) drawn by MXB-UI in the theme (`src/pluginhud.h`); 0 = the plugins draw their own |
 | `report_url` | `https://reports.mxb-mods.com/` | see "Report a problem" below |
 | `slowcpu` | `0` | test only, see below |
