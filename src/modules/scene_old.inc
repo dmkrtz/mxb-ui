@@ -1620,7 +1620,10 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                 };
                 glcap::viewScale(px, py); Sleep(60);   // (asks for a reading, there a frame later)
                 fr = wish();
-                float fixX = 0, fixY = 0, offX = 0, offY = 0;   // the learnt camera model can be a centimetre off: measured on the real camera and taken out (metres right / up)
+                float offX = 0, offY = 0;
+                // The learnt camera model can be off (the pivot, the offsets): measured on the real camera and taken out as a shift of the point that is aimed at, kept in WORLD
+                // metres - so it stays right while the camera circles (a camera-bound correction had to be learnt anew with every turn and lagged behind).
+                Vec qfix{0, 0, 0};
                 auto frame = [&](float e, float& d, float& nx, float& ny) {
                     const float a[4] = {fr.l, fr.r, fr.b, fr.t};
                     fitShot(fr.rad, fr.high, e, a, d, nx, ny);
@@ -1633,14 +1636,17 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                     float d, nx, ny; frame(el, d, nx, ny);
                     const float ex = vdot(v, r) / z - nx, ey = vdot(v, u) / z - ny;
                     if (fabsf(ex) > 0.3f || fabsf(ey) > 0.3f) return;
+                    static unsigned long long wideLog = 0;
+                    if ((fabsf(ex * px) > 0.3f || fabsf(ey * py) > 0.3f) && GetTickCount64() - wideLog > 3000) { wideLog = GetTickCount64(); logf("plugin focus: the point is %.2f / %.2f of the half picture beside its place (scale %.2f %.2f, shift %.3f %.3f %.3f)", ex * px, ey * py, px, py, qfix.x, qfix.y, qfix.z); }
                     const float k = (std::min)(0.2f, dt * 3);
-                    fixX = std::clamp(fixX - ex * z * k, -0.2f, 0.2f); fixY = std::clamp(fixY - ey * z * k, -0.2f, 0.2f);
+                    qfix = vadd(qfix, vadd(vscl(r, ex * z * k), vscl(u, ey * z * k)));   // (aiming further to the side the point sits on moves the whole camera there: the point comes back)
+                    const float ql = sqrtf(vdot(qfix, qfix)); if (ql > 0.4f) qfix = vscl(qfix, 0.4f / ql);
                     if (measure) { offX = (std::max)(offX, fabsf(ex * px)); offY = (std::max)(offY, fabsf(ey * py)); }
                 };
                 auto shotAt = [&](float p, camhack::Orbit& o) {
                     float d, nx, ny; frame(el, d, nx, ny);
                     d = std::clamp(d * zoom, 0.2f, 8.f);
-                    Shot sh{Vec{q[0], q[1], q[2]}, p, el, d}; sh.nx = nx + fixX / d; sh.ny = ny + fixY / d;
+                    Shot sh{vadd(Vec{q[0], q[1], q[2]}, qfix), p, el, d}; sh.nx = nx; sh.ny = ny;
                     camhack::Orbit now;
                     return camhack::get(set, now) && solveShot(set, sh, now, o, 0.05f);   // (a point beside the camera's pivot: the orbit distance gets short there)
                 };
@@ -1675,6 +1681,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                         }
                     }
                     float ramp = 0, shown = 0;
+                    unsigned long long handAt = 0;
                     bool byHand = false;   // as at the helmet: drag = turn, wheel = closer / further; its own turning stops then
                     dimouse::setCapture(true);
                     while (wanted()) {
@@ -1682,9 +1689,11 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                         const float dt = (std::min)(0.05f, float(t.QuadPart - prev.QuadPart) / f.QuadPart);
                         prev = t;
                         shown += dt;
-                        follow(dt); lock(dt, shown > 2.5f);   // (measured and corrected all the time)
+                        follow(dt);
                         long dx, dy, wheel, zoomDy;
                         dimouse::take(dx, dy, wheel, zoomDy);
+                        if (dx || dy || wheel || zoomDy) handAt = GetTickCount64();
+                        if (GetTickCount64() - handAt > 400) lock(dt, shown > 2.5f);   // (measured and corrected, not while the camera is turned by hand: the reading lags the camera then and would pull the correction away)
                         if (dx || dy || wheel || zoomDy) {
                             if (!byHand) logf("plugin focus: turned by hand - its own turning stops");
                             byHand = true;
@@ -1700,7 +1709,7 @@ void scenePluginFocus(bool on, float x, float y, float z, float rad, float high)
                     }
                     dimouse::setCapture(false);
                     if (g_sceneGroup == g && !g_inEvent && !life::quitting()) camhack::glideTo(set, home, 1.4f);   // (soft start and stop, the blur fades out meanwhile; the screen changed: its own view is set by the screen)
-                    logf("plugin focus: camera back (from %.2f-%.2f x %.2f-%.2f; at most %.1f %% / %.1f %% of the half picture beside its place, corrected by %.3f %.3f m)", (float)g_plugArea[0], (float)g_plugArea[2], (float)g_plugArea[1], (float)g_plugArea[3], offX * 100, offY * 100, fixX, fixY);
+                    logf("plugin focus: camera back (from %.2f-%.2f x %.2f-%.2f; at most %.1f %% / %.1f %% of the half picture beside its place, corrected by %.3f %.3f %.3f m)", (float)g_plugArea[0], (float)g_plugArea[2], (float)g_plugArea[1], (float)g_plugArea[3], offX * 100, offY * 100, qfix.x, qfix.y, qfix.z);
                 } else logf("plugin focus: no shot (camera model)");
             } else logf("plugin focus: no camera model for set %d - depth of field only", set);
         } else logf("plugin focus: no camera here - depth of field only");
