@@ -7,14 +7,41 @@ loading, crash fixes) as options - plugins of their own with their own downloads
 Fixed issues: #21, #22, #23, #24, #25, #26, #29, #31, #34
 
 ### What is new in 1.2.30 (with the previews 1.2.5 to 1.2.29)
+**New**
 - **MXB TrackTalk 1.0.31 and MXB Runtime Fixes 1.0.15 come with this release** (the setup installs them as options). The loader goes to 9: MX Bikes has to be restarted once after the update.
-- **Plugin API 4 and 5**: plugins can open the plugin window (F8), learn when it opens or closes, add buttons to the main menu's top bar and point the menu camera at a point of the 3D scene; `GetWindowState` also gives the window's rectangle (loader 9).
-- **Mouse pointer in borderless / fullscreen** is drawn into every game frame by the plugin (it was part of the page's picture and moved only 16 to 50 times a second).
 - **Theme options** (colours, corner radius, choices, tile pictures) in Settings > Menus > Customize ...; themes changed while the game runs are picked up without a restart.
-- **Reports work both ways**: a bell in the main menu and My Reports, an optional private contact, release notes that name the reports they fix; more diagnostics for a small or misplaced game picture.
-- **Replacement OpenGL (Dirtworks RTX ...)**: the picture no longer shrinks in menus over the track, the menu sun and background colour are left alone, the crash while a track loads is fixed.
-- **Fixed**: crash after changing the track in Testing (#34), crash of the report's screenshot (#24), Spotify connecting and playing again, Hide Rider from the first frame, opaque dropdown lists, endless pad scrolling when a release message is lost.
-- Plugins without GitHub update through a `<plugin>.update` file; all texts are translated in all 8 languages. The full list is in the changelog.
+- **Reports work both ways**: a bell in the main menu and My Reports (your reports and the public list, with "Fixed in" and the developers' replies), an optional private contact that never goes into the public issue, release notes that name the reports they fix, and more diagnostics for a small or misplaced game picture (window and monitor sizes, DPI, replacement OpenGL, compatibility flags).
+- **The crash window** has a new layout. A crash of the game alone can be reported too (always asked, never sent by itself), and when the crash is one MXB Runtime Fixes fixes, the window says so, opens the download page and shows a short install guide.
+- **Updates for plugins without GitHub, key or code** through a `<plugin>.update` file; the new website page Plugin update tool makes it. Such updates are shown as "Not signed" and tied to the host they first came from.
+- **Menu camera** is quick again (0.5 s between menus); the mouse wheel over the plugin window no longer zooms it; leaving the bike selection no longer keeps it on a part.
+- **Top-right bar**: one line-art icon set for all tiles, media buttons and plugin buttons.
+- **MXB-Mods browser**: sign-in pages of the file hosts open in your normal browser, so no password is typed into the game.
+- All texts are translated in all 8 languages (crash report, Runtime Fixes, update guide, Heading, plugin updates, theme options).
+
+**Changed**
+- **Mouse pointer in borderless / fullscreen** is drawn into every game frame by the plugin (it was part of the page's picture and moved only 16 to 50 times a second). In a window with a title bar Windows' pointer is used as before.
+- **The floating plugin window (F8) and HUD cards** keep clicks, slider drags and the wheel from also reaching the game's camera and replay controls.
+- Ending the game no longer waits up to 15 s for a stuck update check (2 s at most).
+
+**Fixed**
+- **Crashes**: after changing the track in Testing (#34), the report's screenshot running out of memory (#24), and while a track loads with a replacement OpenGL (heap corruption in the DirectInput device scan).
+- **Replacement OpenGL (Dirtworks RTX, Graphics Overhaul RTX)**: the picture no longer shrinks into the bottom-left corner in menus over the track (#21 to #26, #29, #31), the main menu is lit right, the menu sun and background colour are left alone.
+- **Spotify** connects again (the sign-in link was cut off) and plays again after a pause; the volume slider works for a paused player.
+- **Hide Rider** hides the rider from the first frame; opaque dropdown lists in the MXB-UI themes; right stick / held pad directions no longer scroll menus endlessly when the release message is lost; Heading is named after the game's own term in German, Italian, Portuguese and Finnish.
+
+**For theme authors**
+- **Design engine**: runtime values as CSS variables (`--win-w`, `--stage-ratio` ...), `data-shape`, `data-role`, `data-state` and `data-slot` to select in CSS, cascade layers, `--content-fit` (stretch, fit, fill, a number or a length, per theme, page or panel), `--anchor: block`, `--modal-widgets: keep`, `--unplaced: hide`, list tokens `--list-zebra` and `--list-line`, list text size and row height (`--list-font-scale`, `--list-row-scale`, header and sort triangle pixel-exact), theme options. See `web/themes/README.md`.
+- **Tools**: `npm run theme:check` (the MXB-UI themes in three window shapes and two panel modes: clipped texts, items outside the window, bars without content), `theme-shots` (every state as a PNG, `--css` tries a switch), `theme-diff` (pixel comparison that keeps the original themes identical), the layout checks (ratios, overlaps, modals).
+- **UI Editor**: theme options, the engine's switches as drop-downs, import of a plain theme with its options and preview picture.
+
+**For plugin authors**
+- **Plugin API 4**: open the plugin window (F8) yourself (also on the track and in the replay), learn when it opens or closes, ask whether MXB-UI has taken keyboard or controller (`GetInputCapture`), read the key that opens it (`GetSettingsKey`). **Plugin API 5**: your own buttons in the main menu's top bar and `SetSceneFocus`, which swings the menu camera in on a point of the 3D scene (as close as 0.2 m, circled slowly, turned and zoomed by hand, exact menu camera model, no limit on the orbit distance, everything nearer and farther blurred). `GetWindowState` also gives the window's rectangle (loader 9).
+- Update through a `<plugin>.update` file, signed or unsigned, with the Plugin update tool; `documentation/PLUGIN-UPDATES-FOR-AUTHORS.md`. A plugin translates its own texts with `lang\<code>.json`.
+
+**Server and tools**
+- The **report service** has an admin dashboard (reports, filters, crash details, replies as a public GitHub comment, open / close, activity chart, event log; password protected) and the mailbox behind My Reports.
+- `perf=1` also logs the page's real frame rate; the in-frame capture takes every picture on Windows 11; `ui_fps_limit` in `htmlui.ini` (default: Chromium's 60 fps limit stays).
+- The full list is in the changelog.
 
 ### What was new in 1.2.4 (with the previews 1.2.1 to 1.2.3)
 - **Faster rendering**: MXB-UI no longer makes the graphics driver wait in the render path (the bound texture, texture sizes, the overlay and the projection matrix are noted instead of asked), and the menu background colouring and the smart camera only work in the menu scenes - not on the track.
