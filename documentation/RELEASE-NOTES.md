@@ -7,7 +7,7 @@ loading, crash fixes) as options - plugins of their own with their own downloads
 Fixed issues: #21, #22, #23, #24, #25, #26, #29, #31, #34
 
 ### What is new in 1.2.30 (with the previews 1.2.5 to 1.2.29)
-- **MXB TrackTalk 1.0.31 and MXB Runtime Fixes 1.0.14 come with this release** (the setup installs them as options). The loader goes to 9: MX Bikes has to be restarted once after the update.
+- **MXB TrackTalk 1.0.31 and MXB Runtime Fixes 1.0.15 come with this release** (the setup installs them as options). The loader goes to 9: MX Bikes has to be restarted once after the update.
 - **Plugin API 4 and 5**: plugins can open the plugin window (F8), learn when it opens or closes, add buttons to the main menu's top bar and point the menu camera at a point of the 3D scene; `GetWindowState` also gives the window's rectangle (loader 9).
 - **Mouse pointer in borderless / fullscreen** is drawn into every game frame by the plugin (it was part of the page's picture and moved only 16 to 50 times a second).
 - **Theme options** (colours, corner radius, choices, tile pictures) in Settings > Menus > Customize ...; themes changed while the game runs are picked up without a restart.

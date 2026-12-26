@@ -97,7 +97,7 @@ All notable changes to MXB-UI, newest first, in three parts:
 ## Plugin
 
 ### 1.2.30 - 2026-12-26
-MXB TrackTalk 1.0.31 and MXB Runtime Fixes 1.0.14 come with this release (the setup installs them as options). This **Stable** release covers everything since Stable 1.2.4 (the previews 1.2.5 to 1.2.29, each with its own entry below, and 1.2.30). The loader goes to **9** (installed with the update; MX Bikes has to be restarted once for the new loader).
+MXB TrackTalk 1.0.31 and MXB Runtime Fixes 1.0.15 come with this release (the setup installs them as options). This **Stable** release covers everything since Stable 1.2.4 (the previews 1.2.5 to 1.2.29, each with its own entry below, and 1.2.30). The loader goes to **9** (installed with the update; MX Bikes has to be restarted once for the new loader).
 
 #### What is new since Stable 1.2.4
 - **Plugin API 4 and 5** (for plugin authors): plugins can open the plugin window (F8) themselves, learn when it opens or closes, ask whether MXB-UI has taken keyboard or controller, and read the key that opens the window (API 4); put their own buttons into the bar at the top right of the main menu and point the menu camera at something in the 3D scene (API 5). Without such a plugin the main menu looks as before.
