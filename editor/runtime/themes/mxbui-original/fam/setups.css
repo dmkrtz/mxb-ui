@@ -1,0 +1,29 @@
+/* Theme mxbui - family "setups": modal cards (confirm / save / export / share / copy / notes / shared / trainer).
+ * Every card has the size and position of the original (centred), built as a flex column: padding 10, gap 10, list fills, bar of 30 at the bottom. */
+.mxl-screen.mxl-setups-screen { grid-template-rows: minmax(0, 1fr); }
+.mxl-screen .mxl-setups-body { grid-row: 1; padding: 0; display: grid; place-items: center; }
+.mxl-panel.mxl-setups-card { padding: calc(10 * var(--u)); gap: calc(10 * var(--u)); flex: none; }
+.mxl-setups-small { width: calc(600 * var(--u)); height: calc(200 * var(--u)); }
+.mxl-setups-big { width: calc(600 * var(--u)); height: calc(600 * var(--u)); }
+.mxl-setups-wide { width: calc(640 * var(--u)); height: calc(600 * var(--u)); }
+.mxl-setups-notes { width: calc(620 * var(--u)); height: calc(500 * var(--u)); }
+.tpl .mxl-setups-card [item].mxl-i.mxl-setups-w { width: auto; align-self: stretch; }
+.mxl-col.mxl-setups-msg, .mxl-setups-msg { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.mxl-row.mxl-setups-bar { position: relative; flex: none; height: calc(30 * var(--u)); margin-top: calc(10 * var(--u)); align-self: stretch; }
+.mxl-row.mxl-setups-lists { flex: 1 1 0; min-height: 0; align-items: stretch; justify-content: space-between; gap: calc(20 * var(--u)); }
+.mxl-setups-lists > [item] { align-self: stretch; }
+/* trainer: anchored bottom right (x 210..1590, y 180..850 of the template) */
+.mxl-screen .mxl-setups-body.mxl-setups-dock { place-items: end end; padding: 0 calc(10 * var(--u)) calc(50 * var(--u)) 0; }
+.mxl-setups-trainer { width: calc(1380 * var(--u)); height: calc(670 * var(--u)); }
+.mxl-col.mxl-setups-tcol { width: calc(500 * var(--u)); flex: none; position: relative; }
+.mxl-row.mxl-setups-top { align-items: flex-start; gap: calc(20 * var(--u)); }
+.mxl-row.mxl-setups-lead { margin-top: calc(10 * var(--u)); gap: 0; align-items: flex-start; }
+.mxl-setups-slider { padding-left: calc(10 * var(--u)); }
+/* the original draws these lists / the save field 5 template pixels higher than their template rectangle (measured against original-mxbui) */
+.tpl .mxl-setups-card [item].mxl-setups-q { margin-top: calc(-5 * var(--u)); margin-bottom: calc(5 * var(--u)); }
+.tpl .mxl-setups-card [item].mxl-setups-e { margin-top: calc(-5 * var(--u)); margin-bottom: calc(5 * var(--u)); }
+.tpl .mxl-setups-card [item].mxl-setups-e { margin-bottom: 0; }
+.tpl .mxl-setups-card [item].mxl-setups-qt { margin-top: calc(-5 * var(--u)); margin-bottom: 0; }
+.tpl .mxl-setups-card [item].mxl-setups-q2 { margin-top: calc(-5 * var(--u)); margin-bottom: calc(10 * var(--u)); }
+.mxl-row.mxl-setups-lists { display: grid; grid-template-columns: calc(305 * var(--u)) calc(305 * var(--u)); column-gap: calc(10 * var(--u)); }
+.tpl .mxl-setups-lists > [item].mxl-i { width: auto; }

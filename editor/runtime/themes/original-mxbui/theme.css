@@ -1,0 +1,3 @@
+/* Old name of the theme "mxbui-original" (renamed 2026-12-14). Not listed in the game (file ALIAS): only for themes that were made on top of
+ * "original-mxbui" (theme.json "extends" / this @import) - they now build on mxbui-original. A player who had chosen original-mxbui gets mxbui-original (src/htmlui.cpp). */
+@import url("../mxbui-original/theme.css?v=20261226135259");

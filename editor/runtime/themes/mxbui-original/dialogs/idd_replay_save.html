@@ -1,0 +1,16 @@
+<!-- Dialog "idd_replay_save" (theme mxbui): centred 600 x 600 card: title, name field, list, OK / Cancel (the original's pixels). -->
+<div class="mxl-screen">
+  <div class="mxl-rm-modal">
+    <section class="mxl-rm-card mxl-rm-card-tall">
+      <mx-bitmap item="ID_BITMAP" sprite="dialog600x600" class="mxl-bg"></mx-bitmap>
+      <span class="mxl-rm-cell" style="width:calc(580 * var(--u)); height:calc(20 * var(--u))"><mx-text item="ID_TEXT" font="main" font-size="20" text-pos="0 0" align="center" color="#000000" back="#00000000" class="mxl-i" style="--ww:580; --hh:20"></mx-text>  <!-- Save Replay --></span>
+      <span class="mxl-rm-cell" style="width:calc(580 * var(--u)); height:calc(20 * var(--u))"><mx-edit item="id_replayname" font="main" font-size="18" text-pos="5 1" align="left" back="#dcdcdc" color1="#505050" color2="#000000" class="mxl-i" style="--ww:580; --hh:20"></mx-edit></span>
+      <span class="mxl-rm-cell" style="width:calc(580 * var(--u)); height:calc(470 * var(--u)); margin-top:calc(-5 * var(--u)); margin-bottom:calc(5 * var(--u))"><mx-list item="id_list" scrollbar="right" columns="580" row-height="20" font="main" font-size="18" text-pos="2 1" align="left" head-font-size="0" head-text-pos="0 0" back="#dcdcdc" color1="#505050" color2="#f03c28" color3="#000000" head-back="#00000000" head-color1="#00000000" head-color2="#00000000" head-color3="#00000000" scroll-track="scroll" scroll-knob="scroll_box" arrow-up="scroll_up1 scroll_up2 scroll_up3" arrow-down="scroll_dw1 scroll_dw2 scroll_dw3" class="mxl-i" style="--ww:580; --hh:470"></mx-list></span>
+      <div class="mxl-rm-btns">
+        <mx-darkbox item="ID_DARKBOX" color="#0000007f" class="mxl-bg"></mx-darkbox>
+        <span class="mxl-rm-cell" style="width:calc(160 * var(--u)); height:calc(30 * var(--u))"><mx-button item="id_ok" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="10 5" align="left" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--ww:160; --hh:30"></mx-button>  <!-- OK --></span>
+        <span class="mxl-rm-cell" style="width:calc(160 * var(--u)); height:calc(30 * var(--u))"><mx-button item="id_cancel" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--ww:160; --hh:30"></mx-button>  <!-- Cancel --></span>
+      </div>
+    </section>
+  </div>
+</div>

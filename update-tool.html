@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Plugin update tool - MXB-UI</title><meta name="description" content="Make the files a plugin needs to be updated through MXB-UI - without GitHub, without code, optional signature; everything runs in your browser."><link rel="stylesheet" href="style.css?v=1d4e4428"></head><body><header class="site-head"><div class="in"><a class="brand" href="index.html">MXB-UI <span class="ver">v1.2.30</span></a><nav class="mainnav"><a href="features.html">Features</a><a href="user.html">Guide</a><a href="safety.html">Safety</a><a href="plugins.html" class="on">Plugin API</a><a href="tracktalk.html">TrackTalk</a><a href="themes.html">Themes</a><a href="changelog.html">Changelog</a></nav><div class="actions"><a class="btn ghost txt" href="editor/">UI Editor</a><a class="icon" href="https://github.com/dmkrtz/mxb-ui" title="Source on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><a class="btn ghost txt" href="https://github.com/dmkrtz/mxb-ui/releases/latest/download/mxb-htmlui-latest.zip" title="MXB-UI only: the plugins folder as a ZIP">ZIP</a><a class="btn primary" href="https://github.com/dmkrtz/mxb-ui/releases/latest/download/MXB-UI-Setup.exe" title="MXB-UI-Setup.exe: finds your game and installs MXB-UI (TrackTalk and Runtime Fixes optional)">Installer</a></div><details class="menu"><summary aria-label="Menu">&#9776;</summary><div class="panel"><h4>Get started</h4><a href="features.html">Features</a><a href="user.html">User Guide</a><a href="safety.html">Privacy &amp; Safety</a><a href="known.html">Known issues</a><h4>Build</h4><a href="plugins.html" class="on">Plugin API</a><a href="tracktalk.html">MXB TrackTalk</a><a href="editor.html">UI Editor</a><a href="themes.html">Themes &amp; Attributes</a><h4>Background</h4><a href="analysis.html">Game Analysis</a><a href="developer.html">Technical Reference</a><a href="facts.html">Why things are the way they are</a><a href="changelog.html">Changelog</a><div class="row"><a class="btn primary" href="https://github.com/dmkrtz/mxb-ui/releases/latest/download/MXB-UI-Setup.exe">Installer</a><a class="btn" href="https://github.com/dmkrtz/mxb-ui/releases/latest/download/mxb-htmlui-latest.zip">ZIP</a></div><div class="row"><a class="btn" href="editor/">UI Editor</a><a class="btn" href="https://github.com/dmkrtz/mxb-ui"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a></div></div></details></div></header><main><div class="docs"><article class="ut">
+<div class="crumb">Docs / Plugin API</div>
+<h1>Plugin update tool</h1>
+<p>Makes the two small files a plugin needs to be updated through MXB-UI's update window - <b>without GitHub, without code</b>:
+the <code>&lt;plugin&gt;.update</code> file (goes next to your <code>.dlo</code>) and the <b>description</b> of one release (goes next
+to your ZIP on your web space). Everything happens in your browser; <b>nothing is uploaded</b>. How it works:
+<a href="plugins.html#the-easy-way-no-github-no-key-no-code">Plugin API &rarr; Updates through MXB-UI</a>.</p>
+<form id="f" onsubmit="return false">
+<h2>1. Your plugin</h2>
+<div class="g">
+<label>Plugin id <small>a-z 0-9 - _, max. 32 (the id you register)</small><input id="id" placeholder="mycoolplugin" maxlength="32"></label>
+<label>Name <small>shown in the update window</small><input id="name" placeholder="My Cool Plugin"></label>
+</div>
+<label>Files the update may replace <small>one per line, names in the game's plugins folder (a folder name = everything in it). Add the <code>.update</code> file itself.</small>
+<textarea id="files" rows="4" placeholder="mycool.dlo&#10;mycool_data&#10;mycool.update"></textarea></label>
+<label>Files you reload yourself while the game runs <small>optional ("hotFiles"); needs code in your plugin (<code>MXBUI_UpdateApplied</code>)</small><textarea id="hot" rows="2"></textarea></label>
+<h2>2. Where the description lies</h2>
+<div class="g">
+<label>Stable address <small>https; keep it the same for every release</small><input id="stable" placeholder="https://example.com/mods/mycool-update.json"></label>
+<label>Preview address <small>optional, same host as Stable</small><input id="preview" placeholder="https://example.com/mods/mycool-update-preview.json"></label>
+</div>
+<h2>3. This release</h2>
+<div class="g">
+<label>Update ZIP <small>holds the files above at its top level. Not ready yet? Leave it out: you get the .update file now, for the ZIP</small><input id="zip" type="file" accept=".zip"></label>
+<label>Version of this release <small>x.y.z - the .update file made here carries it, so it must go into the update ZIP</small><input id="ver" placeholder="1.2.1"></label>
+<label>Address of the ZIP <small>a name next to the description, or a whole https address</small><input id="zurl" placeholder="mycool-1.2.1.zip"></label>
+</div>
+<label>What changed <small>one point per line - players read this in the game</small><textarea id="notes" rows="3"></textarea></label>
+<label class="ck"><input id="restart" type="checkbox"> This version needs the game restarted</label>
+<h2>4. Signature <small>optional</small></h2>
+<label class="ck"><input id="sg" type="checkbox"> Sign the description (recommended: a hacked web space then cannot send harm)</label>
+<div id="sgbox" hidden>
+<p>The private key never leaves your browser. Keep the key file safe - you need it for every release, and it cannot be recovered. The public key goes into the <code>.update</code> file.</p>
+<div class="row"><button id="newkey" type="button">Make a new key pair</button> <button id="dlkey" type="button" hidden>Save the private key file</button></div>
+<label>Private key <small>made here, or paste / load a saved one</small><textarea id="priv" rows="3" placeholder='{"kty":"EC", ...}'></textarea></label>
+<label>Load a saved key file <input id="keyfile" type="file"></label>
+<p>Public key: <code id="pub">(none yet)</code></p>
+</div>
+<div class="row"><button id="go" type="button" class="primary">Make the files</button> <span id="msg" role="status"></span></div>
+</form>
+<div id="out" hidden>
+<h2><code id="n1">plugin.update</code> <small>next to your .dlo in the plugins folder, and inside the update ZIP</small></h2>
+<textarea id="o1" rows="10" readonly></textarea><div class="row"><button type="button" data-copy="o1">Copy</button> <button type="button" data-save="o1" data-name="n1">Save as file</button></div>
+<div id="d2"><h2><code id="n2">plugin-update.json</code> <small>upload next to / instead of the old one, at the Stable address</small></h2>
+<textarea id="o2" rows="7" readonly></textarea><div class="row"><button type="button" data-copy="o2">Copy</button> <button type="button" data-save="o2" data-name="n2">Save as file</button></div></div>
+<p id="sum"></p>
+</div>
+<style>
+.ut{max-width:760px;margin:0 auto;padding:24px 16px} .ut h2{margin-top:1.6em} .ut h2 small,.ut label small{display:block;font-weight:400;color:var(--muted);font-size:.85em}
+.ut h2 small{display:inline;margin-left:.4em}
+.ut .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px} .ut label{display:block;margin:10px 0;font-weight:600}
+.ut input[type=text],.ut input:not([type]),.ut textarea{width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);font:inherit;font-weight:400}
+.ut textarea{font-family:ui-monospace,Consolas,monospace;font-size:.88em} .ut input[type=file]{margin-top:4px;font-weight:400} .ut label.ck{font-weight:400}
+.ut .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0} .ut button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--fg);font:inherit;cursor:pointer}
+.ut button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)} #msg{color:var(--muted)} #msg.err{color:#d63a26;font-weight:600}
+</style>
+</article></div>
+<script>// MXB-UI plugin update tool - the logic (used by update-tool.html in the browser and by the tests in node).
+// Everything runs locally: nothing is uploaded. Formats: documentation/MXBIKES-HTMLUI-PLUGINS.md, "Updates through MXB-UI".
+(function (root) {
+  "use strict";
+  var subtle = (root.crypto && root.crypto.subtle) || (typeof require === "function" ? require("node:crypto").webcrypto.subtle : null);
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
+  function unhex(h) { var o = new Uint8Array(h.length / 2); for (var i = 0; i < o.length; i++) o[i] = parseInt(h.substr(i * 2, 2), 16); return o; }
+  function b64(buf) { var s = "", a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return (root.btoa || function (x) { return Buffer.from(x, "binary").toString("base64"); })(s); }
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function sha256Hex(bytes) { return subtle.digest("SHA-256", bytes).then(hex); }
+  function clean(s) { return String(s == null ? "" : s).replace(/\t/g, " ").replace(/\r\n?/g, "\n"); }
+  // JSON text the way the game reads it: one line, \n for line breaks, no other escapes
+  function jstr(s) { return JSON.stringify(clean(s)); }
+  var P256 = { name: "ECDSA", namedCurve: "P-256" };
+  // a new key pair: privateJwk (keep it secret; paste it back later to sign) and publicKey = the 128 hex digits for "key" in the .update / MXBUI_UPDATE_INFO
+  function newKey() {
+    return subtle.generateKey(P256, true, ["sign", "verify"]).then(function (kp) {
+      return Promise.all([subtle.exportKey("jwk", kp.privateKey), subtle.exportKey("raw", kp.publicKey)]).then(function (r) {
+        return { privateJwk: JSON.stringify(r[0]), publicKey: hex(r[1]).slice(2) };   // (raw = 04 | x | y)
+      });
+    });
+  }
+  function publicKeyOf(privateJwk) {
+    var j = JSON.parse(privateJwk), x = unhex(b64u(j.x)), y = unhex(b64u(j.y));
+    return hex(x) + hex(y);
+    function b64u(v) { var s = v.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return hex(Uint8Array.from((root.atob || function (z) { return Buffer.from(z, "base64").toString("binary"); })(s), function (c) { return c.charCodeAt(0); })); }
+  }
+  // the description of ONE version: o = { version, file (name next to the description, or a whole https address), sha256, size, notes, restart, minLoader, date }
+  function manifest(o) {
+    var d = o.date || new Date().toISOString().slice(0, 10);
+    var s = '{"version":' + jstr(o.version) + ',"file":' + jstr(o.file) + ',"sha256":' + jstr(o.sha256) + ',"size":' + (o.size | 0) + ',"date":' + jstr(d) + ',"notes":' + jstr(o.notes || "") + (o.restart ? ',"restart":true' : "") + "}";
+    return s;
+  }
+  // signs a description (the text of manifest()) and returns it with "sig" as the LAST member: the signature covers the text without that member
+  function sign(manifestText, privateJwk) {
+    if (manifestText.charAt(manifestText.length - 1) !== "}") throw new Error("not a compact description");
+    return subtle.importKey("jwk", JSON.parse(privateJwk), P256, false, ["sign"]).then(function (k) {
+      return subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, utf8(manifestText));   // r|s, 64 bytes
+    }).then(function (sig) { return manifestText.slice(0, -1) + ',"sig":"' + b64(sig) + '"}'; });
+  }
+  // the <plugin>.update file (next to the plugin's .dlo): id, name, the installed version, where the description lies, the files the update may replace
+  // o = { id, name, version, stable, preview, key (hex, or "" = unsigned), files: [..], hotFiles: [..] }
+  function updateFile(o) {
+    var f = { id: o.id, name: o.name || o.id, version: o.version, stable: o.stable };
+    if (o.preview) f.preview = o.preview;
+    if (o.key) f.key = o.key;
+    f.files = o.files; if (o.hotFiles && o.hotFiles.length) f.hotFiles = o.hotFiles;
+    return JSON.stringify(f, null, 2) + "\n";
+  }
+  var api = { sha256Hex: sha256Hex, newKey: newKey, publicKeyOf: publicKeyOf, manifest: manifest, sign: sign, updateFile: updateFile };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MXBUpdateTool = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script><script>// the page of update-tool.html (the logic is in update-core.js: MXBUpdateTool)
+(function () {
+  "use strict";
+  var T = window.MXBUpdateTool, $ = function (i) { return document.getElementById(i); }, zip = null;
+  function msg(t, err) { var m = $("msg"); m.textContent = t || ""; m.className = err ? "err" : ""; }
+  function lines(v) { return v.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); }
+  function download(name, text) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/octet-stream" })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function pub() { try { var k = $("priv").value.trim(); $("pub").textContent = k ? T.publicKeyOf(k) : "(none yet)"; return k ? T.publicKeyOf(k) : ""; } catch (e) { $("pub").textContent = "(not a valid key)"; return ""; } }
+  $("sg").onchange = function () { $("sgbox").hidden = !$("sg").checked; };
+  $("priv").oninput = pub;
+  $("zip").onchange = function () { zip = this.files[0] || null; if (zip && !$("zurl").value) $("zurl").value = zip.name; };
+  $("newkey").onclick = function () { T.newKey().then(function (k) { $("priv").value = k.privateJwk; $("dlkey").hidden = false; pub(); msg("New key made - save the private key file now."); }); };
+  $("dlkey").onclick = function () { download(($("id").value || "plugin") + "-signing-key.json", $("priv").value); };
+  $("keyfile").onchange = function () { var f = this.files[0]; if (!f) return; f.text().then(function (t) { $("priv").value = t.trim(); pub(); }); };
+  function https(u) { return /^https:\/\/[A-Za-z0-9.-]+(:\d+)?(\/[^\s"\\<>`]*)?$/.test(u) && u.length <= 512; }
+  function host(u) { return u.replace(/^https:\/\//, "").split(/[\/?#:]/)[0].toLowerCase(); }
+  $("go").onclick = function () {
+    var id = $("id").value.trim(), ver = $("ver").value.trim(), files = lines($("files").value), hot = lines($("hot").value);
+    var st = $("stable").value.trim(), pv = $("preview").value.trim(), zu = $("zurl").value.trim(), signed = $("sg").checked;
+    if (!/^[a-z0-9_-]{1,32}$/.test(id)) return msg("Plugin id: a-z, 0-9, - and _ (max. 32).", 1);
+    if (!/^\d+\.\d+\.\d+$/.test(ver)) return msg("The version must look like 1.2.3.", 1);
+    if (!files.length || files.length > 16 || files.some(function (f) { return !/^[A-Za-z0-9._-]{1,64}$/.test(f) || /^mxb_htmlui/i.test(f) || f.indexOf("..") >= 0; })) return msg("Files: 1-16 names (letters, digits . - _), none starting with mxb_htmlui.", 1);
+    if (!https(st)) return msg("The Stable address must be an https address.", 1);
+    if (pv && (!https(pv) || host(pv) !== host(st))) return msg("The Preview address must be https and on the same host as Stable.", 1);
+    if (zip && !(https(zu) || /^[A-Za-z0-9._-]{1,100}$/.test(zu))) return msg("The ZIP address: a plain file name, or a whole https address.", 1);
+    if (zip && zip.size > 64 * 1048576) return msg("The ZIP is larger than 64 MB (the limit of an update).", 1);
+    var priv = $("priv").value.trim(), key = "";
+    if (signed) { if (!priv) return msg("Make or paste a private key, or untick signing.", 1); try { key = T.publicKeyOf(priv); } catch (e) { return msg("That private key is not valid.", 1); } }
+    msg("Working ...");
+    // the .update file does not depend on the ZIP (make it first, put it into the ZIP); the description needs the finished ZIP
+    (zip ? zip.arrayBuffer() : Promise.resolve(null)).then(function (buf) {
+      if (!buf) return { out: "", sha: "", size: 0 };
+      return T.sha256Hex(buf).then(function (sha) {
+        var m = T.manifest({ version: ver, file: zu, sha256: sha, size: buf.byteLength, notes: lines($("notes").value).join("\n"), restart: $("restart").checked });
+        return (signed ? T.sign(m, priv) : Promise.resolve(m)).then(function (out) { return { out: out, sha: sha, size: buf.byteLength }; });
+      });
+    }).then(function (r) {
+      var upd = T.updateFile({ id: id, name: $("name").value.trim() || id, version: ver, stable: st, preview: pv, key: key, files: files, hotFiles: hot });
+      $("n1").textContent = id + ".update"; $("n2").textContent = id + "-update.json"; $("o1").value = upd; $("o2").value = r.out; $("out").hidden = false; $("d2").hidden = !zip;
+      $("sum").textContent = (zip ? "ZIP: " + zip.name + ", " + r.size + " bytes, SHA-256 " + r.sha + ". " + (signed ? "Signed (the signature is the last member of the description). " : "Not signed: players will see \"not signed\" and the source " + host(st) + ". ") : "") +
+        (zip ? "" : "No ZIP picked yet: this is the .update file only. Put it into your update ZIP, then pick that ZIP and make the files again for the description. ") +
+        "The .update file carries version " + ver + ": it belongs next to the .dlo in your download and inside the update ZIP.";
+      msg("Done."); $("out").scrollIntoView({ behavior: "smooth" });
+    }).catch(function (e) { msg("Failed: " + e.message, 1); });
+  };
+  document.querySelectorAll("[data-copy]").forEach(function (b) { b.onclick = function () { var t = $(b.dataset.copy); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand("copy"); } }; });
+  document.querySelectorAll("[data-save]").forEach(function (b) { b.onclick = function () { download($(b.dataset.name).textContent, $(b.dataset.save).value); }; });
+})();
+</script></main><footer class="site-foot"><div class="in"><div><p><b>MXB-UI</b> is made by dmkrtz, developed together with Claude (Anthropic). Source-available (<a href="https://github.com/dmkrtz/mxb-ui/blob/main/LICENSE">licence</a>) &middot; <a href="https://github.com/dmkrtz/mxb-ui/blob/main/THIRD-PARTY-NOTICES.md">credits &amp; third-party notices</a>.</p><p>MX Bikes is a game by PiBoSo. MXB-UI is an independent plugin, not affiliated with PiBoSo. Graphics, fonts and texts of the original theme come from MX Bikes (ui.pkz) and are the property of PiBoSo.</p><p>Last updated 2026-12-26</p></div><div class="links"><a href="https://github.com/dmkrtz/mxb-ui">GitHub</a><a href="https://github.com/dmkrtz/mxb-ui/releases">Releases</a><a href="https://github.com/dmkrtz/mxb-ui/issues">Issues</a><a href="changelog.html">Changelog</a><a href="mxb-htmlui-docs.zip">All docs (ZIP)</a></div></div></footer></body></html>

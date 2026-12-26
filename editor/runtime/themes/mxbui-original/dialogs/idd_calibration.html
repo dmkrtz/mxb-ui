@@ -1,0 +1,79 @@
+<!-- Dialog "idd_calibration" (theme mxbui): calibration; modal centred on the screen (original 800 x 500). Rows by original y, bottom bar with two buttons. -->
+<div class="mxl-screen">
+  <mx-darkbox item="idc_darkbox1" color="#0000007f" class="mxl-bg" style="--w:1600; --hh:900"></mx-darkbox>
+  <div class="mxl-settings-modal" style="width:calc(800 * var(--u)); height:calc(500 * var(--u))">
+    <mx-bitmap item="ID_BITMAP" sprite="dialog800x500" class="mxl-bg" style="--w:800; --hh:500"></mx-bitmap>
+    <div class="mxl-settings-row" style="min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Controller: -->
+      <mx-pull item="id_joystick" arrows="left" opener="left" opener-sprite="switch1 switch2" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" rows="10" row-height="20" font="main" font-size="18" text-pos="5 1" align="left" color="#3c3c3c" back="#dcdcdc" drop-back="#000000c8" drop-color1="#ffffff" drop-color2="#f03c28" class="mxl-i" style="--ww:400; --hh:20"></mx-pull>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(40 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT1" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>  <!-- Axle -->
+      <mx-text item="ID_TEXT2" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(40 * var(--u))"></mx-text>  <!-- Value -->
+      <mx-text item="ID_TEXT3" font="main" font-size="20" text-pos="2 0" align="right" color="#000000" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>  <!-- Min -->
+      <mx-text item="ID_TEXT4" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(320 * var(--u))"></mx-text>  <!-- Max -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="id_axis1_name" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+      <mx-text item="id_axis1_raw" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(40 * var(--u))"></mx-text>
+      <mx-text item="id_axis1_min" font="main" font-size="20" text-pos="2 0" align="right" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>
+      <mx-slider item="id_axis1" arrows="none" knob="c_box" knob-size="10" class="mxl-i" style="--ww:300; --hh:10; margin-left:calc(10 * var(--u))"></mx-slider>
+      <mx-text item="id_axis1_max" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="id_axis2_name" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+      <mx-text item="id_axis2_raw" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(40 * var(--u))"></mx-text>
+      <mx-text item="id_axis2_min" font="main" font-size="20" text-pos="2 0" align="right" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>
+      <mx-slider item="id_axis2" arrows="none" knob="c_box" knob-size="10" class="mxl-i" style="--ww:300; --hh:10; margin-left:calc(10 * var(--u))"></mx-slider>
+      <mx-text item="id_axis2_max" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="id_axis3_name" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+      <mx-text item="id_axis3_raw" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(40 * var(--u))"></mx-text>
+      <mx-text item="id_axis3_min" font="main" font-size="20" text-pos="2 0" align="right" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>
+      <mx-slider item="id_axis3" arrows="none" knob="c_box" knob-size="10" class="mxl-i" style="--ww:300; --hh:10; margin-left:calc(10 * var(--u))"></mx-slider>
+      <mx-text item="id_axis3_max" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="id_axis4_name" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+      <mx-text item="id_axis4_raw" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(40 * var(--u))"></mx-text>
+      <mx-text item="id_axis4_min" font="main" font-size="20" text-pos="2 0" align="right" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>
+      <mx-slider item="id_axis4" arrows="none" knob="c_box" knob-size="10" class="mxl-i" style="--ww:300; --hh:10; margin-left:calc(10 * var(--u))"></mx-slider>
+      <mx-text item="id_axis4_max" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="id_axis5_name" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+      <mx-text item="id_axis5_raw" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(40 * var(--u))"></mx-text>
+      <mx-text item="id_axis5_min" font="main" font-size="20" text-pos="2 0" align="right" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>
+      <mx-slider item="id_axis5" arrows="none" knob="c_box" knob-size="10" class="mxl-i" style="--ww:300; --hh:10; margin-left:calc(10 * var(--u))"></mx-slider>
+      <mx-text item="id_axis5_max" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="id_axis6_name" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+      <mx-text item="id_axis6_raw" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(40 * var(--u))"></mx-text>
+      <mx-text item="id_axis6_min" font="main" font-size="20" text-pos="2 0" align="right" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>
+      <mx-slider item="id_axis6" arrows="none" knob="c_box" knob-size="10" class="mxl-i" style="--ww:300; --hh:10; margin-left:calc(10 * var(--u))"></mx-slider>
+      <mx-text item="id_axis6_max" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="id_axis7_name" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+      <mx-text item="id_axis7_raw" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(40 * var(--u))"></mx-text>
+      <mx-text item="id_axis7_min" font="main" font-size="20" text-pos="2 0" align="right" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>
+      <mx-slider item="id_axis7" arrows="none" knob="c_box" knob-size="10" class="mxl-i" style="--ww:300; --hh:10; margin-left:calc(10 * var(--u))"></mx-slider>
+      <mx-text item="id_axis7_max" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="id_axis8_name" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+      <mx-text item="id_axis8_raw" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(40 * var(--u))"></mx-text>
+      <mx-text item="id_axis8_min" font="main" font-size="20" text-pos="2 0" align="right" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>
+      <mx-slider item="id_axis8" arrows="none" knob="c_box" knob-size="10" class="mxl-i" style="--ww:300; --hh:10; margin-left:calc(10 * var(--u))"></mx-slider>
+      <mx-text item="id_axis8_max" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(60 * var(--u)); position:relative; height:calc(30 * var(--u))">
+      <mx-darkbox item="ID_DARKBOX" color="#0000007f" class="mxl-bg" style="--w:780; --hh:30"></mx-darkbox>
+      <mx-button item="id_ok" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="10 5" align="left" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" guide="GG_calibrationinfo" class="mxl-i" style="--ww:160; --hh:30"></mx-button>  <!-- OK -->
+      <span class="mxl-spacer"></span>
+      <mx-button item="ID_CANCEL" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--ww:160; --hh:30"></mx-button>  <!-- Cancel -->
+    </div>
+  </div>
+</div>

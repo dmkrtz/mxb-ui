@@ -1,0 +1,35 @@
+<!-- Dialog "idd_multi_world" (theme mxbui): body of the server browser (World) - built with Flexbox, looks like the original:
+     panel (first body row), top row (Host World left, filters right, bottom aligned), the list takes all free space, bottom row (Refresh, Info at x = 700, password right).
+     The list takes the free width (the Name column grows) and height; the tabs are in idd_server_browser (second body row). -->
+<div class="mxl-screen">
+  <header class="mxl-head" style="background:none"></header>
+  <div class="mxl-body mxl-has-tabs">
+    <section class="mxl-panel">
+      <mx-bitmap item="ID_BITMAP1" sprite="dialog1580x700t" class="mxl-bg"></mx-bitmap>
+      <div class="mxl-row" style="align-items:flex-end">
+        <mx-button item="id_host" font-size="20" align="right" class="mxl-i" style="--ww:200; --hh:30"></mx-button>  <!-- Host World -->
+        <!-- MXB-UI's filters (web/serverbrowser.js, theme switch --sb-toolbar: on): class and track here, the rest in the window of the button "Filter ..." -->
+        <mx-pull item="mx_sb_class" arrows="none" opener="left" opener-sprite="switch1 switch2" rows="14" row-height="20" font="main" font-size="18" text-pos="10 1" align="left" color="#3c3c3c" back="#dcdcdc" drop-back="#000000c8" drop-color1="#ffffff" drop-color2="#f03c28" class="mxl-i" style="--ww:150; --hh:20; margin-left:calc(20 * var(--u))"></mx-pull>
+        <mx-pull item="mx_sb_track" arrows="none" opener="left" opener-sprite="switch1 switch2" rows="14" row-height="20" font="main" font-size="18" text-pos="10 1" align="left" color="#3c3c3c" back="#dcdcdc" drop-back="#000000c8" drop-color1="#ffffff" drop-color2="#f03c28" class="mxl-i" style="--ww:190; --hh:20; margin-left:calc(10 * var(--u))"></mx-pull>
+        <div class="mxl-row" style="margin-left:auto; gap:0; align-items:flex-end">
+          <mx-text item="ID_TEXT" font-size="20" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:150; --hh:20"></mx-text>  <!-- Filter Name: -->
+          <mx-edit item="ID_FILTER" font-size="18" align="left" back="#dcdcdc" class="mxl-i" style="--ww:150; --hh:20"></mx-edit>
+          <mx-checkbox item="ID_FILTEREMTPY" box="left" box-pos="0 0" box-size="20 20" font-size="20" align="left" color="#3c3c3c" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(20 * var(--u))"></mx-checkbox>  <!-- Hide Empty -->
+          <mx-checkbox item="ID_FILTERMISSINGCONTENTS" box="left" box-pos="0 0" box-size="20 20" font-size="20" align="left" color="#3c3c3c" class="mxl-i" style="--ww:290; --hh:20; margin-left:calc(20 * var(--u))"></mx-checkbox>  <!-- Hide Missing Contents -->
+        </div>
+      </div>
+      <mx-list item="id_sessionlist" scrollbar="right" columns="450 32 32 80 286 160 96 64 32 192 80 32" headers="name_server d_server p_Server competitors track_server category_server length_server h_server w_server status_server ping_server rating_server" row-height="20" head-height="50" font="main" font-size="18" text-pos="2 1" align="left" head-font="main" head-font-size="18" head-text-pos="2 5" back="#dcdcdc" color1="#505050" color2="#f03c28" color3="#000000" head-back="#b4b4b4" head-color1="#000000" head-color2="#505050" head-color3="#f03c28" sort-sprites="sort1 sort2" scroll-track="scroll" scroll-knob="scroll_box" tooltip="TT_browser" grow="1" class="mxl-i mxl-grow mxl-tall" style="--ww:1000"></mx-list>
+      <div class="mxl-row" style="align-items:flex-end">
+        <mx-button item="id_refreshlist" font-size="20" align="right" class="mxl-i" style="--ww:200; --hh:30"></mx-button>  <!-- Refresh -->
+        <mx-button item="ID_SERVERINFO" font-size="20" align="right" class="mxl-i" style="--ww:200; --hh:30; margin-left:calc(470 * var(--u))"></mx-button>  <!-- Info -->
+        <mx-button item="mx_sb_filter" font-size="20" align="right" class="mxl-i" style="--ww:200; --hh:30; margin-left:calc(10 * var(--u))"></mx-button>  <!-- Filter ... -->
+        <div class="mxl-row" style="margin-left:auto; gap:0; align-items:flex-end">
+          <mx-text item="id_passwordtext" font-size="20" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Password: -->
+          <mx-edit item="id_password" font-size="18" align="left" back="#dcdcdc" class="mxl-i" style="--ww:200; --hh:20"></mx-edit>
+        </div>
+      </div>
+    </section>
+    <div></div>
+  </div>
+  <footer class="mxl-foot" style="background:none"></footer>
+</div>

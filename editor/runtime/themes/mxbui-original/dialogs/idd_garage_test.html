@@ -1,0 +1,23 @@
+﻿<!-- Dialog "idd_garage_test" (theme mxbui): sag test. Same places and sizes as the original at 16:9, built with Grid / Flexbox (garage.css). -->
+<div class="mxl-screen">
+  <header class="mxl-head">
+    <mx-bitmap item="ID_BITMAP1" sprite="logo_ui" class="mxl-i mxl-tall" style="--ww:320; margin-left:calc(10 * var(--u))"></mx-bitmap>
+    <mx-text item="ID_TEXT1" font="main" font-size="60" text-pos="10 20" align="right" color="#f0f0f0" back="#00000000" class="mxl-i mxl-grow mxl-tall"></mx-text>  <!-- Test -->
+  </header>
+  <div class="mxl-body mxl-garage-body mxl-garage-choose">
+    <section class="mxl-garage-box mxl-garage-sagbox">
+      <mx-bitmap item="ID_BITMAP" sprite="dialog320x140" class="mxl-bg"></mx-bitmap>
+      <mx-radio item="ID_RIDERSAG" box="left" sprite1="radio1" sprite2="radio2" box-pos="0 0" box-size="20 20" group="0" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--ww:200; --hh:20"></mx-radio>  <!-- Race Sag -->
+      <mx-radio item="ID_STATICSAG" box="left" sprite1="radio1" sprite2="radio2" box-pos="0 0" box-size="20 20" group="0" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--ww:200; --hh:20"></mx-radio>  <!-- Static Sag -->
+      <div class="mxl-garage-trows" style="margin-top:calc(10 * var(--u)); grid-template-columns:calc(200 * var(--u)) calc(100 * var(--u))">
+        <mx-text item="ID_TEXT3" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Rear Sag: --><mx-text item="ID_REARSAG" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+        <mx-text item="ID_TEXT" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Front Sag: --><mx-text item="ID_FRONTSAG" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+      </div>
+    </section>
+  </div>
+  <footer class="mxl-foot mxl-garage-foot">
+    <mx-darkbox item="ID_DARKBOX" color="#0000007f" class="mxl-bg"></mx-darkbox>
+    <span class="mxl-spacer"></span>
+    <mx-button item="ID_DONE" sprite2="done1" sprite3="done2" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:200"></mx-button>  <!-- Done -->
+  </footer>
+</div>

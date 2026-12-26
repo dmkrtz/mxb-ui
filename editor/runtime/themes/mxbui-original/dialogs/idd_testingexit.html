@@ -1,0 +1,15 @@
+<!-- Dialog "idd_testingexit" (theme mxbui): dark screen with a centred card (600 x 200 sprite), text on top, Yes / No at the bottom edge - same pixels as the original, Flexbox. -->
+<div class="mxl-screen">
+  <div class="mxl-rm-modal">
+    <mx-darkbox item="ID_DARKBOX" color="#0000007f" class="mxl-bg"></mx-darkbox>
+    <section class="mxl-rm-card">
+      <mx-bitmap item="ID_BITMAP" sprite="dialog600x200" class="mxl-bg"></mx-bitmap>
+      <span class="mxl-rm-cell" style="width:calc(580 * var(--u)); height:calc(20 * var(--u))"><mx-text item="ID_TEXT" font="main" font-size="20" text-pos="0 0" align="center" color="#000000" back="#00000000" class="mxl-i" style="--ww:580; --hh:20"></mx-text>  <!-- Exit from Testing? --></span>
+      <div class="mxl-rm-btns">
+        <mx-darkbox item="ID_DARKBOX2" color="#0000007f" class="mxl-bg"></mx-darkbox>
+        <span class="mxl-rm-cell" style="width:calc(160 * var(--u)); height:calc(30 * var(--u))"><mx-button item="ID_YES" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="10 5" align="left" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--ww:160; --hh:30"></mx-button>  <!-- YES --></span>
+        <span class="mxl-rm-cell" style="width:calc(160 * var(--u)); height:calc(30 * var(--u))"><mx-button item="ID_NO" sprite2="b_button2" sprite3="b_button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i" style="--ww:160; --hh:30"></mx-button>  <!-- NO --></span>
+      </div>
+    </section>
+  </div>
+</div>

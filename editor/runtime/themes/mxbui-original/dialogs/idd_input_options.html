@@ -1,0 +1,151 @@
+<!-- Dialog "idd_input_options" (theme mxbui): controls, Input 1. Right of the tab list of idd_options (first body column stays empty).
+     Panel = 2 grid columns (original x = 220 / 910, 670 wide each); in each column the rows (by original y) are Flexbox rows whose margins
+     land every item on the original pixel at 16:9. Extra width goes to the panel / column headings. -->
+<div class="mxl-screen">
+  <header class="mxl-head" style="background:none"></header>
+  <div class="mxl-body mxl-settings-body">
+    <div></div>
+    <section class="mxl-panel mxl-settings-panel">
+      <mx-bitmap item="ID_BITMAP" sprite="dialog1380x670t" class="mxl-bg" style="--w:1380; --hh:730"></mx-bitmap>
+      <div class="mxl-settings-cols">
+    <div class="mxl-settings-col">
+    <div class="mxl-settings-row" style="min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT8" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Controller Profile: -->
+      <mx-pull item="ID_CONTROLLERPROFILE" arrows="none" opener="left" opener-sprite="switch1 switch2" rows="10" row-height="20" font="main" font-size="18" text-pos="5 1" align="left" color="#3c3c3c" back="#dcdcdc" drop-back="#000000c8" drop-color1="#ffffff" drop-color2="#f03c28" class="mxl-i" style="--ww:200; --hh:20"></mx-pull>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-button item="id_calibration" sprite1="button1" sprite2="button2" sprite3="button3" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" guide="GG_calibration" class="mxl-i" style="--ww:200; --hh:30"></mx-button>  <!-- Calibration -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="id_controlstext" font="main" font-size="20" text-pos="10 0" align="left" color="#f0f0f0" back="#000000" class="mxl-i mxl-grow" style="--ww:670; --hh:20"></mx-text>  <!-- Controls -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(30 * var(--u))">
+      <mx-text item="id_leanlabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Lean -->
+      <mx-button item="id_lean" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" guide="GG_lean" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="id_throttlelabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Throttle -->
+      <mx-button item="id_throttle" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="id_brakelabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Brake -->
+      <mx-button item="id_brake" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="id_rearbrakelabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Rear Brake -->
+      <mx-button item="id_rearbrake" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="id_clutchlabel" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Clutch -->
+      <mx-button item="id_clutch" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="ID_FBLEANLABEL" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Rider F/B Lean -->
+      <mx-button item="ID_FBLEAN" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+    </div>
+    <div class="mxl-settings-row" style="min-height:calc(30 * var(--u))">
+      <mx-text item="ID_TEXT5" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Rider L/R Lean -->
+      <mx-button item="ID_LRLEAN" font="main" font-size="20" text-pos="0 5" align="center" color1="#505050" color2="#000000" color3="#f03c28" class="mxl-i" style="--ww:400; --hh:30"></mx-button>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT13" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:250; --hh:20"></mx-text>  <!-- Rider Lean Tracking: -->
+      <mx-pull item="ID_RIDERTRACKING" arrows="none" opener="left" opener-sprite="switch1 switch2" rows="10" row-height="20" font="main" font-size="18" text-pos="5 1" align="left" color="#3c3c3c" back="#dcdcdc" drop-back="#000000c8" drop-color1="#ffffff" drop-color2="#f03c28" class="mxl-i" style="--ww:200; --hh:20"></mx-pull>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT10" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Direct Lean: -->
+      <mx-text item="ID_DIRECTLEAN_LABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-slider item="ID_DIRECTLEAN" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(10 * var(--u))"></mx-slider>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-checkbox item="ID_COMBINEDBRAKES" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--ww:200; --hh:20"></mx-checkbox>  <!-- Combined Brakes -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT11" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>  <!-- Min: -->
+      <mx-text item="ID_COMBINEDBRAKES_MIN_LABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-slider item="ID_COMBINEDBRAKES_MIN" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(20 * var(--u))"></mx-slider>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT12" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>  <!-- Max: -->
+      <mx-text item="ID_COMBINEDBRAKES_MAX_LABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-slider item="ID_COMBINEDBRAKES_MAX" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(20 * var(--u))"></mx-slider>
+    </div>
+    </div>
+    <div class="mxl-settings-col">
+    <div class="mxl-settings-row" style="min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT" font="main" font-size="20" text-pos="10 0" align="left" color="#f0f0f0" back="#000000" class="mxl-i mxl-grow" style="--ww:670; --hh:20"></mx-text>  <!-- Advanced -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-pull item="ID_CURCONTROL" arrows="none" opener="left" opener-sprite="switch1 switch2" rows="10" row-height="20" font="main" font-size="18" text-pos="5 1" align="left" color="#3c3c3c" back="#dcdcdc" drop-back="#000000c8" drop-color1="#ffffff" drop-color2="#f03c28" class="mxl-i" style="--ww:200; --hh:20"></mx-pull>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT1" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>  <!-- Dead zone: -->
+      <mx-text item="ID_DEADZONE_LABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-slider item="ID_DEADZONE" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" tooltip="TT_deadzone" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(20 * var(--u))"></mx-slider>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT2" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>  <!-- Linearity: -->
+      <mx-text item="ID_LINEARITY_LABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-slider item="ID_LINEARITY" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" tooltip="TT_linearity" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(20 * var(--u))"></mx-slider>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-checkbox item="id_smooth" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" tooltip="TT_smooth" class="mxl-i" style="--ww:200; --hh:20; margin-left:calc(10 * var(--u))"></mx-checkbox>  <!-- Smooth -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT3" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>  <!-- Press: -->
+      <mx-text item="ID_SMOOTHPRESS_LABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-slider item="ID_SMOOTHPRESS" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(30 * var(--u))"></mx-slider>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT4" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20; margin-left:calc(20 * var(--u))"></mx-text>  <!-- Release: -->
+      <mx-text item="ID_SMOOTHRELEASE_LABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-slider item="ID_SMOOTHRELEASE" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(30 * var(--u))"></mx-slider>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT9" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20; margin-left:calc(10 * var(--u))"></mx-text>  <!-- Gain: -->
+      <mx-text item="ID_GAIN_LABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-slider item="ID_GAIN" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(20 * var(--u))"></mx-slider>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(20 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT6" font="main" font-size="20" text-pos="10 0" align="left" color="#f0f0f0" back="#000000" class="mxl-i mxl-grow" style="--ww:670; --hh:20"></mx-text>  <!-- Force Feedback -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-checkbox item="ID_FFENABLE" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--ww:200; --hh:20"></mx-checkbox>  <!-- Enable -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-text item="ID_TEXT7" font="main" font-size="20" text-pos="2 0" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:20"></mx-text>  <!-- Strength: -->
+      <mx-text item="ID_FFSTRENGTH_LABEL" font="main" font-size="20" text-pos="2 0" align="left" color="#282828" back="#00000000" class="mxl-i" style="--ww:100; --hh:20"></mx-text>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-slider item="ID_FFSTRENGTH" arrows="ends" knob="slider_box" track="slider" knob-size="20" arrow-left="slider_lf1 slider_lf2 slider_lf3" arrow-right="slider_rg1 slider_rg2 slider_rg3" class="mxl-i" style="--ww:300; --hh:20; margin-left:calc(10 * var(--u))"></mx-slider>
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-checkbox item="ID_FFREVERSE" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--ww:200; --hh:20"></mx-checkbox>  <!-- Reverse -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(20 * var(--u))">
+      <mx-checkbox item="ID_RUMBLE" box="left" sprite1="check1" sprite2="check2" box-pos="0 0" box-size="20 20" font="main" font-size="20" text-pos="25 0" align="left" color="#3c3c3c" class="mxl-i" style="--ww:200; --hh:20"></mx-checkbox>  <!-- Rumble -->
+    </div>
+    <div class="mxl-settings-row" style="margin-top:calc(10 * var(--u)); min-height:calc(100 * var(--u))">
+      <mx-bitmap item="ID_CONTROLS" class="mxl-i" style="--ww:100; --hh:100"></mx-bitmap>
+    </div>
+    </div>
+      </div>
+    </section>
+  </div>
+  <footer class="mxl-foot" style="background:none"></footer>
+</div>

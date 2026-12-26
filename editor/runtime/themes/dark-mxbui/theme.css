@@ -1,0 +1,3 @@
+/* Old name of the theme "mxbui-dark" (renamed 2026-12-14). Not listed in the game (file ALIAS): only for themes that were made on top of
+ * "dark-mxbui" (theme.json "extends" / this @import) - they now build on mxbui-dark. A player who had chosen dark-mxbui gets mxbui-dark (src/htmlui.cpp). */
+@import url("../mxbui-dark/theme.css?v=20261226135259");

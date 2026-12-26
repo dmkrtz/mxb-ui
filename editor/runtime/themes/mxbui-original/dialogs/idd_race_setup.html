@@ -1,0 +1,21 @@
+<div class="mxl-screen">
+  <header class="mxl-head" style="background:none">
+    <mx-text item="ID_TEXT" font="main" font-size="60" text-pos="10 20" align="right" color="#f0f0f0" back="#0000007f" class="mxl-i mxl-bg" style="--ww:1600; --hh:80"></mx-text>  <!-- Race Setup -->
+    <mx-bitmap item="ID_BITMAP" sprite="logo_ui" class="mxl-i mxl-tall" style="--ww:320; --hh:80; margin-left:calc(10 * var(--u))"></mx-bitmap>
+  </header>
+  <div class="mxl-body mxl-race-std">
+    <div class="mxl-race-bar2" style="position:relative; align-self:start; display:flex; align-items:flex-start; padding:calc(10 * var(--u)); height:calc(50 * var(--u)); box-sizing:border-box">
+      <mx-darkbox item="ID_DARKBOX" color="#beb4aaf0" class="mxl-bg"></mx-darkbox>
+      <mx-text item="ID_TRACKTEXT" font="main" font-size="20" text-pos="2 5" align="left" color="#000000" back="#00000000" class="mxl-i" style="--ww:200; --hh:30"></mx-text>  <!-- Track: -->
+      <mx-pull item="id_changetrack" arrows="split" opener="left" opener-sprite="switch1 switch2" arrow-left="arrow_lf1 arrow_lf2 arrow_lf3" arrow-right="arrow_rg1 arrow_rg2 arrow_rg3" rows="20" row-height="30" drop-back="#000000c8" drop-color1="#ffffff" drop-color2="#f03c28" search-back="#dcdcdc" search-color1="#3c3c3c" search-color2="#000000" class="mxl-i" style="--ww:600; --hh:30"></mx-pull>
+      <mx-pull item="ID_CATEGORY" arrows="none" opener="left" opener-sprite="switch1 switch2" rows="10" row-height="20" font="main" font-size="18" text-pos="5 1" align="left" color="#3c3c3c" back="#dcdcdc" drop-back="#000000c8" drop-color1="#ffffff" drop-color2="#f03c28" class="mxl-i" style="--ww:200; --hh:20; margin-left:auto"></mx-pull>
+    </div>
+  </div>
+  <footer class="mxl-foot">
+    <mx-darkbox item="ID_DARKBOX1" color="#0000007f" class="mxl-bg"></mx-darkbox>
+    <mx-button item="id_back" sprite2="back1" sprite3="back2" font="main" font-size="20" text-pos="10 5" align="left" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:160; --hh:30"></mx-button>  <!-- Back -->
+    <span class="mxl-spacer"></span>
+    <mx-button item="ID_BIKECHOOSE" sprite2="done1" sprite3="done2" font="main" font-size="20" text-pos="0 5" align="center" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:200; --hh:30; margin-right:calc(40 * var(--u))"></mx-button>  <!-- Bike -->
+    <mx-button item="id_start" sprite2="done1" sprite3="done2" font="main" font-size="20" text-pos="10 5" align="right" color1="#f0f0f0" color2="#f0f0f0" color3="#f0f0f0" class="mxl-i mxl-tall" style="--ww:200; --hh:30"></mx-button>  <!-- Start -->
+  </footer>
+</div>
