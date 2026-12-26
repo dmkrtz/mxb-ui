@@ -365,7 +365,7 @@ static void LoadConfig() {
     g_cfg.hwPointer = GetPrivateProfileIntW(L"htmlui", L"hw_pointer", 1, ini.c_str());
     g_cfg.inFrame = GetPrivateProfileIntW(L"htmlui", L"in_frame", 1, ini.c_str());
     inframe::ForceMemory(GetPrivateProfileIntW(L"htmlui", L"in_frame_gpu", 1, ini.c_str()) == 0);   // (0: the picture always through memory - a driver whose graphics card path shows nothing)
-    g_cfg.uiFpsLimit = GetPrivateProfileIntW(L"htmlui", L"ui_fps_limit", 0, ini.c_str()) != 0;   // (1: Chromium keeps its 60 fps limit for the page)
+    g_cfg.uiFpsLimit = GetPrivateProfileIntW(L"htmlui", L"ui_fps_limit", 1, ini.c_str()) != 0;   // (default 1: Chromium keeps its 60 fps limit; 0 lifts it - the page then spins at thousands of frames a second, measured 2026-12-26)
     g_cfg.devtools  = GetPrivateProfileIntW(L"htmlui", L"devtools", 0, ini.c_str()) != 0;
     g_cfg.slowCpu   = GetPrivateProfileIntW(L"htmlui", L"slowcpu", 0, ini.c_str());
     { LARGE_INTEGER f; QueryPerformanceFrequency(&f); g_qpfInv = 1e6 / (double)f.QuadPart; }
