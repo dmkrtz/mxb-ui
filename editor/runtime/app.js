@@ -273,6 +273,7 @@
     if (window.MXBServers && window.MXBServers.dialogs) own = own.concat(window.MXBServers.dialogs());   // the server browser's filter window (serverbrowser.js)
     if (window.MXBReport) own = own.concat(window.MXBReport.dialogs());   // "Report a problem": the theme's popups, on top of everything
     if (window.MXBPluginHud) own = own.concat(window.MXBPluginHud.dialogs(st));   // other plugins' live status card while riding (MXB TrackTalk)
+    if (window.MXBStability) own = own.concat(window.MXBStability.dialogs(st, own));
     // a plugin asked for its window (ShowWindow - e.g. MXB TrackTalk's first setup): opened in the main menu once no popup / modal of
     // ours is in front (the welcome dialog, the update question, a notice)
     if (window.MXBPlugins && window.MXBPlugins.tryWanted) window.MXBPlugins.tryWanted(st, own.some(function (d) { return d.popup || d.modal; }));

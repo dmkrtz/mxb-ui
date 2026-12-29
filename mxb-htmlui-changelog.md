@@ -107,6 +107,15 @@ All notable changes to MXB-UI, newest first, in three parts:
 
 ## Plugin
 
+### 1.2.31 - 2026-12-29
+
+- **Recovery at startup.** MXB-UI retries an unresponsive WebView. After two recorded early UI faults on the same version, the next start uses the original theme and window composition for that session.
+- **Menus and graphics.** The renderer checks OpenGL functions and incomplete textures and falls back to window composition after repeated capture failures. Invalid slider values, damaged list entries and callbacks from an old page are ignored.
+- **Updates and exit.** Loader 10 stops forwarding messages before the old core closes its log. Restart the game to load it. Steam restarts use the Steam client. If the restart helper cannot start, the game stays open.
+- **Plugin conflicts.** When both plugins are present, the update restart can offer to disable the verified xAmped MXBFix 0.1.8 by renaming its file. The choice is reversible and also disables its reports and trainer repair.
+- **Optional memory alerts.** With Runtime Fixes 1.0.16, open Settings > Plugins > MXB Runtime Fixes > Stability. Alerts use the active theme and language and wait until you are in a menu or the pits. Turning them off leaves the crash guards active.
+- **Crash reports.** Reports distinguish the faulting module from other modules on the stack and include the loader version, WebView rebuild count and last UI event category without the input value.
+
 ### 1.2.30 - 2026-12-26
 MXB TrackTalk 1.0.31 and MXB Runtime Fixes 1.0.15 come with this release (the setup installs them as options). This **Stable** release covers everything since Stable 1.2.4 (the previews 1.2.5 to 1.2.29, each with its own entry below, and 1.2.30). The loader goes to **9** (installed with the update; MX Bikes has to be restarted once for the new loader).
 

@@ -1025,5 +1025,22 @@
  "htmlui.to_reset": "Сбросить всё",
  "htmlui.to_page": "Страница",
  "htmlui.to_close": "Закрыть",
- "htmlui.input.heading": "Heading"
+ "htmlui.input.heading": "Heading",
+ "Stability": "Стабильность",
+ "Private memory": "Частная память",
+ "Memory data unavailable": "Данные памяти недоступны",
+ "Last 10 minutes": "За 10 минут",
+ "Trend available after 12 minutes on track.": "Динамика доступна через 12 минут на трассе.",
+ "Active crash guards": "Активные защиты",
+ "Failed modules": "Модули с ошибками",
+ "MXBFix detected. Some guards may be inactive.": "Обнаружен MXBFix. Часть защит может быть неактивна.",
+ "Compare a session without Graphics Overhaul.": "Для сравнения попробуйте сеанс без Graphics Overhaul.",
+ "Memory alerts": "Предупреждения о памяти",
+ "Memory is running low.": "Осталось мало свободной памяти.",
+ "Memory use has been rising steadily.": "Расход памяти постоянно растёт.",
+ "Save your progress and restart MX Bikes.": "Сохраните прогресс и перезапустите MX Bikes.",
+ "Mute alerts": "Отключить",
+ "View details": "Подробнее",
+ "Low memory": "Мало памяти",
+ "Memory usage": "Использование памяти"
 }

@@ -1025,5 +1025,22 @@
  "Waiting for key ...": "Warte auf Taste ...",
  "You changed settings. Save them, or discard the changes?": "Du hast Einstellungen geändert. Speichern oder die Änderungen verwerfen?",
  "Your report will be public on GitHub.": "Dein Bericht wird öffentlich auf GitHub stehen.",
- "htmlui.input.heading": "Blickrichtung"
+ "htmlui.input.heading": "Blickrichtung",
+ "Stability": "Stabilität",
+ "Private memory": "Privater Speicher",
+ "Memory data unavailable": "Keine Speicherdaten verfügbar",
+ "Last 10 minutes": "Letzte 10 Minuten",
+ "Trend available after 12 minutes on track.": "Verlauf nach 12 Minuten auf der Strecke verfügbar.",
+ "Active crash guards": "Aktive Schutzfunktionen",
+ "Failed modules": "Fehlgeschlagene Module",
+ "MXBFix detected. Some guards may be inactive.": "MXBFix erkannt. Einige Schutzfunktionen sind möglicherweise inaktiv.",
+ "Compare a session without Graphics Overhaul.": "Teste zum Vergleich eine Sitzung ohne Graphics Overhaul.",
+ "Memory alerts": "Speicherwarnungen",
+ "Memory is running low.": "Es ist nur noch wenig Speicher verfügbar.",
+ "Memory use has been rising steadily.": "Der Speicherverbrauch steigt seit einiger Zeit an.",
+ "Save your progress and restart MX Bikes.": "Speichere deinen Fortschritt und starte MX Bikes neu.",
+ "Mute alerts": "Warnungen aus",
+ "View details": "Details",
+ "Low memory": "Speicher knapp",
+ "Memory usage": "Speicherverbrauch"
 }

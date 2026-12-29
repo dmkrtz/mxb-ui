@@ -1025,5 +1025,22 @@
  "htmlui.to_reset": "Tout réinitialiser",
  "htmlui.to_page": "Page",
  "htmlui.to_close": "Fermer",
- "htmlui.input.heading": "Heading"
+ "htmlui.input.heading": "Heading",
+ "Stability": "Stabilité",
+ "Private memory": "Mémoire privée",
+ "Memory data unavailable": "Données mémoire indisponibles",
+ "Last 10 minutes": "10 dernières minutes",
+ "Trend available after 12 minutes on track.": "Tendance après 12 minutes en piste.",
+ "Active crash guards": "Protections actives",
+ "Failed modules": "Modules en échec",
+ "MXBFix detected. Some guards may be inactive.": "MXBFix détecté. Certaines protections peuvent être inactives.",
+ "Compare a session without Graphics Overhaul.": "Comparez avec une session sans Graphics Overhaul.",
+ "Memory alerts": "Alertes mémoire",
+ "Memory is running low.": "Il reste peu de mémoire disponible.",
+ "Memory use has been rising steadily.": "La mémoire utilisée augmente régulièrement.",
+ "Save your progress and restart MX Bikes.": "Sauvegardez et relancez MX Bikes.",
+ "Mute alerts": "Désactiver",
+ "View details": "Détails",
+ "Low memory": "Mémoire faible",
+ "Memory usage": "Utilisation de la mémoire"
 }

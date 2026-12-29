@@ -2,7 +2,7 @@
 
 *The MX Bikes UI total overhaul mod*
 
-*New here? The [Features](features.html) page shows everything MXB-UI brings (state: 1.2.30, Stable), with pictures. This guide explains how to use it, its files and settings.*
+*New here? The [Features](features.html) page shows everything MXB-UI brings (state: 1.2.31, Stable), with pictures. This guide explains how to use it, its files and settings.*
 
 > **Dirtworks RTX / Graphics Overhaul RTX (a replacement `opengl32.dll` beside the game):** it is advisable **not to run MXB-UI together with them**. It works, but with limits: the scene module (the menu sun and background colour) is switched off for the run so the main menu is not lit wrongly (`[modules] replacement_ok=1` in `config.ini` keeps it on - and also the device scan that crashed while a track loads - at your own risk), MXB-UI sets the game's viewport and scissor box back itself, and the picture can still differ from the original look. If something looks wrong, switch the replacement OpenGL off first before you send a report.
 
@@ -35,7 +35,7 @@ Technical analysis: `MXBIKES-HTMLUI-ANALYSIS.md`. **Building your own interfaces
   **Stable and Preview:** a Stable release is tested and has the ZIP, the setup, the SDK and the checksums on its GitHub release page. A Preview
   (a newer version, first) is offered only in the game's update window to players on the Preview channel; on GitHub it is a pre-release with the plugin ZIP
   `mxb-htmlui-preview-<version>.zip` only (to install by hand) - no setup, no SDK. A Preview becomes Stable unchanged once it has proved itself.
-  Right now Stable and Preview are the same version (1.2.30). The setup of a Stable release carries the plugin versions that were Stable then (MXB-UI 1.2.30: MXB TrackTalk 1.0.31, MXB Runtime Fixes 1.0.15).
+  Right now Stable and Preview are the same version (1.2.31). The setup of a Stable release carries the plugin versions that were Stable then (MXB-UI 1.2.31: MXB TrackTalk 1.0.31, MXB Runtime Fixes 1.0.16).
 * Remove: **`Uninstall MXB-UI.exe`** (in the game's `plugins` folder, or Windows' Installed apps) asks which parts go and
   whether your settings and data go with them; your music and downloads folders are never touched. By hand: delete
   `plugins\mxb_htmlui.dlo` and the folder `plugins\mxb_htmlui_data` (and `%LOCALAPPDATA%\MXBikesHtmlUI` for installed
@@ -167,6 +167,18 @@ after A / Enter (green ring) do they change its value. The first key press only 
 * Diagnostics: place an empty file `shot.req` in this folder -> the plugin saves the game's OpenGL image as `gl-shot.bmp`.
   Development: `reload.req` reloads the core in the running game; `mode.req` (content `html`/`native`, only with
   `devtools=1` or in test mode) switches like F9.
+
+## Memory alerts
+
+Install MXB Runtime Fixes 1.0.16 and open **Settings > Plugins > MXB Runtime Fixes > Stability** from the main menu. **Memory alerts** is on by default. You can turn it off here without changing the crash guards. This page requires both plugins.
+
+After about 12 uninterrupted minutes on track, a steady rise in private memory can trigger a notice. The notice uses the current theme and interface language. It waits for the main menu or the pits and for other dialogs to close. **Details** shows private memory and active guards. **Later** pauses the warning for ten minutes. **OK** acknowledges that severity for the session.
+
+A rising trend alone does not establish a leak. If Graphics Overhaul was loaded, try a comparable session without it. A separate low-memory warning means Windows has little remaining commit capacity. Save your progress and restart MX Bikes.
+
+### When MXBFix is already installed
+
+After an update restart, Windows may ask whether to disable xAmped MXBFix 0.1.8. This requires the known file hash and an installed Runtime Fixes plugin. Choosing Yes renames `mxbfix.dlo` to `mxbfix.dlo.disabled`, including its reporting and trainer repair functions. No or a timeout leaves it in place. To undo, close the game and restore the original filename in `plugins`.
 
 ## Files in the game folder
 
