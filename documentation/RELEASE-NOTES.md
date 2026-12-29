@@ -21,22 +21,30 @@ Fixed issues: none
 
 The release candidates completed six hours on a dedicated server with one Steam client, 50 reloads of the same track and two controlled server shutdowns on AMD Radeon 760M. Multi-rider races and NVIDIA driver crashes still need verification.
 
-### Install, update, remove
-- **Install - two ways:**
-  - **`MXB-UI-Setup.exe`** (the easy way): a wizard that finds your game (Steam or standalone) or asks for the folder, lets you choose MXB-UI / MXB TrackTalk / MXB Runtime Fixes
-    (TrackTalk and Runtime Fixes are ticked only when already installed - a new installation chooses them) and installs them. The installer and the uninstaller run without administrator rights; Windows asks for them only when the game's `plugins` folder is protected. The plugins themselves never do. The installer is not code-signed,
-    so Windows' SmartScreen may say "unknown publisher" (More info > Run anyway). Silent: `MXB-UI-Setup.exe /S [/TRACKTALK] [/FIXES] [/NOTRACKTALK] [/NOFIXES] [/D=<game folder>]`.
-  - **`mxb-htmlui-latest.zip`** (MXB-UI only): close MX Bikes, unpack it and copy the `plugins` folder into the game folder (next to `mxbikes.exe`).
-  - **MXB TrackTalk** and **MXB Runtime Fixes** have their own downloads (ZIP and setup, where MXB-UI is the option): [mxb-tracktalk](https://github.com/dmkrtz/mxb-tracktalk/releases/latest), [mxb-runtime-fixes](https://github.com/dmkrtz/mxb-runtime-fixes/releases/latest).
-- **Update:** from 1.0.0 the game offers the update itself (Settings > Interface > Updates; signed, installed only after you click). If your 1.0.0 menus
-  stay invisible (that version could not draw in full screen), install again from this download.
-- **Remove:** **`Uninstall MXB-UI.exe`** (in the game's `plugins` folder, or Windows' Installed apps) - choose which parts go and whether your settings and data go with them (ticked by default).
-  Your music and downloads folders are never touched. With the ZIP, delete the plugin files by hand (list in [Privacy & Safety](https://dmkrtz.github.io/mxb-ui/safety.html)).
-- The game's own graphics are **not** in the download - MXB-UI makes the ones it needs from your own `ui.pkz` at the first start.
+### Installation and updates
+
+Close MX Bikes before installing. The setup includes MXB-UI and offers TrackTalk and Runtime Fixes as optional components. For a manual installation, extract the plugins folder from mxb-htmlui-latest.zip into the game directory. The ZIP contains MXB-UI only. On first start, game graphics are read from your own ui.pkz.
+
+Existing users can use Settings > Interface > Updates. Restart MX Bikes to activate the new loader and Runtime Fixes. The installers have no Authenticode certificate. The in-game updater checks a separately signed manifest for each plugin.
 
 ### Verification
 
-Check the matching SHA-256 in SHA256SUMS.txt before installing. VirusTotal verdicts can change over time.
+VirusTotal results on 29 December 2026. Each filename links to the report for the exact SHA-256. Counts can change as engines update.
+
+| File | Malicious | Suspicious | Undetected | Engine verdicts |
+|---|---:|---:|---:|---|
+| [MXB-Runtime-Fixes-Setup.exe](https://www.virustotal.com/gui/file/b27c766a2e38d5b08281dc309a5c6b2aefb87a359cab71ac6e226da77412c724) | 1 | 0 | 69 | APEX:Malicious |
+| [MXB-UI-Setup.exe](https://www.virustotal.com/gui/file/5eb0c5838790aa552224d88ad899cf307a9fca2ae01d408133116caf300e462e) | 1 | 0 | 68 | APEX:Malicious |
+| [mxb-htmlui-latest.zip](https://www.virustotal.com/gui/file/34a92ebd713ebfb9b71eba4a03ad8b2812c1d50be86aaa110e36ecd937561dd0) | 0 | 0 | 64 | None |
+| [mxb-ui-sdk.zip](https://www.virustotal.com/gui/file/63b7d8fb550adfa1d8f66c5f6dfb7f5c4b970511cfb611500585483f6a1673c2) | 0 | 0 | 68 | None |
+| [mxb-runtime-fixes-1.0.16.zip](https://www.virustotal.com/gui/file/67f26631d9f9ed8ee66c88d21728151d039d58ac04c49fc82c47c76753b87892) | 0 | 0 | 68 | None |
+| [mxb-ui-update-1.2.31.zip](https://www.virustotal.com/gui/file/5123730973e00f53649623660dfef908d2900a1d7fcf4f73ecfb5c3f42ade5e7) | 0 | 0 | 68 | None |
+| [fixes-update-1.0.16.zip](https://www.virustotal.com/gui/file/1533d4f06358f16dafc9f611bd4cc91651c8d365c1af8f11811145def61c7c71) | 0 | 0 | 68 | None |
+| [mxbui_core.dll](https://www.virustotal.com/gui/file/fbf249d5174014383e078e5279f6260c3edd544079199a3b504c566539667150) | 1 | 0 | 69 | Skyhigh:BehavesLike.Win64.Dropper.th |
+| [mxb_htmlui.dlo](https://www.virustotal.com/gui/file/5eb8e4cd60e1017606459a6b04ca5464cc4db005848eaf906f0377d3bdec53ce) | 0 | 0 | 69 | None |
+| [mxb_fixes.dlo](https://www.virustotal.com/gui/file/4e4f6f219e616b240eaad04dbe5383bda642df599956ea6dc62e1b9d56e7cdbd) | 1 | 0 | 69 | Microsoft:Trojan:Win32/Wacatac.C!ml |
+
+Microsoft Defender on the build PC reported no threats in the downloaded Actions artifacts or the packaged releases. The detections above remain unconfirmed. Verify the SHA-256 against the matching release and review the current reports before installing. If your antivirus blocks a file, keep it quarantined while you investigate.
 
 ### Checksums, source, licence
 SHA-256 sums are in `SHA256SUMS.txt`. Source: <https://github.com/dmkrtz/mxb-ui> (source-available licence: read, analyse, build to verify; no redistribution). Documentation, editor and changelog: <https://dmkrtz.github.io/mxb-ui/>.
