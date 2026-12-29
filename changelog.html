@@ -474,6 +474,7 @@
 <h3 id="1231-2026-12-29">1.2.31 - 2026-12-29<a class="headerlink" href="#1231-2026-12-29" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Recovery at startup.</strong> MXB-UI retries an unresponsive WebView. After two recorded early UI faults on the same version, the next start uses the original theme and window composition for that session.</li>
+<li>With three qualifying startup faults, classic menus open first. F9 switches back to HTML. The count comes from the pending report for the same version and only covers core or loader faults within 60 seconds.</li>
 <li><strong>Menus and graphics.</strong> The renderer checks OpenGL functions and incomplete textures and falls back to window composition after repeated capture failures. Invalid slider values, damaged list entries and callbacks from an old page are ignored.</li>
 <li><strong>Updates and exit.</strong> Loader 10 stops forwarding messages before the old core closes its log. Restart the game to load it. Steam restarts use the Steam client. If the restart helper cannot start, the game stays open.</li>
 <li><strong>Plugin conflicts.</strong> When both plugins are present, the update restart can offer to disable the verified xAmped MXBFix 0.1.8 by renaming its file. The choice is reversible and also disables its reports and trainer repair.</li>

@@ -350,7 +350,8 @@ Off, deletes it. With "Automatically", a crash in which MXB-UI or TrackTalk took
   without a second click. MXB TrackTalk and MXB Runtime Fixes are updated from their own signed packages into <code>plugins\</code>, only when ticked (when only one update is on offer there is no tick box: you click Install now). At every start the loader checks the signature and the core hash again. TrackTalk and Runtime Fixes are offered in the update window only where they are installed; one you deleted yourself is not installed again.</p>
 </li>
 <li>
-<p>"Restart now" in the restart notice starts a hidden Windows PowerShell with a fixed command (no input of yours in it) that waits for the game to end and starts it again; the core runs from a private copy
+<p>"Restart now" in the restart notice starts a hidden Windows PowerShell with a fixed command (no input of yours in it) that waits for the original game process to exit (60-second timeout plus a two-second delay). If it is still running, the helper returns. With both plugins installed, the helper can offer to rename the known MXBFix 0.1.8 file. It checks the hash again after confirmation and preserves any existing backup. The Steam edition launches through Steam and the standalone edition through its executable. See <a href="user.html#when-mxbfix-is-already-installed">the restart instructions</a>.
+  The core runs from a private copy
   <code>%LOCALAPPDATA%\MXBikesHtmlUI\run\</code> so a new core can replace the old one while the game runs.</p>
 </li>
 <li>

@@ -168,17 +168,21 @@ after A / Enter (green ring) do they change its value. The first key press only 
   Development: `reload.req` reloads the core in the running game; `mode.req` (content `html`/`native`, only with
   `devtools=1` or in test mode) switches like F9.
 
+## Startup recovery
+
+MXB-UI reads the pending crash report on a fresh game start. Only faults recorded in the UI core or loader within the first 60 seconds count towards recovery for the same version. With two recorded faults, the next start uses the original theme and window composition for that session. With three, the game opens its classic menus. Press **F9** to try the HTML interface again. Your saved theme and graphics settings are retained.
+
 ## Memory alerts
 
 Install MXB Runtime Fixes 1.0.16 and open **Settings > Plugins > MXB Runtime Fixes > Stability** from the main menu. **Memory alerts** is on by default. You can turn it off here without changing the crash guards. This page requires both plugins.
 
-After about 12 uninterrupted minutes on track, a steady rise in private memory can trigger a notice. The notice uses the current theme and interface language. It waits for the main menu or the pits and for other dialogs to close. **Details** shows private memory and active guards. **Later** pauses the warning for ten minutes. **OK** acknowledges that severity for the session.
+After about 12 uninterrupted minutes on track, a steady rise in private memory can trigger a notice. The notice uses the current theme and interface language. It waits for the main menu or the pits and for other dialogs to close. **Later** pauses alerts of the same or lower severity for ten minutes. **OK** acknowledges that severity for the current UI session. A low-memory alert can still follow a trend alert. **View details** shows memory and the active guard count. **Mute alerts** changes the saved preference. To turn alerts back on, enable **Memory alerts** on the Stability page.
 
 A rising trend alone does not establish a leak. If Graphics Overhaul was loaded, try a comparable session without it. A separate low-memory warning means Windows has little remaining commit capacity. Save your progress and restart MX Bikes.
 
 ### When MXBFix is already installed
 
-After an update restart, Windows may ask whether to disable xAmped MXBFix 0.1.8. This requires the known file hash and an installed Runtime Fixes plugin. Choosing Yes renames `mxbfix.dlo` to `mxbfix.dlo.disabled`, including its reporting and trainer repair functions. No or a timeout leaves it in place. To undo, close the game and restore the original filename in `plugins`.
+Choose **Restart now** in the update notice to start the restart helper. After MX Bikes exits, a separate Windows dialog can ask whether to disable xAmped MXBFix 0.1.8. It follows the Windows display language with English as fallback. A normal manual restart does not run this check. This requires the known file hash and an installed Runtime Fixes plugin. Choosing Yes renames `mxbfix.dlo` to `mxbfix.dlo.disabled`, including its reporting and trainer repair functions. Choosing No or waiting 45 seconds leaves it in place. The helper also skips the change if another game process is running or a backup already exists. To undo, close the game and restore the original filename in `plugins`.
 
 ## Files in the game folder
 

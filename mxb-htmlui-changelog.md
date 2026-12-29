@@ -110,6 +110,7 @@ All notable changes to MXB-UI, newest first, in three parts:
 ### 1.2.31 - 2026-12-29
 
 - **Recovery at startup.** MXB-UI retries an unresponsive WebView. After two recorded early UI faults on the same version, the next start uses the original theme and window composition for that session.
+- With three qualifying startup faults, classic menus open first. F9 switches back to HTML. The count comes from the pending report for the same version and only covers core or loader faults within 60 seconds.
 - **Menus and graphics.** The renderer checks OpenGL functions and incomplete textures and falls back to window composition after repeated capture failures. Invalid slider values, damaged list entries and callbacks from an old page are ignored.
 - **Updates and exit.** Loader 10 stops forwarding messages before the old core closes its log. Restart the game to load it. Steam restarts use the Steam client. If the restart helper cannot start, the game stays open.
 - **Plugin conflicts.** When both plugins are present, the update restart can offer to disable the verified xAmped MXBFix 0.1.8 by renaming its file. The choice is reversible and also disables its reports and trainer repair.
