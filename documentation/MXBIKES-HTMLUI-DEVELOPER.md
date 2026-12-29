@@ -1,7 +1,7 @@
 # MXB-UI – Technical Reference
 
 How to bring an HTML/CSS/JS interface into the game, talk to the game, and build your own themes or tools
-(theme maker, custom panels). As of: 05.12.2026, MXB-UI 0.9.7 (loader `mxb_htmlui.dlo` + core `mxbui_core.dll`), tested with
+(theme maker, custom panels). Updated for MXB-UI 1.2.31 on 29 December 2026 (loader `mxb_htmlui.dlo` + core `mxbui_core.dll`), tested with
 MX Bikes Standalone beta21g and Steam.
 
 Related documents:
@@ -15,6 +15,12 @@ Related documents:
 Labels: **[live]** = verified in the real game, **[analysis]** = derived from the game code, not used live.
 
 ---
+
+## Loader 10 and Runtime Fixes 1.0.16
+
+Loader 10 detaches the log callback before the old core closes its log. The plugin API remains at version 5. The 1.2.31 update includes loader 10 and accepts loaders from version 4. Restart the game to load the new loader.
+
+Runtime Fixes publishes a version 1 `stability` object through its existing plugin description. MXB-UI adds the menu page for `mxb-fixes` only when that object validates. The toggle sends a boolean `memory_alerts` setting. An older plugin or an absent description leaves the page unavailable. The measurements use the existing frame callback and a fixed 21-element history. No additional polling thread is needed.
 
 ## 1. Overview
 
