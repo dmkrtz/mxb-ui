@@ -14,6 +14,7 @@
 //    otherwise the plugin stays passive. On shutdown the original bytes are written back.
 
 #define WIN32_LEAN_AND_MEAN
+#include <charconv>
 #define NOMINMAX
 #include <winsock2.h>   // (before windows.h: online.h watches the game's sendto)
 #include <ws2tcpip.h>
@@ -79,6 +80,11 @@ static bool g_stopped = false;             // MXBUICore_Stop ran: only pass thin
 static bool g_padRescan = false;           // WM_DEVICECHANGE: look for DirectInput controllers again (dipad.h)
 static std::string g_compatLayer;          // Windows compatibility mode of the game ("Win7RTM" ...), empty = none
 static FILE*     g_log = nullptr;
+static SRWLOCK g_logLock = SRWLOCK_INIT;
+struct CoreLogGuard {
+    CoreLogGuard() { AcquireSRWLockExclusive(&g_logLock); }
+    ~CoreLogGuard() { ReleaseSRWLockExclusive(&g_logLock); }
+};
 
 struct Config {
     int  toggleVk = VK_F9;
@@ -103,8 +109,10 @@ static bool g_active = false;      // HTML is actually in control right now
 static bool g_keyWasDown = false;
 static HWND g_hwnd = nullptr;
 static WNDPROC g_origProc = nullptr;
+static HWND g_subclassWindow = nullptr;
 static bool g_procUnicode = false;
 static bool g_comOk = false;
+static DWORD g_comThread = 0;
 static bool g_wvStarted = false, g_pageReady = false, g_wvFailed = false;
 // Seamless switch to the HTML layer: every state sent carries a number (seq); the page answers "painted <seq>" once
 // it is on the screen. The layer replaces the game's menu only after that (or after a time limit).
@@ -139,6 +147,7 @@ static IDCompositionVisual*                g_dcVisual = nullptr;
 // Helpers
 // ---------------------------------------------------------------------------
 static void Log(const char* fmt, ...) {
+    CoreLogGuard guard;
     if (!g_log) return;
     SYSTEMTIME t; GetLocalTime(&t);
     fprintf(g_log, "%02d:%02d:%02d.%03d ", t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
@@ -603,27 +612,21 @@ static bool ItemRect(uintptr_t item, float r[4]) { return items::Rect(item, r); 
 static bool DialogsSupported() {
     int n = StackCount();
     bool any = false;
-    for (int i = 0; i < n && !any; i++) {
-        StackEntry e = StackAt(i);
-        uintptr_t d = e.visible ? DlgPtr(e.handle) : 0;
-        for (int k = 0; d && k < 100 && !any; k++) {
-            uintptr_t it = rd<uintptr_t>(d + 0x40 + 8 * k);
-            any = it && !rd<int>(it + 0x3C) && !items::NativeKeep(it);
-        }
-    }
-    if (!any) return false;
     for (int i = 0; i < n; i++) {
         StackEntry e = StackAt(i);
         if (!e.visible) continue;
         uintptr_t d = DlgPtr(e.handle);
-        if (!d) return false;
+        if (!items::Range(d, 0x360)) return false;
         for (int k = 0; k < 100; k++) {
             uintptr_t it = rd<uintptr_t>(d + 0x40 + 8 * k);
-            if (!it || rd<int>(it + 0x3C)) continue; // empty or hidden
+            if (!it) continue;
+            if (!items::Header(it)) return false;
+            if (rd<int>(it + 0x3C)) continue;
             if (items::CheckType(it) < 0 || !items::Supported(rd<int>(it + 0x38))) return false;
+            if (!any) any = !items::NativeKeep(it);
         }
     }
-    return true;
+    return any;
 }
 
 // Riding (pages mtrack, mtrackm): only what the player needs there goes to the HTML - the pause menu (test_panel), an
@@ -793,39 +796,42 @@ static std::wstring BuildState(const std::string& page) {
     JsonStr(s, page.c_str(), 256);
     uintptr_t guide = rd<uintptr_t>(A(G.gGuideItem));
     s += L",\"guide\":";
-    if (guide) JsonStr(s, (const char*)(guide + 4), 52); else s += L"null";
+    if (items::Readable(guide) && items::Readable(guide + 55)) JsonStr(s, (const char*)(guide + 4), 52); else s += L"null";
     s += L",\"dialogs\":[";
     int n = StackCount();
     bool firstD = true;
     for (int i = 0; i < n; i++) {
         StackEntry e = StackAt(i);
         uintptr_t d = DlgPtr(e.handle);
-        if (!d) continue;
+        if (!items::Range(d, 0x360) || !items::Range(d + G.dlgBlocked, 4)) continue;
         if (!firstD) s += L',';
         firstD = false;
-        wchar_t b[160];
-        swprintf(b, 160, L"{\"h\":%d,\"visible\":%d,\"modal\":%d,\"blocked\":%d,\"name\":",
-                 e.handle, e.visible, e.modal, rd<int>(d + G.dlgBlocked));
-        s += b;
+        s += L"{\"h\":"; items::Number(s, e.handle);
+        items::Num(s, L"visible", e.visible);
+        items::Num(s, L"modal", e.modal);
+        items::Num(s, L"blocked", rd<int>(d + G.dlgBlocked));
+        items::Key(s, L"name");
         JsonStr(s, (const char*)(d + 8), 48);
         s += L",\"items\":[";
         bool firstI = true;
         for (int k = 0; k < 100; k++) {
             uintptr_t it = rd<uintptr_t>(d + 0x40 + 8 * k);
-            if (!it) continue;
+            if (!items::Header(it)) continue;
+            const auto payload = rd<uintptr_t>(it + 0x88);
             int type = rd<int>(it + 0x38);
+            if (payload && !items::Payload(type, payload)) continue;
             if (!firstI) s += L',';
             firstI = false;
-            swprintf(b, 160, L"{\"type\":%d,\"hidden\":%d,\"disabled\":%d,\"name\":", type,
-                     rd<int>(it + 0x3C), rd<int>(it + 0x40));
-            s += b;
+            s += L"{\"type\":"; items::Number(s, type);
+            items::Num(s, L"hidden", rd<int>(it + 0x3C));
+            items::Num(s, L"disabled", rd<int>(it + 0x40));
+            items::Key(s, L"name");
             JsonStr(s, (const char*)(it + 4), 52);
             items::Json(s, it);
 
             float r[4];
             if (ItemRect(it, r)) {
-                swprintf(b, 160, L",\"rect\":[%.5f,%.5f,%.5f,%.5f]", r[0], r[1], r[2], r[3]);   // x1,x2,y1,y2
-                s += b;
+                items::Key(s, L"rect"); items::Coordinates(s, r);
             }
             s += L'}';
         }
@@ -852,7 +858,7 @@ static bool DialogInputOk(int h) {
         if (e.handle != h) continue;
         if (!e.visible) return false;
         uintptr_t d = DlgPtr(h);
-        return d && rd<int>(d + G.dlgBlocked) == 0;
+        return items::Range(d, 0x360) && items::Range(d + G.dlgBlocked, 4) && rd<int>(d + G.dlgBlocked) == 0;
     }
     return false;
 }
@@ -862,7 +868,7 @@ static void DoClick(int h, const std::string& itemName) {
     uintptr_t d = DlgPtr(h);
     for (int k = 0; k < 100; k++) {
         uintptr_t it = rd<uintptr_t>(d + 0x40 + 8 * k);
-        if (!it || _stricmp((const char*)(it + 4), itemName.c_str()) != 0) continue;
+        if (!items::Header(it) || _stricmp((const char*)(it + 4), itemName.c_str()) != 0) continue;
         if (rd<int>(it + 0x38) != off::IT_BUTTON) { Log("click rejected: %s is not a button", itemName.c_str()); return; }
         if (rd<int>(it + 0x3C) || rd<int>(it + 0x40)) { Log("click rejected: %s hidden/disabled", itemName.c_str()); return; }
         Log("click %s (dialog %s)", itemName.c_str(), (const char*)(d + 8));
@@ -901,7 +907,7 @@ static uintptr_t FindActiveItem(int h, const std::string& itemName, const char* 
     uintptr_t d = DlgPtr(h);
     for (int k = 0; k < 100; k++) {
         uintptr_t it = rd<uintptr_t>(d + 0x40 + 8 * k);
-        if (!it || _stricmp((const char*)(it + 4), itemName.c_str()) != 0) continue;
+        if (!items::Header(it) || _stricmp((const char*)(it + 4), itemName.c_str()) != 0) continue;
         if (rd<int>(it + 0x3C) || rd<int>(it + 0x40)) { Log("%s rejected: %s hidden/disabled", why, itemName.c_str()); return 0; }
         return it;
     }
@@ -934,6 +940,7 @@ static void DoAct(int h, const std::string& itemName, const std::string& action,
     uintptr_t d = DlgPtr(h);
     int ih = 0;
     for (int k = 0; k < 100; k++) if (rd<uintptr_t>(d + 0x40 + 8 * k) == it) { ih = h | (k + 1); break; }   // like API 0x108
+    if (!ih) return; // the dialog changed while dispatching
     // Do not log text from edit boxes (passwords, chat), only its length
     bool secret = rd<int>(it + 0x38) == off::IT_EDITBOX;
     Log("act %s %s=%s (type %d)", itemName.c_str(), action.c_str(),
@@ -1097,8 +1104,11 @@ static void RunCommands() {
     for (auto& c : cmds) {
         auto p = Split(c, '\t');
         if (p[0] == "click" && p.size() >= 3) {
-            const int dh = atoi(p[1].c_str()); uintptr_t dd = DlgPtr(dh);
+            int dh;
+            if (!items::Integer(p[1], dh) || !DialogInputOk(dh)) continue;
+            uintptr_t dd = DlgPtr(dh);
             if (dd) modhost::beforeClick((const char*)(dd + 8), p[2].c_str());   // camera set handoff before the game switches menus
+            crash::lastAction = 1; // button, no user data
             DoClick(dh, p[2]);
         }
         else if (p[0] == "fieldclose" && p.size() >= 2) modhost::fieldClosed(p[1].c_str());
@@ -1106,10 +1116,13 @@ static void RunCommands() {
         else if (p[0] == "hotkey" && p.size() >= 5) modhost::hotkey(atoi(p[1].c_str()), p[2] == "1", p[3] == "1", p[4] == "1", 0);   // bike selection: a dropdown closed
         else if (p[0] == "field" && p.size() >= 2) modhost::field(p[1].c_str());   // bike selection: a field opened (smart camera)
         else if (p[0] == "act" && p.size() >= 5) {
+            int dh;
+            if (!items::Integer(p[1], dh) || !DialogInputOk(dh)) continue;
             std::string val = p[4];
             for (size_t k = 5; k < p.size(); k++) val += "\t" + p[k];
             if (p[3] == "pick" || p[3] == "step") modhost::field(p[2].c_str());   // bike selection: a field changed (smart camera)
-            DoAct(atoi(p[1].c_str()), p[2], p[3], val);
+            crash::lastAction = p[3] == "set" ? 2 : 3; // slider or other action
+            DoAct(dh, p[2], p[3], val);
         }
         else if (p[0] == "sound" && p.size() >= 2) PlayUiSound(p[1]);
         else if (p[0] == "esc") {
@@ -1266,8 +1279,10 @@ static void StoreSave(const std::string& json) {
 }
 
 struct MsgHandler : HandlerBase<ICoreWebView2WebMessageReceivedEventHandler> {
+    const int gen = g_gen;
     MsgHandler() : HandlerBase(kIID_MsgRecv) {}
     HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2*, ICoreWebView2WebMessageReceivedEventArgs* a) override {
+        if (g_stopped || g_wvFailed || gen != g_gen || !a) return S_OK;
         // Only accept messages from our own page (https://mxbui.example/...), e.g. not from embedded foreign content
         LPWSTR src = nullptr;
         bool own = SUCCEEDED(a->get_Source(&src)) && src && _wcsnicmp(src, L"https://mxbui.example/", 22) == 0;
@@ -1518,16 +1533,34 @@ static std::wstring PageUrl() {
     if (FlatCssStale()) { u += L"&flat=0"; Log("theme %s: theme.flat.css is older than its CSS files - the CSS files are used (run tools/theme_index.py to rebuild it)", W2U(g_theme).c_str()); }
     return u;
 }
+static ULONGLONG g_readyDeadline = 0, cacheDeadline = 0, cacheRequest = 0;
+static bool g_rebuild = false;
+static void NavigateCurrentPage() {
+    cacheDeadline = 0;
+    ++cacheRequest;
+    if (!g_wv || g_stopped || g_wvFailed || g_rebuild) return;
+    g_readyDeadline = GetTickCount64() + 20000;
+    const HRESULT hr = g_wv->Navigate(PageUrl().c_str());
+    if (FAILED(hr)) {
+        Log("WebView navigation rejected (0x%08lx), scheduling recovery", hr);
+        g_readyDeadline = GetTickCount64();
+    }
+}
 struct CacheCleared : HandlerBase<ICoreWebView2ClearBrowsingDataCompletedHandler> {
+    const int generation = g_gen;
+    const ULONGLONG request = cacheRequest;
     CacheCleared() : HandlerBase(IID_ICoreWebView2ClearBrowsingDataCompletedHandler) {}
     HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr) override {
+        if (generation != g_gen || request != cacheRequest || g_stopped || !cacheDeadline) return S_OK;
         if (FAILED(hr)) Log("web cache could not be emptied: 0x%08lx", hr);
-        if (g_wv) g_wv->Navigate(PageUrl().c_str());
+        NavigateCurrentPage();
         return S_OK;
     }
 };
 static void LoadPage(const char* why) {
     if (!g_wv) return;
+    ++cacheRequest; cacheDeadline = GetTickCount64() + 4000;
+    g_cmds.clear(); g_fakeReadyAt = 0;
     g_pageReady = false; g_holdUntil = GetTickCount64() + 5000;   // (no classic menu while the page loads)
     ICoreWebView2_13* w13 = nullptr; ICoreWebView2Profile* pr = nullptr; ICoreWebView2Profile2* p2 = nullptr; bool started = false;
     if (SUCCEEDED(g_wv->QueryInterface(kIID_WV2_13, (void**)&w13)) && w13) {
@@ -1541,7 +1574,7 @@ static void LoadPage(const char* why) {
         w13->Release();
     }
     Log("interface load (%s)%s", why, started ? ", web cache emptied first" : "");
-    if (!started) g_wv->Navigate(PageUrl().c_str());
+    if (!started) NavigateCurrentPage();
 }
 // the active theme's files (and the installation's copy of them, when this core runs from an update) are watched: a change - after it
 // has been quiet for a second - takes over the installation's files and loads the page again
@@ -1767,8 +1800,10 @@ static void ModFrame() {
     if (g_modApi && g_modH > 0 && modhost::dirty()) g_modApi->Publish(g_modH, modhost::describe());
 }
 struct NavHandler : HandlerBase<ICoreWebView2NavigationCompletedEventHandler> {
+    const int gen = g_gen;
     NavHandler() : HandlerBase(kIID_NavDone) {}
     HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2*, ICoreWebView2NavigationCompletedEventArgs* a) override {
+        if (gen != g_gen || g_stopped) return S_OK;
         BOOL ok = FALSE; a->get_IsSuccess(&ok);
         Log("Navigation completed: %s", ok ? "ok" : "ERROR");
         return S_OK;
@@ -1779,27 +1814,44 @@ struct NavHandler : HandlerBase<ICoreWebView2NavigationCompletedEventHandler> {
 // hide the game's menu. Renderer: reload the page (the game's menu is shown meanwhile). Browser: rebuild everything
 // on the next frame. After 3 failures the plugin gives up for this game session and leaves the classic menus.
 static int g_crashes = 0;
-static bool g_rebuild = false;
+static ULONGLONG g_lastFailure = 0;
+
 struct FailHandler : HandlerBase<ICoreWebView2ProcessFailedEventHandler> {
     int gen = g_gen;
     FailHandler() : HandlerBase(IID_ICoreWebView2ProcessFailedEventHandler) {}
     HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2*, ICoreWebView2ProcessFailedEventArgs* a) override {
         if (gen != g_gen) return S_OK;
         COREWEBVIEW2_PROCESS_FAILED_KIND k = COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED;
-        a->get_ProcessFailedKind(&k);
+        if (g_stopped || !a || FAILED(a->get_ProcessFailedKind(&k))) return S_OK;
+        if (k != COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED &&
+            k != COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED &&
+            k != COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE) {
+            Log("WebView2 helper process failed (kind %d), keeping the page", (int)k);
+            return S_OK;
+        }
+        const auto now = GetTickCount64();
+        InterlockedIncrement(&crash::webFaults);
+        if (now - g_lastFailure > 60000) g_crashes = 0;
+        g_lastFailure = now;
+        cacheDeadline = 0; ++cacheRequest; g_fakeReadyAt = 0; g_holdUntil = 0;
+        g_readyDeadline = now + 15000;
+        g_cmds.clear();
         g_pageReady = false;
         if (++g_crashes > 3) { Log("WebView2 failed again (kind %d) - classic menus for this session", (int)k); g_wvFailed = true; return S_OK; }
         if (k == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED) { Log("WebView2 browser process ended - rebuilding the HTML layer"); g_rebuild = true; }
         else if (k == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED || k == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE) {
             Log("WebView2 page process %s - reloading the page", k == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED ? "ended" : "not responding");
-            if (g_wv) g_wv->Reload();
-        } else Log("WebView2 helper process failed (kind %d) - ignored", (int)k);
+            if (!g_wv || FAILED(g_wv->Reload())) g_rebuild = true;
+        }
         return S_OK;
     }
 };
 struct NavStartHandler : HandlerBase<ICoreWebView2NavigationStartingEventHandler> {
+    const int gen = g_gen;
     NavStartHandler() : HandlerBase(IID_ICoreWebView2NavigationStartingEventHandler) {}
     HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2*, ICoreWebView2NavigationStartingEventArgs*) override {
+        if (gen != g_gen || g_stopped) return S_OK;
+        g_cmds.clear(); g_fakeReadyAt = 0; g_readyDeadline = GetTickCount64() + 20000;
         g_pageReady = false;   // also when the page reloads itself: the layer waits for "ready" again
         return S_OK;
     }
@@ -1808,8 +1860,10 @@ struct NavStartHandler : HandlerBase<ICoreWebView2NavigationStartingEventHandler
 // YouTube's / Google's ad and tracking addresses (modules/ytedge.h kBlockedUrls): answered 403, never loaded - the music module's
 // embedded YouTube player plays without them
 struct BlockHandler : HandlerBase<ICoreWebView2WebResourceRequestedEventHandler> {
+    const int gen = g_gen;
     BlockHandler() : HandlerBase(kIID_ResReq) {}
     HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2*, ICoreWebView2WebResourceRequestedEventArgs* a) override {
+        if (gen != g_gen || g_stopped) return S_OK;
         static std::atomic<int> n{0};
         ICoreWebView2WebResourceResponse* r = nullptr;
         if (a && g_env && SUCCEEDED(g_env->CreateWebResourceResponse(nullptr, 403, L"Blocked", L"", &r)) && r) { a->put_Response(r); r->Release(); }
@@ -1840,7 +1894,7 @@ struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControll
     int gen = g_gen;
     CompDone() : HandlerBase(kIID_CompDone) {}
     HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr, ICoreWebView2CompositionController* c) override {
-        if (gen != g_gen || !g_hwnd) return S_OK;
+        if (gen != g_gen || g_stopped || g_wvFailed || !g_hwnd) return S_OK;
         if (FAILED(hr) || !c) {
             Log("CompositionController failed: 0x%08lx", hr); g_wvFailed = true;
             if (!g_compatLayer.empty())   // tested 2026-12-05: "Windows 7" compatibility mode -> 0x8007139f, the game keeps its own UI
@@ -1944,7 +1998,7 @@ struct CompDone : HandlerBase<ICoreWebView2CreateCoreWebView2CompositionControll
 
         UpdateBounds(true);
         SetLayer(false, false);
-        g_wv->Navigate(PageUrl().c_str());
+        NavigateCurrentPage();
         Log("WebView2 ready, loading %s", W2U(g_cfg.url).c_str());
         return S_OK;
     }
@@ -1954,7 +2008,7 @@ struct EnvDone : HandlerBase<ICoreWebView2CreateCoreWebView2EnvironmentCompleted
     int gen = g_gen;
     EnvDone() : HandlerBase(kIID_EnvDone) {}
     HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr, ICoreWebView2Environment* env) override {
-        if (gen != g_gen || !g_hwnd) return S_OK;
+        if (gen != g_gen || g_stopped || g_wvFailed || !g_hwnd) return S_OK;
         if (FAILED(hr) || !env) { Log("WebView2 environment failed: 0x%08lx", hr); g_wvFailed = true; return S_OK; }
         g_env = env; env->AddRef();
         ICoreWebView2Environment3* e3 = nullptr;
@@ -1971,11 +2025,14 @@ struct EnvDone : HandlerBase<ICoreWebView2CreateCoreWebView2EnvironmentCompleted
 
 static void StartWebView() {
     g_wvStarted = true;
-    HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    g_readyDeadline = GetTickCount64() + 30000;
+    HRESULT hr = g_comOk ? S_OK : CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     g_comOk = SUCCEEDED(hr);   // S_OK or S_FALSE (already initialized)
     if (!g_comOk) { Log("COM on game thread is not STA (0x%08lx) - WebView2 not possible", hr); g_wvFailed = true; return; }
+    g_comThread = GetCurrentThreadId();
     std::wstring loader = g_assetDir + L"WebView2Loader.dll";
-    HMODULE l = LoadLibraryW(loader.c_str());
+    static HMODULE l = nullptr;
+    if (!l) l = LoadLibraryW(loader.c_str());
     if (!l) { Log("WebView2Loader.dll missing: %s", W2U(loader).c_str()); g_wvFailed = true; return; }
     typedef HRESULT (STDAPICALLTYPE *FnCreate)(PCWSTR, PCWSTR, ICoreWebView2EnvironmentOptions*,
                                                 ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler*);
@@ -2028,7 +2085,7 @@ static bool g_escInject = false, g_escOurs = false;   // Esc held for the player
 static bool g_chatEscMask = false, g_chatEscClose = false;
 static int g_bigW = 0, g_bigH = 0;   // test only (size.req): window may be larger than the screen
 static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
-    if (g_stopped) return CallOrig(h, m, w, l);   // replaced core still in a window procedure chain: pass on
+    if (g_stopped || h != g_hwnd) return CallOrig(h, m, w, l);   // replaced core still in a window procedure chain: pass on
     if (m == WM_DEVICECHANGE) g_padRescan = true;
     {   // diagnosis (on a multiplayer track "T" + "Hi" arrives as "i" - the first letter after opening the chat is lost):
         // after a "T" key on a track, the next keys the game window gets - which message, which key, who has the focus - a few times a session
@@ -2204,20 +2261,31 @@ static LRESULT CALLBACK SubProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     return CallOrig(h, m, w, l);
 }
 
-static void Subclass() {
+static bool Subclass() {
+    // A later hook can keep our proc in its chain across WebView recovery.
+    if (g_origProc && IsWindow(g_subclassWindow)) {
+        if (g_subclassWindow != g_hwnd) return false;
+        Log("Window %p reusing existing subclass", (void*)g_hwnd);
+        return true;
+    }
     g_procUnicode = IsWindowUnicode(g_hwnd) != FALSE;
     LONG_PTR old = g_procUnicode ? SetWindowLongPtrW(g_hwnd, GWLP_WNDPROC, (LONG_PTR)SubProc)
                                  : SetWindowLongPtrA(g_hwnd, GWLP_WNDPROC, (LONG_PTR)SubProc);
+    if (!old || old == (LONG_PTR)SubProc) return false;
+    g_subclassWindow = g_hwnd;
     g_origProc = (WNDPROC)old;
     Log("Window %p subclassed (%s)", (void*)g_hwnd, g_procUnicode ? "Unicode" : "ANSI");
+    return true;
 }
 
 static void Unsubclass() {
-    if (!g_hwnd || !g_origProc) return;
+    if (!g_hwnd || !g_origProc || g_hwnd != g_subclassWindow) return;
+    if (!IsWindow(g_hwnd)) { g_origProc = nullptr; g_subclassWindow = nullptr; return; }
     LONG_PTR cur = g_procUnicode ? GetWindowLongPtrW(g_hwnd, GWLP_WNDPROC) : GetWindowLongPtrA(g_hwnd, GWLP_WNDPROC);
     if (cur == (LONG_PTR)SubProc) {
-        if (g_procUnicode) SetWindowLongPtrW(g_hwnd, GWLP_WNDPROC, (LONG_PTR)g_origProc);
-        else SetWindowLongPtrA(g_hwnd, GWLP_WNDPROC, (LONG_PTR)g_origProc);
+        if (!(g_procUnicode ? SetWindowLongPtrW(g_hwnd, GWLP_WNDPROC, (LONG_PTR)g_origProc)
+                            : SetWindowLongPtrA(g_hwnd, GWLP_WNDPROC, (LONG_PTR)g_origProc))) return;
+        g_subclassWindow = nullptr;
     }
     else return;   // someone subclassed after us: stay in the chain (SubProc only passes on once stopped)
     g_origProc = nullptr;
@@ -2986,7 +3054,13 @@ static HWND FindGameWindow() {
 }
 
 static void TeardownWebView() {
-    g_gen++;
+    g_gen++; cacheDeadline = 0; ++cacheRequest;
+    g_fakeReadyAt = 0; g_readyDeadline = 0;
+    // The next core has its own cursor counter. Return this one's increments now.
+    g_hwShow = false;
+    HwCursorApply();
+    if (g_hwCur) { DestroyCursor(g_hwCur); g_hwCur = nullptr; }
+    g_ptrWay = -1;
     g_active = false; g_overlay = false; g_shown = false; g_wvSuspended = false;
     g_floatOpen = false; g_nativeCapture = false; g_htmlHover = true; g_reattach = 0; g_pendSince = 0; g_onScreen = true;
     ReportFloat();
@@ -3109,13 +3183,30 @@ static void PerFrame() {
         Log("Game window was recreated -> rebuilding HTML layer");
         TeardownWebView();
     }
-    if (g_rebuild) { g_rebuild = false; TeardownWebView(); g_holdUntil = GetTickCount64() + 8000; }   // browser process ended
+    if (g_cfg.devtools && (g_frame % 30 == 0) && DeleteFileW((g_dataDir + L"rebuild.req").c_str())) {
+        Log("rebuild.req -> WebView recovery"); g_rebuild = true;
+    }
+    if (cacheDeadline && GetTickCount64() >= cacheDeadline) {
+        Log("Cache clear timeout, continuing navigation");
+        NavigateCurrentPage();
+    }
+    if (g_pageReady) g_readyDeadline = 0;
+    if (!g_pageReady && !g_wvFailed && !g_rebuild && g_readyDeadline && GetTickCount64() >= g_readyDeadline) {
+        const auto now = GetTickCount64();
+        InterlockedIncrement(&crash::webFaults);
+        if (now - g_lastFailure > 60000) g_crashes = 0;
+        g_lastFailure = now;
+        g_rebuild = ++g_crashes <= 3;
+        g_wvFailed = !g_rebuild;
+        Log("WebView2 ready timeout, attempt %d", g_crashes);
+    }
+    if (g_rebuild) { InterlockedIncrement(&crash::recoveries); g_rebuild = false; TeardownWebView(); g_holdUntil = GetTickCount64() + 8000; }   // browser process ended
     if (!g_hwnd) {
         HWND h = FindGameWindow();
-        if (h) { g_hwnd = h; Subclass(); }
+        if (h) { g_hwnd = h; if (!Subclass()) { g_hwnd = nullptr; return; } }
         else return;
     }
-    if (!g_wvStarted) StartWebView();
+    if (!g_wvStarted && (crash::priorStartupFaults < 3 || g_htmlMode)) StartWebView();
     MARK("webview start");
     if (g_fakeReadyAt && GetTickCount64() >= g_fakeReadyAt) {   // test: the delayed "ready" (slowstart.req)
         g_fakeReadyAt = 0;
@@ -3129,7 +3220,7 @@ static void PerFrame() {
         if (RidePage(g_lastPage) && !g_pvOpen && !g_floatOpen && !report::g_open) g_pageKbd = false;
         if (!g_pageKbd && GetFocus() != g_hwnd) { SetFocus(g_hwnd); Log("keyboard back to the game window (after activation)"); }
     }
-    if (inframe::Failed() && g_comp && !g_dcDev) { const bool ok = AttachDComp(); inframe::Shutdown(); if (!ok) g_wvFailed = true; }
+    if (inframe::Failed() && g_comp && !g_dcDev) { InterlockedIncrement(&crash::glFallbacks); const bool ok = AttachDComp(); inframe::Shutdown(); if (!ok) g_wvFailed = true; }
     BadgeFrame(); MARK("badge");    // version badge (Ctrl+V)
     ThemeWatchFrame();   // changed files of the active theme: the page loads them again (no game restart)
     static ULONGLONG nextReq = 0;
@@ -3194,7 +3285,7 @@ static void PerFrame() {
         }
         if (DeleteFileW((g_dataDir + L"restart.req").c_str())) { Log("restart.req -> restarting the game"); RestartGame(); }   // test: "Restart now"
         if (DeleteFileW((g_dataDir + L"pagereload.req").c_str()) && g_wv) {   // test: like "Reload interface" / a theme switch
-            Log("pagereload.req -> reloading the page"); g_pageReady = false; g_holdUntil = GetTickCount64() + 5000; g_wv->Reload();
+            Log("pagereload.req -> reloading the page"); g_pageReady = false; g_holdUntil = GetTickCount64() + 5000; g_readyDeadline = GetTickCount64() + 20000; if (FAILED(g_wv->Reload())) g_readyDeadline = GetTickCount64();
         }
         std::wstring freq = g_dataDir + L"float.req";   // test: open/close the floating window like its key ("1"/"0")
         FILE* ff = _wfopen(freq.c_str(), L"rb");
@@ -3653,7 +3744,8 @@ static void PushInputs() {
         int hnd = rd<int>(A(G.gInputHandles) + 4 * idx[i]);
         ((items::FnApi)(g_base + G.fnApi))(G.cmdInput, hnd, &f);
         if (!(f > -10.f && f < 10.f)) f = 0;
-        wchar_t b[24]; swprintf(b, 24, L"%ls%.3f", i ? L"," : L"", f); s += b;
+        if (i) s += L',';
+        items::Decimal(s, f, 3);
     }
     s += L"]}";
     if (s != g_lastInputs) { g_lastInputs = s; PostJs(s.c_str()); }
@@ -3710,7 +3802,7 @@ static void PushState() {
 // Also on every later switch to the HTML (pause menu, chat history, back from a race ...): the classic menu showed for up to 400 ms
 // and was then replaced (visible transitions everywhere) - now nothing of it is drawn while the page prepares.
 static bool HoldNativeMenu() {
-    if (g_active || !g_wantSoon) return false;
+    if (g_wvFailed || g_rebuild || g_active || !g_wantSoon) return false;
     const ULONGLONG now = GetTickCount64();
     if (now < g_holdUntil) return !g_pageReady || g_pendSince;
     // (not on the track: there the game's HUD would vanish for those frames - another flash)
@@ -4342,9 +4434,7 @@ static void ReportMessage(const std::string& m) {
     }
     ReportFill(j);
     if (!j->screenshot.empty() && !shotWhere.empty() && shotWhere != j->page) j->page += " (screenshot taken at: " + shotWhere + ")";
-    if (g_log) fflush(g_log);
     Log("report: %s (%s)", send ? "sending" : "preview", j->category.c_str());
-    if (g_log) fflush(g_log);
     report::Start(j);
 }
 // ---- crash reports (crash.h): at the start, in the main menu - the note of the last crash, if MXB-UI / TrackTalk took part
@@ -4374,13 +4464,16 @@ static void CrashStep() {
     if (!g_crashNote.have) return;
     // a pattern MXB Runtime Fixes fixes (crash.h kKnown): the dialog adds a hint - when the fixes are not installed or that fix is switched off
     const crash::Known* known = crash::Match(g_crashNote.note);
+    if (known && !strcmp(known->id, "crash_trainer_cleanup") &&
+        crash::HasPlugin(g_crashNote.note, "mxbfix.dlo") && crash::HasPlugin(g_crashNote.note, "mxb_fixes.dlo"))
+        Log("crash: #45 pattern with both MXBFix and Runtime Fixes loaded, trainer cleanup may have been skipped");
     const crash::Fix fxState = known ? crash::FixState(g_pluginDir, known->id) : crash::Fix::On;
     std::string hint;
     if (known && fxState != crash::Fix::On) {
         hint = "{\"title\":"; report::JsonEsc(hint, known->title); hint += ",\"issue\":"; report::JsonEsc(hint, known->issue);
         hint += fxState == crash::Fix::Missing ? ",\"installed\":false}" : ",\"installed\":true}";
         Log("crash: the last crash (%s) is a known pattern (%s, MXB-UI issue %s) - MXB Runtime Fixes %s", g_crashNote.at.c_str(), known->id, known->issue, fxState == crash::Fix::Missing ? "is not installed" : "has that fix switched off");
-    } else if (known) Log("crash: the last crash (%s) matches a pattern MXB Runtime Fixes fixes (%s) - and that fix was on", g_crashNote.at.c_str(), known->id);
+    } else if (known) Log("crash: the last crash (%s) matches %s, currently enabled in configuration, previous protection unverified", g_crashNote.at.c_str(), known->id);
     const int mode = modhost::crashReports();
     // MXB-UI / TrackTalk took part: ask (default), send automatically (setting) or off. A crash of the game alone can be sent too (so it can be
     // collected and fixed in MXB Runtime Fixes): it is always ASKED (never sent automatically - the automatic setting is for MXB-UI's own crashes), unless reports are off
@@ -4510,6 +4603,7 @@ __declspec(dllexport) const char* MXBUICore_Version() { return MXBUI_VERSION; }
 __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
     if (!host || host->size < MXBUI_HOST_SIZE_V1 || host->version != MXBUI_HOST_VERSION) return -1;   // (an older loader has a shorter table: no interface switch of the plugin API then)
     g_hostp = host;
+    crash::loaderVersion = host->loaderVersion;
     const char* savePath = host->savePath;
     online::SetSavePath(savePath);
     if (savePath && *savePath) {   // the player's choices: <save path>\mxb-ui\settings.ini
@@ -4582,6 +4676,20 @@ __declspec(dllexport) int MXBUICore_Start(const MXBUI_Host* host) {
     }
     if (g_coreDir != g_assetDir || g_webCopy) SyncFromInstall();   // an update / a copy of the web files: the player's own themes
     crash::Install(g_dataDir, MXBUI_VERSION);   // (also after a reload: the previous core took its filter away at its stop)
+    if (!host->reloaded) {
+        crash::priorStartupFaults = crash::StartupFaults(crash::ReadPending().note);
+        if (crash::priorStartupFaults >= 2) {
+            // Keep HTML usable and leave the player's saved theme and graphics settings intact.
+            if (crash::priorStartupFaults >= 3) {
+                g_htmlMode = false;
+                Log("Recovery: three early UI faults, classic menus until manual HTML toggle");
+            }
+            g_cfg.inFrame = 0;
+            g_theme = L"mxbui-original";
+            g_cfg.url = L"https://mxbui.example/index.html?theme=mxbui-original";
+            Log("Recovery: two early UI faults, using the original theme and window composition for this session");
+        }
+    }
     g_holdUntil = GetTickCount64() + (host->reloaded ? 5000 : 20000);   // game start: no classic menu while the page loads
     Install();
     if (!g_patched) return 1;
@@ -4643,7 +4751,9 @@ __declspec(dllexport) void MXBUICore_Stop() {
     SteamOverlayWatch(false);  // steam_api must not call into a stopped core
     dipad::Shutdown();
     Uninstall();               // hooks back to the original bytes, WebView and window subclass removed
+    if (g_comOk && g_comThread == GetCurrentThreadId()) { CoUninitialize(); g_comOk = false; }
     Log("core %s stopped", MXBUI_VERSION);
+    CoreLogGuard guard;
     if (g_log) { fclose(g_log); g_log = nullptr; }
 }
 }

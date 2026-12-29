@@ -43,12 +43,19 @@ static int g_loads = 0;
 // ---- log: into the core's log while one runs, otherwise kept until one does
 static void (*g_logger)(const char*) = nullptr;
 static std::vector<std::string> g_pending;
+static SRWLOCK g_loggerLock = SRWLOCK_INIT;
+struct LoaderLogGuard {
+    LoaderLogGuard() { AcquireSRWLockExclusive(&g_loggerLock); }
+    ~LoaderLogGuard() { ReleaseSRWLockExclusive(&g_loggerLock); }
+};
 static void LogL(const char* fmt, ...) {
     char b[1024]; va_list a; va_start(a, fmt); vsnprintf(b, sizeof b, fmt, a); va_end(a);
     std::string s = std::string("loader: ") + b;
+    LoaderLogGuard guard;
     if (g_logger) g_logger(s.c_str()); else if (g_pending.size() < 200) g_pending.push_back(s);
 }
 static void SetLogger(void (*log)(const char*)) {
+    LoaderLogGuard guard;
     g_logger = log;
     if (log) { for (auto& s : g_pending) log(s.c_str()); g_pending.clear(); }
 }
@@ -571,9 +578,9 @@ static int HostSafePoint() {
     }
     LogL("reload: core from %s", W2U(dir).c_str());
     g_coreGame = nullptr;
+    SetLogger(nullptr); // Drain callbacks before even an older core closes its FILE (#71).
     if (g_coreStop) { MXBUI_CoreStopFn s = g_coreStop; g_coreStop = nullptr; s(); }
     CoreGone();
-    SetLogger(nullptr);
     if (!LoadCore(dir, true) && dir != prev) { LogL("reload failed - back to %s", W2U(prev).c_str()); LoadCore(prev, true); }
     return 1;
 }
@@ -640,9 +647,9 @@ __declspec(dllexport) void TrackCenterline(int num, void* seg, void* raceData) {
 }
 __declspec(dllexport) void Shutdown() {
     g_coreGame = nullptr;
+    SetLogger(nullptr); // Drain callbacks before even an older core closes its FILE (#71).
     if (g_coreStop) { MXBUI_CoreStopFn s = g_coreStop; g_coreStop = nullptr; s(); }
     CoreGone();
-    SetLogger(nullptr);
 }
 }
 

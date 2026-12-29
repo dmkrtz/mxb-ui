@@ -13,17 +13,35 @@
 // Included by htmlui.cpp (Log, PostJs, U2W, W2U, ReportFill, g_dataDir ...).
 #pragma once
 #include <windows.h>
+#include <atomic>
 #include <string>
 
 namespace crash {
 
-static LPTOP_LEVEL_EXCEPTION_FILTER s_prev = nullptr;
+static std::atomic<LPTOP_LEVEL_EXCEPTION_FILTER> s_prev{nullptr};
 static bool s_installed = false;
 static wchar_t s_file[MAX_PATH] = {};     // <data>\crash-pending.txt
 static char s_buf[24576];                 // the note (built in the crash: static, no heap)
 static volatile LONG s_inside = 0;
 static ULONGLONG s_startTick = 0;
 static const char* s_version = "";
+static int loaderVersion = 0, priorStartupFaults = 0;
+static int StartupFaults(const std::string& note) {
+    if (note.find("\nmxbui=" MXBUI_VERSION "\n") == std::string::npos) return 0;
+    for (int n : {3, 2, 1})
+        if (note.find("\nui_startup_faults=" + std::to_string(n) + "\n") != std::string::npos) return n;
+    return 0;
+}
+static volatile LONG recoveries = 0, lastAction = 0, webFaults = 0, glFallbacks = 0;
+static const char* FaultModule(const char* w) {
+    if (!_strnicmp(w, "mxbui_core", 10)) return "MXBUI_CORE";
+    if (!_strnicmp(w, "mxb_htmlui.dlo+", 15)) return "MXBUI_LOADER";
+    if (!_strnicmp(w, "tracktalk_core", 14) || !_strnicmp(w, "mxb_tracktalk.", 14)) return "TRACKTALK";
+    if (!_strnicmp(w, "mxbikes.exe+", 12)) return "GAME";
+    if (!_strnicmp(w, "nvoglv64.dll+", 13) || !_strnicmp(w, "atio6axx.dll+", 13) ||
+        !_strnicmp(w, "ig9icd64.dll+", 13)) return "GPU_DRIVER";
+    return "UNKNOWN";
+}
 
 // a module that is ours (MXB-UI / TrackTalk): its file name or its folder
 static bool OursW(const wchar_t* path) {
@@ -40,7 +58,7 @@ static bool Where(ULONG64 addr, char* out, size_t cap) {
     if (!addr || !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)addr, &m) || !m) {
         snprintf(out, cap, "?+0x%llx", (unsigned long long)addr); return false;
     }
-    wchar_t path[MAX_PATH] = {}; GetModuleFileNameW(m, path, MAX_PATH);
+    wchar_t path[MAX_PATH] = {}; GetModuleFileNameW(m, path, MAX_PATH - 1);
     const wchar_t* n = wcsrchr(path, L'\\'); n = n ? n + 1 : path;
     char nm[96] = {}; WideCharToMultiByte(CP_UTF8, 0, n, -1, nm, sizeof nm - 1, nullptr, nullptr);
     snprintf(out, cap, "%s+0x%llx", nm, (unsigned long long)(addr - (ULONG64)m));
@@ -52,12 +70,20 @@ static bool Readable(ULONG64 p) {
     return mi.State == MEM_COMMIT && !(mi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) && p + 8 <= (ULONG64)mi.BaseAddress + mi.RegionSize;
 }
 static LONG WINAPI Filter(EXCEPTION_POINTERS* ep) {
-    if (InterlockedExchange(&s_inside, 1) == 0 && ep && ep->ExceptionRecord && ep->ContextRecord && s_file[0]) {
+    // A second plugin can chain back to this filter. Guard forwarding as well as writing.
+    if (InterlockedExchange(&s_inside, 1) != 0) return EXCEPTION_CONTINUE_SEARCH;
+    struct Reset { ~Reset() { InterlockedExchange(&s_inside, 0); } } reset;
+    if (ep && ep->ExceptionRecord && ep->ContextRecord && s_file[0]) {
         size_t n = 0; bool ours = false; char w[160];
         auto add = [&](const char* fmt, auto... a) { if (n < sizeof s_buf - 1) { int k = snprintf(s_buf + n, sizeof s_buf - n, fmt, a...); if (k > 0) n += (size_t)k < sizeof s_buf - n ? (size_t)k : sizeof s_buf - n - 1; } };
         const EXCEPTION_RECORD* er = ep->ExceptionRecord;
         ours = Where((ULONG64)er->ExceptionAddress, w, sizeof w);
         add("code=0x%08lx\nat=%s\n", er->ExceptionCode, w);
+        add("fault_module=%s\nloader=%d\nwebview_rebuilds=%ld\nlast_ui_event=%ld\n",
+            FaultModule(w), loaderVersion, recoveries, lastAction);
+        add("webview_faults=%ld\ngraphics_fallbacks=%ld\n", webFaults, glFallbacks);
+        if (GetTickCount64() - s_startTick < 60000 && (!_strnicmp(w, "mxbui_core", 10) || !_strnicmp(w, "mxb_htmlui.dlo+", 15)))
+            add("ui_startup_faults=%d\n", priorStartupFaults >= 2 ? 3 : priorStartupFaults + 1);
         if (er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2)
             add("access=%s 0x%llx\n", er->ExceptionInformation[0] == 0 ? "read" : er->ExceptionInformation[0] == 1 ? "write" : "execute", (unsigned long long)er->ExceptionInformation[1]);
         // the call stack: unwound from the crash's context with the modules' unwind data (x64)
@@ -79,7 +105,7 @@ static LONG WINAPI Filter(EXCEPTION_POINTERS* ep) {
             static FnEnum en = (FnEnum)(void*)GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "K32EnumProcessModules");
             if (en && en(GetCurrentProcess(), mods, sizeof mods, &need))
                 for (DWORD i = 0; i < need / sizeof(HMODULE) && i < 256; i++) {
-                    wchar_t path[MAX_PATH] = {}; GetModuleFileNameW(mods[i], path, MAX_PATH);
+                    wchar_t path[MAX_PATH] = {}; GetModuleFileNameW(mods[i], path, MAX_PATH - 1);
                     const wchar_t* nm = wcsrchr(path, L'\\'); nm = nm ? nm + 1 : path;
                     const size_t L = wcslen(nm); if (L < 5 || _wcsicmp(nm + L - 4, L".dlo")) continue;   // (the game's plugins: *.dlo)
                     char a[96] = {}; WideCharToMultiByte(CP_UTF8, 0, nm, -1, a, sizeof a - 1, nullptr, nullptr);
@@ -90,7 +116,8 @@ static LONG WINAPI Filter(EXCEPTION_POINTERS* ep) {
         HANDLE h = CreateFileW(s_file, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
         if (h != INVALID_HANDLE_VALUE) { DWORD wr = 0; WriteFile(h, s_buf, (DWORD)n, &wr, nullptr); FlushFileBuffers(h); CloseHandle(h); }
     }
-    return s_prev ? s_prev(ep) : EXCEPTION_CONTINUE_SEARCH;
+    const auto previous = s_prev.load();
+    return previous && previous != Filter ? previous(ep) : EXCEPTION_CONTINUE_SEARCH;
 }
 // at the start (not after a reload of the core: the filter of the previous core was removed at its stop)
 static void Install(const std::wstring& dataDir, const char* version) {
@@ -110,7 +137,7 @@ static void Keep() {
 // the core stops (game exit, reload after an update): the filter must not point into this DLL any more
 static void Uninstall() {
     if (!s_installed) return;
-    LPTOP_LEVEL_EXCEPTION_FILTER cur = SetUnhandledExceptionFilter(s_prev);
+    LPTOP_LEVEL_EXCEPTION_FILTER cur = SetUnhandledExceptionFilter(s_prev.load());
     if (cur != Filter) SetUnhandledExceptionFilter(cur);   // (someone came after us: theirs stays)
     s_installed = false;
 }
@@ -133,10 +160,13 @@ static void Forget() { if (s_file[0]) DeleteFileW(s_file); }
 // A pattern = a game build (the EXE's link time, "game_build=" of the note) + where the crash is: a function range of mxbikes.exe
 // ("at=" - the first frame) or a return address anywhere on the stack ("frame<N>="). The offsets are the ones of the fixes (analysis\crash-2026-12-18):
 // the same code sits at other offsets in the Steam and in the standalone build. Another game build = no known pattern (nothing is guessed).
-// "id" is the module's key in mxb_fixes.ini [modules] (all four are on by default).
+// "id" is the module's key in mxb_fixes.ini [modules] (enabled by default in Runtime Fixes 1.0.15).
 struct Known { const char* id; const char* title; const char* issue; unsigned long build; bool anyFrame; unsigned long lo, hi; };
 static const Known kKnown[] = {
-    // Steam beta21g (0x6b09c7ba)
+    // Steam beta21g (0x6b09c7ba). Match specific faults before broader ranges.
+    { "crash_anim_phase",      "an invalid animation phase while riding",          "#36", 0x6b09c7ba, false, 0x268700, 0x268701 },
+    { "crash_texture_null",    "a missing mip level buffer while loading",        "#38", 0x6b09c7ba, false, 0x25619f, 0x2561a0 },
+    { "crash_ground_nan",      "an invalid rider position in terrain lookup",     "#40", 0x6b09c7ba, false, 0x1f1ba3, 0x1f1ba4 },
     { "crash_join_bike",       "joining a server (bike check of the Join button)", "#18", 0x6b09c7ba, false, 0x4580,   0x4652 },
     { "crash_texture_null",    "a texture without pixel data (while loading)",     "#20", 0x6b09c7ba, false, 0x256120, 0x256220 },
     { "crash_tyre_lookup",     "an unknown tyre type (loading a bike)",            "#30", 0x6b09c7ba, true,  0x41b78,  0x41b79 },
@@ -159,6 +189,22 @@ static std::string NoteValue(const std::string& note, const std::string& key) { 
         p += key.size();
     }
     return "";
+}
+static bool HasPlugin(const std::string& note, const char* name) {
+    const auto plugins = NoteValue(note, "plugins=");
+    size_t i = 0;
+    while (i < plugins.size()) {
+        const auto end = plugins.find(',', i);
+        auto file = plugins.substr(i, end == std::string::npos ? end : end-i);
+        const auto start = file.find_first_not_of(" \t");
+        if (start != std::string::npos) {
+            file.erase(file.find_last_not_of(" \t\r") + 1);
+            if (start < file.size() && !_stricmp(file.c_str()+start, name)) return true;
+        }
+        if (end == std::string::npos) break;
+        i = end+1;
+    }
+    return false;
 }
 // the known pattern of a crash note, or nullptr
 static const Known* Match(const std::string& note) {

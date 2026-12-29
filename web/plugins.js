@@ -424,6 +424,7 @@
     plugins = (list || []).filter(function (p) { return p && p.h; }).sort(function (a, b) { return rank(a) - rank(b) || String(a.name).localeCompare(String(b.name)); })
       .concat(plugins.filter(function (p) { return p.demo; }));
     var k = old ? plugins.findIndex(function (p) { return p.h === old.h; }) : -1;
+    if (window.MXBStability && !plugins.some(function(p){return p.id==="mxb-fixes";})) window.MXBStability.clear();
     cur = k >= 0 ? k : 0;
     askLang();
     if (shown && plugin() && (!old || plugin().h !== old.h)) send({ type: "open", page: page });
@@ -472,6 +473,8 @@
   function setDesc(h, json) {
     var old = descs[h];
     try { descs[h] = JSON.parse(json); } catch (e) { descs[h] = { status: "Invalid description: " + e.message }; }
+    if (window.MXBStability && plugins.some(function(p){return p.h===h && p.id==="mxb-fixes";}))
+      window.MXBStability.update(h,descs[h],rerender);
     // the plugin's own translations ("lang": { "de": { "English": "Deutsch" } }): kept per plugin (i18n.js addTexts)
     if (descs[h] && descs[h].lang && window.MXB && window.MXB.addTexts) { var pl = plugins.filter(function (x) { return x.h === h; })[0]; window.MXB.addTexts(pl ? pl.id || String(h) : String(h), descs[h].lang); }
     if (!shown) return;

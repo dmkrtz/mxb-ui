@@ -6,11 +6,30 @@
 namespace items {
 
 // ------------------------------------------------------------------ Helpers
-inline void Num(std::wstring& s, const wchar_t* key, int v) { wchar_t b[64]; swprintf(b, 64, L",\"%ls\":%d", key, v); s += b; }
-inline void Unum(std::wstring& s, const wchar_t* key, unsigned v) { wchar_t b[64]; swprintf(b, 64, L",\"%ls\":%u", key, v); s += b; }
-inline void Flt(std::wstring& s, const wchar_t* key, float v) {
+template<class T> inline void Number(std::wstring& s, T value) {
+    char b[32];
+    auto r = std::to_chars(b, b + sizeof b, value);
+    if (r.ec == std::errc{}) s.append(b, r.ptr); else s += L'0';
+}
+inline void Decimal(std::wstring& s, float v, int precision = 5) {
     if (!(v > -1e6f && v < 1e6f)) v = 0;
-    wchar_t b[64]; swprintf(b, 64, L",\"%ls\":%.5f", key, v); s += b;
+    char b[32];
+    auto r = std::to_chars(b, b + sizeof b, v, std::chars_format::fixed, precision);
+    if (r.ec == std::errc{}) s.append(b, r.ptr); else s += L'0';
+}
+inline void Coordinates(std::wstring& s, const float* r) {
+    s += L'[';
+    for (int j = 0; j < 4; ++j) { if (j) s += L','; Decimal(s, r[j]); }
+    s += L']';
+}
+inline void Key(std::wstring& s, const wchar_t* key) { s += L",\""; s += key; s += L"\":"; }
+inline void Num(std::wstring& s, const wchar_t* key, int v) { Key(s,key); Number(s,v); }
+inline void Unum(std::wstring& s, const wchar_t* key, unsigned v) { Key(s,key); Number(s,v); }
+inline void Flt(std::wstring& s, const wchar_t* key, float v) { Key(s,key); Decimal(s,v); }
+inline bool Integer(const std::string& value, int& v) {
+    auto end = value.data() + value.size();
+    auto r = std::from_chars(value.data(), end, v);
+    return r.ec == std::errc{} && r.ptr == end;
 }
 inline void Str(std::wstring& s, const wchar_t* key, const char* p, size_t max) {
     s += L",\""; s += key; s += L"\":"; JsonStr(s, p, max);
@@ -19,15 +38,47 @@ inline void Str(std::wstring& s, const wchar_t* key, const char* p, size_t max) 
 // Small cache per 4 KB page so lists with many rows do not need VirtualQuery every time.
 inline bool Readable(uintptr_t p) {
     if (p < 0x10000 || p >= 0x7FFFFFFFFFFF) return false;
-    static uintptr_t okPage[64] = {0};
+    static thread_local uintptr_t okPage[64] = {};
+    static thread_local int frame = -1;
+    if (frame != g_frame) { memset(okPage, 0, sizeof okPage); frame = g_frame; }
     uintptr_t page = p >> 12, slot = page & 63;
     if (okPage[slot] == page) return true;
     MEMORY_BASIC_INFORMATION mi;
     if (!VirtualQuery((void*)p, &mi, sizeof mi) || mi.State != MEM_COMMIT) return false;
     if (mi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) return false;
+    if ((mi.Protect & 0xff) == PAGE_EXECUTE) return false;
     okPage[slot] = page;
     return true;
 }
+inline bool Range(uintptr_t p, size_t bytes) {
+    if (!bytes || bytes > 0x1000000 || !Readable(p)) return false;
+    const auto end = p + bytes - 1;
+    for (auto page = (p | uintptr_t(4095)) + 1; page <= end; page += 4096)
+        if (!Readable(page)) return false;
+    return true;
+}
+// Cache layout validation per type, but check accessibility for every instance.
+inline bool Payload(int type, uintptr_t ptr) {
+    // Bytes through the last field read by Rect, Json, CheckType or Act.
+    static constexpr size_t span[] = {
+        0, 0x27c, 0x230, 0x3e4, 0x418, 0x234, 0x23c,
+        0x27c, 0x790, 0xbb8, 0x10c, 0x54, 0x14
+    };
+    return type >= 1 && type <= 12 && Range(ptr, span[type]);
+}
+inline bool Header(uintptr_t it) {
+    return Range(it, 0x94) && memchr((const void*)(it + 4), 0, 52);
+}
+inline const char* Entry(uintptr_t buf, uintptr_t offsets, int i, int capacity) {
+    if (i < 0 || i >= 100000 || !Readable(buf) || !Readable(offsets) || !Range(offsets + 4*i, 4)) return nullptr;
+    int offset = rd<int>(offsets + 4*i);
+    if (capacity < 5 || offset < 0 || offset > capacity - 5 || !Range(buf + offset, 4)) return nullptr;
+    const int size = rd<int>(buf + offset);
+    if (size < 5 || size > capacity - offset || size > 65536 || !Range(buf + offset, size) ||
+        *(const char*)(buf + offset + size - 1) != 0) return nullptr;
+    return (const char*)(buf + offset + 4);
+}
+
 
 // Text block from the .mnu (0xC0): +0x00 font, +0x44 fontsize (relative to height), +0x48/+0x4c pos, +0x54 align
 inline void TextBlock(std::wstring& s, uintptr_t blk) {
@@ -45,9 +96,8 @@ inline void TextBlock(std::wstring& s, uintptr_t blk) {
 // Sub-button (0x17C, e.g. spin/slider arrows): +0x08 hover, +0x0C pressed, +0x24/64/A4 sprite1..3, +0xE4 rect
 inline void SubButton(std::wstring& s, const wchar_t* key, uintptr_t b) {
     const float* r = (const float*)(b + 0xE4);
-    wchar_t t[200];
-    swprintf(t, 200, L",\"%ls\":{\"rect\":[%.5f,%.5f,%.5f,%.5f],\"hover\":%d,\"down\":%d", key, r[0], r[1], r[2], r[3], rd<int>(b + 8), rd<int>(b + 0xC));
-    s += t;
+    Key(s, key); s += L"{\"rect\":"; Coordinates(s, r);
+    Num(s, L"hover", rd<int>(b + 8)); Num(s, L"down", rd<int>(b + 0xC));
     Str(s, L"s1", (const char*)(b + 0x24), 64); Str(s, L"s2", (const char*)(b + 0x64), 64); Str(s, L"s3", (const char*)(b + 0xA4), 64);
     s += L"}";
 }
@@ -61,9 +111,8 @@ inline void TextBlockObj(std::wstring& s, const wchar_t* key, uintptr_t blk) {
 // Slider model (0x414) as an object: also used for list/editbox scrollbars
 inline void SliderModel(std::wstring& s, const wchar_t* key, uintptr_t m) {
     const float* r = (const float*)(m + 4);
-    wchar_t t[240];
-    swprintf(t, 240, L",\"%ls\":{\"rect\":[%.5f,%.5f,%.5f,%.5f],\"inactive\":%d,\"knob\":%.5f,\"pos\":%.5f", key, r[0], r[1], r[2], r[3], rd<int>(m), rd<float>(m + 0x30), rd<float>(m + 0x34));
-    s += t;
+    Key(s, key); s += L"{\"rect\":"; Coordinates(s, r);
+    Num(s, L"inactive", rd<int>(m)); Flt(s, L"knob", rd<float>(m + 0x30)); Flt(s, L"pos", rd<float>(m + 0x34));
     Str(s, L"s1", (const char*)(m + 0x3C), 64); Str(s, L"s2", (const char*)(m + 0x80), 64);
     if (rd<int>(m + 0x114)) { SubButton(s, L"b1", m + 0x11C); SubButton(s, L"b2", m + 0x298); }
     s += L"}";
@@ -72,7 +121,7 @@ inline void SliderModel(std::wstring& s, const wchar_t* key, uintptr_t m) {
 // Rectangle (normalized 0..1) in game order x1, x2, y1, y2
 inline bool Rect(uintptr_t item, float r[4]) {
     uintptr_t sub = rd<uintptr_t>(item + 0x88);
-    if (!sub) return false;
+    if (!Payload(rd<int>(item + 0x38), sub)) return false;
     uint32_t o;
     switch (rd<int>(item + 0x38)) {
     case off::IT_BUTTON:   o = 0xE4; break;
@@ -123,7 +172,7 @@ inline bool NativeKeep(uintptr_t item) {
     if (rd<int>(item + 0x90)) return !HtmlMonitor(item) && !Custom2D(item);
     if (rd<int>(item + 0x38) == off::IT_BITMAP) {
         uintptr_t sub = rd<uintptr_t>(item + 0x88);
-        if (sub && *(const char*)(sub + 4) == 0 && rd<int>(sub) != 0) return true;
+        if (Range(sub, 5) && *(const char*)(sub + 4) == 0 && rd<int>(sub) != 0) return true;
     }
     return false;
 }
@@ -136,9 +185,10 @@ inline bool Bool01(int v) { return v == 0 || v == 1; }
 inline int CheckType(uintptr_t item) {
     int t = rd<int>(item + 0x38);
     if (t < 1 || t > 12) return -1;
-    if (typeState[t]) return typeState[t];
     uintptr_t sub = rd<uintptr_t>(item + 0x88);
-    if (!Readable(sub)) return 0;
+    if (!sub) return 0;
+    if (!Payload(t, sub)) return -1;
+    if (typeState[t]) return typeState[t];
     bool ok = true;
     float r[4];
     if (Rect(item, r) && !In01(r)) ok = false;
@@ -149,7 +199,7 @@ inline int CheckType(uintptr_t item) {
     case off::IT_CHECKBOX: ok = ok && Bool01(rd<int>(sub + 0xA0)); break;
     case off::IT_RADIO:    ok = ok && Bool01(rd<int>(sub + 0xA0)) && rd<int>(sub + 0x140) == rd<int>(sub + 0xA0); break;
     case off::IT_EDITBOX: { uintptr_t tx = rd<uintptr_t>(sub + 0x158); int len = rd<int>(sub + 0x154);
-                           ok = ok && Readable(tx) && len >= 1 && len < 1000000 && (int)strnlen((const char*)tx, len) == len - 1; break; }
+                           ok = ok && len >= 1 && len < 1000000 && Range(tx, len) && (int)strnlen((const char*)tx, len) == len - 1; break; }
     case off::IT_LIST:   { int n = rd<int>(sub + 8), c = rd<int>(sub + 0x20);
                            ok = ok && n >= 0 && n < 100000 && c >= 0 && c <= 20 && Bool01(rd<int>(sub + 4)) && (n == 0 || Readable(rd<uintptr_t>(sub + 0x108))); break; }
     case off::IT_PULL:   { int n = rd<int>(sub + 0x4C8), s = rd<int>(sub + 0x4D0);
@@ -195,37 +245,47 @@ inline void ListJson(std::wstring& s, uintptr_t L) {
     if (rd<int>(L + 0x370)) { Flt(s, L"sbw", rd<float>(L + 0x374)); SliderModel(s, L"sb", L + 0x378); }
     uintptr_t order = rd<uintptr_t>(L + 0x108), offs = rd<uintptr_t>(L + 0x100), buf = rd<uintptr_t>(L + 0xF0);
     int selPos = rd<int>(L + 0x10) ? rd<int>(L + 0x14) : -1;
-    int selRow = (selPos >= 0 && selPos < count && Readable(order)) ? rd<int>(order + 4 * selPos) : -1;
+    int selRow = (selPos >= 0 && selPos < count && Readable(order) && Range(order + 4*selPos, 4)) ? rd<int>(order + 4 * selPos) : -1;
     Num(s, L"sel", selRow);
     s += L",\"cols\":[";
     for (int c = 0; c < cols; c++) {
-        wchar_t b[96];
-        swprintf(b, 96, L"%ls{\"w\":%.5f,\"type\":%d,\"head\":", c ? L"," : L"", rd<float>(L + 0x24 + 4 * c), rd<int>(L + 0x74 + 4 * c));
-        s += b;
+        if (c) s += L',';
+        s += L"{\"w\":"; Decimal(s, rd<float>(L + 0x24 + 4 * c));
+        Num(s, L"type", rd<int>(L + 0x74 + 4 * c)); Key(s, L"head");
         uintptr_t heads = rd<uintptr_t>(L + 0x1F0);                       // pointer to char[20][32] (header text ids)
-        JsonStr(s, Readable(heads) ? (const char*)(heads + 32 * c) : "", 32);
+        JsonStr(s, Readable(heads) && Range(heads + 32*c, 32) ? (const char*)(heads + 32 * c) : "", 32);
         s += L"}";
     }
     s += L"],\"rows\":[";
     if (Readable(order) && Readable(offs) && Readable(buf)) {
         int n = count < MAX_LIST_ROWS ? count : MAX_LIST_ROWS;
+        bool emitted = false;
         for (int pos = 0; pos < n; pos++) {
+            if (!Range(order + 4*pos, 4)) break;
             int row = rd<int>(order + 4 * pos);
             if (row < 0 || row >= count) continue;
-            uintptr_t rec = buf + rd<int>(offs + 4 * row);
+            if (!Range(offs + 4*row, 4)) continue;
+            const int offset = rd<int>(offs + 4*row);
+            const int capacity = rd<int>(L + 0xE8);
+            if (capacity < 8 || offset < 0 || offset > capacity - 8 || !Range(buf + offset, 8)) continue;
+            uintptr_t rec = buf + offset;
             int size = rd<int>(rec);
-            wchar_t b[48];
-            swprintf(b, 48, L"%ls{\"i\":%d,\"d\":%d,\"c\":[", pos ? L"," : L"", row, rd<int>(rec + 4));
-            s += b;
-            uintptr_t cell = rec + 8, end = rec + (size > 0 && size < 65536 ? size : 4096);
-            for (int c = 0; c < cols && cell + 8 <= end; c++) {
+            if (size < 8 || size > capacity - offset || size >= 65536 || !Range(rec, size)) continue;
+            if (emitted) s += L',';
+            emitted = true;
+            s += L"{\"i\":"; Number(s, row); Num(s, L"d", rd<int>(rec + 4)); s += L",\"c\":[";
+            uintptr_t cell = rec + 8, end = rec + size;
+            for (int c = 0; c < cols && cell + 8 < end; c++) {
                 const char* t = (const char*)(cell + 8);
-                swprintf(b, 48, L"%ls{\"k\":%u,\"v\":%d,\"t\":", c ? L"," : L"", rd<unsigned>(cell), rd<int>(cell + 4));
+                const size_t available = end - cell - 8;
+                const size_t length = strnlen(t, available);
+                if (length == available) break;
+                if (c) s += L',';
+                s += L"{\"k\":"; Number(s, rd<unsigned>(cell)); Num(s, L"v", rd<int>(cell + 4)); Key(s, L"t");
                 if ((rd<int>(L + 0x74 + 4 * c) & 1) && rd<unsigned>(cell) > 0 && rd<unsigned>(cell) < 100000 && SpriteWants().size() < 512) SpriteWants().push_back((int)rd<unsigned>(cell));
-                s += b;
-                JsonStr(s, t, 256);
+                JsonStr(s, t, length < 256 ? length : 256);
                 s += L"}";
-                cell += 8 + strnlen(t, 4096) + 1;
+                cell += 8 + length + 1;
             }
             s += L"]}";
         }
@@ -243,8 +303,8 @@ inline void PullJson(std::wstring& s, uintptr_t P) {
     Num(s, L"visRows", rd<int>(P + 0x3D0));
     Unum(s, L"color", rd<unsigned>(P + 0x3C8)); Unum(s, L"back", rd<unsigned>(P + 0x3CC));
     Unum(s, L"pullBack", rd<unsigned>(P + 0x3D8)); Unum(s, L"pullC1", rd<unsigned>(P + 0x3DC)); Unum(s, L"pullC2", rd<unsigned>(P + 0x3E0));
-    { const float* r = (const float*)(P + 0x88); const float* a = (const float*)(P + 0x3E8); wchar_t t[200];
-      swprintf(t, 200, L",\"box\":[%.5f,%.5f,%.5f,%.5f],\"arrowRect\":[%.5f,%.5f,%.5f,%.5f]", r[0], r[1], r[2], r[3], a[0], a[1], a[2], a[3]); s += t; }
+    { const float* r = (const float*)(P + 0x88); const float* a = (const float*)(P + 0x3E8);
+      Key(s, L"box"); Coordinates(s, r); Key(s, L"arrowRect"); Coordinates(s, a); }
     if (rd<int>(P + 0x20)) {   // search dropdown: colors of the embedded edit box (E = P+0x98, colors E+0x260..)
         Unum(s, L"ec1", rd<unsigned>(P + 0x98 + 0x260)); Unum(s, L"ec2", rd<unsigned>(P + 0x98 + 0x264)); Unum(s, L"eback", rd<unsigned>(P + 0x98 + 0x268));
     }
@@ -261,7 +321,8 @@ inline void PullJson(std::wstring& s, uintptr_t P) {
         int n = count < MAX_LIST_ROWS ? count : MAX_LIST_ROWS;
         for (int i = 0; i < n; i++) {
             if (i) s += L",";
-            JsonStr(s, (const char*)(buf + rd<int>(offs + 4 * i) + 4), 256);
+            const char* entry = Entry(buf, offs, i, rd<int>(P + 0x4D8));
+            JsonStr(s, entry ? entry : "", 256);
         }
     }
     s += L"]";
@@ -287,14 +348,16 @@ inline void Json(std::wstring& s, uintptr_t item) {
         const Custom* c = CustomOf(item);
         for (size_t i = 0; i < c->prims.size(); i++) {
             const Prim& p = c->prims[i];
-            wchar_t b[256];
-            if (p.kind == 'f' || p.kind == 'r')   // f = fill, r = frame (1 px line), each x1, y1, x2, y2, color
-                swprintf(b, 256, L"%ls[\"%lc\",%.4f,%.4f,%.4f,%.4f,%u]", i ? L"," : L"", (wchar_t)p.kind, X(p.v[0]), Y(p.v[1]), X(p.v[2]), Y(p.v[3]), p.color);
-            else if (p.kind == 'p') swprintf(b, 256, L"%ls[\"p\",%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%u]", i ? L"," : L"",
-                X(p.v[0]), Y(p.v[1]), X(p.v[2]), Y(p.v[3]), X(p.v[4]), Y(p.v[5]), X(p.v[6]), Y(p.v[7]), p.color);
-            else swprintf(b, 256, L"%ls[\"t\",%.4f,%.4f,%.4f,%u,%d,", i ? L"," : L"", X(p.v[0]), Y(p.v[1]), p.v[2] / h, p.color, p.align);
-            s += b;
-            if (p.kind == 't') { JsonStr(s, p.text.c_str(), 128); s += L"]"; }
+            if (i) s += L',';
+            s += L"[\""; s += (wchar_t)p.kind; s += L"\",";
+            const int coords = p.kind == 't' ? 2 : p.kind == 'p' ? 8 : 4;
+            for (int j = 0; j < coords; ++j) {
+                Decimal(s, j % 2 ? Y(p.v[j]) : X(p.v[j]), 4); s += L',';
+            }
+            if (p.kind == 't') { Decimal(s, p.v[2] / h, 4); s += L','; }
+            Number(s, p.color);
+            if (p.kind == 't') { s += L','; Number(s, p.align); s += L','; JsonStr(s, p.text.c_str(), 128); }
+            s += L']';
         }
         s += L"]";
     }    if (!sub) return;
@@ -336,8 +399,7 @@ inline void Json(std::wstring& s, uintptr_t item) {
         Flt(s, L"knob", rd<float>(sub + 0x30));
         Flt(s, L"pos", rd<float>(sub + 0x34));
         Str(s, L"s1", (const char*)(sub + 0x3C), 64); Str(s, L"s2", (const char*)(sub + 0x80), 64);
-        { const float* r = (const float*)(sub + 0xC0); wchar_t t[120];
-          swprintf(t, 120, L",\"track\":[%.5f,%.5f,%.5f,%.5f]", r[0], r[1], r[2], r[3]); s += t; }
+        { const float* r = (const float*)(sub + 0xC0); Key(s, L"track"); Coordinates(s, r); }
         if (rd<int>(sub + 0x114)) { SubButton(s, L"b1", sub + 0x11C); SubButton(s, L"b2", sub + 0x298); }
         break;
     case off::IT_CHECKBOX:
@@ -359,7 +421,9 @@ inline void Json(std::wstring& s, uintptr_t item) {
         break;
     case off::IT_EDITBOX: {
         uintptr_t t = rd<uintptr_t>(sub + 0x158);
-        Str(s, L"text", Readable(t) ? (const char*)t : "", 4096);
+        const int length = rd<int>(sub + 0x154);
+        const size_t limit = length > 0 && length < 1000000 ? (size_t)std::min(length, 4096) : 0;
+        Str(s, L"text", Range(t, limit) ? (const char*)t : "", limit);
         Num(s, L"password", rd<int>(sub + 0x20));
         Num(s, L"focused", rd<int>(sub + 0x2C));
         Num(s, L"readonly", rd<int>(sub + 0x34));
@@ -369,14 +433,15 @@ inline void Json(std::wstring& s, uintptr_t item) {
         if (rd<int>(sub + 0x38)) {
             int nl = rd<int>(sub + 0x174), len = rd<int>(sub + 0x154);
             uintptr_t tab = rd<uintptr_t>(sub + 0x178), b = rd<uintptr_t>(sub + 0x158);
-            if (nl > 0 && nl < 2000 && len > 0 && len < 1000000 && Readable(tab) && Readable(b)) {
+            if (nl > 0 && nl < 2000 && len > 0 && len < 1000000 && Range(tab, 8*nl) && Range(b, len)) {
                 s += L",\"lineText\":[";
                 for (int i = 0; i < nl; i++) {
                     int st = rd<int>(tab + 8 * i), en = i + 1 < nl ? rd<int>(tab + 8 * (i + 1)) : len - 1;
                     if (st < 0 || en > len || en < st) { st = en = 0; }
                     std::string line;
                     for (int k = st; k < en; k++) { char ch = *(const char*)(b + k); if (ch && ch != '\n' && ch != '\r') line += ch; }
-                    wchar_t c[24]; swprintf(c, 24, L"%ls[%u,", i ? L"," : L"", rd<unsigned>(tab + 8 * i + 4)); s += c;
+                    if (i) s += L',';
+                    s += L'['; Number(s, rd<unsigned>(tab + 8 * i + 4)); s += L',';
                     JsonStr(s, line.c_str(), 512); s += L"]";
                 }
                 s += L"]";
@@ -435,8 +500,10 @@ inline std::string ToAnsi(const std::string& u8) {
 inline bool Act(uintptr_t item, int itemHandle, const std::string& action, const std::string& value) {
     int type = rd<int>(item + 0x38);
     uintptr_t sub = rd<uintptr_t>(item + 0x88);
-    int v = atoi(value.c_str());
-    if (!sub) return false;
+    int v = 0;
+    const bool numeric = Integer(value, v);
+    if (!Payload(type, sub)) return false;
+    if ((type == off::IT_LIST || type == off::IT_PULL || type == off::IT_CHECKBOX) && !numeric) return false;
     switch (type) {
     case off::IT_BUTTON:
         if (action == "click") { Post(item, 9, 0); return true; }                    // like FUN_1401fb050
@@ -458,6 +525,8 @@ inline bool Act(uintptr_t item, int itemHandle, const std::string& action, const
     case off::IT_SLIDER:                                                               // API 0x12D = arrow click: sets + msg 0xC/0
         if (action == "set" && HaveApi()) {
             if (rd<int>(sub + 0x414) || rd<int>(sub + 0) || rd<int>(sub + 0x18)) return false;
+            const int limit = rd<int>(sub + 0x20);
+            if (!numeric || limit < 0 || limit >= 1000000 || v < 0 || v > limit) return false;
             Api()(C(0x12D), itemHandle, v);
             // The replay timeline seeks on the drag / release messages (0xC/1, 0xC/2), not on the arrow message the API sends
             // (analysis: slider messages 0 arrow/API, 1 drag, 2 release) - so dragging it in the HTML did not move the replay.
@@ -492,9 +561,8 @@ inline bool Act(uintptr_t item, int itemHandle, const std::string& action, const
             int maxlen = rd<int>(sub + 0x4C);
             if (maxlen > 2 && (int)a.size() > maxlen - 2) a.resize(maxlen - 2);
             int r = Api()(C(0x110), itemHandle, a.c_str());
-            uintptr_t buf = rd<uintptr_t>(sub + 0x158);
-            // log only the length (passwords/chat do not belong in the log)
-            Log("Edit box %s: text set (r=%d), game now has %d chars", (const char*)(item + 4), r, Readable(buf) ? (int)strnlen((const char*)buf, 4096) : -1);
+            // Avoid reading the player text buffer again for diagnostics.
+            Log("Edit box: text set (r=%d)", r);
             Post(item, 0x11, action == "commit" ? 1 : action == "cancel" ? 2 : action == "blur" ? 4 : 3);
             return true;
         }
@@ -511,7 +579,9 @@ inline bool Act(uintptr_t item, int itemHandle, const std::string& action, const
         }
         if (action == "sort") { Post(item, 0x10, v); return true; }                   // game code sorts by itself (0x126)
         if (action == "scroll") {
-            int count = rd<int>(sub + 8), vis = rd<int>(sub + 0xC8), mx = count - vis;
+            int count = rd<int>(sub + 8), vis = rd<int>(sub + 0xC8);
+            if (count < 0 || count > 100000 || vis < 0) return false;
+            const int mx = count - vis;
             if (v > mx) v = mx;
             if (v < 0) v = 0;
             *reinterpret_cast<int*>(sub + 0xC) = v;
@@ -522,7 +592,7 @@ inline bool Act(uintptr_t item, int itemHandle, const std::string& action, const
         if (action == "step") {                                                        // paging arrows: step in display order
             int n = rd<int>(sub + 0x4F8);
             uintptr_t order = rd<uintptr_t>(sub + 0x500);
-            if (n <= 0 || !Readable(order)) return false;
+            if (n <= 0 || n >= 100000 || !Range(order, 4*n)) return false;
             int cur = rd<int>(sub + 0x4D0) - 1, pos = -1;
             for (int i = 0; i < n; i++) if (rd<int>(order + 4 * i) == cur) { pos = i; break; }
             int np = pos < 0 ? 0 : pos + (v < 0 ? -1 : 1);
@@ -535,7 +605,9 @@ inline bool Act(uintptr_t item, int itemHandle, const std::string& action, const
             *reinterpret_cast<int*>(sub + 4) = 0;                                      // close native dropdown
             if (rd<int>(sub + 0x4D0) == v + 1) return true;                            // same selection: natively no event
             uintptr_t buf = rd<uintptr_t>(sub + 0x4E0), offs = rd<uintptr_t>(sub + 0x4F0);
-            if (HaveApi() && Readable(buf) && Readable(offs)) Api()(C(0x129), itemHandle, (const char*)(buf + rd<int>(offs + 4 * v) + 4));
+            const char* entry = Entry(buf, offs, v, rd<int>(sub + 0x4D8));
+            if (!entry) return false;
+            if (HaveApi()) Api()(C(0x129), itemHandle, entry);
             if (rd<int>(sub + 0x4D0) != v + 1) *reinterpret_cast<int*>(sub + 0x4D0) = v + 1;   // duplicate texts
             *reinterpret_cast<int*>(sub + 0x4D4) = v + 1;
             Post(item, 0x12, v);

@@ -1025,5 +1025,22 @@
  "htmlui.to_reset": "Palauta kaikki",
  "htmlui.to_page": "Sivu",
  "htmlui.to_close": "Sulje",
- "htmlui.input.heading": "Suunta"
+ "htmlui.input.heading": "Suunta",
+ "Stability": "Vakaus",
+ "Private memory": "Yksityinen muisti",
+ "Memory data unavailable": "Muistitiedot eivät ole saatavilla",
+ "Last 10 minutes": "Viimeiset 10 minuuttia",
+ "Trend available after 12 minutes on track.": "Kehitys näkyy 12 minuutin ajon jälkeen.",
+ "Active crash guards": "Aktiiviset suojaukset",
+ "Failed modules": "Vikaantuneet moduulit",
+ "MXBFix detected. Some guards may be inactive.": "MXBFix havaittu. Osa suojauksista voi olla poissa käytöstä.",
+ "Compare a session without Graphics Overhaul.": "Vertaa ajokertaan ilman Graphics Overhaulia.",
+ "Memory alerts": "Muistivaroitukset",
+ "Memory is running low.": "Muisti on vähissä.",
+ "Memory use has been rising steadily.": "Muistin käyttö on kasvanut tasaisesti.",
+ "Save your progress and restart MX Bikes.": "Tallenna edistyminen ja käynnistä MX Bikes uudelleen.",
+ "Mute alerts": "Mykistä",
+ "View details": "Lisätiedot",
+ "Low memory": "Muisti vähissä",
+ "Memory usage": "Muistin käyttö"
 }

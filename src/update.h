@@ -223,10 +223,20 @@ static bool Extract(const std::wstring& zip, const std::wstring& dir, std::strin
 // mxb_tracktalk_data; the loader mxb_htmlui.dlo comes along: version 5 knows the new folder name)
 static const wchar_t* kOwnPlugins[] = { L"mxb_htmlui.dlo", L"mxb_tracktalk.dlo", L"mxb_tracktalk_data", L"mxb_fixes.dlo" };
 static bool CopyReplace(const std::wstring& from, const std::wstring& to) {
-    if (CopyFileW(from.c_str(), to.c_str(), FALSE)) return true;
+    // Finish copying before touching the installed file. Never reuse another worker's staging file.
+    const std::wstring stage = to + L".pending-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetCurrentThreadId());
+    const DWORD attrs = GetFileAttributesW(to.c_str());
+    if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_READONLY))) return false;
+    if (!CopyFileW(from.c_str(), stage.c_str(), TRUE)) return false;
+    if (MoveFileExW(stage.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;
+    // A mapped DLL may allow a rename but forbid replacement. Keep any earlier backup intact.
     const std::wstring old = to + L".old";
-    SetFileAttributesW(old.c_str(), FILE_ATTRIBUTE_NORMAL); DeleteFileW(old.c_str());
-    return MoveFileExW(to.c_str(), old.c_str(), MOVEFILE_REPLACE_EXISTING) && CopyFileW(from.c_str(), to.c_str(), FALSE);   // (in use: moved aside)
+    if (attrs != INVALID_FILE_ATTRIBUTES && MoveFileW(to.c_str(), old.c_str())) {
+        if (MoveFileW(stage.c_str(), to.c_str())) return true;
+        if (!MoveFileW(old.c_str(), to.c_str())) Log("update: restore failed, original retained at %ls", old.c_str());
+    }
+    DeleteFileW(stage.c_str());
+    return false;
 }
 static bool CopyTree(const std::wstring& from, const std::wstring& to, int depth) {   // from / to without a trailing backslash
     if (depth > 8) return false;
@@ -243,8 +253,13 @@ static bool CopyTree(const std::wstring& from, const std::wstring& to, int depth
         if (n.size() > 4 && n.compare(n.size() - 4, 4, L".old") == 0) continue;
         ok = CopyTree(from + L"\\" + n, to + L"\\" + n, depth + 1) && ok;
     } while (FindNextFileW(h, &fd));
+    if (GetLastError() != ERROR_NO_MORE_FILES) ok = false;
     FindClose(h);
     return ok;
+}
+static bool HasReplacement(const std::wstring& backup) {
+    const DWORD a = GetFileAttributesW(backup.substr(0, backup.size() - 4).c_str());
+    return a != INVALID_FILE_ATTRIBUTES && !(a & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
 }
 static void DeleteOld(const std::wstring& dir, int depth) {   // the <name>.old files of the last update (now free)
     if (depth > 8) return;
@@ -253,7 +268,7 @@ static void DeleteOld(const std::wstring& dir, int depth) {   // the <name>.old 
         std::wstring n = fd.cFileName, p = dir + L"\\" + n; if (n == L"." || n == L"..") continue;
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue;
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) DeleteOld(p, depth + 1);
-        else if (n.size() > 4 && n.compare(n.size() - 4, 4, L".old") == 0) { SetFileAttributesW(p.c_str(), FILE_ATTRIBUTE_NORMAL); DeleteFileW(p.c_str()); }
+        else if (n.size() > 4 && n.compare(n.size() - 4, 4, L".old") == 0 && HasReplacement(p)) { SetFileAttributesW(p.c_str(), FILE_ATTRIBUTE_NORMAL); DeleteFileW(p.c_str()); }
     } while (FindNextFileW(h, &fd));
     FindClose(h);
 }
@@ -297,27 +312,32 @@ static void InstallOwnPlugins(const std::wstring& verDir) {
     const bool fxPresent = GetFileAttributesW((plug + L"\\mxb_fixes.dlo").c_str()) != INVALID_FILE_ATTRIBUTES;
     const bool fxBefore = GetFileAttributesW(fxMarker.c_str()) != INVALID_FILE_ATTRIBUTES;
     if (!fxPresent && fxBefore) Log("update: MXB Runtime Fixes was removed by the player - not installed again");
-    bool any = false, restart = false, ttRestart = false, fxChanged = false;
+    bool complete = true, ttDataChanged = false, restart = false, ttRestart = false, fxChanged = false;
     for (const wchar_t* n : kOwnPlugins) {
         const std::wstring from = src + L"\\" + n, to = plug + L"\\" + n;
-        if (GetFileAttributesW(from.c_str()) == INVALID_FILE_ATTRIBUTES) continue;
+        if (GetFileAttributesW(from.c_str()) == INVALID_FILE_ATTRIBUTES) {
+            if (GetLastError() != ERROR_FILE_NOT_FOUND) complete = false;
+            continue;
+        }
         if (!present && before && wcsstr(n, L"tracktalk")) continue;   // (TrackTalk removed by the player: stays removed)
         if (!fxPresent && fxBefore && wcsstr(n, L"mxb_fixes")) continue;
         const bool dlo = wcsstr(n, L".dlo") != nullptr;
         if (dlo && SamePlugin(from, to)) { Log("update: %ls unchanged", n); continue; }
         if (GetFileAttributesW(to.c_str()) != INVALID_FILE_ATTRIBUTES) DeleteOld(to, 0);
         const bool ok = CopyTree(from, to, 0);
-        any = any || ok;
+        if (!ok) complete = false;
+        if (ok && !wcscmp(n, L"mxb_tracktalk_data")) ttDataChanged = true;
         if (ok && dlo) { restart = true; if (wcsstr(n, L"tracktalk")) ttRestart = true; if (wcsstr(n, L"mxb_fixes")) fxChanged = true; }   // (a data folder - e.g. TrackTalk's core - is taken over while the game runs)
         Log("update: %ls %s", n, !ok ? "could NOT be installed completely" : dlo ? "installed into the game's plugins folder (used from the next game start)" : "installed (taken over while the game runs)");
     }
     if (present || GetFileAttributesW((plug + L"\\mxb_tracktalk.dlo").c_str()) != INVALID_FILE_ATTRIBUTES) WriteBytes(marker, "1", 1);
     if (fxPresent || GetFileAttributesW((plug + L"\\mxb_fixes.dlo").c_str()) != INVALID_FILE_ATTRIBUTES) WriteBytes(fxMarker, "1", 1);
     const bool tt = GetFileAttributesW((src + L"\\mxb_tracktalk.dlo").c_str()) != INVALID_FILE_ATTRIBUTES && !(!present && before);
-    if (any) WriteBytes(done, "1", 1);
+    if (complete) WriteBytes(done, "1", 1);
+    else Log("update: incomplete plugin installation, retry on next start");
     // TrackTalk's core (in its data folder) was updated: its loader takes it at once - the player installed the update himself
     // (otherwise TrackTalk swaps it only in the menus, never during a race)
-    if (any) if (HMODULE ttl = GetModuleHandleW(L"mxb_tracktalk.dlo")) if (auto rl = (void (*)())(void*)GetProcAddress(ttl, "TrackTalk_Reload")) rl();
+    if (ttDataChanged) if (HMODULE ttl = GetModuleHandleW(L"mxb_tracktalk.dlo")) if (auto rl = (void (*)())(void*)GetProcAddress(ttl, "TrackTalk_Reload")) rl();
     if (restart) {
         const wchar_t* note = (tt && ttRestart) ? (present ? L"MXB TrackTalk was updated." : L"MXB TrackTalk was installed.")
                             : fxChanged ? (fxPresent ? L"MXB Runtime Fixes was updated." : L"MXB Runtime Fixes was installed.") : L"MXB-UI was updated.";
@@ -686,6 +706,7 @@ static bool InstallPlugin(const PlugSrc& p, std::string& err, bool& restart) {
                 bool hot = false; for (auto& h : p.hot) if (!_wcsicmp(h.c_str(), n.c_str())) hot = true;
                 if (dlo && !hot && GetModuleHandleW(n.c_str())) restart = true;   // (a loaded plugin: the new file from the next game start)
             } while (FindNextFileW(hf, &fd));
+            if (GetLastError() != ERROR_NO_MORE_FILES) { ok = false; err = "incomplete plugin directory listing"; }
             FindClose(hf);
         }
         if (ok && !copied) { ok = false; err = "the package has none of its files"; }
@@ -827,6 +848,7 @@ static void CleanOldPluginFiles(const std::wstring& plug) {
                           || _wcsicmp(n.c_str(), L"WebView2Loader.dll.old") == 0;
         if (!ours) continue;
         const std::wstring p = plug + L"\\" + n;
+        if (!HasReplacement(p)) continue;
         SetFileAttributesW(p.c_str(), FILE_ATTRIBUTE_NORMAL);
         if (DeleteFileW(p.c_str())) Log("update: removed the leftover %ls", n.c_str());
     } while (FindNextFileW(h, &fd));
@@ -950,9 +972,37 @@ static void RestartGame() {
     std::wstring start = !steam ? L"Start-Process -FilePath " + q(exe) + L" -WorkingDirectory " + q(dir)
                        : steamExe[0] ? L"Start-Process -FilePath " + q(steamExe) + L" -ArgumentList '-applaunch','655500'"
                        : std::wstring(L"Start-Process 'steam://rungameid/655500'");
-    // (what the helper did: <data>restart.log)
-    std::wstring cmd = L"& { Wait-Process -Id " + std::to_wstring(GetCurrentProcessId()) + L" -Timeout 60 -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2; " +
-                       start + L"; 'started' } *> " + q(g_dataDir + L"restart.log");
+    // Only offer the tested conflict resolution after exit. Timeout, No and errors leave both files alone.
+    const std::wstring conflict = LR"PS(
+try {
+  $a = Join-Path $game 'plugins\mxbfix.dlo'
+  $b = $a + '.disabled'
+  $ours = Join-Path $game 'plugins\mxb_fixes.dlo'
+  function CanSwitch {
+    if ((Get-Process -Name mxbikes -ErrorAction SilentlyContinue) -or (Test-Path -LiteralPath $b) -or !(Test-Path -LiteralPath $ours -PathType Leaf) -or !(Test-Path -LiteralPath $a -PathType Leaf)) { return $false }
+    if ((Get-Item -LiteralPath $a).Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+    return (Get-FileHash -LiteralPath $a -Algorithm SHA256).Hash -eq '16F74620F911260776D8BEAEEDF649FD5DA99FFD9A8078A43868EF07F31816CB'
+  }
+  if (CanSwitch) {
+    $question = switch ([Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName) {
+      'de' { 'MXBFix 0.1.8 kann vier Schutzfunktionen blockieren. MXBFix samt Berichten und Trainer-Reparatur deaktivieren? Zum Rückgängigmachen mxbfix.dlo.disabled in mxbfix.dlo umbenennen.' }
+      'es' { 'MXBFix 0.1.8 puede bloquear cuatro protecciones. ¿Desactivar MXBFix, sus informes y la reparación del entrenador? Para revertirlo, cambia mxbfix.dlo.disabled a mxbfix.dlo.' }
+      'fi' { 'MXBFix 0.1.8 voi estää neljä suojausta. Poistetaanko MXBFix, sen raportit ja harjoitusvastustajan korjaus käytöstä? Voit kumota tämän nimeämällä tiedoston mxbfix.dlo.disabled takaisin nimelle mxbfix.dlo.' }
+      'fr' { 'MXBFix 0.1.8 peut bloquer quatre protections. Désactiver MXBFix, ses rapports et la réparation de du simulateur ? Pour annuler, renommez mxbfix.dlo.disabled en mxbfix.dlo.' }
+      'it' { 'MXBFix 0.1.8 può bloccare quattro protezioni. Disattivare MXBFix, i rapporti e la riparazione del trainer? Per annullare, rinomina mxbfix.dlo.disabled in mxbfix.dlo.' }
+      'pt' { 'MXBFix 0.1.8 pode bloquear quatro proteções. Desativar o MXBFix, os relatórios e a correção do treinador? Para desfazer, renomeie mxbfix.dlo.disabled para mxbfix.dlo.' }
+      'ru' { 'MXBFix 0.1.8 может блокировать четыре защиты. Отключить MXBFix вместе с отчётами и исправлением тренера? Для отмены переименуйте mxbfix.dlo.disabled в mxbfix.dlo.' }
+      default { 'MXBFix 0.1.8 can leave four Runtime Fixes inactive. Disable MXBFix including its reports and trainer repair? Rename mxbfix.dlo.disabled back to mxbfix.dlo to undo.' }
+    }
+    $reply = (New-Object -ComObject WScript.Shell).Popup($question,45,'MXB Runtime Fixes',292)
+    if ($reply -eq 6 -and (CanSwitch)) { [IO.File]::Move($a,$b); 'MXBFix disabled' }
+  }
+} catch { 'Plugin switch failed: ' + $_.Exception.Message }
+)PS";
+    std::wstring cmd = L"& { $game = " + q(dir) + L"; $gameId = " + std::to_wstring(GetCurrentProcessId()) +
+        L"; Wait-Process -Id $gameId -Timeout 60 -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2; "
+        L"if (Get-Process -Id $gameId -ErrorAction SilentlyContinue) { return }; " + conflict +
+        L"\nif (!(Get-Process -Name mxbikes -ErrorAction SilentlyContinue)) { " + start + L"; 'started' } } *> " + q(g_dataDir + L"restart.log");
     wchar_t sys[MAX_PATH] = L""; GetSystemDirectoryW(sys, MAX_PATH);
     std::wstring ps = std::wstring(sys) + L"\\WindowsPowerShell\\v1.0\\powershell.exe";
     std::wstring line = L"\"" + ps + L"\" -NoProfile -NonInteractive -WindowStyle Hidden -Command \"" + cmd + L"\"";

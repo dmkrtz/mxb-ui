@@ -129,6 +129,11 @@ function scan() {
   const cat = new Map();
   const add = (s, file, line) => {
     s = s.replace(/\r/g, "");
+    // Exclude diagnostic fragments, PowerShell syntax and fixed memory units.
+    if (file === "web/app.js" && /worst gap| ms = |ms, refresh/.test(s)) return;
+    if (file === "web/notice.js" && /^(?: · \{0\})? MiB$/.test(s)) return;
+    if (file === "src/update.h" && /^(?:& \{ \$game = |incomplete plugin directory listing|through Steam|update: (?:check|periodic check))/.test(s)) return;
+    if (file === "src/htmlui.cpp" && /^(?:borderless \/ fullscreen|(?:theme )?files changed|theme switch)$/.test(s)) return;
     if (s.length > 400 || !isText(s.replace(/\{\d\}/g, " x "))) return;
     const e = cat.get(s) || { files: [] };
     const at = file + ":" + line;

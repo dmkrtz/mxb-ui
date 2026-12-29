@@ -167,7 +167,25 @@ struct {
     PCopyImageSubData copyImage;
     PGenFramebuffers genFramebuffers; PFramebufferTexture2D framebufferTexture2D; PBlitFramebuffer blitFramebuffer; PCheckFramebufferStatus checkFramebufferStatus;
 } gl = {};
-template <class T> void gp(T& f, const char* n) { f = (T)wglGetProcAddress(n); }
+static HGLRC ownerContext = nullptr;
+static int captureFailures = 0, resizeFailures = 0;
+static ULONGLONG waitingForPicture = 0, missingContextSince = 0;
+template <class T> void gp(T& f, const char* n) {
+    auto p = wglGetProcAddress(n);
+    auto address = reinterpret_cast<uintptr_t>(p);
+    f = address <= 3 || address == UINTPTR_MAX ? nullptr : reinterpret_cast<T>(p);
+}
+static bool CanBlit() {
+    return gl.genFramebuffers && gl.bindFramebuffer && gl.framebufferTexture2D &&
+           gl.blitFramebuffer && gl.checkFramebufferStatus;
+}
+static void CaptureFailed() {
+    if (++captureFailures >= 8) { LOG("in-frame: capture failed repeatedly, switching to window composition"); g_failed = true; }
+}
+using DeleteObject = void (APIENTRY*)(GLuint);
+using DeleteFbos = void (APIENTRY*)(GLsizei, const GLuint*);
+static DeleteObject deleteShader = nullptr, deleteProgram = nullptr;
+static DeleteFbos deleteFbos = nullptr;
 
 bool LoadGl(HDC dc) {
     gp(gl.createShader, "glCreateShader"); gp(gl.shaderSource, "glShaderSource"); gp(gl.compileShader, "glCompileShader");
@@ -179,8 +197,11 @@ bool LoadGl(HDC dc) {
     gp(gl.genFramebuffers, "glGenFramebuffers"); gp(gl.framebufferTexture2D, "glFramebufferTexture2D");   // (3.0: the same by a blit,
     gp(gl.blitFramebuffer, "glBlitFramebuffer"); gp(gl.checkFramebufferStatus, "glCheckFramebufferStatus");  // where the copy is refused)
     gp(gl.bindSampler, "glBindSampler"); gp(gl.bindBuffer, "glBindBuffer"); gp(gl.bindVertexArray, "glBindVertexArray");
-    if (!gl.createShader || !gl.useProgram || !gl.activeTexture) { LOG("in-frame: OpenGL 2.0 functions missing"); return false; }
-    PGetExtStringARB ext = (PGetExtStringARB)wglGetProcAddress("wglGetExtensionsStringARB");
+    gp(deleteShader, "glDeleteShader"); gp(deleteProgram, "glDeleteProgram"); gp(deleteFbos, "glDeleteFramebuffers");
+    if (!gl.createShader || !gl.shaderSource || !gl.compileShader || !gl.getShaderiv ||
+        !gl.createProgram || !gl.attachShader || !gl.linkProgram || !gl.getProgramiv ||
+        !gl.getUniformLocation || !gl.uniform1i || !gl.useProgram || !gl.activeTexture) { LOG("in-frame: OpenGL 2.0 functions missing"); return false; }
+    PGetExtStringARB ext = nullptr; gp(ext, "wglGetExtensionsStringARB");
     const char* e = ext ? ext(dc) : nullptr;
     if (e && strstr(e, "WGL_NV_DX_interop2")) {
         gp(gl.dxOpen, "wglDXOpenDeviceNV"); gp(gl.dxClose, "wglDXCloseDeviceNV"); gp(gl.dxRegister, "wglDXRegisterObjectNV");
@@ -190,18 +211,20 @@ bool LoadGl(HDC dc) {
 }
 
 GLuint Shader(GLenum type, const char* src) {
-    GLuint s = gl.createShader(type); gl.shaderSource(s, 1, &src, nullptr); gl.compileShader(s);
-    GLint ok = 0; gl.getShaderiv(s, GL_COMPILE_STATUS, &ok); return ok ? s : 0;
+    GLuint s = gl.createShader(type); if (!s) return 0; gl.shaderSource(s, 1, &src, nullptr); gl.compileShader(s);
+    GLint ok = 0; gl.getShaderiv(s, GL_COMPILE_STATUS, &ok); if (!ok && deleteShader) deleteShader(s); return ok ? s : 0;
 }
 bool Program() {
     if (g_progTried) return g_prog != 0;
     g_progTried = true;
     const GLuint vs = Shader(GL_VERTEX_SHADER, "#version 110\nvarying vec2 uv;\nvoid main() { uv = gl_MultiTexCoord0.xy; gl_Position = gl_Vertex; }\n");
     const GLuint fs = Shader(GL_FRAGMENT_SHADER, "#version 110\nuniform sampler2D t;\nvarying vec2 uv;\nvoid main() { gl_FragColor = texture2D(t, uv); }\n");
-    if (!vs || !fs) { LOG("in-frame: shader not compiled"); return false; }
-    GLuint p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+    GLuint p = vs && fs ? gl.createProgram() : 0;
+    if (p) { gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); }
+    if (deleteShader) { if (vs) deleteShader(vs); if (fs) deleteShader(fs); }
+    if (!p) { LOG("in-frame: shader/program creation failed"); return false; }
     GLint ok = 0; gl.getProgramiv(p, GL_LINK_STATUS, &ok);
-    if (!ok) { LOG("in-frame: shader not linked"); return false; }
+    if (!ok) { if (deleteProgram) deleteProgram(p); LOG("in-frame: shader not linked"); return false; }
     GLint cur = 0; glGetIntegerv(GL_CURRENT_PROGRAM, &cur);
     gl.useProgram(p); gl.uniform1i(gl.getUniformLocation(p, "t"), 0); gl.useProgram((GLuint)cur);
     g_prog = p; return true;
@@ -267,13 +290,14 @@ bool StartCapture(HDC dc) {
         h = g_session->StartCapture();
     }
     if (FAILED(h)) { LOG("in-frame: capture 0x%08lx", h); return false; }
-    g_interop = !g_forceMemory && gl.dxOpen && (g_ioDev = gl.dxOpen(g_dev)) != nullptr;
+    g_interop = !g_forceMemory && gl.dxOpen && gl.dxClose && gl.dxRegister && gl.dxUnregister && gl.dxLock && gl.dxUnlock && (g_ioDev = gl.dxOpen(g_dev)) != nullptr;
     LOG("in-frame: capture started %dx%d, into OpenGL %s (game thread %lu, GL thread %lu)", g_poolW, g_poolH,
         g_interop ? "on the graphics card (WGL_NV_DX_interop2)" : "through memory", g_gameThread, GetCurrentThreadId());
     return true;
 }
 
 void DropTexture() {
+    g_have = false;
     if (g_ioObj && gl.dxUnregister) { gl.dxUnregister(g_ioDev, g_ioObj); g_ioObj = nullptr; }
     rel(g_shared); rel(g_staging);
     if (g_tex) { glDeleteTextures(1, &g_tex); g_tex = 0; }
@@ -282,9 +306,11 @@ void DropTexture() {
     g_texW = g_texH = 0;
 }
 bool EnsureTexture(int w, int h) {
-    if (g_tex && w == g_texW && h == g_texH) return true;
+    if (w <= 0 || h <= 0 || w > 16384 || h > 16384) return false;
+    if (g_tex && w == g_texW && h == g_texH && (g_interop ? g_ioObj && g_shared : g_staging != nullptr)) return true;
     DropTexture();
     glGenTextures(1, &g_tex);
+    if (!g_tex) return false;
     GLint was = 0; glGetIntegerv(GL_TEXTURE_BINDING_2D, &was);
     glBindTexture(GL_TEXTURE_2D, g_tex);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -294,13 +320,13 @@ bool EnsureTexture(int w, int h) {
         d.Usage = D3D11_USAGE_DEFAULT; d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
         if (SUCCEEDED(g_dev->CreateTexture2D(&d, nullptr, &g_shared))) g_ioObj = gl.dxRegister(g_ioDev, g_shared, g_tex, GL_TEXTURE_2D, WGL_ACCESS_READ_ONLY_NV);
         if (!g_ioObj) { LOG("in-frame: the graphics card path failed (%lu) - through memory from now on", GetLastError()); rel(g_shared); g_interop = false; }
-        else if (gl.copyImage || (gl.genFramebuffers && gl.blitFramebuffer)) {
+        else if (gl.copyImage || (CanBlit())) {
             glGenTextures(1, &g_own);
             glBindTexture(GL_TEXTURE_2D, g_own);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, nullptr);
-            while (glGetError() != GL_NO_ERROR) {}
+            for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i) {}
             static bool told = false;
             if (!told) { told = true; LOG("in-frame: the picture is copied into an own texture when it changes (no lock in the other frames)"); }
         }
@@ -311,14 +337,22 @@ bool EnsureTexture(int w, int h) {
         g_dev->CreateTexture2D(&d, nullptr, &g_staging);
     }
     glBindTexture(GL_TEXTURE_2D, (GLuint)was);
+    if (!g_interop && !g_staging) { DropTexture(); return false; }
     g_texW = w; g_texH = h;
-    return g_interop ? g_ioObj != nullptr : g_staging != nullptr;
+    return true;
 }
 
 // the newest picture (if any) into the GL texture
 void TakeFrame() {
     Cap::IDirect3D11CaptureFrame* f = nullptr, *last = nullptr;
-    while (SUCCEEDED(g_pool->TryGetNextFrame(&f)) && f) { if (last) last->Release(); last = f; f = nullptr; }
+    // Bound the drain even when the producer keeps refilling the queue.
+    for (int i = 0; i < kPoolBuffers; ++i) {
+        const HRESULT result = g_pool->TryGetNextFrame(&f);
+        if (FAILED(result)) { CaptureFailed(); break; }
+        if (!f) break; // an unchanged menu is normal
+        if (last) last->Release();
+        last = f; f = nullptr;
+    }
     if (!last) return;
     ABI::Windows::Graphics::SizeInt32 cs = {}; last->get_ContentSize(&cs);
     D3::IDirect3DSurface* surf = nullptr; IDirect3DDxgiInterfaceAccess* acc = nullptr; ID3D11Texture2D* tex = nullptr;
@@ -331,7 +365,7 @@ void TakeFrame() {
             g_contentH = cs.Height > 0 && cs.Height <= (int)d.Height ? cs.Height : (int)d.Height;
             if (g_interop) {
                 g_ctx->CopyResource(g_shared, tex);
-                g_ctx->Flush(); g_have = true; g_dirty = true;
+                g_ctx->Flush(); captureFailures = 0; g_have = true; g_dirty = true;
             }
             else {
                 g_ctx->CopyResource(g_staging, tex);
@@ -348,12 +382,12 @@ void TakeFrame() {
                     glBindTexture(GL_TEXTURE_2D, (GLuint)was);
                     if (unpack && gl.bindBuffer) gl.bindBuffer(GL_PIXEL_UNPACK_BUFFER, (GLuint)unpack);
                     g_ctx->Unmap(g_staging, 0);
-                    g_have = true;
-                }
+                    captureFailures = 0; g_have = true;
+                } else CaptureFailed();
             }
             if (++g_frames == 1) LOG("in-frame: first picture %dx%d", g_contentW, g_contentH);
-        }
-    }
+        } else CaptureFailed();
+    } else CaptureFailed();
     rel(tex); rel(acc); rel(surf); last->Release();
 }
 
@@ -364,7 +398,7 @@ void TakeFrame() {
 #define GL_COLOR_ATTACHMENT0 0x8CE0
 #define GL_FRAMEBUFFER_COMPLETE 0x8CD5
 GLenum CopyToOwn() {
-    while (glGetError() != GL_NO_ERROR) {}
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i) {}
     if (g_copyWay == 0) {
         if (!gl.copyImage) return GL_INVALID_OPERATION;
         gl.copyImage(g_tex, GL_TEXTURE_2D, 0, 0, 0, 0, g_own, GL_TEXTURE_2D, 0, 0, 0, 0, g_texW, g_texH, 1);
@@ -554,17 +588,46 @@ unsigned PointerMoves() { return g_ptrMoves.exchange(0); }
 
 void Draw(HDC dc) {
     if (!g_rootV || g_failed) return;
+    const HGLRC ctx = wglGetCurrentContext();
+    if (!ctx || !dc || wglGetCurrentDC() != dc) {
+        if (g_shown && g_w > 0 && g_h > 0) {
+            const auto now = GetTickCount64();
+            if (!missingContextSince) missingContextSince = now;
+            else if (now - missingContextSince >= 5000) {
+                LOG("in-frame: no usable GL context for 5s, switching to window composition");
+                g_failed = true;
+            }
+        } else missingContextSince = 0;
+        return;
+    }
+    missingContextSince = 0;
+    if (ownerContext && ctx != ownerContext) {
+        LOG("in-frame: GL context changed, switching to window composition"); g_failed = true; return;
+    }
+    ownerContext = ctx;
     if (!g_capTried && !StartCapture(dc)) { g_failed = true; LOG("in-frame: not available - the layer goes back onto the game window"); return; }
     if (!g_pool) return;
+    if (FAILED(g_dev->GetDeviceRemovedReason())) { LOG("in-frame: device lost"); g_failed = true; return; }
     // the window changed its size: the capture's buffers too
     const int w = g_w, h = g_h;
+    if (w == g_poolW && h == g_poolH) resizeFailures = 0;
     if (w > 0 && h > 0 && (w != g_poolW || h != g_poolH)) {
         ABI::Windows::Graphics::SizeInt32 sz = {w, h};
-        if (SUCCEEDED(g_pool->Recreate(g_rtDev, ABI::Windows::Graphics::DirectX::DirectXPixelFormat_B8G8R8A8UIntNormalized, kPoolBuffers, sz))) { g_poolW = w; g_poolH = h; }
+        if (SUCCEEDED(g_pool->Recreate(g_rtDev, ABI::Windows::Graphics::DirectX::DirectXPixelFormat_B8G8R8A8UIntNormalized, kPoolBuffers, sz))) {
+            g_poolW = w; g_poolH = h; resizeFailures = 0; g_have = false; waitingForPicture = 0;
+        } else if (++resizeFailures >= 8) {
+            LOG("in-frame: capture resize failed repeatedly, switching to window composition");
+            g_failed = true; return;
+        }
     }
     const double ta = Us();
     TakeFrame();
     g_tTake += Us() - ta;
+    if (g_shown && !g_have && w > 0 && h > 0) {
+        const auto now = GetTickCount64();
+        if (!waitingForPicture) waitingForPicture = now;
+        else if (now - waitingForPicture > 5000) { LOG("in-frame: no picture, switching to window composition"); g_failed = true; }
+    } else waitingForPicture = 0;
     if (!g_shown || !g_have) return;
     HWND wnd = WindowFromDC(dc);
     if (!wnd) return;
@@ -585,12 +648,12 @@ void Draw(HDC dc) {
             g_lockFails = 0;
             if (g_own) {
                 GLenum e = CopyToOwn();
-                if (e != GL_NO_ERROR && g_copyWay == 0 && gl.genFramebuffers && gl.blitFramebuffer) {
+                if (e != GL_NO_ERROR && g_copyWay == 0 && CanBlit()) {
                     LOG("in-frame: copying the picture refused (GL 0x%x) - by a framebuffer blit from now on", e);
                     g_copyWay = 1; e = CopyToOwn();
                 }
                 const double tu = Us();
-                gl.dxUnlock(g_ioDev, 1, &g_ioObj);
+                if (!gl.dxUnlock(g_ioDev, 1, &g_ioObj)) { g_failed = true; return; }
                 g_tUnlock += Us() - tu; g_tCopies++;
                 if (e != GL_NO_ERROR) {   // (a driver that cannot copy between these textures: the lock every frame, as before)
                     LOG("in-frame: copying the picture failed (GL 0x%x) - locked every frame from now on", e);
@@ -604,7 +667,7 @@ void Draw(HDC dc) {
     if (g_interop && g_own) pic = g_own;
     const double tq = Us();
     Quad(wnd, pic);
-    if (unlock) gl.dxUnlock(g_ioDev, 1, &g_ioObj);
+    if (unlock && !gl.dxUnlock(g_ioDev, 1, &g_ioObj)) g_failed = true;
     g_tQuad += Us() - tq;
 }
 void Times(double& take, double& lock, double& unlock, double& quad, unsigned& n, unsigned& copies) {
@@ -620,11 +683,18 @@ void Shutdown() {
     if (g_session) { ABI::Windows::Foundation::IClosable* c = nullptr; if (SUCCEEDED(g_session->QueryInterface(__uuidof(ABI::Windows::Foundation::IClosable), (void**)&c)) && c) { c->Close(); c->Release(); } }
     if (g_pool) { ABI::Windows::Foundation::IClosable* c = nullptr; if (SUCCEEDED(g_pool->QueryInterface(__uuidof(ABI::Windows::Foundation::IClosable), (void**)&c)) && c) { c->Close(); c->Release(); } }
     rel(g_session); rel(g_pool); rel(g_item);
-    if (g_ioObj && gl.dxUnregister) { gl.dxUnregister(g_ioDev, g_ioObj); g_ioObj = nullptr; }
-    if (g_ioDev && gl.dxClose) { gl.dxClose(g_ioDev); g_ioDev = nullptr; }
+    if (ownerContext && ownerContext == wglGetCurrentContext()) {
+        DropTexture();
+        if (g_ptrTex) glDeleteTextures(1, &g_ptrTex);
+        if (g_fbo[0] && deleteFbos) deleteFbos(2, g_fbo);
+        if (g_prog && deleteProgram) deleteProgram(g_prog);
+        if (g_ioDev && gl.dxClose) gl.dxClose(g_ioDev);
+    }
+    missingContextSince = waitingForPicture = 0; ownerContext = nullptr; gl = {}; g_ioDev = g_ioObj = nullptr;
+    g_interop = false; g_lockFails = captureFailures = resizeFailures = g_copyWay = 0; g_frames = 0;
     rel(g_shared); rel(g_staging); rel(g_rtDev); rel(g_ctx); rel(g_dev);
     rel(g_extraV); rel(g_extra); rel(g_rootV); rel(g_root); rel(g_compositor);
     if (g_dqc) { ((IUnknown*)g_dqc)->Release(); g_dqc = nullptr; }
-    g_capTried = false; g_have = false; g_tex = 0; g_own = 0; g_ptrTex = 0; g_ptrNew = false; g_ptrWnd = nullptr; g_ownValid = false; g_dirty = false; g_fbo[0] = g_fbo[1] = 0; g_texW = g_texH = 0; g_prog = 0; g_progTried = false; g_failed = false;
+    g_capTried = false; g_have = false; g_tex = 0; g_own = 0; g_ptrTex = 0; { std::lock_guard<std::mutex> lk(g_ptrLock); g_ptrNew = !g_ptrPx.empty(); } g_ptrWnd = nullptr; g_ownValid = false; g_dirty = false; g_fbo[0] = g_fbo[1] = 0; g_texW = g_texH = 0; g_prog = 0; g_progTried = false; g_failed = false;
 }
 }  // namespace inframe

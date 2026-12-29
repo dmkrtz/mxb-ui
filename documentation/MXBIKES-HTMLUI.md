@@ -168,6 +168,18 @@ after A / Enter (green ring) do they change its value. The first key press only 
   Development: `reload.req` reloads the core in the running game; `mode.req` (content `html`/`native`, only with
   `devtools=1` or in test mode) switches like F9.
 
+## Memory alerts
+
+Install MXB Runtime Fixes 1.0.16 and open **Settings > Plugins > MXB Runtime Fixes > Stability** from the main menu. **Memory alerts** is on by default. You can turn it off here without changing the crash guards. This page requires both plugins.
+
+After about 12 uninterrupted minutes on track, a steady rise in private memory can trigger a notice. The notice uses the current theme and interface language. It waits for the main menu or the pits and for other dialogs to close. **Details** shows private memory and active guards. **Later** pauses the warning for ten minutes. **OK** acknowledges that severity for the session.
+
+A rising trend alone does not establish a leak. If Graphics Overhaul was loaded, try a comparable session without it. A separate low-memory warning means Windows has little remaining commit capacity. Save your progress and restart MX Bikes.
+
+### When MXBFix is already installed
+
+After an update restart, Windows may ask whether to disable xAmped MXBFix 0.1.8. This requires the known file hash and an installed Runtime Fixes plugin. Choosing Yes renames `mxbfix.dlo` to `mxbfix.dlo.disabled`, including its reporting and trainer repair functions. No or a timeout leaves it in place. To undo, close the game and restore the original filename in `plugins`.
+
 ## Files in the game folder
 
 ```

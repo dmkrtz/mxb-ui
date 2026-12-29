@@ -8,6 +8,10 @@ keyboard and gamepad, adds features the game lacks, and gives other plugins a na
 
 Website, documentation, UI editor and downloads: **<https://dmkrtz.github.io/mxb-ui/>**
 
+## Stability in 1.2.31
+
+With Runtime Fixes 1.0.16, open **Settings > Plugins > MXB Runtime Fixes > Stability** for local memory trends and optional alerts. See the [user guide](documentation/MXBIKES-HTMLUI.md#memory-alerts) for recovery and compatibility details.
+
 ## Features
 
 All of them with pictures: **[Features](https://dmkrtz.github.io/mxb-ui/features.html)**.
